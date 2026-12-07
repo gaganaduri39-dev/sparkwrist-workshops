@@ -4,7 +4,7 @@
   const S = window.SPARK;
   const { esc, ph, icon, myBand, thisWeek, weekDate } = UI;
   const view = document.getElementById("view");
-  const STEPS = [["lesson", "Lesson"], ["activity", "Activity"], ["quiz", "Quiz"], ["takehome", "Take home"]];
+  const STEPS = [["lesson", "Step by step"], ["activity", "Activity"], ["quiz", "Quiz"], ["takehome", "Take home"]];
   const LOG = "spk_log_v1";
 
   const prog = (u, n) => (u.progress && u.progress[n]) || {};
@@ -138,7 +138,7 @@
   }
 
   /* ---------- A week ---------- */
-  function week(u, n, step) {
+  function week(u, n, step, sub) {
     const W = S.weeks.find((w) => w.n === n);
     if (!W) return go("#/");
     if (!STEPS.some(([k]) => k === step)) step = "lesson";
@@ -153,7 +153,22 @@
 
     let body = "";
     if (step === "lesson") {
-      body = `<div class="lesson">${W.lesson.map((s) => `<section><h3>${esc(s.h)}</h3><p>${ph(s.p)}</p></section>`).join("")}</div>${foot()}`;
+      const WT = W.walkthrough, M = WT.length;
+      let i = Number.isInteger(sub) ? sub - 1 : (p.wstep || 0);
+      i = Math.max(0, Math.min(M - 1, i));
+      const st = WT[i];
+      body = `<div class="wt">
+        <p class="wt-count">Step ${i + 1} of ${M}</p>
+        <div class="wt-bar" aria-hidden="true"><span></span></div>
+        ${stepBody(W, n, st, 2)}
+        <div class="wt-nav">
+          ${i > 0 ? `<a class="btn btn-ghost" href="#/week/${n}/lesson/${i}"><span>Back</span></a>` : "<span></span>"}
+          ${i < M - 1 ? `<a class="btn" href="#/week/${n}/lesson/${i + 2}"><span>Next step</span></a>` : `<a class="btn" href="#/week/${n}/activity"><span>Done! Go to the activity</span></a>`}
+        </div>
+        <details class="wt-all"><summary>See all ${M} steps</summary><ol>${WT.map((x, j) => `<li><a href="#/week/${n}/lesson/${j + 1}" ${j === i ? 'aria-current="step"' : ""}>${esc(x.title)}</a></li>`).join("")}</ol></details>
+      </div>`;
+      setTimeout(() => { const b = view.querySelector(".wt-bar span"); if (b) b.style.width = ((i + 1) / M) * 100 + "%"; });
+      save(n, { wstep: i, ...(i === M - 1 ? { lesson: true } : {}) });
     } else if (step === "activity") {
       body = `<h2 class="h-small">${esc(W.activity.title)}</h2><p class="act-intro">${ph(W.activity.intro)}</p><div id="act"></div>${foot(!!p.activity)}`;
     } else if (step === "quiz") {
@@ -178,7 +193,6 @@
         ${body}
       </div>`, `Week ${n}: ${W.title}`);
 
-    if (step === "lesson" && !p.lesson) save(n, { lesson: true });
     if (step === "activity") {
       Activities.run(W.activity.type, view.querySelector("#act"), (data) => {
         const was = punched(Auth.current(), n);
@@ -191,6 +205,54 @@
     if (step === "quiz") quiz(W, n);
     if (step === "takehome") task(u, W, n);
   }
+
+  /* One walkthrough step: what kids see on their screens. */
+  const TAB = { activity: "Activity", quiz: "Quiz", takehome: "Take home" };
+  function stepBody(W, n, st, h = 2) {
+    const L = st.lesson != null ? W.lesson[st.lesson] : null;
+    return `<h${h} class="wt-title">${esc(st.title)}</h${h}>
+      ${L ? `<p class="wt-text">${ph(L.p)}</p>` : st.kids ? `<p class="wt-text">${ph(st.kids)}</p>` : ""}
+      ${st.do ? `<ol class="wt-do">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol>` : ""}
+      ${st.go ? `<p class="wt-go"><a href="#/week/${n}/${st.go}">${icon("arrow", 18)} Open the ${TAB[st.go]} tab</a></p>` : ""}`;
+  }
+
+  /* Leader teach mode: put this on the projector and walk the class through each step. */
+  function teach(u, n, sub) {
+    const W = S.weeks.find((w) => w.n === n);
+    if (!W) return go("#/hub");
+    const WT = W.walkthrough, M = WT.length;
+    const i = Math.max(0, Math.min(M - 1, (sub || 1) - 1));
+    const st = WT[i];
+    const mins = W.plan.steps.reduce((a, x) => a + x.min, 0);
+    render(`
+      <div class="teach">
+        <div class="teach-top">
+          <a class="back" href="#/hub/week/${n}">${icon("back", 18)} Exit teach mode</a>
+          <p class="muted">Week ${n}: ${esc(W.title)} · about ${mins} min · use the arrow keys</p>
+        </div>
+        <ol class="teach-pills" aria-label="Steps">${WT.map((x, j) => `<li><a href="#/teach/${n}/${j + 1}" ${j === i ? 'aria-current="step"' : ""} title="${esc(x.title)}">${j + 1}</a></li>`).join("")}</ol>
+        <div class="teach-grid">
+          <section class="teach-screen" aria-label="What kids see">
+            <p class="teach-step">Kids: go to <strong>step ${i + 1}</strong> of ${M}</p>
+            ${stepBody(W, n, st, 1)}
+          </section>
+          <aside class="teach-notes" aria-label="Leader notes">
+            <h2>You say</h2>
+            <p>${ph(st.say || "")}</p>
+            ${st.tip ? `<h3>Tip</h3><p>${ph(st.tip)}</p>` : ""}
+          </aside>
+        </div>
+        <div class="wt-nav">
+          ${i > 0 ? `<a class="btn btn-ghost" href="#/teach/${n}/${i}" data-prev><span>Back</span></a>` : "<span></span>"}
+          ${i < M - 1 ? `<a class="btn" href="#/teach/${n}/${i + 2}" data-next-step><span>Next: ${esc(WT[i + 1].title)}</span></a>` : n < 6 ? `<a class="btn" href="#/hub/week/${n}"><span>Finish Week ${n}</span></a>` : `<a class="btn" href="#/hub"><span>Finish the club</span></a>`}
+        </div>
+      </div>`, `Teach Week ${n}`);
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!location.hash.startsWith("#/teach/") || e.target.closest("input, textarea, select")) return;
+    const a = view.querySelector(e.key === "ArrowRight" ? "[data-next-step]" : e.key === "ArrowLeft" ? "[data-prev]" : null);
+    if (a) { e.preventDefault(); location.hash = a.getAttribute("href"); }
+  });
 
   // When a week becomes punched, say so.
   function afterSave(n, was) {
@@ -384,9 +446,11 @@
           <ul class="mats">${W.plan.materials.map((m) => `<li>${ph(m)}</li>`).join("")}</ul>
           <h3 class="h-small">Plan</h3>
           <ol class="run-steps">${W.plan.steps.map((s) => `<li><span class="min">${s.min} min</span><span>${ph(s.what)}</span></li>`).join("")}</ol>
+          <h3 class="h-small">Step-by-step script</h3>
+          <ol class="run-steps script">${W.walkthrough.map((x, j) => `<li><span class="min">Step ${j + 1}</span><span><strong>${esc(x.title)}.</strong> ${ph(x.say || "")}</span></li>`).join("")}</ol>
           <h3 class="h-small">Quiz answers</h3>
           <ol class="mats">${W.quiz.map((q) => `<li>${esc(q.q)} <strong>${esc(q.options[q.answer])}</strong></li>`).join("")}</ol>
-          <div class="act-row no-print"><button type="button" class="btn btn-ghost" data-print><span>Print run sheet</span></button><a href="#/week/${W.n}">Preview what kids see</a></div>
+          <div class="act-row no-print"><a class="btn" href="#/teach/${W.n}/1"><span>Start teaching Week ${W.n}</span></a><button type="button" class="btn btn-ghost" data-print><span>Print run sheet</span></button><a href="#/week/${W.n}">Preview what kids see</a></div>
         </section>
         <aside class="hub-side no-print">
           <div class="panel">
@@ -425,13 +489,16 @@
 
   /* ---------- Router ---------- */
   function route() {
+    const me = Auth.current();
+    document.querySelectorAll("[data-account-link]").forEach((x) => { x.textContent = me ? (me.role === "leader" ? "Leader hub" : "My wristband") : "Log in"; });
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     const u = Auth.current();
-    const [a, b, c] = parts;
+    const [a, b, c, d] = parts;
     if (a === "signup") return u ? go("#/") : signup(b === "leader" ? "leader" : "kid");
     if (!u) return login();
     if (a === "login") return go("#/");
-    if (a === "week") return week(u, parseInt(b, 10), c);
+    if (a === "week") return week(u, parseInt(b, 10), c, parseInt(d, 10));
+    if (a === "teach") return u.role === "leader" ? teach(u, parseInt(b, 10), parseInt(c, 10)) : go("#/");
     if (a === "certificate") return certificate(u);
     if (a === "account") return account(u);
     if (a === "hub") return u.role === "leader" ? hub(u, b === "week" ? parseInt(c, 10) : 0) : go("#/");

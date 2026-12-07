@@ -103,6 +103,111 @@ window.SPARK = {
         { h: "Order matters", p: "\"Put on shoes, then socks\" gives you a very weird morning. Computers are the same. If the steps are in the wrong order, the program does the wrong thing. Fixing that is called debugging." },
         { h: "Meet Scratch", p: "Scratch lets you write code by snapping blocks together. Each block is one instruction. The character you program is called a sprite." }
       ],
+      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
+      // A step with lesson: N shows that lesson card. go: opens that tab.
+      walkthrough: [
+        {
+          title: "Welcome to SparkWrist!",
+          kids: "Put on your wristband. You're going to learn to code and to stay safe online, and every week you finish punches a hole in your band.",
+          do: [
+            "Find your seat and a laptop.",
+            "If you haven't yet, make your club account with a made-up nickname.",
+            "Wave when you see your wristband on the screen."
+          ],
+          say: "Hi everyone! Who here has played a video game? Every game you've played is made of code, and by the end of today you'll write some. Let's get everyone logged in first. Use a nickname, not your real name.",
+          tip: "Walk around and help kids sign up. Write each kid's nickname on their name tag so they don't forget it."
+        },
+        {
+          title: "Code is a list of instructions",
+          lesson: 0,
+          say: "Computers are super fast but not smart. They can't guess. If I told a computer 'make me a sandwich' it would have no idea. I'd have to say every single step.",
+          tip: "Ask: what steps does it take to brush your teeth? Write 4 or 5 on the board."
+        },
+        {
+          title: "Unplugged: program a robot",
+          kids: "Time to stand up! Pair up. One of you is the Robot and one is the Coder.",
+          do: [
+            "The Coder lays arrow cards in a row: forward, turn left, turn right.",
+            "The Robot follows the cards exactly, one at a time, on the tape grid.",
+            "Get the Robot to the star. Then switch jobs."
+          ],
+          say: "Robots, you can ONLY do what the card says. No guessing! Coders, if your robot goes the wrong way, that's not the robot's fault. It's a bug in your code.",
+          tip: "Have the tape grid ready before kids arrive. About 15 minutes."
+        },
+        {
+          title: "Order matters (debugging)",
+          lesson: 1,
+          say: "Did anyone's robot walk the wrong way? What did you do? You found the bad card and swapped it. That's called debugging. Real programmers do it all day long.",
+          tip: "Celebrate mistakes here. Bugs are normal."
+        },
+        {
+          title: "Program the robot on the computer",
+          kids: "Now do the same thing on your laptop.",
+          do: [
+            "Click the Activity tab at the top.",
+            "Click the arrow buttons to add moves to your program.",
+            "Press Run. If the robot hits a wall, click the wrong step to remove it and try again.",
+            "Beat all 3 levels."
+          ],
+          go: "activity",
+          say: "Same idea, but now the robot is on the screen. Click the arrows to build your program, then press Run. If you crash, find the bug!",
+          tip: "Fast finishers: help a neighbor without touching their mouse."
+        },
+        {
+          title: "Meet Scratch",
+          lesson: 2,
+          say: "Scratch is a free website made by MIT where you code by snapping blocks together, like LEGO. The cat is called a sprite. Today we'll make it move and talk.",
+          tip: "Show scratch.mit.edu on the projector."
+        },
+        {
+          title: "Open Scratch",
+          kids: "Let's open Scratch.",
+          do: [
+            "Open a new tab and go to scratch.mit.edu",
+            "Click Create at the top left.",
+            "You'll see the orange cat. That's your sprite!",
+            "Look at the colors on the left: each color is a different kind of block."
+          ],
+          say: "Everyone go to scratch.mit.edu and click Create. Hands up when you see the cat.",
+          tip: "If a kid has a Scratch account from home, they can sign in. Otherwise they don't need one today."
+        },
+        {
+          title: "Make your sprite move and talk",
+          kids: "Build this program by dragging blocks into the middle area.",
+          do: [
+            "Click the yellow Events color. Drag 'when green flag clicked' into the middle.",
+            "Click the blue Motion color. Drag 'move 10 steps' and snap it under the yellow block. Change 10 to 50.",
+            "Click the purple Looks color. Drag 'say Hello! for 2 seconds' and snap it under.",
+            "Click the green flag above the stage. Your cat moves and says hello!"
+          ],
+          say: "Watch me do it on the projector first, then you try. The yellow block starts everything. Snap the blue one under it until you see a gray shadow.",
+          tip: "Common bug: blocks not snapped together. Look for gaps."
+        },
+        {
+          title: "Save your project",
+          kids: "Save your work so you keep it.",
+          do: [
+            "With a Scratch account: click Share, then copy the link from the top of the browser.",
+            "No account: click File, then Save to your computer.",
+            "Paste your link in the Take home tab if you have one."
+          ],
+          go: "takehome",
+          say: "Let's save! If you have an account, click Share and copy the link. If not, File then Save to your computer.",
+          tip: "Kids can add the link at home with a parent later."
+        },
+        {
+          title: "Quiz and punch your band",
+          kids: "Answer 3 quick questions. Get 2 right and Week 1 is punched!",
+          do: [
+            "Click the Quiz tab.",
+            "Answer all 3 questions and click Check my answers.",
+            "Show a leader your punched wristband!"
+          ],
+          go: "quiz",
+          say: "Last thing: the quiz. You need 2 out of 3. Then come show me your punched band on the screen and I'll punch your real one.",
+          tip: "Punch the physical wristbands as kids finish."
+        }
+      ],
       activity: { type: "robot", title: "Program the robot", intro: "Get the robot to the flag. Add moves to your program, then press Run. If it crashes, fix your steps and try again." },
       quiz: [
         { q: "What is code?", options: ["A secret password", "A list of instructions for a computer", "A type of computer"], answer: 1, why: "Code is a list of steps the computer follows exactly." },
@@ -132,6 +237,93 @@ window.SPARK = {
         { h: "Don't repeat yourself", p: "To draw a square you could write \"move, turn\" four times. Or you could say \"repeat 4 times: move, turn\". That's a loop. It's shorter and easier to fix." },
         { h: "Turning math", p: "To get all the way around a shape you turn 360 degrees in total. A square has 4 corners, so each turn is 360 ÷ 4 = 90. A triangle has 3, so each turn is 120." },
         { h: "Loops make patterns", p: "Put a shape inside another loop and turn a little each time, and you get spirals and flowers. That's how a lot of computer art is made." }
+      ],
+      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
+      // A step with lesson: N shows that lesson card. go: opens that tab.
+      walkthrough: [
+        {
+          title: "Warm-up: be the robot",
+          kids: "Stand up! Let's draw a square with our bodies.",
+          do: [
+            "Take 3 steps forward.",
+            "Turn right.",
+            "Do that again... and again... and again."
+          ],
+          say: "How many times did we do 'walk, turn'? Four! What if I just said 'repeat 4 times: walk, turn'? That's a loop.",
+          tip: "Keep it quick and silly, about 5 minutes."
+        },
+        {
+          title: "Don't repeat yourself",
+          lesson: 0,
+          say: "Programmers are lazy in a good way. Instead of copying the same blocks over and over, we wrap them in a repeat block."
+        },
+        {
+          title: "The turning trick",
+          lesson: 1,
+          say: "To go all the way around you turn 360 degrees. So for any shape, divide 360 by the number of corners. Square: 360 divided by 4 is 90.",
+          tip: "Write 360 ÷ corners = turn on the board and leave it up."
+        },
+        {
+          title: "Draw with loops",
+          kids: "Use the trick to draw shapes.",
+          do: [
+            "Click the Activity tab.",
+            "Change the repeat number and the turn.",
+            "Press Draw. Make all 4 shapes it asks for."
+          ],
+          go: "activity",
+          say: "Use the 360 trick. The star is a secret challenge: it's 144!",
+          tip: "Kids stuck on the triangle: 360 ÷ 3 = 120."
+        },
+        {
+          title: "Loops make patterns",
+          lesson: 2,
+          say: "Here's the cool part. Put a loop inside a loop and you get spirals and flowers."
+        },
+        {
+          title: "Turn on the Pen in Scratch",
+          kids: "Let's draw in Scratch.",
+          do: [
+            "Go to scratch.mit.edu and click Create.",
+            "Click the blue button at the bottom left (Add Extension).",
+            "Pick Pen. Green pen blocks show up on the left."
+          ],
+          say: "Bottom left corner, the blue button. Choose Pen."
+        },
+        {
+          title: "Draw a square with a loop",
+          kids: "Build this program:",
+          do: [
+            "Events: 'when green flag clicked'.",
+            "Pen: 'erase all', then 'pen down'.",
+            "Control (orange): drag 'repeat 10' and change 10 to 4.",
+            "Inside the repeat: Motion 'move 100 steps' and 'turn right 90 degrees'.",
+            "Click the green flag!"
+          ],
+          say: "Put the move and turn INSIDE the repeat, like a sandwich.",
+          tip: "If it draws a line only: the turn is outside the loop."
+        },
+        {
+          title: "Make it a pattern",
+          kids: "Now make art!",
+          do: [
+            "Drag another 'repeat' around your whole square loop. Set it to 12.",
+            "Inside the big loop, after the square, add 'turn right 30 degrees'.",
+            "Click the green flag. Try other numbers. Change the pen color too!"
+          ],
+          say: "Wrap your square in ANOTHER loop and add a little turn. Then swap screens with a neighbor and remix theirs."
+        },
+        {
+          title: "Save, quiz, punch",
+          kids: "Save your pattern and take the quiz.",
+          do: [
+            "Save or share your project and paste the link in Take home.",
+            "Do the Quiz (get 2 of 3 right).",
+            "Show a leader your punched band."
+          ],
+          go: "quiz",
+          say: "Save your art, then quiz time."
+        }
       ],
       activity: { type: "turtle", title: "Draw with loops", intro: "Set the repeat number and the turn, then press Draw. Make each shape the challenge asks for." },
       quiz: [
@@ -163,6 +355,94 @@ window.SPARK = {
         { h: "Events start the action", p: "An event is something that happens, like clicking the green flag or pressing a key. In Scratch, \"when left arrow key pressed\" is an event." },
         { h: "Games are full of ifs", p: "If the apple touches the basket, then add a point. If it hits the ground, then lose a life. Every game you've played works like this." }
       ],
+      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
+      // A step with lesson: N shows that lesson card. go: opens that tab.
+      walkthrough: [
+        {
+          title: "Warm-up: if I clap...",
+          kids: "Listen carefully!",
+          do: [
+            "IF the leader claps, THEN jump.",
+            "IF the leader snaps, THEN sit down.",
+            "If neither happens, stay still!"
+          ],
+          say: "If I clap, then you jump. If I snap, then you sit. Ready?",
+          tip: "Try to trick them. It's fun and it sticks."
+        },
+        {
+          title: "Programs make decisions",
+          lesson: 0,
+          say: "That game was if/then. Computers check if something is true, and only then do the action."
+        },
+        {
+          title: "Events start the action",
+          lesson: 1,
+          say: "An event is something that happens: a click, a key press. Scratch's yellow blocks are all events."
+        },
+        {
+          title: "Games are full of ifs",
+          lesson: 2,
+          say: "Think of your favorite game. What's one if/then rule in it?",
+          tip: "Take 3 or 4 answers from kids."
+        },
+        {
+          title: "Build the catch game rules",
+          kids: "Match each event to what it should do, then play!",
+          do: [
+            "Click the Activity tab.",
+            "Pick the right 'then' for each rule.",
+            "Click Check my rules. Then catch 5 apples with the arrow keys."
+          ],
+          go: "activity",
+          say: "Match the rules, and if you get them all right, your game turns on."
+        },
+        {
+          title: "Scratch: make a basket",
+          kids: "Now build it for real in Scratch.",
+          do: [
+            "Go to scratch.mit.edu and click Create.",
+            "Delete the cat: click the trash can on its picture.",
+            "Click Choose a Sprite and pick 'Bowl'.",
+            "Events: 'when left arrow key pressed' then Motion: 'change x by -10'.",
+            "Events: 'when right arrow key pressed' then 'change x by 10'."
+          ],
+          say: "The bowl is our basket. Left arrow moves x by minus 10, right arrow by plus 10."
+        },
+        {
+          title: "Scratch: make the apple fall",
+          kids: "Add an apple that falls.",
+          do: [
+            "Choose a Sprite: pick 'Apple'.",
+            "Events: 'when green flag clicked'.",
+            "Motion: 'go to x: 0 y: 180'.",
+            "Control: 'forever', with Motion 'change y by -5' inside."
+          ],
+          say: "The apple starts at the top and forever moves down."
+        },
+        {
+          title: "Scratch: if it touches, add a point",
+          kids: "The big if/then!",
+          do: [
+            "Variables (orange): Make a Variable called score.",
+            "Inside the forever loop add Control 'if ... then'.",
+            "Sensing: put 'touching Bowl?' in the if.",
+            "Inside the if: 'change score by 1' and 'go to x: (pick random -200 to 200) y: 180'."
+          ],
+          say: "This is the if/then rule from the activity: if the apple touches the bowl, add a point.",
+          tip: "Extra challenge: if the apple touches the bottom (y < -170), start again at the top."
+        },
+        {
+          title: "Save, quiz, punch",
+          kids: "Save your game and take the quiz.",
+          do: [
+            "Save or share and paste the link in Take home.",
+            "Do the Quiz.",
+            "Show a leader your punched band."
+          ],
+          go: "quiz",
+          say: "You built a real game! Save it and quiz time."
+        }
+      ],
       activity: { type: "rules", title: "Build the catch game", intro: "Match each event to what the game should do. Get all the rules right, then play your game and catch 5 apples." },
       quiz: [
         { q: "\"If it's raining, then bring an umbrella\" is an example of a...", options: ["Loop", "Conditional", "Sprite"], answer: 1, why: "If/then is a conditional: do something only when it's true." },
@@ -192,6 +472,80 @@ window.SPARK = {
         { h: "Caesar's code", p: "Over 2,000 years ago Julius Caesar hid messages by shifting every letter. With a shift of 3, A becomes D and CAT becomes FDW. The shift number is the key." },
         { h: "Why it's easy to crack", p: "There are only 25 possible shifts, so you can just try them all. Real computer codes (encryption) have so many keys that trying them all would take millions of years." },
         { h: "Strong passwords are long", p: "Short passwords like cat123 get guessed in seconds. Pick 3 or 4 random words, like purple-taco-rocket. Use a different one for each account, and only share it with a parent." }
+      ],
+      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
+      // A step with lesson: N shows that lesson card. go: opens that tab.
+      walkthrough: [
+        {
+          title: "Warm-up: crack it!",
+          kids: "Look at the board: KHOOR. It's a secret word. Can you crack it?",
+          do: [
+            "Hint: each letter moved forward 3 spots.",
+            "K goes back 3 to H..."
+          ],
+          say: "Who can crack KHOOR? It's HELLO, shifted by 3!",
+          tip: "Write KHOOR on the board before kids arrive."
+        },
+        {
+          title: "Caesar's code",
+          lesson: 0,
+          say: "Julius Caesar used this trick 2,000 years ago to send secret army messages. The shift number is the key."
+        },
+        {
+          title: "Make a cipher wheel",
+          kids: "Build your own code machine.",
+          do: [
+            "Cut out the big circle and the small circle.",
+            "Put the small one on top and push the brad through the middle.",
+            "Turn the small wheel 3 spots. Now A lines up with D!"
+          ],
+          say: "Turn your wheel to a key and you can code or decode any message.",
+          tip: "Pre-cut circles save a lot of time."
+        },
+        {
+          title: "Why it's easy to crack",
+          lesson: 1,
+          say: "There are only 25 possible keys, so you can just try them all. Real computers use codes with so many keys it would take millions of years."
+        },
+        {
+          title: "Strong passwords",
+          lesson: 2,
+          say: "A password is a key for your account. Short ones get guessed in seconds. Three or four random words is the trick.",
+          tip: "Remind kids: never type their REAL password into any game or activity."
+        },
+        {
+          title: "Crack it, then lock it",
+          kids: "Crack the spy's message, then make a practice password.",
+          do: [
+            "Click the Activity tab.",
+            "Slide the shift until the message makes sense, and type it in.",
+            "Make up a practice password (not your real one!) until it says Strong."
+          ],
+          go: "activity",
+          say: "Part 1, crack the message. Part 2, make a practice password. Don't use your real one!"
+        },
+        {
+          title: "Make your secret-code card",
+          kids: "Make a code for your family to crack.",
+          do: [
+            "Click the Take home tab.",
+            "Type a secret message and pick a key.",
+            "Click Make my card, then Print it."
+          ],
+          go: "takehome",
+          say: "Make a secret message for someone at home. Don't tell them the key!",
+          tip: "Print cards for the class at the end."
+        },
+        {
+          title: "Quiz and punch",
+          kids: "Take the quiz and punch Week 4.",
+          do: [
+            "Click the Quiz tab and answer all 3.",
+            "Show a leader your punched band."
+          ],
+          go: "quiz",
+          say: "Quiz time!"
+        }
       ],
       activity: { type: "codes", title: "Crack it, then lock it", intro: "First crack the spy's message. Then build a practice password that rates Strong." },
       quiz: [
@@ -223,6 +577,79 @@ window.SPARK = {
         { h: "Red flags", p: "Free stuff that's too good to be true. \"Hurry, only 5 minutes!\" A message asking for your password. A weird website name like g4me-prizes.biz. If you see one: don't click, and tell a grown-up." },
         { h: "Your digital footprint", p: "What you post online can stay there for a long time, even if you delete it. Keep your full name, address, school and passwords private, and think before you share." }
       ],
+      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
+      // A step with lesson: N shows that lesson card. go: opens that tab.
+      walkthrough: [
+        {
+          title: "Warm-up: you won?!",
+          kids: "Look at the pop-up on the screen. Real or fake?",
+          do: [
+            "Think: who sent it?",
+            "What does it want you to do?"
+          ],
+          say: "'YOU WON A FREE TABLET! Click here!' Real or fake? Why?",
+          tip: "Show a printed fake pop-up."
+        },
+        {
+          title: "Trick messages",
+          lesson: 0,
+          say: "Some messages pretend to be someone you trust so you'll click or give away your password. It's called phishing, like fishing for your info."
+        },
+        {
+          title: "Red flags",
+          lesson: 1,
+          say: "Let's make a red flag list together: free stuff, hurry, asking for passwords, weird websites, keep-it-secret.",
+          tip: "Write the red flags on the board."
+        },
+        {
+          title: "Real or Fake?",
+          kids: "Spot the tricks.",
+          do: [
+            "Click the Activity tab.",
+            "Read each message. Who's it from? What does it want?",
+            "Click Real or Fake. Get all 6 right."
+          ],
+          go: "activity",
+          say: "Look for the red flags on the board."
+        },
+        {
+          title: "Your digital footprint",
+          lesson: 2,
+          say: "Everything you post leaves a footprint. What should you never share online?"
+        },
+        {
+          title: "What would you do?",
+          kids: "Act it out with your group.",
+          do: [
+            "Your group gets a card with a situation.",
+            "Decide what to do.",
+            "Act it out for everyone!"
+          ],
+          say: "Each group gets a situation, like 'a stranger in a game asks what school you go to'. Show us what you'd do.",
+          tip: "Always land on: don't click, tell a grown-up, you're never in trouble for asking."
+        },
+        {
+          title: "Family safety checklist",
+          kids: "Make rules for your whole family.",
+          do: [
+            "Click the Take home tab.",
+            "Pick at least 3 rules.",
+            "Click Make our checklist, then Print it. Stick it on the fridge!"
+          ],
+          go: "takehome",
+          say: "Pick the rules your family will follow and print it."
+        },
+        {
+          title: "Quiz and punch",
+          kids: "Take the quiz and punch Week 5.",
+          do: [
+            "Click the Quiz tab and answer all 3.",
+            "Show a leader your punched band."
+          ],
+          go: "quiz",
+          say: "Quiz time!"
+        }
+      ],
       activity: { type: "realfake", title: "Real or Fake?", intro: "Read each message and decide if it's real or a trick. Get them all right to finish." },
       quiz: [
         { q: "A message says \"Type your password to get 5,000 free gems!\" What is it?", options: ["A great prize", "A trick to steal your password", "A message from your teacher"], answer: 1, why: "Real games never ask for your password." },
@@ -252,6 +679,77 @@ window.SPARK = {
         { h: "Finish strong", p: "Pick your favorite project from the club and polish it: add a title screen, instructions, or a sound. Small finishing touches make a big difference." },
         { h: "Explain your code", p: "When you present, say three things: what your game does, one block you used and why, and one bug you fixed. That's exactly how real programmers present their work." },
         { h: "You did it", p: "Six weeks ago you didn't know what a sprite was. Now you can code games and spot online tricks. Teach someone at home one thing you learned." }
+      ],
+      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
+      // A step with lesson: N shows that lesson card. go: opens that tab.
+      walkthrough: [
+        {
+          title: "It's Showcase Day!",
+          kids: "Today you show your family what you built.",
+          do: [
+            "Open your favorite project from the club.",
+            "Get ready to explain it."
+          ],
+          say: "Six weeks ago you didn't know what a sprite was. Today you're presenting your own games!",
+          tip: "Set up chairs for parents and test the projector before they arrive."
+        },
+        {
+          title: "Finish strong",
+          lesson: 0,
+          say: "Pick one thing to polish: a title, instructions or a sound."
+        },
+        {
+          title: "Add a finishing touch",
+          kids: "Pick one and add it in Scratch:",
+          do: [
+            "A title: Looks 'say Catch the apples! for 2 seconds' when the flag is clicked.",
+            "A sound: Sound 'start sound pop' when you score.",
+            "Instructions: click Share and type how to play."
+          ],
+          say: "Add just one finishing touch."
+        },
+        {
+          title: "Explain your code",
+          lesson: 1,
+          say: "When you present, say three things: what it does, one block you used and why, and one bug you fixed."
+        },
+        {
+          title: "Plan what you'll say",
+          kids: "Fill in your presentation plan.",
+          do: [
+            "Click the Activity tab.",
+            "Paste your project link.",
+            "Answer the 3 questions. That's your speech!"
+          ],
+          go: "activity",
+          say: "Fill this out and you'll know exactly what to say."
+        },
+        {
+          title: "Present!",
+          kids: "Your turn to shine.",
+          do: [
+            "Show your game on the big screen.",
+            "Say what it does, one block you used, and one bug you fixed.",
+            "Take a bow!"
+          ],
+          say: "Let's give a big clap for each presenter.",
+          tip: "About 2 minutes each."
+        },
+        {
+          title: "You did it",
+          lesson: 2,
+          say: "Teach someone at home one thing you learned. And thank you, families: every band went to MD Anderson Children's Cancer Hospital."
+        },
+        {
+          title: "Quiz, certificate, final punch",
+          kids: "Last quiz, then get your certificate!",
+          do: [
+            "Click the Quiz tab and answer all 3.",
+            "Open your certificate from your wristband page and print it."
+          ],
+          go: "quiz",
+          say: "Final quiz, final punch, then certificates and a group photo (only with permission)."
+        }
       ],
       activity: { type: "showcase", title: "Get ready to present", intro: "Paste the link to the project you'll show, then plan what you'll say." },
       quiz: [

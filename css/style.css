@@ -623,3 +623,40 @@ td.c, th.c { text-align: center; }
 .hub-grid + .panel { margin-top: 20px; }
 .step-foot > a:not(.btn) { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 #game { margin-top: 22px; }
+
+/* Walkthrough: one step at a time */
+.wt { max-width: 46em; }
+.wt-count { font-weight: 700; color: var(--blue-dark); font-size: 1rem; }
+.wt-bar { height: 10px; border-radius: var(--pill); background: var(--tint); overflow: hidden; margin: 8px 0 22px; }
+.wt-bar span { display: block; height: 100%; width: 0; background: var(--yellow); border-right: 3px dotted var(--navy); transition: width .3s ease; }
+.wt-title { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); margin-bottom: 10px; }
+.wt-text { font-size: 1.1875rem; }
+.wt-do { list-style: none; counter-reset: d; display: grid; gap: 10px; margin-top: 18px; }
+.wt-do li { counter-increment: d; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding: 12px 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; }
+.wt-do li::before { content: counter(d); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--yellow); font: 800 1rem/1 var(--display); }
+.wt-go { margin-top: 16px; font-weight: 700; }
+.wt-go a { display: inline-flex; align-items: center; gap: 6px; }
+.wt-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.wt-all { margin-top: 26px; border-top: 1px dashed var(--rule-strong); padding-top: 14px; }
+.wt-all summary { cursor: pointer; font-weight: 700; }
+.wt-all ol { margin: 10px 0 0 22px; display: grid; gap: 4px; }
+.wt-all a[aria-current] { font-weight: 700; color: var(--navy); }
+
+/* Teach mode (projector) */
+.teach-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; align-items: baseline; }
+.teach-top .back { margin-bottom: 8px; }
+.teach-pills { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 20px; }
+.teach-pills a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--rule-strong); text-decoration: none; color: var(--navy); font: 700 1rem/1 var(--display); background: var(--white); }
+.teach-pills a[aria-current] { background: var(--navy); color: var(--yellow); border-color: var(--navy); }
+.teach-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.teach-screen { background: var(--white); border: 1px solid var(--rule-strong); border-radius: var(--r-lg); padding: 32px 36px; }
+.teach-screen .wt-title { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); }
+.teach-screen .wt-text, .teach-screen .wt-do { font-size: 1.375rem; }
+.teach-step { display: inline-block; background: var(--yellow); padding: 6px 14px; border-radius: var(--pill); font-weight: 600; margin-bottom: 18px; }
+.teach-notes { background: var(--navy); color: var(--white); border-radius: var(--r-lg); padding: 26px; }
+.teach-notes h2, .teach-notes h3 { color: var(--yellow); font-size: 1.25rem; margin-bottom: 8px; }
+.teach-notes h3 { margin-top: 20px; font-size: 1.0625rem; }
+.teach-notes .ph { color: var(--navy); }
+.run-steps.script li { grid-template-columns: 70px 1fr; }
+@media (max-width: 980px) { .teach-grid { grid-template-columns: 1fr; } .teach-screen { padding: 24px; } }
+h1[tabindex="-1"]:focus { outline: none; }

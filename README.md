@@ -9,7 +9,7 @@ The club site and learning app for **SparkWrist Workshops**, our FBLA Event Plan
 | Page | What it does |
 | --- | --- |
 | `index.html` | The club page: club log in, this week's lesson, session details, how it works, the 6-week curriculum, where the money goes, parents, team, FAQ |
-| `app.html` | The club app. Kids sign up with a made-up nickname, then work through each week: **lesson → activity → quiz → take-home**. Each finished week punches a hole in their digital wristband. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
+| `app.html` | The club app. Kids sign up with a made-up nickname, then work through each week: **step-by-step walkthrough → activity → quiz → take-home**. Leaders run each session from **Teach mode** (`Leader hub → Start teaching`): put it on the projector, and it shows the step kids should be on, plus a "You say" script and tips. Use the arrow keys to move between steps. Each finished week punches a hole in their digital wristband. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
 | `order.html` | Wristband order form with a confirmation (no real payments yet) |
 
 The six activities run right in the browser:
