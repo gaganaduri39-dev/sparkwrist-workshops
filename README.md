@@ -12,6 +12,8 @@ The club site and learning app for **SparkWrist Workshops**, our FBLA Event Plan
 | `app.html` | The club app. Kids sign up with a made-up nickname, then work through each week: **step-by-step walkthrough → activity → quiz → take-home**. Leaders run each session from **Teach mode** (`Leader hub → Start teaching`): put it on the projector, and it shows the step kids should be on, plus a "You say" script and tips. Use the arrow keys to move between steps. Each finished week punches a hole in their digital wristband. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
 | `order.html` | Wristband order form with a confirmation (no real payments yet) |
 
+**Shield:** each kid builds a 6-piece shield (redrawn from the OpenShield lightning-bolt logo). Every finished week lights up one piece, and all six power the bolt.
+
 **Skills tracker:** every kid has 12 "I can..." skills, two per week: sequences, debugging, loops, shapes and turns, events, if/then, secret codes, strong passwords, spotting phishing, private info, code words, and show and tell. Dots show their last 4 drill answers, and 3 of 4 right earns a "Learned" stamp. Kids can print a **skills card** (a mini certificate), and leaders can click any kid to see accuracy per skill and who needs extra help.
 
 **Drills:** each week has a drill that generates new questions every time, so kids can't memorize answers. A missed question comes back two questions later, and about a third of questions review earlier weeks. Kids need 8 right to finish, and the activity, drill and quiz together punch the week.

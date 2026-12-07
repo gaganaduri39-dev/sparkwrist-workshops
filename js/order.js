@@ -1,7 +1,7 @@
 /* Wristband order form. No real payments yet: it shows a confirmation and keeps a copy on this device. */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, myBand, isPh } = UI;
+  const { esc, ph, icon, shield, isPh } = UI;
   const root = document.getElementById("order-view");
   const PRICE = 5;
 
@@ -28,7 +28,7 @@
       </div>
       <aside class="order-side panel" aria-labelledby="sum">
         <h2 id="sum" class="h-small">Your order</h2>
-        <div class="confirm-band">${myBand({ name: "", punched: [] })}</div>
+        <div class="order-art">${shield({ label: "The SparkWrist shield" })}<p>One band gets your kid into all 6 weeks: coding, loops, games, secret codes, strong passwords and online safety.</p></div>
         <div class="total-row"><span id="sum-qty">1 wristband</span><strong id="sum-total">$5</strong></div>
         <p class="small">100% to MD Anderson Children's Cancer Hospital, Houston, Texas.</p>
         <p class="small muted" id="pay-note"></p>
@@ -82,7 +82,7 @@
         <div class="panel" role="status">
           <h1 class="page-title" tabindex="-1">You're in, ${esc(order.parent.split(" ")[0])}!</h1>
           <p class="page-sub">${q} wristband${q > 1 ? "s" : ""} for ${esc(order.kid)} (${esc(order.grade)}). That's $${q * PRICE} for MD Anderson Children's Cancer Hospital.</p>
-          <div class="confirm-band">${myBand({ name: order.kid, punched: [] })}</div>
+          <div class="order-art">${shield({ label: "The SparkWrist shield" })}<p>Every week ${esc(order.kid)} finishes lights up a piece of their shield in the club app.</p></div>
           ${pay}
           <h2 class="h-small">What's next</h2>
           <ul class="mats">

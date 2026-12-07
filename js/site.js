@@ -1,7 +1,7 @@
 /* Shared page chrome (logo, menu, slogan, footer) plus the homepage sections, all from js/content.js. */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, band, thisWeek, weekDate, isPh } = UI;
+  const { esc, ph, icon, thisWeek, weekDate, isPh } = UI;
   const $ = (s) => document.querySelector(s);
   const all = (s) => document.querySelectorAll(s);
   const get = (path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), S);
@@ -12,7 +12,8 @@
   all("[data-text]").forEach((el) => { el.innerHTML = ph(get(el.dataset.text)); });
   all("[data-school]").forEach((el) => { el.textContent = S.school; });
   all("[data-icon]").forEach((el) => { el.outerHTML = icon(el.dataset.icon, 22); });
-  all("[data-band]").forEach((el) => { el.innerHTML = band(el.dataset.band); });
+  all("[data-shield]").forEach((el) => { el.innerHTML = UI.shield({ label: "The SparkWrist shield with a lightning bolt" }); });
+  all("[data-icon-sm]").forEach((el) => { el.outerHTML = icon(el.dataset.iconSm, 18); });
   all("[data-slogan]").forEach((el) => { el.innerHTML = esc(S.slogan).replace("five dollars", "<strong>five dollars</strong>"); });
   all("[data-slogan-plain]").forEach((el) => { el.textContent = S.slogan; });
   const mail = (txt = S.email) => isPh(S.email) ? ph(txt) : `<a href="mailto:${esc(S.email)}">${esc(txt)}</a>`;
@@ -21,7 +22,7 @@
 
   // If someone is logged in on this laptop, the header link goes to their page instead.
   const me = typeof Auth !== "undefined" && Auth.current();
-  all("[data-account-link]").forEach((a) => { if (me) a.textContent = me.role === "leader" ? "Leader hub" : "My wristband"; });
+  all("[data-account-link]").forEach((a) => { if (me) a.textContent = me.role === "leader" ? "Leader hub" : "My shield"; });
 
   const btn = $(".menu-btn"), nav = $("#site-nav");
   if (btn && nav) {
@@ -40,7 +41,7 @@
   if (me) {
     lc.innerHTML = `<h2 id="login-title">Hi, ${esc(me.name)}</h2>
       <p class="muted small">You're logged in on this laptop.</p>
-      <a class="btn btn-full" href="app.html"><span>${me.role === "leader" ? "Open the leader hub" : "Go to my wristband"}</span></a>
+      <a class="btn btn-full" href="app.html"><span>${me.role === "leader" ? "Open the leader hub" : "Go to my shield"}</span></a>
       <p class="login-alt"><button type="button" class="btn-text" id="home-out">Log out</button></p>`;
     $("#home-out").addEventListener("click", () => { Auth.signOut(); location.reload(); });
   } else {

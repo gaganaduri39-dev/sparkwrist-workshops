@@ -28,67 +28,39 @@ const UI = (() => {
     print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
-    minus: '<path d="M5 12h14"/>'
-  };
-  const icon = (name, size = 24, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name] || ""}</svg>`;
-
-  /* Decorative event wristband: "spark wrist – CODE FOR A CURE" with a perforated tear line and die-cut slits. */
-  const COLORS = {
-    yellow: { fill: "#FFD23F", ink: "#13294B" },
-    navy: { fill: "#13294B", ink: "#FFD23F" },
-    coral: { fill: "#FF6B57", ink: "#13294B" },
-    blue: { fill: "#2F6FEB", ink: "#FFFFFF" }
+    minus: '<path d="M5 12h14"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+    flag: '<path d="M5 21V4"/><path d="M5 4h12l-3 4 3 4H5"/>',
+    bug: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8v12M9 5l1.5 3M15 5l-1.5 3M3 12h4M17 12h4M4 18l3-2M20 18l-3-2M4 7l3 2M20 7l-3 2"/>'
   };
   let uid = 0;
-  function band(color = "yellow") {
-    const { fill, ink } = COLORS[color];
-    const id = "bandcut" + uid++;
-    let holes = "";
-    for (let y = 24; y <= 96; y += 12) holes += `<circle cx="548" cy="${y}" r="3.6" fill="#000"/>`;
-    const slits = [652, 668, 684].map((x) => `<rect x="${x}" y="44" width="6" height="32" rx="3" fill="#000"/>`).join("");
-    return `<svg viewBox="0 0 720 120" aria-hidden="true" focusable="false">
-      <defs><mask id="${id}"><rect width="720" height="120" fill="#fff"/>${holes}${slits}</mask></defs>
-      <g mask="url(#${id})">
-        <rect x="0" y="10" width="720" height="100" rx="50" fill="${fill}"/>
-        <rect x="9" y="19" width="702" height="82" rx="41" fill="none" stroke="${ink}" stroke-opacity=".3" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
-      </g>
-      <text x="52" y="71" fill="${ink}" font-family="Bricolage Grotesque, Arial Narrow, sans-serif">
-        <tspan font-size="34" font-weight="800" letter-spacing="-1.2">spark wrist</tspan><tspan dx="14" font-size="21" font-weight="700" letter-spacing="1.4">– CODE FOR A CURE</tspan>
-      </text>
-      <text x="580" y="72" fill="${ink}" font-family="Bricolage Grotesque, Arial Narrow, sans-serif" font-size="28" font-weight="800">$5</text>
-    </svg>`;
-  }
+  const icon = (name, size = 24, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name] || ""}</svg>`;
 
-  /* A kid's own wristband: 6 punch spots, one per week. Finished weeks are punched clean through. */
-  function myBand({ name = "", number = "", punched = [], color = "yellow", fresh = [] } = {}) {
-    const { fill, ink } = COLORS[color];
-    const id = "mine" + uid++;
-    const xs = [0, 1, 2, 3, 4, 5].map((i) => 318 + i * 46);
-    let cut = "", marks = "";
-    xs.forEach((x, i) => {
-      if (punched[i]) {
-        cut += `<circle cx="${x}" cy="62" r="13" fill="#000"/>`;
-        marks += `<circle cx="${x}" cy="62" r="17" fill="none" stroke="${ink}" stroke-opacity=".35" stroke-width="1.5" class="${fresh[i] ? "new-punch" : ""}"/>`;
-      } else {
-        marks += `<circle cx="${x}" cy="62" r="13" fill="none" stroke="${ink}" stroke-width="2" stroke-dasharray="3 4"/><text x="${x}" y="68" text-anchor="middle" font-size="16" font-weight="700" fill="${ink}">${i + 1}</text>`;
-      }
+  /* The SparkWrist shield (redrawn from the OpenShield lightning-bolt mark).
+     Six pieces, one per week. Finished weeks light up; all six turns the bolt yellow. */
+  const SHIELD = "M100 8 L184 38 V108 C184 164 148 203 100 222 C52 203 16 164 16 108 V38 Z";
+  const BOLT = "M112 52 L70 124 H98 L88 178 L132 104 H104 Z";
+  function shield({ done = [true, true, true, true, true, true], fresh = [], label = "" } = {}) {
+    const id = "sh" + uid++;
+    const cells = [[0, 0], [100, 0], [0, 80], [100, 80], [0, 150], [100, 150]];
+    const hs = [80, 80, 70, 70, 80, 80];
+    const fills = ["#2F6FEB", "#245FD6", "#245FD6", "#2F6FEB", "#2F6FEB", "#245FD6"];
+    const all = done.length === 6 && done.every(Boolean);
+    let pieces = "", nums = "";
+    cells.forEach(([x, y], i) => {
+      pieces += `<rect x="${x}" y="${y}" width="100" height="${hs[i]}" fill="${done[i] ? fills[i] : "#EAF0FC"}" class="${fresh[i] ? "new-piece" : ""}"/>`;
+      const [tx, ty] = [[58, 52], [142, 52], [56, 122], [144, 122], [76, 184], [124, 184]][i];
+      if (!done[i]) nums += `<text x="${tx}" y="${ty + 7}" text-anchor="middle" font-family="Bricolage Grotesque, Arial Narrow, sans-serif" font-size="20" font-weight="700" fill="#13294B" fill-opacity=".55">${i + 1}</text>`;
     });
-    let perf = "";
-    for (let y = 26; y <= 98; y += 12) perf += `<circle cx="608" cy="${y}" r="3.4" fill="#000"/>`;
-    const n = punched.filter(Boolean).length;
-    return `<svg viewBox="0 0 760 124" role="img" aria-label="${esc(name)}'s wristband: ${n} of 6 weeks punched" focusable="false">
-      <defs><mask id="${id}"><rect width="760" height="124" fill="#fff"/>${cut}${perf}</mask></defs>
-      <g mask="url(#${id})">
-        <rect x="0" y="12" width="760" height="100" rx="50" fill="${fill}"/>
-        <rect x="9" y="21" width="742" height="82" rx="41" fill="none" stroke="${ink}" stroke-opacity=".3" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
+    const n = done.filter(Boolean).length;
+    return `<svg class="shield-art" viewBox="0 0 200 230" role="img" aria-label="${esc(label || `Shield: ${n} of 6 pieces`)}" focusable="false">
+      <defs><clipPath id="${id}"><path d="${SHIELD}"/></clipPath></defs>
+      <g clip-path="url(#${id})">${pieces}
+        <path d="M100 0 V230 M0 80 H200 M0 150 H200" stroke="#13294B" stroke-opacity=".18" stroke-width="2" stroke-dasharray="4 5"/>
       </g>
-      <g font-family="Bricolage Grotesque, Arial Narrow, sans-serif" fill="${ink}">
-        <text x="48" y="58" font-size="30" font-weight="800" letter-spacing="-1">spark wrist</text>
-        <text x="48" y="86" font-size="18" font-weight="600">${esc(name).slice(0, 20)}</text>
-        ${marks}
-        <text x="684" y="58" text-anchor="middle" font-size="15" font-weight="600">band</text>
-        <text x="684" y="82" text-anchor="middle" font-size="20" font-weight="800">${number ? "#" + esc(number) : "$5"}</text>
-      </g>
+      ${nums}
+      <path d="${BOLT}" fill="${all ? "#FFD23F" : "none"}" stroke="#13294B" stroke-width="${all ? 6 : 3}" stroke-linejoin="round" ${all ? "" : 'stroke-opacity=".35" stroke-dasharray="6 5"'}/>
+      <path d="${SHIELD}" fill="none" stroke="#13294B" stroke-width="6" stroke-linejoin="round"/>
     </svg>`;
   }
 
@@ -107,5 +79,5 @@ const UI = (() => {
     return isNaN(d) ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   };
 
-  return { esc, ph, isPh, logo, icon, band, myBand, thisWeek, weekDate };
+  return { esc, ph, isPh, logo, icon, shield, thisWeek, weekDate };
 })();

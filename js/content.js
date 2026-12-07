@@ -175,11 +175,11 @@ window.SPARK = {
       walkthrough: [
         {
           title: "Welcome to SparkWrist!",
-          kids: "Put on your wristband. You're going to learn to code and to stay safe online, and every week you finish punches a hole in your band.",
+          kids: "Put on your wristband. You're going to learn to code and to stay safe online, and every week you finish lights up a piece of your shield.",
           do: [
             "Find your seat and a laptop.",
             "If you haven't yet, make your club account with a made-up nickname.",
-            "Wave when you see your wristband on the screen."
+            "Wave when you see your shield on the screen."
           ],
           say: "Hi everyone! Who here has played a video game? Every game you've played is made of code, and by the end of today you'll write some. Let's get everyone logged in first. Use a nickname, not your real name.",
           tip: "Walk around and help kids sign up. Write each kid's nickname on their name tag so they don't forget it."
@@ -271,15 +271,15 @@ window.SPARK = {
           tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
         },
         {
-          title: "Quiz and punch your band",
-          kids: "Answer 3 quick questions. Get 2 right and Week 1 is punched!",
+          title: "Quiz time",
+          kids: "Answer 3 quick questions. Get 2 right and Week 1 is done!",
           do: [
             "Click the Quiz tab.",
             "Answer all 3 questions and click Check my answers.",
-            "Show a leader your punched wristband!"
+            "Show a leader your shield!"
           ],
           go: "quiz",
-          say: "Last thing: the quiz. You need 2 out of 3. Then come show me your punched band on the screen and I'll punch your real one.",
+          say: "Last thing: the quiz. You need 2 out of 3. Then come show me your shield on the screen and I'll punch your real wristband.",
           tip: "Punch the physical wristbands as kids finish."
         }
       ],
@@ -404,7 +404,7 @@ window.SPARK = {
           do: [
             "Save or share your project and paste the link in Take home.",
             "Do the Quiz (get 2 of 3 right).",
-            "Show a leader your punched band."
+            "Show a leader your shield."
           ],
           go: "quiz",
           say: "Save your art, then quiz time."
@@ -532,7 +532,7 @@ window.SPARK = {
           do: [
             "Save or share and paste the link in Take home.",
             "Do the Quiz.",
-            "Show a leader your punched band."
+            "Show a leader your shield."
           ],
           go: "quiz",
           say: "You built a real game! Save it and quiz time."
@@ -646,7 +646,7 @@ window.SPARK = {
           kids: "Take the quiz and punch Week 4.",
           do: [
             "Click the Quiz tab and answer all 3.",
-            "Show a leader your punched band."
+            "Show a leader your shield."
           ],
           go: "quiz",
           say: "Quiz time!"
@@ -759,7 +759,7 @@ window.SPARK = {
           kids: "Take the quiz and punch Week 5.",
           do: [
             "Click the Quiz tab and answer all 3.",
-            "Show a leader your punched band."
+            "Show a leader your shield."
           ],
           go: "quiz",
           say: "Quiz time!"
@@ -870,7 +870,7 @@ window.SPARK = {
           kids: "Last quiz, then get your certificate!",
           do: [
             "Click the Quiz tab and answer all 3.",
-            "Open your certificate from your wristband page and print it."
+            "Open your certificate from your shield page and print it."
           ],
           go: "quiz",
           say: "Final quiz, final punch, then certificates and a group photo (only with permission)."

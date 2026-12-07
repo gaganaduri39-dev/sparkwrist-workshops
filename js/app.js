@@ -1,8 +1,8 @@
-/* The club app: log in, your wristband, the 6 weeks, and the leader hub.
+/* The club app: log in, your shield, the 6 weeks, and the leader hub.
    Hash routes: #/login  #/signup  #/signup/leader  #/week/3/quiz  #/certificate  #/hub  #/hub/week/2  #/account */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, myBand, thisWeek, weekDate } = UI;
+  const { esc, ph, icon, shield, thisWeek, weekDate } = UI;
   const view = document.getElementById("view");
   const STEPS = [["lesson", "Step by step"], ["activity", "Activity"], ["drill", "Drill"], ["quiz", "Quiz"], ["takehome", "Take home"]];
   const LOG = "spk_log_v1";
@@ -140,7 +140,6 @@
     const pun = punches(u), n = pun.filter(Boolean).length;
     const tw = thisWeek();
     const next = S.weeks.find((w) => !pun[w.n - 1]);
-    const color = u.bandColor || "yellow";
     // Animate holes and stamps that are new since the kid last saw this page.
     const seenP = u.seenPunches || [], seenS = u.seenStamps || [];
     const fresh = pun.map((x, i) => x && !seenP[i]);
@@ -149,14 +148,16 @@
     render(`
       ${bar(u)}
       <section class="my-band" aria-labelledby="mb">
-        <h1 id="mb" class="page-title">${n === 6 ? "You finished the club!" : n ? `${n} of 6 weeks punched` : "Your wristband"}</h1>
-        <p class="page-sub">${n === 6 ? "All six holes are punched. Your certificate is ready." : "Finish a week's activity, drill and quiz to punch a hole in your band."}</p>
-        <div class="my-band-art">${myBand({ name: u.name, number: u.band, punched: pun, color, fresh })}</div>
-        <div class="band-colors" role="group" aria-label="Band color"><span class="muted">Band color:</span>
-          ${["yellow", "navy", "coral", "blue"].map((c) => `<button type="button" class="bc-${c}" data-color="${c}" aria-pressed="${c === color}" aria-label="${c}"></button>`).join("")}
-        </div>
+        <div class="mb-grid">
+          <div class="mb-art">${shield({ done: pun, fresh, label: `Your shield: ${n} of 6 pieces lit up` })}</div>
+          <div class="mb-copy">
+            <h1 id="mb" class="page-title">${n === 6 ? "You finished the club!" : n ? `${n} of 6 shield pieces` : "Build your shield"}</h1>
+            <p class="page-sub">${n === 6 ? "Your shield is complete and your certificate is ready." : "Each week you finish (activity, drill and quiz) lights up one piece. Light up all six to power the bolt."}</p>
+            <ol class="mb-weeks">${S.weeks.map((w, i) => `<li class="${pun[i] ? "on" : ""}"><span>${pun[i] ? icon("check", 16) : w.n}</span>${esc(w.title)}</li>`).join("")}</ol>
         <div class="act-row">
           ${n === 6 ? '<a class="btn" href="#/certificate"><span>Open my certificate</span></a>' : next ? `<a class="btn" href="#/week/${next.n}"><span>${n ? "Keep going" : "Start"}: Week ${next.n}</span></a>` : ""}
+        </div>
+          </div>
         </div>
       </section>
       <section class="tracker" aria-labelledby="tr">
@@ -177,11 +178,10 @@
             <span class="wk-ic">${icon(done ? "check" : w.icon, 26)}</span>
             <span><span class="wk-n">Week ${w.n}${weekDate(w.n - 1) ? " · " + weekDate(w.n - 1) : ""}</span><br><span class="wk-title">${esc(w.title)}</span>
               <span class="pips" aria-label="${count} of ${STEPS.length} parts done">${pips}</span></span>
-            <span class="wk-state">${done ? "Punched" : count ? "In progress" : "Not started"}</span>
+            <span class="wk-state">${done ? "Done" : count ? "In progress" : "Not started"}</span>
           </a></li>`;
         }).join("")}
-      </ol>`, "My wristband");
-    view.querySelectorAll("[data-color]").forEach((b) => b.addEventListener("click", () => { Auth.update((x) => { x.bandColor = b.dataset.color; }); route(); }));
+      </ol>`, "My shield");
   }
 
   /* ---------- A week ---------- */
@@ -194,7 +194,7 @@
     const idx = STEPS.findIndex(([k]) => k === step);
     const nextStep = STEPS[idx + 1];
     const foot = (canNext = true) => `<div class="step-foot">
-      ${idx > 0 ? `<a href="#/week/${n}/${STEPS[idx - 1][0]}">${icon("back", 18)} ${STEPS[idx - 1][1]}</a>` : `<a href="#/">${icon("back", 18)} My wristband</a>`}
+      ${idx > 0 ? `<a href="#/week/${n}/${STEPS[idx - 1][0]}">${icon("back", 18)} ${STEPS[idx - 1][1]}</a>` : `<a href="#/">${icon("back", 18)} My shield</a>`}
       ${nextStep ? `<a class="btn ${canNext ? "" : "btn-ghost"}" href="#/week/${n}/${nextStep[0]}" data-next><span>Next: ${nextStep[1]}</span></a>` : n < 6 ? `<a class="btn" href="#/week/${n + 1}"><span>On to Week ${n + 1}</span></a>` : '<a class="btn" href="#/certificate"><span>My certificate</span></a>'}
     </div>`;
 
@@ -236,10 +236,10 @@
     }
 
     render(`
-      <a class="back" href="#/">${icon("back", 18)} My wristband</a>
+      <a class="back" href="#/">${icon("back", 18)} My shield</a>
       <div class="panel">
         <div class="week-head"><span class="wk-ic">${icon(W.icon, 28)}</span>
-          <div><p class="wk-n">Week ${n} of 6${punched(u, n) ? " · punched" : ""}</p><h1 class="page-title">${esc(W.title)}</h1></div></div>
+          <div><p class="wk-n">Week ${n} of 6${punched(u, n) ? " · done" : ""}</p><h1 class="page-title">${esc(W.title)}</h1></div></div>
         <ol class="steps-nav" aria-label="Parts of this week">${nav}</ol>
         ${body}
         <h2 class="h-small">Skills this week</h2>
@@ -326,7 +326,7 @@
       const msg = document.createElement("div");
       msg.className = "form-ok";
       msg.setAttribute("role", "status");
-      msg.innerHTML = `<strong>Week ${n} punched!</strong> Your wristband has a new hole. <a href="#/">See it</a>`;
+      msg.innerHTML = `<strong>Week ${n} done!</strong> A new piece of your shield lit up. <a href="#/">See it</a>`;
       box.querySelector(".steps-nav").after(msg);
     }
   }
@@ -435,7 +435,7 @@
       const pun = punches(u);
       const left = S.weeks.filter((w) => !pun[w.n - 1]);
       if (left.length) {
-        box.innerHTML = `<p>Still to punch: ${left.map((w) => `<a href="#/week/${w.n}">Week ${w.n}</a>`).join(", ")}.</p>`;
+        box.innerHTML = `<p>Still to finish: ${left.map((w) => `<a href="#/week/${w.n}">Week ${w.n}</a>`).join(", ")}.</p>`;
       } else {
         box.innerHTML = '<a class="btn" href="#/certificate"><span>Open my certificate</span></a>';
         if (!p.taskDone) save(n, { taskDone: true });
@@ -448,13 +448,13 @@
   function certificate(u) {
     const pun = punches(u);
     if (pun.some((x) => !x)) {
-      render(`<a class="back" href="#/">${icon("back", 18)} My wristband</a><div class="panel"><h1 class="page-title">Almost there</h1>
-        <p class="page-sub">Punch all 6 weeks to unlock your certificate. You have ${pun.filter(Boolean).length} so far.</p>
-        <div class="act-row"><a class="btn" href="#/"><span>Back to my wristband</span></a></div></div>`, "Certificate");
+      render(`<a class="back" href="#/">${icon("back", 18)} My shield</a><div class="panel"><h1 class="page-title">Almost there</h1>
+        <p class="page-sub">Finish all 6 weeks to unlock your certificate. You have ${pun.filter(Boolean).length} so far.</p>
+        <div class="act-row"><a class="btn" href="#/"><span>Back to my shield</span></a></div></div>`, "Certificate");
       return;
     }
     const d = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
-    render(`<a class="back" href="#/">${icon("back", 18)} My wristband</a>
+    render(`<a class="back" href="#/">${icon("back", 18)} My shield</a>
       <div class="printable cert">
         <a class="logo" href="#/" tabindex="-1">${UI.logo()}</a>
         <h1>Certificate of completion</h1>
@@ -477,12 +477,12 @@
     return `<div class="printable skills-card">
         <div class="sc-head"><a class="logo" href="#/" tabindex="-1">${UI.logo()}</a><p class="muted small">${esc(S.school)} · ${esc(d)}</p></div>
         <h1 class="page-title">${esc(u.name)}'s skills card</h1>
-        <p>${who} learned <strong>${got.length} of ${keys.length}</strong> skills and punched <strong>${punches(u).filter(Boolean).length} of 6</strong> weeks.</p>
+        <p>${who} learned <strong>${got.length} of ${keys.length}</strong> skills and finished <strong>${punches(u).filter(Boolean).length} of 6</strong> weeks.</p>
         <ul class="sc-list">${keys.map((k) => { const st = skill(u, k); return `<li class="${st.status}"><span class="sc-box" aria-hidden="true">${st.status === "mastered" ? icon("check", 18) : ""}</span><span><strong>${esc(S.skills[k].name)}.</strong> ${esc(S.skills[k].can)}</span><span class="sc-state">${st.status === "mastered" ? "Learned" : st.status === "practicing" ? "Practicing" : "Coming up"}</span></li>`; }).join("")}</ul>
       </div>`;
   }
   function skillsPage(u) {
-    render(`<a class="back" href="#/">${icon("back", 18)} My wristband</a>
+    render(`<a class="back" href="#/">${icon("back", 18)} My shield</a>
       ${skillsCard(u, "You")}
       <div class="act-row no-print"><button type="button" class="btn" data-print><span>Print my skills card</span></button></div>`, "Skills card");
     view.querySelector("[data-print]").addEventListener("click", () => window.print());
@@ -493,7 +493,7 @@
     const weak = Object.keys(S.skills).filter((key) => { const st = skill(k, key); return !S.skills[key].noDrill && st.t >= 3 && st.acc < 0.6; });
     render(`<a class="back" href="#/hub">${icon("back", 18)} Leader hub</a>
       <h1 class="page-title">${esc(k.name)}</h1>
-      <p class="page-sub">${esc(k.grade)}${k.band ? " · band #" + esc(k.band) : ""} · ${punches(k).filter(Boolean).length} of 6 weeks punched · ${masteredCount(k)} of ${Object.keys(S.skills).length} skills learned</p>
+      <p class="page-sub">${esc(k.grade)}${k.band ? " · band #" + esc(k.band) : ""} · ${punches(k).filter(Boolean).length} of 6 weeks done · ${masteredCount(k)} of ${Object.keys(S.skills).length} skills learned</p>
       ${weak.length ? `<p class="form-error">Needs help with: ${weak.map((key) => `${esc(S.skills[key].name)} (${Math.round(skill(k, key).acc * 100)}% right)`).join(", ")}. Try a quick one-on-one and redo that week's drill together.</p>` : ""}
       <div class="panel keep">
         <h2 class="h-small">Skills</h2>
@@ -582,7 +582,7 @@
         ${kids.length ? `<div class="table-wrap"><table>
           <thead><tr><th>Nickname</th><th>Grade</th><th>Band</th>${S.weeks.map((w) => `<th class="c">W${w.n}</th>`).join("")}<th class="c">Skills</th><th>Projects</th></tr></thead>
           <tbody>${kids.map((k) => `<tr><td><a href="#/hub/kid/${encodeURIComponent(k.name)}">${esc(k.name)}</a></td><td>${esc(k.grade)}</td><td>${esc(k.band || "–")}</td>
-            ${S.weeks.map((w) => `<td class="c"><span class="punch ${punched(k, w.n) ? "on" : ""}"></span><span class="sr">${punched(k, w.n) ? "punched" : "not yet"}</span></td>`).join("")}
+            ${S.weeks.map((w) => `<td class="c"><span class="punch ${punched(k, w.n) ? "on" : ""}"></span><span class="sr">${punched(k, w.n) ? "done" : "not yet"}</span></td>`).join("")}
             <td class="c">${masteredCount(k)}/${Object.keys(S.skills).length}</td>
             <td>${S.weeks.filter((w) => prog(k, w.n).task && prog(k, w.n).task.link).map((w) => `<a href="${esc(prog(k, w.n).task.link)}" target="_blank" rel="noopener noreferrer">W${w.n}</a>`).join(" ") || "–"}</td></tr>`).join("")}</tbody>
         </table></div>` : '<p class="muted">No kid accounts on this laptop yet. Kids make one at the start of Week 1.</p>'}
@@ -601,7 +601,7 @@
   /* ---------- Router ---------- */
   function route() {
     const me = Auth.current();
-    document.querySelectorAll("[data-account-link]").forEach((x) => { x.textContent = me ? (me.role === "leader" ? "Leader hub" : "My wristband") : "Log in"; });
+    document.querySelectorAll("[data-account-link]").forEach((x) => { x.textContent = me ? (me.role === "leader" ? "Leader hub" : "My shield") : "Log in"; });
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     const u = Auth.current();
     const [a, b, c, d] = parts;

@@ -45,17 +45,26 @@
             <a class="btn" href="order.html"><span>Get a wristband</span><span class="btn-stub" aria-hidden="true">$5</span></a>
             <a class="link-arrow" href="#curriculum"><span>See the curriculum</span><span data-icon="arrow"></span></a>
           </div>
-          <div class="slogan-band">
-            <p class="slogan-text" data-slogan></p>
-            <span class="slogan-stub" aria-hidden="true">$5</span>
-          </div>
-          <article class="this-week" id="this-week"></article>
+          <figure class="hero-art">
+            <div class="hero-stage">
+              <div class="hero-shield" data-shield></div>
+              <ul class="chips" aria-label="What kids learn">
+                <li class="chip c1"><span data-icon-sm="key"></span>Strong passwords</li>
+                <li class="chip c2"><span data-icon-sm="flag"></span>Spot the trick</li>
+                <li class="chip c3"><span data-icon-sm="loop"></span>Loops</li>
+                <li class="chip c4"><span data-icon-sm="blocks"></span>If / then</li>
+                <li class="chip c5"><span data-icon-sm="bug"></span>Debugging</li>
+                <li class="chip c6"><span data-icon-sm="padlock"></span>Secret codes</li>
+              </ul>
+            </div>
+            <figcaption class="hero-slogan" data-slogan></figcaption>
+          </figure>
         </div>
 
         <aside class="login-wrap" aria-labelledby="login-title">
           <div class="login-card" id="login-card">
             <h2 id="login-title">Club log in</h2>
-            <p class="muted small">For kids in the club and our leaders. Accounts stay on the laptop you make them on.</p>
+            <p class="muted small">For kids in the club and our leaders.</p>
             <form id="home-login" class="stack" novalidate>
               <label class="field"><span>Nickname</span><input name="name" autocomplete="username" required maxlength="20"></label>
               <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
@@ -64,11 +73,7 @@
             </form>
             <p class="login-alt">New to the club? <a href="app.html#/signup">Make your account</a><br>Club leader? <a href="app.html#/signup/leader">Leader sign up</a></p>
           </div>
-          <div class="login-bands" aria-hidden="true">
-            <div class="lb lb-navy" data-band="navy"></div>
-            <div class="lb lb-coral" data-band="coral"></div>
-            <div class="lb lb-yellow" data-band="yellow"></div>
-          </div>
+          <article class="this-week" id="this-week"></article>
         </aside>
       </div>
 
