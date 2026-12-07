@@ -1,0 +1,13 @@
+{
+  "name": "sparkwrist-workshops",
+  "version": "2.0.0",
+  "description": "SparkWrist Workshops: Bridgeland High School students teach coding and cybersecurity to 4th and 5th graders. $5 wristbands, 100% to MD Anderson Children's Cancer Hospital.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

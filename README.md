@@ -1,0 +1,51 @@
+# SparkWrist Workshops
+
+The club site and learning app for **SparkWrist Workshops**, our FBLA Event Planning project at **Bridgeland High School**. High schoolers teach coding and cybersecurity to 4th and 5th graders once a week for 6 weeks. A $5 wristband gets a kid into all 6 weeks, and 100% of the money goes to MD Anderson Children's Cancer Hospital in Houston, Texas.
+
+> Spark lives with hope, and code with care five dollars gives a child a share!
+
+## What's in it
+
+| Page | What it does |
+| --- | --- |
+| `index.html` | The club page: club log in, this week's lesson, session details, how it works, the 6-week curriculum, where the money goes, parents, team, FAQ |
+| `app.html` | The club app. Kids sign up with a made-up nickname, then work through each week: **lesson → activity → quiz → take-home**. Each finished week punches a hole in their digital wristband. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
+| `order.html` | Wristband order form with a confirmation (no real payments yet) |
+
+The six activities run right in the browser:
+1. Program the robot (sequences and debugging)
+2. Draw with loops (repeat and turn angles)
+3. Build the catch game (if/then rules, then play it)
+4. Crack it, then lock it (Caesar cipher plus a password strength meter)
+5. Real or Fake? (spotting phishing messages)
+6. Get ready to present (Showcase Day plan)
+
+## Editing content
+
+**Everything you'd want to change is in `js/content.js`**: the slogan, session details, money raised, FAQ, team roles, all 6 weeks (lessons, activities, quizzes, take-homes and leader run sheets), the leader code and the start date. Anything in `[square brackets]` is a placeholder and shows up highlighted in yellow on the site.
+
+- **Logo:** to use an image instead of the built-in wordmark, save it as `assets/logo.svg` and set `logoImage: "assets/logo.svg"`.
+- **Start date:** set `startDate: "2027-01-12"` (the Week 1 date) and the site shows "this week" and dates for each week.
+- **Money bar:** set `money.raised` and `money.goal` to real numbers (no `$` or commas).
+- **Leader code:** change `leaderCode` before the first session.
+
+## Accounts and privacy
+
+Accounts live only in the browser on the laptop where they were made (localStorage). Nothing is sent to a server. Kids use a made-up nickname: no real names, emails or birthdays. Passwords are never stored. They're salted and hashed with PBKDF2-SHA256 (210,000 rounds) using the browser's Web Crypto API. The leader code is a light gate, not real security. Leader accounts can only see kid progress on the same laptop.
+
+## Run it on your computer
+
+Any of these work:
+
+- **Easiest:** double-click `index.html`.
+- **With Node 18+:** run `npm start` (the default port is 3000; set `PORT` to use another one), then open http://localhost:3000
+
+## Free hosting
+
+- **Railway:** connect this GitHub repo. Railway runs `npm start` automatically. `server.js` adds security headers (CSP, HSTS, no framing) and only serves the public files.
+- **GitHub Pages:** go to Settings → Pages → Deploy from branch → `main` / root.
+- **Netlify:** drag the folder onto app.netlify.com/drop.
+
+## Tech
+
+Plain HTML, CSS and vanilla JavaScript with no build step and no dependencies. Fonts are Bricolage Grotesque (headings) and DM Sans (body) from Google Fonts. The layout is checked at 375, 768 and 1440 px wide, works with a keyboard, and respects reduced-motion settings.

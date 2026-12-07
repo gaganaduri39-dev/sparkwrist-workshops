@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Club app · SparkWrist Workshops</title>
+  <meta name="description" content="A weekly coding and cybersecurity club for 4th and 5th graders, taught by Bridgeland High School students. $5 wristband, 100% donated to MD Anderson Children's Cancer Hospital.">
+  <meta name="theme-color" content="#F7F9FD">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="logo" href="index.html" data-logo></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html#how">How it works</a></li>
+          <li><a href="index.html#curriculum">Curriculum</a></li>
+          <li><a href="index.html#money">The money</a></li>
+          <li><a href="index.html#parents">Parents</a></li>
+          <li><a href="index.html#faq">FAQ</a></li>
+        </ul>
+        <a class="nav-login" href="app.html" data-account-link>Log in</a>
+        <a class="btn btn-sm" href="order.html"><span>Get a wristband</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="app-main" tabindex="-1">
+    <div class="container" id="view"><p>Loading…</p><noscript><p>The club app needs JavaScript turned on.</p></noscript></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="logo logo-light" href="index.html" data-logo></a>
+        <p class="footer-slogan" data-slogan-plain></p>
+      </div>
+      <div class="footer-meta">
+        <p>An FBLA Event Planning project &bull; <span data-school></span></p>
+        <p id="footer-contact"></p>
+        <p><a href="app.html">Club log in</a> &middot; <a href="order.html">Get a wristband</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/content.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/activities.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
