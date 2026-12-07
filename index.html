@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SparkWrist Workshops</title>
+  <meta name="description" content="A weekly coding and cybersecurity club for 4th and 5th graders, run by high schoolers. $5 wristband, 100% donated to MD Anderson Children's Cancer Hospital.">
+  <meta name="theme-color" content="#F7F9FD">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <!-- Logo: built in HTML/CSS. To use an image instead, set logoImage in js/content.js. -->
+      <a class="logo" href="#top" aria-label="SparkWrist Workshops, home" data-logo>
+        <span class="logo-word" aria-hidden="true">spark wr<span class="logo-i">ı<span class="logo-dot"></span></span>st</span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#curriculum">Curriculum</a></li>
+          <li><a href="#money">Where the money goes</a></li>
+          <li><a href="#parents">Parents</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+        <a class="btn btn-sm" href="order.html"><span>Get a wristband</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container grid">
+        <div class="hero-copy">
+          <h1 id="hero-title" class="hero-title" data-slogan></h1>
+          <p class="hero-line" data-text="hero.line"></p>
+          <div class="hero-actions">
+            <a class="btn btn-lg" href="order.html">
+              <span data-text="hero.primary"></span>
+              <span class="btn-stub" aria-hidden="true">$5</span>
+            </a>
+            <a class="link-arrow" href="#curriculum">
+              <span data-text="hero.secondary"></span>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+          <p class="hero-runby" data-text="hero.runBy"></p>
+        </div>
+        <div class="hero-art" role="img" aria-label="Three event wristbands in yellow, navy and coral, printed with spark wrist, code for a cure">
+          <div class="band band-yellow" data-band="yellow"></div>
+          <div class="band band-navy" data-band="navy"></div>
+          <div class="band band-coral" data-band="coral"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Remaining sections (How it works, Curriculum, Money, Parents, Team, FAQ, Footer) come next. -->
+  </main>
+
+  <script src="js/content.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
