@@ -60,7 +60,7 @@ const UI = (() => {
   }
 
   /* A kid's own wristband: 6 punch spots, one per week. Finished weeks are punched clean through. */
-  function myBand({ name = "", number = "", punched = [], color = "yellow" } = {}) {
+  function myBand({ name = "", number = "", punched = [], color = "yellow", fresh = [] } = {}) {
     const { fill, ink } = COLORS[color];
     const id = "mine" + uid++;
     const xs = [0, 1, 2, 3, 4, 5].map((i) => 318 + i * 46);
@@ -68,7 +68,7 @@ const UI = (() => {
     xs.forEach((x, i) => {
       if (punched[i]) {
         cut += `<circle cx="${x}" cy="62" r="13" fill="#000"/>`;
-        marks += `<circle cx="${x}" cy="62" r="17" fill="none" stroke="${ink}" stroke-opacity=".35" stroke-width="1.5"/>`;
+        marks += `<circle cx="${x}" cy="62" r="17" fill="none" stroke="${ink}" stroke-opacity=".35" stroke-width="1.5" class="${fresh[i] ? "new-punch" : ""}"/>`;
       } else {
         marks += `<circle cx="${x}" cy="62" r="13" fill="none" stroke="${ink}" stroke-width="2" stroke-dasharray="3 4"/><text x="${x}" y="68" text-anchor="middle" font-size="16" font-weight="700" fill="${ink}">${i + 1}</text>`;
       }

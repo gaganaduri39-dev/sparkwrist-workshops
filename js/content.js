@@ -27,6 +27,71 @@ window.SPARK = {
   // Leave empty until it's decided.
   startDate: "",
 
+  /* Skills each kid earns. "can" is the line on their stamp and skills card.
+     Drilled skills are mastered after 3+ right answers at 70%+ accuracy. */
+  skills: {
+    sequence: { name: "Sequences", can: "I can put instructions in the right order.", week: 1 },
+    debug: { name: "Debugging", can: "I can find and fix a bug in a program.", week: 1 },
+    loop: { name: "Loops", can: "I can use a loop to repeat code.", week: 2 },
+    angles: { name: "Shapes and turns", can: "I can work out the turn to draw any shape.", week: 2 },
+    events: { name: "Events", can: "I can use events to start my code.", week: 3 },
+    conditionals: { name: "If / then", can: "I can use if/then so a program makes decisions.", week: 3 },
+    caesar: { name: "Secret codes", can: "I can code and crack a Caesar cipher.", week: 4 },
+    passwords: { name: "Strong passwords", can: "I can tell a strong password from a weak one.", week: 4 },
+    phishing: { name: "Spot the trick", can: "I can spot a phishing message and know what to do.", week: 5 },
+    privacy: { name: "Private info", can: "I know what to keep private online.", week: 5 },
+    vocab: { name: "Code words", can: "I can explain what coding and safety words mean.", week: 6 },
+    explain: { name: "Show and tell", can: "I can explain how my project works.", week: 6, noDrill: true }
+  },
+
+  // Where our lessons come from, shown to leaders and in the README.
+  // We follow the same big ideas as these free curricula; we don't copy their materials.
+  sources: [
+    "Code.org CS Fundamentals: unplugged activities (like \"My Robotic Friends\") and sequences, loops, events, conditionals and debugging",
+    "CSTA K-12 Computer Science Standards, grades 3 to 5 (level 1B)",
+    "Google's Be Internet Awesome and Common Sense Education digital citizenship lessons",
+    "CISA's Secure Our World tips: strong passwords and recognizing phishing"
+  ],
+
+  /* Word banks the drills pull random questions from. Add more any time. */
+  drillBank: {
+    routines: [
+      ["Get your toothbrush", "Put toothpaste on it", "Brush your teeth", "Rinse your mouth"],
+      ["Dig a small hole", "Drop in a seed", "Cover it with dirt", "Water it"],
+      ["Go to scratch.mit.edu", "Click Create", "Drag in a block", "Click the green flag"],
+      ["Get two slices of bread", "Spread peanut butter", "Put the slices together", "Take a bite"],
+      ["Put on socks", "Put on shoes", "Tie the laces", "Go outside"],
+      ["Open the door", "Walk inside", "Close the door", "Take off your backpack"]
+    ],
+    words: ["CAT", "DOG", "SUN", "BUG", "KEY", "CODE", "SAFE", "LOCK", "STAR", "FISH", "BAND", "LOOP"],
+    vocab: [
+      ["Algorithm", "A list of steps to do a task"],
+      ["Bug", "A mistake in a program"],
+      ["Debugging", "Finding and fixing mistakes in code"],
+      ["Loop", "Code that repeats"],
+      ["Event", "Something that happens, like a click or key press, that starts code"],
+      ["Conditional", "An if/then rule that lets a program decide"],
+      ["Sprite", "A character or object you program in Scratch"],
+      ["Cipher", "A way to turn a message into a secret code"],
+      ["Key", "The secret number or word that unlocks a code"],
+      ["Phishing", "A trick message that tries to steal your info"],
+      ["Digital footprint", "Everything you leave behind online"],
+      ["Password", "A secret that proves an account is yours"]
+    ],
+    shareOk: ["your favorite food", "your favorite animal", "the name of your favorite book", "your favorite color", "a game you like"],
+    keepPrivate: ["your home address", "your password", "your phone number", "what school you go to", "your full name", "your birthday"],
+    messages: [
+      { from: "Your teacher, on the class website", text: "Reminder: library books are due Thursday.", fake: false, flag: "" },
+      { from: "FreeGemz <win@gemz-free.biz>", text: "Type your password to get 5,000 free gems!", fake: true, flag: "It asks for your password" },
+      { from: "Grandma", text: "Can't wait to see you Sunday!", fake: false, flag: "" },
+      { from: "Security Alert", text: "Your tablet is broken! Click here in 2 minutes or lose everything!", fake: true, flag: "It rushes you and scares you" },
+      { from: "gamer_kid_10", text: "Don't tell your parents we're chatting. What's your address?", fake: true, flag: "It asks you to keep secrets and share private info" },
+      { from: "Your coach", text: "Practice moved to 5:00 today.", fake: false, flag: "" },
+      { from: "Prize Center <prizes@v-bucks-winner.co>", text: "You won a FREE phone! Click the link to claim.", fake: true, flag: "Free stuff that's too good to be true, from a weird website" },
+      { from: "Rob1ox Support <help@rob1ox-account.net>", text: "Your account will be deleted. Log in here to save it.", fake: true, flag: "The website name is spelled wrong" }
+    ]
+  },
+
   session: {
     when: "[Day and time]",
     where: "[Location]",
@@ -95,6 +160,8 @@ window.SPARK = {
       n: 1,
       title: "Hello, Computer",
       icon: "laptop",
+      skills: ["sequence", "debug"],
+      standards: ["1B-AP-08 Compare and refine algorithms", "1B-AP-15 Test and debug a program"],
       learn: "What code is, and how computers follow instructions exactly.",
       do: "An unplugged \"program your robot partner\" game, then everyone makes their first Scratch sprite.",
       takeHome: "Their first Scratch project link.",
@@ -196,6 +263,14 @@ window.SPARK = {
           tip: "Kids can add the link at home with a parent later."
         },
         {
+          title: "Drill it until it sticks",
+          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
+          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          go: "drill",
+          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
+          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+        },
+        {
           title: "Quiz and punch your band",
           kids: "Answer 3 quick questions. Get 2 right and Week 1 is punched!",
           do: [
@@ -230,6 +305,8 @@ window.SPARK = {
       n: 2,
       title: "Loops and Patterns",
       icon: "loop",
+      skills: ["loop", "angles"],
+      standards: ["1B-AP-10 Create programs with sequences, events, loops and conditionals", "1B-AP-12 Modify and remix a program"],
       learn: "Repeat blocks, and why computers are great at doing things over and over.",
       do: "Draw shapes and patterns with code, then remix a friend's pattern.",
       takeHome: "A pattern art project.",
@@ -314,6 +391,14 @@ window.SPARK = {
           say: "Wrap your square in ANOTHER loop and add a little turn. Then swap screens with a neighbor and remix theirs."
         },
         {
+          title: "Drill it until it sticks",
+          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
+          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          go: "drill",
+          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
+          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+        },
+        {
           title: "Save, quiz, punch",
           kids: "Save your pattern and take the quiz.",
           do: [
@@ -347,6 +432,8 @@ window.SPARK = {
       n: 3,
       title: "If This, Then That",
       icon: "blocks",
+      skills: ["events", "conditionals"],
+      standards: ["1B-AP-10 Create programs with sequences, events, loops and conditionals", "1B-AP-11 Break a problem into smaller parts"],
       learn: "Conditionals and events: how a program decides what to do next.",
       do: "Build a simple catch game in Scratch.",
       takeHome: "A game they can actually play.",
@@ -432,6 +519,14 @@ window.SPARK = {
           tip: "Extra challenge: if the apple touches the bottom (y < -170), start again at the top."
         },
         {
+          title: "Drill it until it sticks",
+          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
+          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          go: "drill",
+          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
+          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+        },
+        {
           title: "Save, quiz, punch",
           kids: "Save your game and take the quiz.",
           do: [
@@ -465,6 +560,8 @@ window.SPARK = {
       n: 4,
       title: "Secret Codes and Strong Passwords",
       icon: "padlock",
+      skills: ["caesar", "passwords"],
+      standards: ["1B-NI-05 Discuss real-world cybersecurity problems and how to protect personal information"],
       learn: "How a Caesar cipher works and what makes a password strong.",
       do: "Crack coded messages with a cipher decoder, then play a password strength meter game.",
       takeHome: "A secret-code card to try with family.",
@@ -537,6 +634,14 @@ window.SPARK = {
           tip: "Print cards for the class at the end."
         },
         {
+          title: "Drill it until it sticks",
+          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
+          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          go: "drill",
+          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
+          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+        },
+        {
           title: "Quiz and punch",
           kids: "Take the quiz and punch Week 4.",
           do: [
@@ -569,6 +674,8 @@ window.SPARK = {
       n: 5,
       title: "Staying Safe Online",
       icon: "shield",
+      skills: ["phishing", "privacy"],
+      standards: ["1B-NI-05 Discuss real-world cybersecurity problems and how to protect personal information", "1B-IC-20 Seek diverse perspectives (group role-play)"],
       learn: "Spotting phishing and fake messages, keeping info private, and your digital footprint.",
       do: "A \"Real or Fake?\" game with made-up messages.",
       takeHome: "A family online-safety checklist.",
@@ -640,6 +747,14 @@ window.SPARK = {
           say: "Pick the rules your family will follow and print it."
         },
         {
+          title: "Drill it until it sticks",
+          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
+          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          go: "drill",
+          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
+          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+        },
+        {
           title: "Quiz and punch",
           kids: "Take the quiz and punch Week 5.",
           do: [
@@ -672,6 +787,8 @@ window.SPARK = {
       n: 6,
       title: "Showcase Day",
       icon: "star",
+      skills: ["vocab", "explain"],
+      standards: ["1B-AP-17 Describe choices made during program development", "1B-AP-15 Test and debug a program"],
       learn: "How to finish a project and explain how it works.",
       do: "Kids finish and present a Scratch game to parents.",
       takeHome: "A certificate and their finished project.",
@@ -739,6 +856,14 @@ window.SPARK = {
           title: "You did it",
           lesson: 2,
           say: "Teach someone at home one thing you learned. And thank you, families: every band went to MD Anderson Children's Cancer Hospital."
+        },
+        {
+          title: "Drill it until it sticks",
+          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
+          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          go: "drill",
+          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
+          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
         },
         {
           title: "Quiz, certificate, final punch",

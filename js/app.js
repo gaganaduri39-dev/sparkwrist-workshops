@@ -4,12 +4,46 @@
   const S = window.SPARK;
   const { esc, ph, icon, myBand, thisWeek, weekDate } = UI;
   const view = document.getElementById("view");
-  const STEPS = [["lesson", "Step by step"], ["activity", "Activity"], ["quiz", "Quiz"], ["takehome", "Take home"]];
+  const STEPS = [["lesson", "Step by step"], ["activity", "Activity"], ["drill", "Drill"], ["quiz", "Quiz"], ["takehome", "Take home"]];
   const LOG = "spk_log_v1";
 
   const prog = (u, n) => (u.progress && u.progress[n]) || {};
-  const stepDone = (p, k) => k === "lesson" ? !!p.lesson : k === "activity" ? !!p.activity : k === "quiz" ? (p.quiz || 0) >= 2 : !!p.taskDone;
-  const punched = (u, n) => { const p = prog(u, n); return !!(p.activity && (p.quiz || 0) >= 2); };
+  const stepDone = (p, k) => k === "lesson" ? !!p.lesson : k === "activity" ? !!p.activity : k === "drill" ? !!p.drill : k === "quiz" ? (p.quiz || 0) >= 2 : !!p.taskDone;
+  const punched = (u, n) => { const p = prog(u, n); return !!(p.activity && p.drill && (p.quiz || 0) >= 2); };
+
+  /* Skills tracker. Drilled skills: mastered at 3+ right and 70%+ accuracy.
+     "Show and tell" is earned by finishing the Week 6 presentation plan. */
+  function skill(u, key) {
+    const def = S.skills[key];
+    if (def.noDrill) { const ok = !!prog(u, def.week).activity; return { r: ok ? 1 : 0, t: ok ? 1 : 0, h: "", acc: ok ? 1 : 0, status: ok ? "mastered" : "new" }; }
+    const st = (u.skills && u.skills[key]) || { r: 0, t: 0, h: "" };
+    const acc = st.t ? st.r / st.t : 0;
+    return { ...st, h: st.h || "", acc, status: st.m ? "mastered" : st.t ? "practicing" : "new" };
+  }
+  const masteredCount = (u) => Object.keys(S.skills).filter((k) => skill(u, k).status === "mastered").length;
+  function stamp(u, key, isNew = false) {
+    const def = S.skills[key], st = skill(u, key);
+    // Dots = the last 4 tries (filled = right, red ring = missed). 3 of the last 4 right earns the stamp.
+    const last = st.h.slice(-4).padStart(4, "-");
+    const dots = def.noDrill ? "" : `<span class="stamp-dots" aria-hidden="true">${[...last].map((c) => `<i class="${st.status === "mastered" || c === "1" ? "on" : c === "0" ? "miss" : ""}"></i>`).join("")}</span>`;
+    const label = st.status === "mastered" ? "learned" : st.status === "practicing" ? `practicing, ${[...st.h.slice(-4)].filter((c) => c === "1").length} of the last ${Math.min(4, st.h.length)} right` : "not started";
+    return `<li class="stamp stamp-${st.status}${isNew ? " stamp-new" : ""}">
+      <span class="stamp-week">Week ${def.week}</span>
+      <span class="stamp-name">${esc(def.name)}</span>
+      <span class="stamp-can">${esc(def.can)}</span>
+      ${dots}
+      ${st.status === "mastered" ? '<span class="stamp-mark" aria-hidden="true">LEARNED</span>' : ""}
+      <span class="sr">Status: ${label}</span>
+    </li>`;
+  }
+  function recordAnswer(key, ok) {
+    Auth.update((x) => { x.skills = x.skills || {}; const st = x.skills[key] || { r: 0, t: 0, h: "" };
+      st.t++; if (ok) st.r++;
+      st.h = ((st.h || "") + (ok ? "1" : "0")).slice(-8);
+      // Stamp earned: 3 of the last 4 right (or 3 for 3). Once earned it stays.
+      if ([...st.h.slice(-4)].filter((c) => c === "1").length >= 3) st.m = true;
+      st.last = Date.now(); x.skills[key] = st; });
+  }
   const punches = (u) => S.weeks.map((w) => punched(u, w.n));
   const save = (n, patch) => Auth.update((u) => { u.progress = u.progress || {}; u.progress[n] = Object.assign({}, u.progress[n], patch); });
   const go = (h) => { location.hash = h; };
@@ -107,18 +141,31 @@
     const tw = thisWeek();
     const next = S.weeks.find((w) => !pun[w.n - 1]);
     const color = u.bandColor || "yellow";
+    // Animate holes and stamps that are new since the kid last saw this page.
+    const seenP = u.seenPunches || [], seenS = u.seenStamps || [];
+    const fresh = pun.map((x, i) => x && !seenP[i]);
+    const newStamps = Object.keys(S.skills).filter((k) => skill(u, k).status === "mastered" && !seenS.includes(k));
+    Auth.update((x) => { x.seenPunches = pun; x.seenStamps = seenS.concat(newStamps); });
     render(`
       ${bar(u)}
       <section class="my-band" aria-labelledby="mb">
         <h1 id="mb" class="page-title">${n === 6 ? "You finished the club!" : n ? `${n} of 6 weeks punched` : "Your wristband"}</h1>
-        <p class="page-sub">${n === 6 ? "All six holes are punched. Your certificate is ready." : "Finish a week's activity and pass its quiz to punch a hole in your band."}</p>
-        <div class="my-band-art">${myBand({ name: u.name, number: u.band, punched: pun, color })}</div>
+        <p class="page-sub">${n === 6 ? "All six holes are punched. Your certificate is ready." : "Finish a week's activity, drill and quiz to punch a hole in your band."}</p>
+        <div class="my-band-art">${myBand({ name: u.name, number: u.band, punched: pun, color, fresh })}</div>
         <div class="band-colors" role="group" aria-label="Band color"><span class="muted">Band color:</span>
           ${["yellow", "navy", "coral", "blue"].map((c) => `<button type="button" class="bc-${c}" data-color="${c}" aria-pressed="${c === color}" aria-label="${c}"></button>`).join("")}
         </div>
         <div class="act-row">
           ${n === 6 ? '<a class="btn" href="#/certificate"><span>Open my certificate</span></a>' : next ? `<a class="btn" href="#/week/${next.n}"><span>${n ? "Keep going" : "Start"}: Week ${next.n}</span></a>` : ""}
         </div>
+      </section>
+      <section class="tracker" aria-labelledby="tr">
+        <div class="tracker-head">
+          <div><h2 id="tr" class="h-small">What I've learned</h2>
+          <p class="muted small">${masteredCount(u)} of ${Object.keys(S.skills).length} skills learned. Dots show your last 4 drill answers. Get 3 of 4 right to earn the stamp.</p></div>
+          <a class="btn btn-ghost btn-sm" href="#/skills"><span>My skills card</span></a>
+        </div>
+        <ul class="stamps">${Object.keys(S.skills).map((k) => stamp(u, k, newStamps.includes(k))).join("")}</ul>
       </section>
       <h2 class="h-small">All six weeks${tw.started && !tw.over ? ` <span class="muted small">· this week is Week ${tw.index + 1}</span>` : ""}</h2>
       <ol class="weeks-list">
@@ -129,7 +176,7 @@
           return `<li><a class="wk ${done ? "wk-done" : ""}" href="#/week/${w.n}">
             <span class="wk-ic">${icon(done ? "check" : w.icon, 26)}</span>
             <span><span class="wk-n">Week ${w.n}${weekDate(w.n - 1) ? " · " + weekDate(w.n - 1) : ""}</span><br><span class="wk-title">${esc(w.title)}</span>
-              <span class="pips" aria-label="${count} of 4 parts done">${pips}</span></span>
+              <span class="pips" aria-label="${count} of ${STEPS.length} parts done">${pips}</span></span>
             <span class="wk-state">${done ? "Punched" : count ? "In progress" : "Not started"}</span>
           </a></li>`;
         }).join("")}
@@ -171,6 +218,10 @@
       save(n, { wstep: i, ...(i === M - 1 ? { lesson: true } : {}) });
     } else if (step === "activity") {
       body = `<h2 class="h-small">${esc(W.activity.title)}</h2><p class="act-intro">${ph(W.activity.intro)}</p><div id="act"></div>${foot(!!p.activity)}`;
+    } else if (step === "drill") {
+      body = `<h2 class="h-small">Drill: make it stick</h2>
+        <p class="act-intro">Get ${Drills.GOAL} right to finish. Miss one and it comes back a little later.${n > 1 ? " Some questions review earlier weeks so you don't forget them." : ""} Tip: press 1, 2 or 3 to answer.</p>
+        <div id="drill"></div>${foot(!!p.drill)}`;
     } else if (step === "quiz") {
       body = `<form class="quiz" id="quiz">${W.quiz.map((q, qi) => `
         <div class="q"><fieldset><legend>${qi + 1}. ${esc(q.q)}</legend>
@@ -191,6 +242,8 @@
           <div><p class="wk-n">Week ${n} of 6${punched(u, n) ? " · punched" : ""}</p><h1 class="page-title">${esc(W.title)}</h1></div></div>
         <ol class="steps-nav" aria-label="Parts of this week">${nav}</ol>
         ${body}
+        <h2 class="h-small">Skills this week</h2>
+        <ul class="stamps week-skills">${W.skills.map((k) => stamp(u, k)).join("")}</ul>
       </div>`, `Week ${n}: ${W.title}`);
 
     if (step === "activity") {
@@ -202,12 +255,23 @@
         if (nx) nx.classList.remove("btn-ghost");
       }, p.actData);
     }
+    if (step === "drill") {
+      Drills.run(view.querySelector("#drill"), W, recordAnswer, () => {
+        const was = punched(Auth.current(), n);
+        save(n, { drill: true });
+        afterSave(n, was);
+        const nx = view.querySelector("[data-next]");
+        if (nx) nx.classList.remove("btn-ghost");
+        const sk = view.querySelector(".week-skills");
+        if (sk) sk.innerHTML = W.skills.map((k) => stamp(Auth.current(), k)).join("");
+      });
+    }
     if (step === "quiz") quiz(W, n);
     if (step === "takehome") task(u, W, n);
   }
 
   /* One walkthrough step: what kids see on their screens. */
-  const TAB = { activity: "Activity", quiz: "Quiz", takehome: "Take home" };
+  const TAB = { activity: "Activity", drill: "Drill", quiz: "Quiz", takehome: "Take home" };
   function stepBody(W, n, st, h = 2) {
     const L = st.lesson != null ? W.lesson[st.lesson] : null;
     return `<h${h} class="wt-title">${esc(st.title)}</h${h}>
@@ -397,10 +461,52 @@
         <p>This certifies that</p>
         <p class="cert-name">${esc(u.name)}</p>
         <p>finished all six weeks of SparkWrist Workshops: coding, loops, if/then games, secret codes, strong passwords and staying safe online.</p>
+        <p class="cert-skills">${Object.keys(S.skills).filter((k) => skill(u, k).status === "mastered").map((k) => esc(S.skills[k].name)).join(" · ")}</p>
         <p class="small muted">${esc(d)} · ${esc(S.school)}</p>
         <p class="small">${esc(S.slogan)}</p>
       </div>
       <div class="act-row no-print"><button type="button" class="btn" data-print><span>Print my certificate</span></button></div>`, "Certificate");
+    view.querySelector("[data-print]").addEventListener("click", () => window.print());
+  }
+
+  /* ---------- Skills card: a mini certificate of everything learned so far ---------- */
+  function skillsCard(u, who) {
+    const keys = Object.keys(S.skills);
+    const got = keys.filter((k) => skill(u, k).status === "mastered");
+    const d = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    return `<div class="printable skills-card">
+        <div class="sc-head"><a class="logo" href="#/" tabindex="-1">${UI.logo()}</a><p class="muted small">${esc(S.school)} · ${esc(d)}</p></div>
+        <h1 class="page-title">${esc(u.name)}'s skills card</h1>
+        <p>${who} learned <strong>${got.length} of ${keys.length}</strong> skills and punched <strong>${punches(u).filter(Boolean).length} of 6</strong> weeks.</p>
+        <ul class="sc-list">${keys.map((k) => { const st = skill(u, k); return `<li class="${st.status}"><span class="sc-box" aria-hidden="true">${st.status === "mastered" ? icon("check", 18) : ""}</span><span><strong>${esc(S.skills[k].name)}.</strong> ${esc(S.skills[k].can)}</span><span class="sc-state">${st.status === "mastered" ? "Learned" : st.status === "practicing" ? "Practicing" : "Coming up"}</span></li>`; }).join("")}</ul>
+      </div>`;
+  }
+  function skillsPage(u) {
+    render(`<a class="back" href="#/">${icon("back", 18)} My wristband</a>
+      ${skillsCard(u, "You")}
+      <div class="act-row no-print"><button type="button" class="btn" data-print><span>Print my skills card</span></button></div>`, "Skills card");
+    view.querySelector("[data-print]").addEventListener("click", () => window.print());
+  }
+  function kidDetail(u, name) {
+    const k = Auth.kidsOnDevice().find((x) => x.name.toLowerCase() === name.toLowerCase());
+    if (!k) return go("#/hub");
+    const weak = Object.keys(S.skills).filter((key) => { const st = skill(k, key); return !S.skills[key].noDrill && st.t >= 3 && st.acc < 0.6; });
+    render(`<a class="back" href="#/hub">${icon("back", 18)} Leader hub</a>
+      <h1 class="page-title">${esc(k.name)}</h1>
+      <p class="page-sub">${esc(k.grade)}${k.band ? " · band #" + esc(k.band) : ""} · ${punches(k).filter(Boolean).length} of 6 weeks punched · ${masteredCount(k)} of ${Object.keys(S.skills).length} skills learned</p>
+      ${weak.length ? `<p class="form-error">Needs help with: ${weak.map((key) => `${esc(S.skills[key].name)} (${Math.round(skill(k, key).acc * 100)}% right)`).join(", ")}. Try a quick one-on-one and redo that week's drill together.</p>` : ""}
+      <div class="panel keep">
+        <h2 class="h-small">Skills</h2>
+        <div class="table-wrap"><table><thead><tr><th>Skill</th><th>Week</th><th class="c">Right</th><th class="c">Tries</th><th class="c">Accuracy</th><th>Status</th></tr></thead>
+        <tbody>${Object.keys(S.skills).map((key) => { const st = skill(k, key); return `<tr><td>${esc(S.skills[key].name)}</td><td>${S.skills[key].week}</td><td class="c">${S.skills[key].noDrill ? "–" : st.r}</td><td class="c">${S.skills[key].noDrill ? "–" : st.t}</td><td class="c">${st.t && !S.skills[key].noDrill ? Math.round(st.acc * 100) + "%" : "–"}</td><td>${st.status === "mastered" ? "<strong>Learned</strong>" : st.status === "practicing" ? "Practicing" : "Not started"}</td></tr>`; }).join("")}</tbody></table></div>
+      </div>
+      <div class="panel keep">
+        <h2 class="h-small">Weeks</h2>
+        <div class="table-wrap"><table><thead><tr><th>Week</th>${STEPS.map(([, l]) => `<th class="c">${l}</th>`).join("")}<th>Take-home</th></tr></thead>
+        <tbody>${S.weeks.map((w) => { const p = prog(k, w.n); return `<tr><td>${w.n}. ${esc(w.title)}</td>${STEPS.map(([key]) => `<td class="c"><span class="punch ${stepDone(p, key) ? "on" : ""}"></span><span class="sr">${stepDone(p, key) ? "done" : "not yet"}</span></td>`).join("")}<td>${p.task && p.task.link ? `<a href="${esc(p.task.link)}" target="_blank" rel="noopener noreferrer">Scratch project</a>` : p.taskDone ? "Done" : "–"}</td></tr>`; }).join("")}</tbody></table></div>
+      </div>
+      ${skillsCard(k, esc(k.name))}
+      <div class="act-row no-print"><button type="button" class="btn btn-ghost" data-print><span>Print skills card</span></button></div>`, k.name);
     view.querySelector("[data-print]").addEventListener("click", () => window.print());
   }
 
@@ -442,6 +548,8 @@
           <p class="wk-n">Week ${W.n} run sheet${weekDate(W.n - 1) ? " · " + weekDate(W.n - 1) : ""} · about ${total} minutes</p>
           <h2 id="rs" class="h-small">${esc(W.title)}</h2>
           <p><strong>Goal:</strong> ${ph(W.learn)}</p>
+          <p><strong>Kids will be able to say:</strong> ${W.skills.map((k) => esc(S.skills[k].can)).join(" ")}</p>
+          <p class="small muted">Standards: ${W.standards.map(esc).join("; ")} (CSTA K-12 CS Standards)</p>
           <h3 class="h-small">Bring</h3>
           <ul class="mats">${W.plan.materials.map((m) => `<li>${ph(m)}</li>`).join("")}</ul>
           <h3 class="h-small">Plan</h3>
@@ -467,12 +575,15 @@
           </div>
         </aside>
       </div>
+      <details class="panel no-print sources"><summary><strong>Where our curriculum comes from</strong></summary><ul class="mats">${S.sources.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>
       <section class="panel no-print" aria-labelledby="kd">
         <h2 id="kd" class="h-small">Kids on this laptop (${kids.length})</h2>
+        <p class="small muted">Click a nickname to see their skills, drill accuracy and who needs extra help.</p>
         ${kids.length ? `<div class="table-wrap"><table>
-          <thead><tr><th>Nickname</th><th>Grade</th><th>Band</th>${S.weeks.map((w) => `<th class="c">W${w.n}</th>`).join("")}<th>Projects</th></tr></thead>
-          <tbody>${kids.map((k) => `<tr><td>${esc(k.name)}</td><td>${esc(k.grade)}</td><td>${esc(k.band || "–")}</td>
+          <thead><tr><th>Nickname</th><th>Grade</th><th>Band</th>${S.weeks.map((w) => `<th class="c">W${w.n}</th>`).join("")}<th class="c">Skills</th><th>Projects</th></tr></thead>
+          <tbody>${kids.map((k) => `<tr><td><a href="#/hub/kid/${encodeURIComponent(k.name)}">${esc(k.name)}</a></td><td>${esc(k.grade)}</td><td>${esc(k.band || "–")}</td>
             ${S.weeks.map((w) => `<td class="c"><span class="punch ${punched(k, w.n) ? "on" : ""}"></span><span class="sr">${punched(k, w.n) ? "punched" : "not yet"}</span></td>`).join("")}
+            <td class="c">${masteredCount(k)}/${Object.keys(S.skills).length}</td>
             <td>${S.weeks.filter((w) => prog(k, w.n).task && prog(k, w.n).task.link).map((w) => `<a href="${esc(prog(k, w.n).task.link)}" target="_blank" rel="noopener noreferrer">W${w.n}</a>`).join(" ") || "–"}</td></tr>`).join("")}</tbody>
         </table></div>` : '<p class="muted">No kid accounts on this laptop yet. Kids make one at the start of Week 1.</p>'}
       </section>`, "Leader hub");
@@ -500,7 +611,9 @@
     if (a === "week") return week(u, parseInt(b, 10), c, parseInt(d, 10));
     if (a === "teach") return u.role === "leader" ? teach(u, parseInt(b, 10), parseInt(c, 10)) : go("#/");
     if (a === "certificate") return certificate(u);
+    if (a === "skills") return skillsPage(u);
     if (a === "account") return account(u);
+    if (a === "hub" && b === "kid") return u.role === "leader" ? kidDetail(u, decodeURIComponent(c || "")) : go("#/");
     if (a === "hub") return u.role === "leader" ? hub(u, b === "week" ? parseInt(c, 10) : 0) : go("#/");
     return u.role === "leader" ? hub(u) : dashboard(u);
   }

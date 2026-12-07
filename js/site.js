@@ -146,3 +146,19 @@
     </details>`).join("");
   $("#faq-contact").innerHTML = "Something else? Email " + mail() + ".";
 })();
+
+/* Scroll reveal: fade and rise once, with a small stagger inside each group. */
+(() => {
+  if (!document.body.classList.contains("home")) return;
+  const groups = [".session-ticket", ".sec-head", "#steps > li", "#timeline > li", ".money-grid > *", ".safety li, #slip-link", ".packing, .parents-contact", ".team-copy, #team-list > li", ".faq-grid > :first-child, .faq-item", ".footer-grid > *"];
+  const items = [];
+  groups.forEach((sel) => document.querySelectorAll(sel).forEach((el, i) => { el.classList.add("reveal"); el.style.setProperty("--d", Math.min(i, 6) * 0.08 + "s"); items.push(el); }));
+  const bar = document.querySelector(".mp-bar");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) { items.forEach((el) => el.classList.add("in")); if (bar) bar.classList.add("in"); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  items.forEach((el) => io.observe(el));
+  if (bar) io.observe(bar);
+})();
