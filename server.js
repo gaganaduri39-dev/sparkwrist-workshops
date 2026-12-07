@@ -5,6 +5,8 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
+const sparky = require("./sparky-server");
+
 const ROOT = __dirname;
 const PORT = process.env.PORT || 3000;
 const TYPES = {
@@ -26,6 +28,7 @@ const HEADERS = {
 };
 
 http.createServer((req, res) => {
+  if (req.url === "/api/sparky") return sparky.handle(req, res, HEADERS);
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD", ...HEADERS });
     return res.end();

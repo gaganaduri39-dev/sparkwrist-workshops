@@ -50,8 +50,30 @@
   const initials = (n) => n.trim().split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
   const title = (t) => { document.title = `${t} · SparkWrist Workshops`; };
 
+  /* App shell: a left sidebar like a learning platform (top bar on phones). */
+  let BARE = false;
+  function shell(html) {
+    const u = Auth.current();
+    if (BARE || !u) return html;
+    const h = location.hash || "#/";
+    const on = (re) => re.test(h) ? ' aria-current="page"' : "";
+    const leader = u.role === "leader";
+    const links = leader
+      ? [["#/hub", "people", "Leader hub", /^#\/(hub)?$|^#\/hub/], ["#/teach/1", "laptop", "Teach mode", /^#\/teach/], ["#/path", "flag", "Learning path", /^#\/(path|week)/], ["#/account", "key", "Account", /^#\/account/]]
+      : [["#/", "shield", "Dashboard", /^#\/?$/], ["#/path", "flag", "Learning path", /^#\/(path|week)/], ["#/skills", "star", "My skills", /^#\/skills/], ["#/certificate", "check", "Certificate", /^#\/certificate/], ["#/account", "key", "Account", /^#\/account/]];
+    return `<div class="shell">
+      <aside class="side" aria-label="Club menu">
+        <div class="side-user"><span class="who-dot" aria-hidden="true">${esc(initials(u.name))}</span>
+          <div><p class="side-name">${esc(u.name)}</p><p class="side-role">${leader ? "Club leader" : esc(u.grade || "Club member")}</p></div></div>
+        <nav><ul class="side-nav">${links.map(([href, ic, label, re]) => `<li><a href="${href}"${on(re)}>${icon(ic, 20)}<span>${label}</span></a></li>`).join("")}</ul></nav>
+        <button type="button" class="side-out" data-out>${icon("back", 18)}<span>Log out</span></button>
+      </aside>
+      <div class="shell-main">${html}</div>
+    </div>`;
+  }
+
   function render(html, t) {
-    view.innerHTML = html;
+    view.innerHTML = shell(html);
     title(t);
     window.scrollTo(0, 0);
     const h = view.querySelector("h1");
@@ -136,52 +158,92 @@
       <div class="act-row"><a href="#/account">My account</a><button type="button" class="btn-text" data-out>Log out</button></div>
     </div>`;
 
+  const pct = (u, n) => Math.round(STEPS.filter(([k]) => stepDone(prog(u, n), k)).length / STEPS.length * 100);
+  const minutes = (W) => ((W.plan && W.plan.steps) || []).reduce((t, r) => t + (+r.min || 0), 0) || S.session.minutes;
+  const nextTask = (u, n) => STEPS.find(([k]) => !stepDone(prog(u, n), k)) || STEPS[0];
+
+  /* Module card used on the dashboard and the learning path page. */
+  function moduleCard(u, w) {
+    const done = punched(u, w.n), pc = pct(u, w.n);
+    return `<li><a class="module mod-link ${done ? "is-done" : ""}" href="#/week/${w.n}">
+      <span class="mod-top"><span class="mod-icon">${icon(done ? "check" : w.icon, 22)}</span><span class="mod-n">Week ${w.n}</span><span class="badge ${done ? "badge-done" : "badge-easy"}">${done ? "Done" : "Easy"}</span></span>
+      <span class="mod-title">${esc(w.title)}</span>
+      <span class="mod-learn">${esc(w.learn)}</span>
+      <span class="mod-prog"><span class="pbar" aria-hidden="true"><span data-w="${pc}"></span></span><span class="mod-pc">${pc}%</span></span>
+      <span class="sr">${pc} percent done</span>
+    </a></li>`;
+  }
+  const fillBars = () => setTimeout(() => view.querySelectorAll("[data-w]").forEach((el) => { el.style.width = el.dataset.w + "%"; }), 30);
+
   function dashboard(u) {
     const pun = punches(u), n = pun.filter(Boolean).length;
     const tw = thisWeek();
     const next = S.weeks.find((w) => !pun[w.n - 1]);
-    // Animate holes and stamps that are new since the kid last saw this page.
+    // Animate shield pieces and stamps that are new since the kid last saw this page.
     const seenP = u.seenPunches || [], seenS = u.seenStamps || [];
     const fresh = pun.map((x, i) => x && !seenP[i]);
     const newStamps = Object.keys(S.skills).filter((k) => skill(u, k).status === "mastered" && !seenS.includes(k));
     Auth.update((x) => { x.seenPunches = pun; x.seenStamps = seenS.concat(newStamps); });
+    const quizzes = S.weeks.map((w) => prog(u, w.n).quiz).filter((q) => q != null);
+    const qAvg = quizzes.length ? Math.round(quizzes.reduce((t, q) => t + q, 0) / (quizzes.length * 3) * 100) + "%" : "–";
+    const tasks = S.weeks.reduce((t, w) => t + STEPS.filter(([k]) => stepDone(prog(u, w.n), k)).length, 0);
+    const stats = [["shield", "Weeks done", `${n}/6`], ["star", "Skills learned", `${masteredCount(u)}/${Object.keys(S.skills).length}`], ["check", "Tasks done", `${tasks}/30`], ["flag", "Quiz average", qAvg]];
+    const cont = next ? (() => { const t = nextTask(u, next.n); const pc = pct(u, next.n); return `
+      <section class="continue" aria-labelledby="ct">
+        <span class="mod-icon mod-icon-lg">${icon(next.icon, 28)}</span>
+        <div class="continue-body">
+          <p class="eyebrow">${pc ? "Continue learning" : n ? "Up next" : "Start here"}</p>
+          <h2 id="ct">Week ${next.n}: ${esc(next.title)}</h2>
+          <p class="muted">Next task: ${t[1]} · ~${minutes(next)} min</p>
+          <div class="pbar pbar-lg" aria-hidden="true"><span data-w="${pc}"></span></div>
+          <p class="sr">${pc} percent done</p>
+        </div>
+        <a class="btn" href="#/week/${next.n}/${t[0]}"><span>${pc ? "Resume" : "Start"}</span></a>
+      </section>`; })()
+      : `<section class="continue" aria-labelledby="ct"><span class="mod-icon mod-icon-lg">${icon("star", 28)}</span><div class="continue-body"><p class="eyebrow">All done</p><h2 id="ct">You finished all 6 weeks!</h2><p class="muted">Your shield is complete and your certificate is ready.</p></div><a class="btn" href="#/certificate"><span>Open my certificate</span></a></section>`;
     render(`
-      ${bar(u)}
-      <section class="my-band" aria-labelledby="mb">
-        <div class="mb-grid">
+      <header class="page-head">
+        <h1 class="page-title">${n || tasks ? "Welcome back" : "Welcome"}, ${esc(u.name)}</h1>
+        <p class="page-sub">${tw.started && !tw.over ? `This week in club: Week ${tw.index + 1}, ${esc(S.weeks[tw.index].title)}.` : "Finish a week's activity, drill and quiz to light up a shield piece."}</p>
+      </header>
+      <ul class="stats">${stats.map(([ic, k, v]) => `<li class="stat"><span class="stat-ic">${icon(ic, 20)}</span><span class="stat-v">${v}</span><span class="stat-k">${k}</span></li>`).join("")}</ul>
+      ${cont}
+      <div class="dash-grid">
+        <section class="dash-path" aria-labelledby="lp">
+          <div class="sec-row"><h2 id="lp" class="h-small">My learning path</h2><a href="#/path">See all</a></div>
+          <ol class="modules modules-2">${S.weeks.map((w) => moduleCard(u, w)).join("")}</ol>
+        </section>
+        <section class="my-band card" aria-labelledby="mb">
+          <h2 id="mb" class="h-small">My shield</h2>
           <div class="mb-art">${shield({ done: pun, fresh, label: `Your shield: ${n} of 6 pieces lit up` })}</div>
-          <div class="mb-copy">
-            <h1 id="mb" class="page-title">${n === 6 ? "You finished the club!" : n ? `${n} of 6 shield pieces` : "Build your shield"}</h1>
-            <p class="page-sub">${n === 6 ? "Your shield is complete and your certificate is ready." : "Each week you finish (activity, drill and quiz) lights up one piece. Light up all six to power the bolt."}</p>
-            <ol class="mb-weeks">${S.weeks.map((w, i) => `<li class="${pun[i] ? "on" : ""}"><span>${pun[i] ? icon("check", 16) : w.n}</span>${esc(w.title)}</li>`).join("")}</ol>
-        <div class="act-row">
-          ${n === 6 ? '<a class="btn" href="#/certificate"><span>Open my certificate</span></a>' : next ? `<a class="btn" href="#/week/${next.n}"><span>${n ? "Keep going" : "Start"}: Week ${next.n}</span></a>` : ""}
-        </div>
-          </div>
-        </div>
-      </section>
-      <section class="tracker" aria-labelledby="tr">
+          <p class="mb-count"><strong>${n} of 6</strong> pieces lit up</p>
+          <p class="small muted">${n === 6 ? "The bolt is powered up. Amazing work!" : "Light up all six to power the bolt."}</p>
+        </section>
+      </div>
+      <section class="tracker card" aria-labelledby="tr">
         <div class="tracker-head">
           <div><h2 id="tr" class="h-small">What I've learned</h2>
           <p class="muted small">${masteredCount(u)} of ${Object.keys(S.skills).length} skills learned. Dots show your last 4 drill answers. Get 3 of 4 right to earn the stamp.</p></div>
           <a class="btn btn-ghost btn-sm" href="#/skills"><span>My skills card</span></a>
         </div>
         <ul class="stamps">${Object.keys(S.skills).map((k) => stamp(u, k, newStamps.includes(k))).join("")}</ul>
-      </section>
-      <h2 class="h-small">All six weeks${tw.started && !tw.over ? ` <span class="muted small">· this week is Week ${tw.index + 1}</span>` : ""}</h2>
-      <ol class="weeks-list">
-        ${S.weeks.map((w) => {
-          const p = prog(u, w.n), done = pun[w.n - 1];
-          const pips = STEPS.map(([k]) => `<span class="${stepDone(p, k) ? "on" : ""}"></span>`).join("");
-          const count = STEPS.filter(([k]) => stepDone(p, k)).length;
-          return `<li><a class="wk ${done ? "wk-done" : ""}" href="#/week/${w.n}">
-            <span class="wk-ic">${icon(done ? "check" : w.icon, 26)}</span>
-            <span><span class="wk-n">Week ${w.n}${weekDate(w.n - 1) ? " · " + weekDate(w.n - 1) : ""}</span><br><span class="wk-title">${esc(w.title)}</span>
-              <span class="pips" aria-label="${count} of ${STEPS.length} parts done">${pips}</span></span>
-            <span class="wk-state">${done ? "Done" : count ? "In progress" : "Not started"}</span>
-          </a></li>`;
-        }).join("")}
-      </ol>`, "My shield");
+      </section>`, "Dashboard");
+    fillBars();
+  }
+
+  function path(u) {
+    const total = S.weeks.reduce((t, w) => t + minutes(w), 0);
+    const done = punches(u).filter(Boolean).length;
+    render(`
+      <header class="room-head">
+        <span class="mod-icon mod-icon-lg">${icon("flag", 28)}</span>
+        <div><p class="eyebrow">Learning path</p><h1 class="page-title">Coding and cybersecurity</h1>
+        <p class="room-meta"><span>6 modules</span><span>${Object.keys(S.skills).length} skills</span><span>Easy</span><span>~${Math.round(total / 60)} hours</span></p>
+        <div class="pbar pbar-lg pbar-dark" aria-hidden="true"><span data-w="${Math.round(done / 6 * 100)}"></span></div>
+        <p class="room-pc">${done} of 6 modules done</p></div>
+      </header>
+      <ol class="modules">${S.weeks.map((w) => moduleCard(u, w)).join("")}</ol>`, "Learning path");
+    fillBars();
   }
 
   /* ---------- A week ---------- */
@@ -194,7 +256,7 @@
     const idx = STEPS.findIndex(([k]) => k === step);
     const nextStep = STEPS[idx + 1];
     const foot = (canNext = true) => `<div class="step-foot">
-      ${idx > 0 ? `<a href="#/week/${n}/${STEPS[idx - 1][0]}">${icon("back", 18)} ${STEPS[idx - 1][1]}</a>` : `<a href="#/">${icon("back", 18)} My shield</a>`}
+      ${idx > 0 ? `<a href="#/week/${n}/${STEPS[idx - 1][0]}">${icon("back", 18)} ${STEPS[idx - 1][1]}</a>` : `<a href="#/">${icon("back", 18)} Dashboard</a>`}
       ${nextStep ? `<a class="btn ${canNext ? "" : "btn-ghost"}" href="#/week/${n}/${nextStep[0]}" data-next><span>Next: ${nextStep[1]}</span></a>` : n < 6 ? `<a class="btn" href="#/week/${n + 1}"><span>On to Week ${n + 1}</span></a>` : '<a class="btn" href="#/certificate"><span>My certificate</span></a>'}
     </div>`;
 
@@ -235,16 +297,38 @@
       body = `<h2 class="h-small">Take home: ${ph(W.takeHome)}</h2><p class="act-intro">${ph(W.task.prompt)}</p><div id="task"></div>${foot()}`;
     }
 
+    const pc = pct(u, n);
+    const tasksHtml = STEPS.map(([k, label], i) => {
+      const dn = stepDone(p, k), open = k === step;
+      return `<section class="task ${open ? "is-open" : ""} ${dn ? "is-done" : ""}">
+        <a class="task-head" href="#/week/${n}/${k}" ${open ? 'aria-current="step"' : ""}>
+          <span class="task-n">Task ${i + 1}</span><span class="task-label">${label}</span>
+          <span class="task-state">${dn ? `${icon("check", 18)}<span class="sr">done</span>` : ""}</span>
+          <span class="task-caret" aria-hidden="true">${icon(open ? "minus" : "plus", 18)}</span>
+        </a>
+        ${open ? `<div class="task-body">${body}</div>` : ""}
+      </section>`;
+    }).join("");
     render(`
-      <a class="back" href="#/">${icon("back", 18)} My shield</a>
-      <div class="panel">
-        <div class="week-head"><span class="wk-ic">${icon(W.icon, 28)}</span>
-          <div><p class="wk-n">Week ${n} of 6${punched(u, n) ? " · done" : ""}</p><h1 class="page-title">${esc(W.title)}</h1></div></div>
-        <ol class="steps-nav" aria-label="Parts of this week">${nav}</ol>
-        ${body}
-        <h2 class="h-small">Skills this week</h2>
-        <ul class="stamps week-skills">${W.skills.map((k) => stamp(u, k)).join("")}</ul>
+      <header class="room-head">
+        <span class="mod-icon mod-icon-lg">${icon(W.icon, 28)}</span>
+        <div>
+          <p class="eyebrow"><a href="#/path">Learning path</a> / Week ${n} of 6</p>
+          <h1 class="page-title">${esc(W.title)}</h1>
+          <p class="room-sub">${esc(W.learn)}</p>
+          <p class="room-meta"><span>Week ${n}</span><span>Easy</span><span>~${minutes(W)} min</span><span>${STEPS.length} tasks</span>${punched(u, n) ? '<span class="room-done">Shield piece earned</span>' : ""}</p>
+          <div class="pbar pbar-lg pbar-dark" aria-hidden="true"><span data-w="${pc}"></span></div>
+          <p class="room-pc">${pc}% complete</p>
+        </div>
+      </header>
+      <div class="room-grid">
+        <div class="tasks">${tasksHtml}</div>
+        <aside class="room-side">
+          <div class="card"><h2 class="h-small">Skills this week</h2>
+          <ul class="stamps week-skills">${W.skills.map((k) => stamp(u, k)).join("")}</ul></div>
+        </aside>
       </div>`, `Week ${n}: ${W.title}`);
+    fillBars();
 
     if (step === "activity") {
       Activities.run(W.activity.type, view.querySelector("#act"), (data) => {
@@ -322,12 +406,12 @@
   function afterSave(n, was) {
     const u = Auth.current();
     if (!was && punched(u, n)) {
-      const box = view.querySelector(".panel");
       const msg = document.createElement("div");
       msg.className = "form-ok";
       msg.setAttribute("role", "status");
       msg.innerHTML = `<strong>Week ${n} done!</strong> A new piece of your shield lit up. <a href="#/">See it</a>`;
-      box.querySelector(".steps-nav").after(msg);
+      const body = view.querySelector(".task-body");
+      if (body) body.prepend(msg);
     }
   }
 
@@ -448,13 +532,13 @@
   function certificate(u) {
     const pun = punches(u);
     if (pun.some((x) => !x)) {
-      render(`<a class="back" href="#/">${icon("back", 18)} My shield</a><div class="panel"><h1 class="page-title">Almost there</h1>
+      render(`<a class="back" href="#/">${icon("back", 18)} Dashboard</a><div class="panel"><h1 class="page-title">Almost there</h1>
         <p class="page-sub">Finish all 6 weeks to unlock your certificate. You have ${pun.filter(Boolean).length} so far.</p>
         <div class="act-row"><a class="btn" href="#/"><span>Back to my shield</span></a></div></div>`, "Certificate");
       return;
     }
     const d = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
-    render(`<a class="back" href="#/">${icon("back", 18)} My shield</a>
+    render(`<a class="back" href="#/">${icon("back", 18)} Dashboard</a>
       <div class="printable cert">
         <a class="logo" href="#/" tabindex="-1">${UI.logo()}</a>
         <h1>Certificate of completion</h1>
@@ -482,7 +566,7 @@
       </div>`;
   }
   function skillsPage(u) {
-    render(`<a class="back" href="#/">${icon("back", 18)} My shield</a>
+    render(`<a class="back" href="#/">${icon("back", 18)} Dashboard</a>
       ${skillsCard(u, "You")}
       <div class="act-row no-print"><button type="button" class="btn" data-print><span>Print my skills card</span></button></div>`, "Skills card");
     view.querySelector("[data-print]").addEventListener("click", () => window.print());
@@ -539,7 +623,6 @@
     const total = W.plan.steps.reduce((s, x) => s + x.min, 0);
     const bandsTotal = Object.values(log).reduce((s, x) => s + (+x.bands || 0), 0);
     render(`
-      ${bar(u)}
       <h1 class="page-title">Leader hub</h1>
       <p class="page-sub">Run sheets for each session, plus progress for kids who use this laptop.</p>
       <nav class="week-pills" aria-label="Pick a week">${S.weeks.map((w) => `<a href="#/hub/week/${w.n}" ${w.n === W.n ? 'aria-current="page"' : ""}>Week ${w.n}</a>`).join("")}</nav>
@@ -601,15 +684,18 @@
   /* ---------- Router ---------- */
   function route() {
     const me = Auth.current();
-    document.querySelectorAll("[data-account-link]").forEach((x) => { x.textContent = me ? (me.role === "leader" ? "Leader hub" : "My shield") : "Log in"; });
+    document.querySelectorAll("[data-account-link]").forEach((x) => { x.textContent = me ? (me.role === "leader" ? "Leader hub" : "Dashboard") : "Log in"; });
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     const u = Auth.current();
     const [a, b, c, d] = parts;
+    BARE = !u || a === "teach" || a === "signup";
+    view.classList.toggle("has-shell", !BARE);
     if (a === "signup") return u ? go("#/") : signup(b === "leader" ? "leader" : "kid");
     if (!u) return login();
     if (a === "login") return go("#/");
     if (a === "week") return week(u, parseInt(b, 10), c, parseInt(d, 10));
     if (a === "teach") return u.role === "leader" ? teach(u, parseInt(b, 10), parseInt(c, 10)) : go("#/");
+    if (a === "path") return path(u);
     if (a === "certificate") return certificate(u);
     if (a === "skills") return skillsPage(u);
     if (a === "account") return account(u);

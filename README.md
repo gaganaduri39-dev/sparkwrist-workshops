@@ -8,8 +8,8 @@ The club site and learning app for **SparkWrist Workshops**, our FBLA Event Plan
 
 | Page | What it does |
 | --- | --- |
-| `index.html` | The club page: club log in, this week's lesson, session details, how it works, the 6-week curriculum, where the money goes, parents, team, FAQ |
-| `app.html` | The club app. Kids sign up with a made-up nickname, then work through each week: **step-by-step walkthrough → activity → quiz → take-home**. Leaders run each session from **Teach mode** (`Leader hub → Start teaching`): put it on the projector, and it shows the step kids should be on, plus a "You say" script and tips. Use the arrow keys to move between steps. Each finished week punches a hole in their digital wristband. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
+| `index.html` | The club page, laid out like a learning platform: a navy hero with club log in, a "this week" bar, the learning path (6 module cards with skills and time), how it works, where the money goes, parents, team, FAQ |
+| `app.html` | The club app. Kids sign up with a made-up nickname, then work through each week: **step-by-step walkthrough → activity → quiz → take-home**. Leaders run each session from **Teach mode** (`Leader hub → Start teaching`): put it on the projector, and it shows the step kids should be on, plus a "You say" script and tips. Use the arrow keys to move between steps. The app has a left sidebar (Dashboard, Learning path, My skills, Certificate). The dashboard shows stat cards, a "Continue learning" card and module progress, and each week opens as a "room" with 5 tasks (Step by step, Activity, Drill, Quiz, Take home). Each finished week lights up a piece of their shield. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
 | `order.html` | Wristband order form with a confirmation (no real payments yet) |
 
 **Shield:** each kid builds a 6-piece shield (redrawn from the OpenShield lightning-bolt logo). Every finished week lights up one piece, and all six power the bolt.
@@ -28,6 +28,10 @@ The six activities run right in the browser:
 5. Real or Fake? (spotting phishing messages)
 6. Get ready to present (Showcase Day plan)
 
+**Sparky (helper bot):** the "Ask Sparky" button on every page opens a chat helper for tech trouble (log in, Scratch, Wi-Fi, frozen laptop) and for this week's lesson. It knows which week the kid is on, never gives quiz answers, tells kids to get a leader if something feels wrong, and blocks messages that look like personal info (emails, phone numbers, addresses, "my name is") before they leave the laptop.
+- **With AI:** add an `ANTHROPIC_API_KEY` variable on the host (Railway → Variables). The server then asks Claude (`claude-opus-5-5` by default; set `SPARKY_MODEL` to change it). Requests are rate-limited per device and only the last 12 messages are sent. No nicknames or progress are sent.
+- **Without a key:** Sparky still works, answering from the help topics in `js/content.js` (`sparky.topics`), the code words list and the curriculum. Edit those topics to add your own answers.
+
 ## Editing content
 
 **Everything you'd want to change is in `js/content.js`**: the slogan, session details, money raised, FAQ, team roles, all 6 weeks (lessons, activities, quizzes, take-homes and leader run sheets), the leader code and the start date. Anything in `[square brackets]` is a placeholder and shows up highlighted in yellow on the site.
@@ -39,7 +43,7 @@ The six activities run right in the browser:
 
 ## Accounts and privacy
 
-Accounts live only in the browser on the laptop where they were made (localStorage). Nothing is sent to a server. Kids use a made-up nickname: no real names, emails or birthdays. Passwords are never stored. They're salted and hashed with PBKDF2-SHA256 (210,000 rounds) using the browser's Web Crypto API. The leader code is a light gate, not real security. Leader accounts can only see kid progress on the same laptop.
+Accounts live only in the browser on the laptop where they were made (localStorage). Nothing is sent to a server (Sparky chats are the only thing that leaves the laptop, and only when AI is turned on). Kids use a made-up nickname: no real names, emails or birthdays. Passwords are never stored. They're salted and hashed with PBKDF2-SHA256 (210,000 rounds) using the browser's Web Crypto API. The leader code is a light gate, not real security. Leader accounts can only see kid progress on the same laptop.
 
 ## Run it on your computer
 
@@ -56,4 +60,4 @@ Any of these work:
 
 ## Tech
 
-Plain HTML, CSS and vanilla JavaScript with no build step and no dependencies. Fonts are Bricolage Grotesque (headings) and DM Sans (body) from Google Fonts. The layout is checked at 375, 768 and 1440 px wide, works with a keyboard, and respects reduced-motion settings.
+Plain HTML, CSS and vanilla JavaScript with no build step. The only server dependency is the Anthropic SDK, used by Sparky (`sparky-server.js`). Fonts are Bricolage Grotesque (headings) and DM Sans (body) from Google Fonts. The layout is checked at 375, 768 and 1440 px wide, works with a keyboard, and respects reduced-motion settings.

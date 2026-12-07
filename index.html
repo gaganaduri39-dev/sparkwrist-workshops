@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SparkWrist Workshops · Bridgeland High School</title>
   <meta name="description" content="A weekly coding and cybersecurity club for 4th and 5th graders, taught by Bridgeland High School students. $5 wristband, 100% donated to MD Anderson Children's Cancer Hospital.">
-  <meta name="theme-color" content="#F7F9FD">
+  <meta name="theme-color" content="#13294B">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +21,8 @@
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <ul>
+          <li><a href="#path">Learning path</a></li>
           <li><a href="#how">How it works</a></li>
-          <li><a href="#curriculum">Curriculum</a></li>
           <li><a href="#money">The money</a></li>
           <li><a href="#parents">Parents</a></li>
           <li><a href="#faq">FAQ</a></li>
@@ -34,80 +34,67 @@
   </header>
 
   <main id="main">
-    <!-- Top: what this is, the login box, and what's happening this week -->
-    <section class="top" aria-labelledby="top-title">
-      <div class="container top-grid">
-        <div class="top-intro">
-          <p class="top-school"><span data-school></span> &middot; FBLA Event Planning</p>
-          <h1 id="top-title" class="top-title" data-text="home.title"></h1>
-          <p class="top-sub" data-text="home.sub"></p>
-          <div class="top-actions">
-            <a class="btn" href="order.html"><span>Get a wristband</span><span class="btn-stub" aria-hidden="true">$5</span></a>
-            <a class="link-arrow" href="#curriculum"><span>See the curriculum</span><span data-icon="arrow"></span></a>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="pill-badge"><span data-school></span> &middot; FBLA Event Planning</p>
+          <h1 id="hero-title" class="hero-title" data-text="home.title"></h1>
+          <p class="hero-sub" data-text="home.sub"></p>
+          <div class="hero-actions">
+            <a class="btn btn-yellow" href="order.html"><span>Get a wristband</span><span class="btn-stub" aria-hidden="true">$5</span></a>
+            <a class="btn btn-outline" href="#path"><span>See the curriculum</span></a>
           </div>
-          <figure class="hero-art">
-            <div class="hero-stage">
-              <div class="hero-shield" data-shield></div>
-              <ul class="chips" aria-label="What kids learn">
-                <li class="chip c1"><span data-icon-sm="key"></span>Strong passwords</li>
-                <li class="chip c2"><span data-icon-sm="flag"></span>Spot the trick</li>
-                <li class="chip c3"><span data-icon-sm="loop"></span>Loops</li>
-                <li class="chip c4"><span data-icon-sm="blocks"></span>If / then</li>
-                <li class="chip c5"><span data-icon-sm="bug"></span>Debugging</li>
-                <li class="chip c6"><span data-icon-sm="padlock"></span>Secret codes</li>
-              </ul>
-            </div>
-            <figcaption class="hero-slogan" data-slogan></figcaption>
-          </figure>
+          <ul class="hero-facts">
+            <li><span data-icon-sm="check"></span>6 weekly sessions</li>
+            <li><span data-icon-sm="check"></span>No experience needed</li>
+            <li><span data-icon-sm="check"></span>Taught by high schoolers</li>
+          </ul>
+          <p class="hero-slogan" data-slogan></p>
         </div>
 
-        <aside class="login-wrap" aria-labelledby="login-title">
-          <div class="login-card" id="login-card">
-            <h2 id="login-title">Club log in</h2>
-            <p class="muted small">For kids in the club and our leaders.</p>
-            <form id="home-login" class="stack" novalidate>
-              <label class="field"><span>Nickname</span><input name="name" autocomplete="username" required maxlength="20"></label>
-              <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
-              <p class="form-error" role="alert" hidden></p>
-              <button class="btn btn-full" type="submit"><span>Log in</span></button>
-            </form>
-            <p class="login-alt">New to the club? <a href="app.html#/signup">Make your account</a><br>Club leader? <a href="app.html#/signup/leader">Leader sign up</a></p>
-          </div>
-          <article class="this-week" id="this-week"></article>
+        <aside class="login-card" id="login-card" aria-labelledby="login-title">
+          <h2 id="login-title">Club log in</h2>
+          <p class="muted small">For kids in the club and our leaders.</p>
+          <form id="home-login" class="stack" novalidate>
+            <label class="field"><span>Nickname</span><input name="name" autocomplete="username" required maxlength="20"></label>
+            <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+            <p class="form-error" role="alert" hidden></p>
+            <button class="btn btn-full" type="submit"><span>Log in</span></button>
+          </form>
+          <p class="login-alt">New to the club? <a href="app.html#/signup">Make your account</a><br>Club leader? <a href="app.html#/signup/leader">Leader sign up</a></p>
         </aside>
       </div>
+    </section>
 
-      <div class="container week-row">
-        <aside class="session-ticket" aria-labelledby="session-title">
-          <h2 id="session-title">Session details</h2>
+    <div class="container">
+      <div class="week-bar" id="this-week"></div>
+    </div>
+
+    <section class="section" id="path" aria-labelledby="path-title">
+      <div class="container">
+        <div class="path-head">
+          <div>
+            <h2 id="path-title">The SparkWrist learning path</h2>
+            <p class="muted">Six modules that build on each other: three on coding, two on cybersecurity, and a showcase. Every module has a step-by-step lesson, a hands-on activity, a drill, a quiz and a take-home.</p>
+          </div>
+          <dl class="path-meta" id="path-meta"></dl>
+        </div>
+        <ol class="modules" id="modules"></ol>
+        <aside class="session-box" aria-labelledby="session-title">
+          <h3 id="session-title">Session details</h3>
           <dl id="session-list"></dl>
         </aside>
       </div>
     </section>
 
-    <!-- How it works: one ticket, three tear-off parts -->
-    <section class="section" id="how" aria-labelledby="how-title">
+    <section class="section section-white" id="how" aria-labelledby="how-title">
       <div class="container">
-        <div class="sec-head">
-          <h2 id="how-title">How it works</h2>
-          <p>One band, six weeks, one cause.</p>
-        </div>
-        <ol class="ticket" id="steps"></ol>
+        <h2 id="how-title" class="center">How it works</h2>
+        <p class="muted center">One band, six weeks, one cause.</p>
+        <ol class="steps-row" id="steps"></ol>
       </div>
     </section>
 
-    <!-- Curriculum: a 6-stop timeline -->
-    <section class="section section-white" id="curriculum" aria-labelledby="cur-title">
-      <div class="container">
-        <div class="sec-head">
-          <h2 id="cur-title">Six weeks of coding and cybersecurity</h2>
-          <p>Kids log in on their laptops and a leader walks the whole class through each lesson, one step at a time, on the projector. Every week ends with a short quiz and something to take home.</p>
-        </div>
-        <ol class="timeline" id="timeline"></ol>
-      </div>
-    </section>
-
-    <!-- Money -->
     <section class="section money" id="money" aria-labelledby="money-title">
       <div class="container money-grid">
         <div>
@@ -118,7 +105,6 @@
       </div>
     </section>
 
-    <!-- Parents -->
     <section class="section" id="parents" aria-labelledby="parents-title">
       <div class="container parents-grid">
         <div class="parents-main">
@@ -128,27 +114,23 @@
           <a class="btn" id="slip-link" href="#"><span>Fill out the permission slip</span></a>
         </div>
         <div class="parents-side">
-          <div class="packing">
+          <div class="card-box">
             <h3 class="h-small">What to bring</h3>
-            <ul id="bring"></ul>
+            <ul class="bring" id="bring"></ul>
           </div>
           <p class="parents-contact" id="parents-contact"></p>
         </div>
       </div>
     </section>
 
-    <!-- Team -->
     <section class="section section-white" id="team" aria-labelledby="team-title">
-      <div class="container team-grid">
-        <div class="team-copy">
-          <h2 id="team-title">Who runs it</h2>
-          <p data-text="home.note"></p>
-        </div>
+      <div class="container">
+        <h2 id="team-title">Who runs it</h2>
+        <p class="muted team-note" data-text="home.note"></p>
         <ul class="team" id="team-list"></ul>
       </div>
     </section>
 
-    <!-- FAQ -->
     <section class="section" id="faq" aria-labelledby="faq-title">
       <div class="container faq-grid">
         <div>
@@ -162,15 +144,29 @@
 
   <footer class="site-footer">
     <div class="container footer-grid">
-      <div>
+      <div class="footer-brand">
         <a class="logo logo-light" href="index.html" data-logo></a>
         <p class="footer-slogan" data-slogan-plain></p>
       </div>
-      <div class="footer-meta">
-        <p>An FBLA Event Planning project &bull; <span data-school></span></p>
+      <nav class="footer-col" aria-label="Club">
+        <h3>Club</h3>
+        <a href="app.html">Club log in</a>
+        <a href="index.html#path">Learning path</a>
+        <a href="order.html">Get a wristband</a>
+      </nav>
+      <nav class="footer-col" aria-label="Families">
+        <h3>Families</h3>
+        <a href="index.html#parents">Parents</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="index.html#money">Where the money goes</a>
+      </nav>
+      <div class="footer-col">
+        <h3>Contact</h3>
         <p id="footer-contact"></p>
-        <p><a href="app.html">Club log in</a> &middot; <a href="order.html">Get a wristband</a></p>
       </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>An FBLA Event Planning project &bull; <span data-school></span></p>
     </div>
   </footer>
 
@@ -178,5 +174,6 @@
   <script src="js/ui.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/site.js"></script>
+  <script src="js/sparky.js"></script>
 </body>
 </html>

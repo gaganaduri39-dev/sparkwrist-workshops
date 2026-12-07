@@ -18,11 +18,11 @@
   all("[data-slogan-plain]").forEach((el) => { el.textContent = S.slogan; });
   const mail = (txt = S.email) => isPh(S.email) ? ph(txt) : `<a href="mailto:${esc(S.email)}">${esc(txt)}</a>`;
   const fc = $("#footer-contact");
-  if (fc) fc.innerHTML = "Contact: " + mail();
+  if (fc) fc.innerHTML = mail();
 
   // If someone is logged in on this laptop, the header link goes to their page instead.
   const me = typeof Auth !== "undefined" && Auth.current();
-  all("[data-account-link]").forEach((a) => { if (me) a.textContent = me.role === "leader" ? "Leader hub" : "My shield"; });
+  all("[data-account-link]").forEach((a) => { if (me) a.textContent = me.role === "leader" ? "Leader hub" : "Dashboard"; });
 
   const btn = $(".menu-btn"), nav = $("#site-nav");
   if (btn && nav) {
@@ -41,7 +41,7 @@
   if (me) {
     lc.innerHTML = `<h2 id="login-title">Hi, ${esc(me.name)}</h2>
       <p class="muted small">You're logged in on this laptop.</p>
-      <a class="btn btn-full" href="app.html"><span>${me.role === "leader" ? "Open the leader hub" : "Go to my shield"}</span></a>
+      <a class="btn btn-full" href="app.html"><span>${me.role === "leader" ? "Open the leader hub" : "Go to my dashboard"}</span></a>
       <p class="login-alt"><button type="button" class="btn-text" id="home-out">Log out</button></p>`;
     $("#home-out").addEventListener("click", () => { Auth.signOut(); location.reload(); });
   } else {
@@ -57,51 +57,47 @@
     });
   }
 
-  // This week
+  // This week bar
   const tw = thisWeek();
   const W = S.weeks[tw.index];
-  const dots = S.weeks.map((w, i) => `<li class="${i < tw.index ? "past" : i === tw.index ? "now" : ""}"><span class="sr">Week ${w.n}: ${esc(w.title)}${i === tw.index ? " (this week)" : ""}</span><span aria-hidden="true">${w.n}</span></li>`).join("");
-  const when = tw.over ? "This season's club is finished. Thanks for coming!" : tw.started ? `This week · ${weekDate(tw.index)}` : S.startDate ? `First session · ${weekDate(0)}` : "First session · date coming soon";
+  const when = tw.over ? "Season finished" : tw.started ? `This week · ${weekDate(tw.index)}` : S.startDate ? `First session · ${weekDate(0)}` : "First session · date coming soon";
   $("#this-week").innerHTML = `
-    <div class="tw-icon">${icon(W.icon, 30)}</div>
-    <div class="tw-body">
-      <p class="tw-when">${esc(when)}</p>
-      <h2 class="tw-title">Week ${W.n}: ${esc(W.title)}</h2>
-      <p>${ph(W.learn)}</p>
-      <p class="tw-links"><a href="app.html#/week/${W.n}">Open this week's lesson</a> <span aria-hidden="true">·</span> <a href="#week-${W.n}">See the plan</a></p>
-    </div>
-    <ol class="tw-dots" aria-label="Club progress">${dots}</ol>`;
+    <span class="wb-icon">${icon(W.icon, 24)}</span>
+    <div class="wb-body"><p class="wb-when">${esc(when)}</p><p class="wb-title">Week ${W.n}: ${esc(W.title)}</p></div>
+    <a class="btn btn-sm" href="app.html#/week/${W.n}"><span>Open lesson</span></a>`;
+
+  // Learning path meta + module cards
+  const mins = (w) => ((w.plan && w.plan.steps) || []).reduce((t, r) => t + (+r.min || 0), 0) || S.session.minutes;
+  const total = S.weeks.reduce((t, w) => t + (parseInt(mins(w), 10) || 0), 0);
+  $("#path-meta").innerHTML = [["Modules", S.weeks.length], ["Skills", Object.keys(S.skills).length], ["Level", "Easy"], ["Time", isNaN(total) || !total ? "6 sessions" : `~${Math.round(total / 60)} hours`]]
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+  $("#modules").innerHTML = S.weeks.map((w, i) => `
+    <li class="module ${i === tw.index && tw.started && !tw.over ? "is-now" : ""}" id="week-${w.n}">
+      <div class="mod-top">
+        <span class="mod-icon">${icon(w.icon, 24)}</span>
+        <span class="mod-n">Week ${w.n}${weekDate(i) ? " · " + weekDate(i) : ""}</span>
+        <span class="badge badge-easy">Easy</span>
+      </div>
+      <h3>${esc(w.title)}</h3>
+      <p class="mod-learn">${ph(w.learn)}</p>
+      <dl class="mod-dl">
+        <div><dt>What we do</dt><dd>${ph(w.do)}</dd></div>
+        <div><dt>Take home</dt><dd>${ph(w.takeHome)}</dd></div>
+      </dl>
+      <ul class="mod-tags">${(w.skills || []).map((k) => `<li>${esc(S.skills[k] ? S.skills[k].name : k)}</li>`).join("")}</ul>
+      <p class="mod-foot">${icon("clock", 16)}<span>${isNaN(parseInt(mins(w), 10)) ? esc(mins(w)) : parseInt(mins(w), 10)} min</span><span class="mod-dot" aria-hidden="true"></span>${icon("check", 16)}<span>5 tasks</span></p>
+    </li>`).join("");
 
   // Session details
   const ses = [["clock", "When", S.session.when], ["pin", "Where", S.session.where], ["calendar", "Length", `${S.session.minutes} minutes per session`], ["people", "Supervision", S.session.ratio]];
   $("#session-list").innerHTML = ses.map(([ic, k, v]) => `<div><dt>${icon(ic, 20)}${k}</dt><dd>${ph(v)}</dd></div>`).join("");
 
-  // How it works (ticket stub)
+  // How it works
   $("#steps").innerHTML = S.steps.map((s, i) => `
-    <li class="ticket-part">
-      <span class="ticket-num" aria-hidden="true">${i + 1}</span>
+    <li class="step">
+      <span class="step-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
       <h3>${esc(s.title)}</h3>
       <p>${ph(s.text)}</p>
-    </li>`).join("");
-
-  // Curriculum timeline
-  $("#timeline").innerHTML = S.weeks.map((w, i) => `
-    <li class="tl-week ${i === tw.index && tw.started && !tw.over ? "is-now" : ""}" id="week-${w.n}">
-      <div class="tl-stop" aria-hidden="true">${w.n}</div>
-      <article class="tl-card">
-        <header class="tl-head">
-          <span class="tl-icon">${icon(w.icon, 26)}</span>
-          <div>
-            <p class="tl-n">Week ${w.n}${weekDate(i) ? " · " + weekDate(i) : ""}</p>
-            <h3>${esc(w.title)}</h3>
-          </div>
-        </header>
-        <dl class="tl-details">
-          <div><dt>What kids learn</dt><dd>${ph(w.learn)}</dd></div>
-          <div><dt>What we do</dt><dd>${ph(w.do)}</dd></div>
-          <div class="tl-take"><dt>Take home</dt><dd>${ph(w.takeHome)}</dd></div>
-        </dl>
-      </article>
     </li>`).join("");
 
   // Money
@@ -136,7 +132,7 @@
   // Team: name tags with initials
   $("#team-list").innerHTML = S.team.map((p) => {
     const ini = p.name.split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
-    return `<li class="tag"><span class="tag-top">Hi, I'm</span><span class="tag-avatar" aria-hidden="true">${esc(ini)}</span><span class="tag-name">${esc(p.name)}</span><span class="tag-role">${ph(p.role)}</span></li>`;
+    return `<li class="member"><span class="member-avatar" aria-hidden="true">${esc(ini)}</span><span class="member-name">${esc(p.name)}</span><span class="member-role">${ph(p.role)}</span></li>`;
   }).join("");
 
   // FAQ: native details/summary is keyboard-usable out of the box
@@ -151,7 +147,7 @@
 /* Scroll reveal: fade and rise once, with a small stagger inside each group. */
 (() => {
   if (!document.body.classList.contains("home")) return;
-  const groups = [".session-ticket", ".sec-head", "#steps > li", "#timeline > li", ".money-grid > *", ".safety li, #slip-link", ".packing, .parents-contact", ".team-copy, #team-list > li", ".faq-grid > :first-child, .faq-item", ".footer-grid > *"];
+  const groups = [".week-bar", ".path-head", "#modules > li", ".session-box", "#steps > li", ".money-grid > *", ".safety li, #slip-link", ".card-box, .parents-contact", "#team-list > li", ".faq-grid > :first-child, .faq-item", ".footer-grid > *"];
   const items = [];
   groups.forEach((sel) => document.querySelectorAll(sel).forEach((el, i) => { el.classList.add("reveal"); el.style.setProperty("--d", Math.min(i, 6) * 0.08 + "s"); items.push(el); }));
   const bar = document.querySelector(".mp-bar");

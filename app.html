@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Club app · SparkWrist Workshops</title>
   <meta name="description" content="A weekly coding and cybersecurity club for 4th and 5th graders, taught by Bridgeland High School students. $5 wristband, 100% donated to MD Anderson Children's Cancer Hospital.">
-  <meta name="theme-color" content="#F7F9FD">
+  <meta name="theme-color" content="#13294B">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +21,8 @@
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <ul>
+          <li><a href="index.html#path">Learning path</a></li>
           <li><a href="index.html#how">How it works</a></li>
-          <li><a href="index.html#curriculum">Curriculum</a></li>
           <li><a href="index.html#money">The money</a></li>
           <li><a href="index.html#parents">Parents</a></li>
           <li><a href="index.html#faq">FAQ</a></li>
@@ -39,15 +39,29 @@
 
   <footer class="site-footer">
     <div class="container footer-grid">
-      <div>
+      <div class="footer-brand">
         <a class="logo logo-light" href="index.html" data-logo></a>
         <p class="footer-slogan" data-slogan-plain></p>
       </div>
-      <div class="footer-meta">
-        <p>An FBLA Event Planning project &bull; <span data-school></span></p>
+      <nav class="footer-col" aria-label="Club">
+        <h3>Club</h3>
+        <a href="app.html">Club log in</a>
+        <a href="index.html#path">Learning path</a>
+        <a href="order.html">Get a wristband</a>
+      </nav>
+      <nav class="footer-col" aria-label="Families">
+        <h3>Families</h3>
+        <a href="index.html#parents">Parents</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="index.html#money">Where the money goes</a>
+      </nav>
+      <div class="footer-col">
+        <h3>Contact</h3>
         <p id="footer-contact"></p>
-        <p><a href="app.html">Club log in</a> &middot; <a href="order.html">Get a wristband</a></p>
       </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>An FBLA Event Planning project &bull; <span data-school></span></p>
     </div>
   </footer>
 
@@ -58,5 +72,6 @@
   <script src="js/drills.js"></script>
   <script src="js/site.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/sparky.js"></script>
 </body>
 </html>

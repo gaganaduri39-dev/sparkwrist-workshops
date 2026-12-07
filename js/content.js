@@ -99,6 +99,30 @@ window.SPARK = {
     ratio: "1 adult : [00] kids"
   },
 
+  /* Sparky: the club helper bot (bottom-right button on every page).
+     With ANTHROPIC_API_KEY set on the server, Sparky answers with Claude.
+     Without it, Sparky still answers from the help topics below. */
+  sparky: {
+    name: "Sparky",
+    hello: "Hi, I'm Sparky! I help with tech trouble and with this week's lesson. What do you need?",
+    privacy: "Never type your real name, address, phone number, school or passwords here.",
+    quick: ["I can't log in", "Scratch won't load", "Help with this week", "What's a loop?", "My laptop is frozen"],
+    stuck: "I'm not sure about that one. Raise your hand and a leader will come help you.",
+    personal: "Whoa, that looks like personal info! Please don't share your real name, address, phone, email or passwords online, not even with me. Try asking again without it.",
+    topics: [
+      { k: ["log in", "login", "sign in", "password", "forgot", "can't get in", "cant get in"], a: "Check your nickname is spelled the same way you made it, and that Caps Lock is off. Still stuck? Raise your hand. A leader can help you make a fresh account on this laptop." },
+      { k: ["scratch", "won't load", "wont load", "not loading", "blank"], a: "Try this: 1) Refresh the page. 2) Check the Wi-Fi icon. 3) Close other tabs. 4) Open scratch.mit.edu in a new tab. If it still won't load, tell a leader and pair up with a buddy for now." },
+      { k: ["wifi", "wi-fi", "internet", "offline", "no connection"], a: "Look at the Wi-Fi icon in the corner. If it has an X, click it and pick the club network. Your progress is saved on this laptop, so you won't lose anything." },
+      { k: ["frozen", "freeze", "stuck", "not responding", "slow", "lag"], a: "Wait 10 seconds. Then refresh the page. If the whole laptop is frozen, hold the power button until it turns off, wait, and turn it back on. Tell a leader if it happens again." },
+      { k: ["sound", "audio", "hear", "volume", "mute"], a: "Check the volume keys and the speaker icon, and make sure the tab isn't muted. Headphones plugged in? Sound goes there instead." },
+      { k: ["battery", "charge", "charger", "dead", "power"], a: "Ask a leader for a charger or a loaner laptop. Your work is saved, so you can keep going on another laptop by logging in." },
+      { k: ["zoom", "too big", "too small", "can't see", "cant see"], a: "Press Ctrl and + to make things bigger, Ctrl and - to make them smaller, and Ctrl and 0 to reset. On a Mac use Cmd." },
+      { k: ["where", "find my lesson", "what do i do", "lost", "next"], a: "Log in, then open your dashboard. The Continue card shows exactly where you left off. Each week has 5 tasks: Step by step, Activity, Drill, Quiz and Take home." },
+      { k: ["quiz", "answer", "answers"], a: "I can't give quiz answers, but I can help you think! Go back to the Step by step lesson for that week, then try the drill. You need 2 out of 3 on the quiz." },
+      { k: ["certificate", "shield", "stamp"], a: "Each week you finish lights up one piece of your shield. Finish all 6 to unlock your certificate." }
+    ]
+  },
+
   home: {
     title: "Weekly coding and cybersecurity club for 4th and 5th graders.",
     sub: "$5 wristband. 100% donated to MD Anderson Children's Cancer Hospital.",
