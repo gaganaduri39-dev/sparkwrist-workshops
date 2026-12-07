@@ -27,7 +27,7 @@
     const last = st.h.slice(-4).padStart(4, "-");
     const dots = def.noDrill ? "" : `<span class="stamp-dots" aria-hidden="true">${[...last].map((c) => `<i class="${st.status === "mastered" || c === "1" ? "on" : c === "0" ? "miss" : ""}"></i>`).join("")}</span>`;
     const label = st.status === "mastered" ? "learned" : st.status === "practicing" ? `practicing, ${[...st.h.slice(-4)].filter((c) => c === "1").length} of the last ${Math.min(4, st.h.length)} right` : "not started";
-    return `<li class="stamp stamp-${st.status}${isNew ? " stamp-new" : ""}">
+    return `<li class="stamp stamp-${st.status}${isNew ? " stamp-fresh" : ""}">
       <span class="stamp-week">Week ${def.week}</span>
       <span class="stamp-name">${esc(def.name)}</span>
       <span class="stamp-can">${esc(def.can)}</span>

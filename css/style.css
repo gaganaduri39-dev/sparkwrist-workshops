@@ -765,8 +765,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Wristband: a freshly punched hole pops in */
 .new-punch { transform-box: fill-box; transform-origin: center; animation: punch .55s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
 /* Skills: a new stamp thumps down */
-.stamp-new .stamp-mark { animation: stampIn .5s .4s cubic-bezier(.3, 1.4, .5, 1) both; }
-.stamp-new { box-shadow: 0 0 0 3px var(--yellow); }
+.stamp-fresh .stamp-mark { animation: stampIn .5s .4s cubic-bezier(.3, 1.4, .5, 1) both; }
+.stamp-fresh { box-shadow: 0 0 0 3px var(--yellow); }
 
 /* Drills */
 .drill-card .drill-skill, .drill-card .drill-q-wrap, .drill-card .drill-opts { animation: rise .35s cubic-bezier(.2, .7, .2, 1) both; }
