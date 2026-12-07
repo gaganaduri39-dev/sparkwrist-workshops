@@ -1,7 +1,9 @@
 /* Sparky, the club helper bot: server side.
  * POST /api/sparky  { messages: [{ role: "user"|"assistant", content }], week }
- * Uses Claude when ANTHROPIC_API_KEY is set on the host (Railway variable).
- * Without a key it answers 503 { offline: true } and the browser uses Sparky's built-in help topics.
+ * Which brain Sparky uses (first match wins):
+ *   1. Claude, when ANTHROPIC_API_KEY is set (Railway variable).
+ *   2. Our own Ollama service on Railway, when OLLAMA_BASE_URL is set (private network; model in OLLAMA_MODEL).
+ *   3. Neither: answers { offline: true } and the browser uses Sparky's built-in help topics.
  */
 const fs = require("fs");
 const path = require("path");
@@ -14,6 +16,46 @@ if (process.env.ANTHROPIC_API_KEY) {
   client = new Anthropic();
 }
 const MODEL = process.env.SPARKY_MODEL || "claude-opus-5-5";
+const OLLAMA = !client && process.env.OLLAMA_BASE_URL ? process.env.OLLAMA_BASE_URL.replace(/\/$/, "") : "";
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "llama3.2:3b";
+let ollamaReady = false;
+
+// Make sure the model is downloaded on our Ollama service (first boot takes a few minutes).
+async function prepareOllama(tries = 0) {
+  if (!OLLAMA) return;
+  try {
+    const tags = await (await fetch(`${OLLAMA}/api/tags`)).json();
+    if (!(tags.models || []).some((m) => m.name === OLLAMA_MODEL)) {
+      console.log(`Sparky: downloading ${OLLAMA_MODEL} on Ollama...`);
+      const r = await fetch(`${OLLAMA}/api/pull`, { method: "POST", body: JSON.stringify({ model: OLLAMA_MODEL, stream: false }) });
+      if (!r.ok) throw new Error("pull failed " + r.status);
+      await r.json();
+    }
+    ollamaReady = true;
+    console.log(`Sparky: using ${OLLAMA_MODEL} on Ollama`);
+    // Warm it up so the first kid doesn't wait for the model to load.
+    fetch(`${OLLAMA}/api/chat`, { method: "POST", body: JSON.stringify({ model: OLLAMA_MODEL, stream: false, messages: [{ role: "user", content: "hi" }], options: { num_predict: 1 } }) }).catch(() => {});
+  } catch (e) {
+    if (tries < 30) setTimeout(() => prepareOllama(tries + 1), 20000);
+    else console.error("Sparky: Ollama not reachable:", e.message);
+  }
+}
+prepareOllama();
+
+async function askOllama(msgs) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await fetch(`${OLLAMA}/api/chat`, {
+      method: "POST", signal: ctl.signal,
+      body: JSON.stringify({ model: OLLAMA_MODEL, stream: false, keep_alive: "24h", messages: [{ role: "system", content: SYSTEM }, ...msgs], options: { temperature: 0.4, num_predict: 260, num_ctx: 4096 } })
+    });
+    if (!r.ok) throw new Error("ollama " + r.status);
+    const d = await r.json();
+    // Small models sometimes add markdown; kids get plain text.
+    return String((d.message && d.message.content) || "").replace(/\*\*|__|^#+\s*/gm, "").trim();
+  } finally { clearTimeout(timer); }
+}
 
 // Read the curriculum straight from js/content.js so Sparky always matches the site.
 const box = { window: {} };
@@ -66,7 +108,7 @@ function send(res, code, obj, HEADERS) {
 
 function handle(req, res, HEADERS) {
   if (req.method !== "POST") return send(res, 405, { error: "POST only" }, HEADERS);
-  if (!client) return send(res, 200, { offline: true }, HEADERS);
+  if (!client && !(OLLAMA && ollamaReady)) return send(res, 200, { offline: true }, HEADERS);
   const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
   if (limited(ip)) return send(res, 429, { error: "Sparky needs a quick break. Try again in a minute." }, HEADERS);
 
@@ -84,6 +126,10 @@ function handle(req, res, HEADERS) {
     const week = Number.isInteger(data.week) && data.week >= 1 && data.week <= 6 ? data.week : null;
     if (week) msgs[msgs.length - 1].content = `[The kid is on Week ${week}: ${S.weeks[week - 1].title}]\n${msgs[msgs.length - 1].content}`;
 
+    if (!client) {
+      try { const text = await askOllama(msgs); return send(res, 200, { reply: text || S.sparky.stuck }, HEADERS); }
+      catch (e) { console.error("Sparky Ollama error:", e.message); return send(res, 200, { offline: true }, HEADERS); }
+    }
     try {
       const r = await client.beta.messages.create({
         model: MODEL,

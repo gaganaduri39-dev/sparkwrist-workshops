@@ -30,7 +30,8 @@ The six activities run right in the browser:
 
 **Sparky (helper bot):** the "Ask Sparky" button on every page opens a chat helper for tech trouble (log in, Scratch, Wi-Fi, frozen laptop) and for this week's lesson. It knows which week the kid is on, never gives quiz answers, tells kids to get a leader if something feels wrong, and blocks messages that look like personal info (emails, phone numbers, addresses, "my name is") before they leave the laptop.
 - **With AI:** add an `ANTHROPIC_API_KEY` variable on the host (Railway → Variables). The server then asks Claude (`claude-opus-5-5` by default; set `SPARKY_MODEL` to change it). Requests are rate-limited per device and only the last 12 messages are sent. No nicknames or progress are sent.
-- **Without a key:** Sparky still works, answering from the help topics in `js/content.js` (`sparky.topics`), the code words list and the curriculum. Edit those topics to add your own answers.
+- **With our own Ollama service (what we use now):** the Railway project has a private `ollama` service (the `ollama/ollama` image, models saved on a volume, no public URL). The site has `OLLAMA_BASE_URL=http://${{ollama.RAILWAY_PRIVATE_DOMAIN}}:11434`, and on boot it downloads the model in `OLLAMA_MODEL` (default `llama3.2:3b`). No per-message fees, just the service's running cost. Claude is used instead if `ANTHROPIC_API_KEY` is set.
+- **Without either:** Sparky still works, answering from the help topics in `js/content.js` (`sparky.topics`), the code words list and the curriculum. Edit those topics to add your own answers.
 
 ## Editing content
 
