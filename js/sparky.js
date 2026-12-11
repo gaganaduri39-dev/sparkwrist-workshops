@@ -59,7 +59,7 @@
     quick.hidden = history.length > 0;
   };
   quick.innerHTML = P.quick.map((q) => `<button type="button">${esc(q)}</button>`).join("");
-  quick.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
+  quick.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ask(b.textContent, true); });
 
   const set = (open) => {
     panel.hidden = !open;
@@ -102,7 +102,14 @@
     return P.stuck;
   }
 
-  async function ask(text) {
+  // Small models sometimes add markdown. Kids get plain text.
+  const clean = (t) => t.replace(/\*\*|__|`/g, "").replace(/^#+\s*/gm, "").replace(/^\s*[-*]\s+/gm, "• ").trimStart();
+  const topicHit = (q) => { const t = norm(q); return P.topics.some((tp) => tp.k.some((k) => t.includes(k))); };
+
+  /* Where answers come from:
+     - Quick buttons and common tech trouble: the club's own checked answers, instantly.
+     - Everything else: the AI on our server, streamed word by word. If it's busy, slow or off, built-in answers. */
+  async function ask(text, preset = false) {
     text = String(text || "").trim();
     if (!text || busy) return;
     quick.hidden = true;
@@ -113,23 +120,42 @@
     save();
     busy = true;
     form.querySelector("button").disabled = true;
-    const typing = bubble("assistant", "…");
-    typing.classList.add("is-typing");
-    typing.setAttribute("aria-label", `${P.name} is typing`);
+    const out = bubble("assistant", "");
+    out.classList.add("is-typing");
+    out.innerHTML = "<i></i><i></i><i></i>";
+    out.setAttribute("aria-label", `${P.name} is thinking`);
+    log.setAttribute("aria-busy", "true");
     let reply = "";
-    if (online) {
+    if (preset || topicHit(text)) {
+      await new Promise((r) => setTimeout(r, 350));
+    } else if (online) {
       try {
-        const r = await fetch("/api/sparky", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history, week: week() }) });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok && d.reply) reply = d.reply;
-        else if (d.offline || r.status === 404 || r.status === 405) online = false;
-        else if (d.error) reply = d.error;
-      } catch { online = false; }
+        const r = await fetch("/api/sparky", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-8), week: week() }) });
+        const type = r.headers.get("content-type") || "";
+        if (r.ok && type.startsWith("text/plain") && r.body) {
+          const reader = r.body.getReader(), dec = new TextDecoder();
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            reply += dec.decode(value, { stream: true });
+            if (reply.trim()) { out.classList.remove("is-typing"); out.removeAttribute("aria-label"); out.textContent = clean(reply); log.scrollTop = log.scrollHeight; }
+          }
+          reply = clean(reply).trim();
+        } else {
+          const d = await r.json().catch(() => ({}));
+          if (r.ok && d.reply) reply = d.reply;
+          else if (r.status === 404 || r.status === 405) online = false;
+          else if (d.error) reply = d.error;
+        }
+      } catch { if (!reply) online = false; }
     }
     if (!reply) reply = local(text);
-    typing.remove();
+    out.classList.remove("is-typing");
+    out.removeAttribute("aria-label");
+    out.textContent = reply;
+    log.removeAttribute("aria-busy");
+    log.scrollTop = log.scrollHeight;
     history.push({ role: "assistant", content: reply });
-    bubble("assistant", reply);
     save();
     busy = false;
     form.querySelector("button").disabled = false;
