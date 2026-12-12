@@ -20,7 +20,7 @@ window.SPARK = {
   foodBank: "[food bank / pantry name]",     // where everything we collect goes
   wristbandPhrase: "[new wristband phrase]", // the words printed on the wristband
   // The one-line pitch. {items} and {bank} are filled in from the two lines above.
-  pitch: "Bring {items} food items, get a wristband, and join our free 6-week coding and cybersecurity workshops for 4th and 5th graders. Every can goes to {bank}.",
+  pitch: "Bring {items} food items, get a wristband, and join our free 6-week coding and cybersecurity workshops for 6th to 8th graders. Every can goes to {bank}.",
 
   school: "Bridgeland High School",
   email: "[email]",
@@ -150,7 +150,7 @@ window.SPARK = {
 
     // "What is it?" Three short rows, each with a picture. art is a week number (1 to 6) or "shield".
     aboutTitle: "What is SparkWrist Workshops?",
-    about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 4th and 5th graders to code and stay safe online, one free workshop a week for six weeks. This site is where kids log in and learn along with each workshop.",
+    about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 6th to 8th graders to code and stay safe online, one free workshop a week for six weeks. This site is where kids log in and learn along with each workshop.",
     rows: [
       { art: 1, title: "Make things with code", text: "Kids code in Scratch, a block coding language made at MIT. They program a robot, draw with loops, and build a game they can really play. No experience needed." },
       { art: 4, title: "Crack codes and stay safe", text: "They crack secret messages, build strong passwords, and learn to spot trick messages online." },

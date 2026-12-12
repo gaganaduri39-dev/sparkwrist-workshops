@@ -14,7 +14,7 @@
         <form id="order" class="form-grid" novalidate>
           <label class="field full"><span>Parent or guardian name</span><input name="parent" autocomplete="name" required maxlength="60"></label>
           <label class="field"><span>Kid's first name</span><span class="hint">More than one kid? Add all their first names.</span><input name="kid" autocomplete="off" required maxlength="80"></label>
-          <label class="field"><span>Grade</span><span class="hint">Pick "Both" for siblings in each grade.</span><select name="grade" required><option value="">Choose…</option><option>4th grade</option><option>5th grade</option><option>Both grades</option></select></label>
+          <label class="field"><span>Grade</span><span class="hint">Pick "More than one grade" for siblings.</span><select name="grade" required><option value="">Choose…</option><option>6th grade</option><option>7th grade</option><option>8th grade</option><option>More than one grade</option></select></label>
           <label class="field full"><span>Parent email</span><span class="hint">We only use this to send workshop reminders.</span><input name="email" type="email" autocomplete="email" required maxlength="90"></label>
           <div class="field full"><span id="qty-l">Number of kids attending</span><span class="hint">Each kid brings ${ph(S.foodItems)} food items and gets their own wristband.</span>
             <div class="qty" role="group" aria-labelledby="qty-l">

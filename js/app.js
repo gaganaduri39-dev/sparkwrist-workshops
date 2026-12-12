@@ -150,7 +150,7 @@
               <input name="name" autocomplete="username" maxlength="20" required></label>
             ${kid ? `
             <label class="field"><span>Grade</span>
-              <select name="grade" required><option value="">Choose…</option><option>4th grade</option><option>5th grade</option></select></label>
+              <select name="grade" required><option value="">Choose…</option><option>6th grade</option><option>7th grade</option><option>8th grade</option></select></label>
             <label class="field"><span>Wristband number <span class="hint">(optional, it's printed on your band)</span></span>
               <input name="band" maxlength="12" inputmode="numeric" autocomplete="off"></label>` : `
             <label class="field"><span>Leader code</span><span class="hint">Gagan, Krishay or Woody can give you this.</span>

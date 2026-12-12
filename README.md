@@ -1,6 +1,6 @@
 # SparkWrist Workshops
 
-The website and learning site for **SparkWrist Workshops**, our FBLA Event Planning project at **Bridgeland High School**. High schoolers teach coding and cybersecurity to 4th and 5th graders in free weekly workshops for 6 weeks. They are free: each kid brings non-perishable food items and gets a SparkWrist wristband that covers all 6 weeks. Everything collected goes to a food bank to help families in our community.
+The website and learning site for **SparkWrist Workshops**, our FBLA Event Planning project at **Bridgeland High School**. High schoolers teach coding and cybersecurity to 6th to 8th graders in free weekly workshops for 6 weeks. They are free: each kid brings non-perishable food items and gets a SparkWrist wristband that covers all 6 weeks. Everything collected goes to a food bank to help families in our community.
 
 > Spark lives with hope, and code with care five dollars gives a child a share!
 
