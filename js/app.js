@@ -2,7 +2,7 @@
    Hash routes: #/login  #/signup  #/signup/leader  #/week/3/quiz  #/certificate  #/hub  #/hub/week/2  #/account */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, shield, thisWeek, weekDate } = UI;
+  const { esc, ph, icon, shield, sparky, art, thisWeek, weekDate } = UI;
   const view = document.getElementById("view");
   const STEPS = [["lesson", "Step by step"], ["activity", "Activity"], ["drill", "Drill"], ["quiz", "Quiz"], ["takehome", "Take home"]];
   const LOG = "spk_log_v1";
@@ -37,15 +37,48 @@
     </li>`;
   }
   function recordAnswer(key, ok) {
-    Auth.update((x) => { x.skills = x.skills || {}; const st = x.skills[key] || { r: 0, t: 0, h: "" };
+    gain(() => Auth.update((x) => { x.skills = x.skills || {}; const st = x.skills[key] || { r: 0, t: 0, h: "" };
       st.t++; if (ok) st.r++;
       st.h = ((st.h || "") + (ok ? "1" : "0")).slice(-8);
       // Stamp earned: 3 of the last 4 right (or 3 for 3). Once earned it stays.
       if ([...st.h.slice(-4)].filter((c) => c === "1").length >= 3) st.m = true;
-      st.last = Date.now(); x.skills[key] = st; });
+      st.last = Date.now(); x.skills[key] = st; }));
   }
   const punches = (u) => S.weeks.map((w) => punched(u, w.n));
-  const save = (n, patch) => Auth.update((u) => { u.progress = u.progress || {}; u.progress[n] = Object.assign({}, u.progress[n], patch); });
+  const save = (n, patch) => gain(() => Auth.update((u) => { u.progress = u.progress || {}; u.progress[n] = Object.assign({}, u.progress[n], patch); }));
+
+  /* XP and levels. Nothing extra is stored: XP is counted from finished tasks, learned skills and shield pieces. */
+  function level(u) {
+    const tasks = S.weeks.reduce((t, w) => t + STEPS.filter(([k]) => stepDone(prog(u, w.n), k)).length, 0);
+    const xp = tasks * S.xp.task + masteredCount(u) * S.xp.skill + punches(u).filter(Boolean).length * S.xp.piece;
+    let i = 0;
+    S.levels.forEach((l, j) => { if (xp >= l.at) i = j; });
+    const next = S.levels[i + 1];
+    return { n: i + 1, name: S.levels[i].name, xp, next: next ? next.at : null, nextName: next ? next.name : "", pct: next ? Math.round(((xp - S.levels[i].at) / (next.at - S.levels[i].at)) * 100) : 100 };
+  }
+  let toastTimer;
+  function toast(text, big) {
+    let el = document.querySelector(".toast");
+    if (!el) { el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.innerHTML = `${icon(big ? "star" : "plus", 18)}<span>${esc(text)}</span>`;
+    el.classList.toggle("toast-big", !!big);
+    el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), big ? 4200 : 2600);
+  }
+  // Run a change, then cheer if it earned XP or a new level.
+  function gain(fn) {
+    const me = Auth.current();
+    if (!me || me.role !== "kid") return fn();
+    const before = level(me);
+    fn();
+    const after = level(Auth.current());
+    if (after.xp <= before.xp) return;
+    toast(after.n > before.n ? `Level up! You're a ${after.name} now` : `+${after.xp - before.xp} XP`, after.n > before.n);
+    const sr = document.querySelector(".side-role"), sx = document.querySelector(".side-xp span");
+    if (sr) sr.textContent = `Level ${after.n} · ${after.name}`;
+    if (sx) sx.style.width = after.pct + "%";
+  }
   const go = (h) => { location.hash = h; };
   const initials = (n) => n.trim().split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
   const title = (t) => { document.title = `${t} · SparkWrist Workshops`; };
@@ -64,7 +97,8 @@
     return `<div class="shell">
       <aside class="side" aria-label="Club menu">
         <div class="side-user"><span class="who-dot" aria-hidden="true">${esc(initials(u.name))}</span>
-          <div><p class="side-name">${esc(u.name)}</p><p class="side-role">${leader ? "Club leader" : esc(u.grade || "Club member")}</p></div></div>
+          <div class="side-who"><p class="side-name">${esc(u.name)}</p><p class="side-role">${leader ? "Club leader" : `Level ${level(u).n} · ${esc(level(u).name)}`}</p>
+          ${leader ? "" : `<span class="pbar side-xp" aria-hidden="true"><span data-w="${level(u).pct}"></span></span>`}</div></div>
         <nav><ul class="side-nav">${links.map(([href, ic, label, re]) => `<li><a href="${href}"${on(re)}>${icon(ic, 20)}<span>${label}</span></a></li>`).join("")}</ul></nav>
         <button type="button" class="side-out" data-out>${icon("back", 18)}<span>Log out</span></button>
       </aside>
@@ -75,6 +109,7 @@
   function render(html, t) {
     view.innerHTML = shell(html);
     title(t);
+    setTimeout(() => view.querySelectorAll("[data-w]").forEach((el) => { el.style.width = el.dataset.w + "%"; }), 30);
     window.scrollTo(0, 0);
     const h = view.querySelector("h1");
     if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -165,7 +200,8 @@
   /* Module card used on the dashboard and the learning path page. */
   function moduleCard(u, w) {
     const done = punched(u, w.n), pc = pct(u, w.n);
-    return `<li><a class="module mod-link ${done ? "is-done" : ""}" href="#/week/${w.n}">
+    return `<li><a class="module mod-link has-art ${done ? "is-done" : ""}" href="#/week/${w.n}">
+      <span class="mod-art">${art(w.n)}</span>
       <span class="mod-top"><span class="mod-icon">${icon(done ? "check" : w.icon, 22)}</span><span class="mod-n">Week ${w.n}</span><span class="badge ${done ? "badge-done" : "badge-easy"}">${done ? "Done" : "Easy"}</span></span>
       <span class="mod-title">${esc(w.title)}</span>
       <span class="mod-learn">${esc(w.learn)}</span>
@@ -187,6 +223,9 @@
     const quizzes = S.weeks.map((w) => prog(u, w.n).quiz).filter((q) => q != null);
     const qAvg = quizzes.length ? Math.round(quizzes.reduce((t, q) => t + q, 0) / (quizzes.length * 3) * 100) + "%" : "–";
     const tasks = S.weeks.reduce((t, w) => t + STEPS.filter(([k]) => stepDone(prog(u, w.n), k)).length, 0);
+    const L = level(u);
+    const nt = next ? nextTask(u, next.n) : null;
+    const tip = !next ? "You finished everything. I'm so proud of you!" : !(n || tasks) ? "Hi, I'm Sparky! Press Start and ask me if you get stuck." : tw.started && !tw.over ? `This week in club is Week ${tw.index + 1}. Next up for you: ${nt[1]} in Week ${next.n}.` : `Next up: ${nt[1]} in Week ${next.n}. You've got this!`;
     const stats = [["shield", "Weeks done", `${n}/6`], ["star", "Skills learned", `${masteredCount(u)}/${Object.keys(S.skills).length}`], ["check", "Tasks done", `${tasks}/30`], ["flag", "Quiz average", qAvg]];
     const cont = next ? (() => { const t = nextTask(u, next.n); const pc = pct(u, next.n); return `
       <section class="continue" aria-labelledby="ct">
@@ -202,23 +241,45 @@
       </section>`; })()
       : `<section class="continue" aria-labelledby="ct"><span class="mod-icon mod-icon-lg">${icon("star", 28)}</span><div class="continue-body"><p class="eyebrow">All done</p><h2 id="ct">You finished all 6 weeks!</h2><p class="muted">Your shield is complete and your certificate is ready.</p></div><a class="btn" href="#/certificate"><span>Open my certificate</span></a></section>`;
     render(`
-      <header class="page-head">
-        <h1 class="page-title">${n || tasks ? "Welcome back" : "Welcome"}, ${esc(u.name)}</h1>
-        <p class="page-sub">${tw.started && !tw.over ? `This week in club: Week ${tw.index + 1}, ${esc(S.weeks[tw.index].title)}.` : "Finish a week's activity, drill and quiz to light up a shield piece."}</p>
+      <header class="dash-hero">
+        <div class="dash-hero-copy">
+          <p class="level-chip">${icon("star", 16)}<span>Level ${L.n} · ${esc(L.name)}</span></p>
+          <h1 class="page-title">${n || tasks ? "Welcome back" : "Welcome"}, ${esc(u.name)}</h1>
+          <div class="pbar pbar-lg pbar-dark" aria-hidden="true"><span data-w="${L.pct}"></span></div>
+          <p class="xp-line"><strong>${L.xp} XP</strong>${L.next ? ` · ${L.next - L.xp} more to reach ${esc(L.nextName)}` : " · top level reached"}</p>
+          <p class="xp-how">Finish a task +${S.xp.task} XP · Learn a skill +${S.xp.skill} XP · Light a shield piece +${S.xp.piece} XP</p>
+        </div>
+        <div class="dash-hero-bot">
+          <p class="bubble">${esc(tip)}</p>
+          ${sparky(128, { dark: true })}
+        </div>
       </header>
       <ul class="stats">${stats.map(([ic, k, v]) => `<li class="stat"><span class="stat-ic">${icon(ic, 20)}</span><span class="stat-v">${v}</span><span class="stat-k">${k}</span></li>`).join("")}</ul>
-      ${cont}
       <div class="dash-grid">
-        <section class="dash-path" aria-labelledby="lp">
-          <div class="sec-row"><h2 id="lp" class="h-small">My learning path</h2><a href="#/path">See all</a></div>
-          <ol class="modules modules-2">${S.weeks.map((w) => moduleCard(u, w)).join("")}</ol>
-        </section>
-        <section class="my-band card" aria-labelledby="mb">
-          <h2 id="mb" class="h-small">My shield</h2>
-          <div class="mb-art">${shield({ done: pun, fresh, label: `Your shield: ${n} of 6 pieces lit up` })}</div>
-          <p class="mb-count"><strong>${n} of 6</strong> pieces lit up</p>
-          <p class="small muted">${n === 6 ? "The bolt is powered up. Amazing work!" : "Light up all six to power the bolt."}</p>
-        </section>
+        <div class="dash-main">
+          ${cont}
+          <section class="dash-path" aria-labelledby="lp">
+            <div class="sec-row"><h2 id="lp" class="h-small">My learning path</h2><a href="#/path">See all</a></div>
+            <ol class="modules modules-2">${S.weeks.map((w) => moduleCard(u, w)).join("")}</ol>
+          </section>
+        </div>
+        <div class="dash-side">
+          <section class="my-band card" aria-labelledby="mb">
+            <h2 id="mb" class="h-small">My shield</h2>
+            <div class="mb-art">${shield({ done: pun, fresh, label: `Your shield: ${n} of 6 pieces lit up` })}</div>
+            <p class="mb-count"><strong>${n} of 6</strong> pieces lit up</p>
+            <p class="small muted">${n === 6 ? "The bolt is powered up. Amazing work!" : "Light up all six to power the bolt."}</p>
+          </section>
+          <section class="card" aria-labelledby="lv">
+            <h2 id="lv" class="h-small">Levels</h2>
+            <ol class="levels">${S.levels.map((l, i) => `<li class="${i + 1 === L.n ? "now" : i + 1 < L.n ? "got" : ""}"><span class="lv-n">${i + 1}</span><span>${esc(l.name)}${i + 1 === L.n ? '<span class="sr"> (your level)</span>' : ""}</span><span class="lv-at">${l.at} XP</span></li>`).join("")}</ol>
+          </section>
+          <section class="card help-card" aria-labelledby="hp">
+            ${sparky(56, { face: true, wave: false })}
+            <div><h2 id="hp">Stuck? Ask Sparky</h2><p>Tech trouble or a tricky idea, Sparky can help.</p></div>
+            <button type="button" class="btn btn-ghost btn-sm" data-ask-sparky><span>Ask Sparky</span></button>
+          </section>
+        </div>
       </div>
       <section class="tracker card" aria-labelledby="tr">
         <div class="tracker-head">
@@ -320,6 +381,7 @@
           <div class="pbar pbar-lg pbar-dark" aria-hidden="true"><span data-w="${pc}"></span></div>
           <p class="room-pc">${pc}% complete</p>
         </div>
+        <div class="room-art">${art(n)}</div>
       </header>
       <div class="room-grid">
         <div class="tasks">${tasksHtml}</div>
@@ -577,7 +639,7 @@
     const weak = Object.keys(S.skills).filter((key) => { const st = skill(k, key); return !S.skills[key].noDrill && st.t >= 3 && st.acc < 0.6; });
     render(`<a class="back" href="#/hub">${icon("back", 18)} Leader hub</a>
       <h1 class="page-title">${esc(k.name)}</h1>
-      <p class="page-sub">${esc(k.grade)}${k.band ? " · band #" + esc(k.band) : ""} · ${punches(k).filter(Boolean).length} of 6 weeks done · ${masteredCount(k)} of ${Object.keys(S.skills).length} skills learned</p>
+      <p class="page-sub">${esc(k.grade)}${k.band ? " · band #" + esc(k.band) : ""} · ${punches(k).filter(Boolean).length} of 6 weeks done · ${masteredCount(k)} of ${Object.keys(S.skills).length} skills learned · Level ${level(k).n} (${esc(level(k).name)}), ${level(k).xp} XP</p>
       ${weak.length ? `<p class="form-error">Needs help with: ${weak.map((key) => `${esc(S.skills[key].name)} (${Math.round(skill(k, key).acc * 100)}% right)`).join(", ")}. Try a quick one-on-one and redo that week's drill together.</p>` : ""}
       <div class="panel keep">
         <h2 class="h-small">Skills</h2>
@@ -663,10 +725,11 @@
         <h2 id="kd" class="h-small">Kids on this laptop (${kids.length})</h2>
         <p class="small muted">Click a nickname to see their skills, drill accuracy and who needs extra help.</p>
         ${kids.length ? `<div class="table-wrap"><table>
-          <thead><tr><th>Nickname</th><th>Grade</th><th>Band</th>${S.weeks.map((w) => `<th class="c">W${w.n}</th>`).join("")}<th class="c">Skills</th><th>Projects</th></tr></thead>
+          <thead><tr><th>Nickname</th><th>Grade</th><th>Band</th>${S.weeks.map((w) => `<th class="c">W${w.n}</th>`).join("")}<th class="c">Skills</th><th class="c">Level</th><th>Projects</th></tr></thead>
           <tbody>${kids.map((k) => `<tr><td><a href="#/hub/kid/${encodeURIComponent(k.name)}">${esc(k.name)}</a></td><td>${esc(k.grade)}</td><td>${esc(k.band || "–")}</td>
             ${S.weeks.map((w) => `<td class="c"><span class="punch ${punched(k, w.n) ? "on" : ""}"></span><span class="sr">${punched(k, w.n) ? "done" : "not yet"}</span></td>`).join("")}
             <td class="c">${masteredCount(k)}/${Object.keys(S.skills).length}</td>
+            <td class="c">${level(k).n}</td>
             <td>${S.weeks.filter((w) => prog(k, w.n).task && prog(k, w.n).task.link).map((w) => `<a href="${esc(prog(k, w.n).task.link)}" target="_blank" rel="noopener noreferrer">W${w.n}</a>`).join(" ") || "–"}</td></tr>`).join("")}</tbody>
         </table></div>` : '<p class="muted">No kid accounts on this laptop yet. Kids make one at the start of Week 1.</p>'}
       </section>`, "Leader hub");

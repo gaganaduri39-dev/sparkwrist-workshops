@@ -99,6 +99,19 @@ window.SPARK = {
     ratio: "1 adult : [00] kids"
   },
 
+  /* XP and levels in the club app. XP is worked out from what a kid has finished:
+     each task done, each skill learned, and each shield piece. Change names or numbers here. */
+  xp: { task: 40, skill: 50, piece: 100 },
+  levels: [
+    { at: 0, name: "Rookie" },
+    { at: 200, name: "Explorer" },
+    { at: 500, name: "Coder" },
+    { at: 900, name: "Debugger" },
+    { at: 1300, name: "Code Breaker" },
+    { at: 1800, name: "Defender" },
+    { at: 2300, name: "Spark Legend" }
+  ],
+
   /* Sparky: the club helper bot (bottom-right button on every page).
      With ANTHROPIC_API_KEY set on the server, Sparky answers with Claude.
      Without it, Sparky still answers from the help topics below. */
@@ -126,7 +139,19 @@ window.SPARK = {
   home: {
     title: "Weekly coding and cybersecurity club for 4th and 5th graders.",
     sub: "$5 wristband. 100% donated to MD Anderson Children's Cancer Hospital.",
-    note: "Run by Gagan, Krishay and Woody at Bridgeland High School, with help from other clubs at our school."
+    note: "Run by Gagan, Krishay and Woody at Bridgeland High School, with help from other clubs at our school.",
+    botHello: "Hi, I'm Sparky! Log in and let's code.",
+    // "Inside the club app" on the homepage. The pictures are real screenshots of the app (assets/).
+    app: [
+      { icon: "shield", title: "A dashboard that's all theirs", text: "Kids earn XP, level up from Rookie to Spark Legend, and light up a shield piece for every week they finish.", img: "assets/app-dashboard.jpg", alt: "The kid dashboard: a welcome banner with Sparky the robot, level and XP, progress for each week, and the shield." },
+      { icon: "laptop", title: "Lessons, one step at a time", text: "A leader walks the class through each step on the projector while kids follow along on their own screens.", img: "assets/app-lesson.jpg", alt: "A week page with five tasks. The Step by step lesson is open on step 4 of 10." },
+      { icon: "blocks", title: "Activities right in the browser", text: "Program a robot, draw with loops, build a game, crack secret codes and spot trick messages. Then a drill makes it stick.", img: "assets/app-activity.jpg", alt: "The Week 1 activity: a grid with a robot and a flag, and buttons to add moves to a program." }
+    ],
+    sparky: {
+      title: "Meet Sparky, the club's helper robot",
+      text: "Stuck on a step? Laptop acting up? Kids can ask Sparky anytime. Sparky explains ideas in simple words, never gives away quiz answers, and reminds kids to keep personal info private.",
+      asks: ["What's a loop?", "Scratch won't load", "Help with this week"]
+    }
   },
 
   steps: [
@@ -138,6 +163,7 @@ window.SPARK = {
   money: {
     statement: "$5 per wristband → 100% to MD Anderson Children's Cancer Hospital",
     line: "Based in Houston, Texas, MD Anderson has a hospital just for kids fighting cancer.",
+    flow: [["$5", "One wristband"], ["6", "Weeks of club"], ["100%", "Goes to MD Anderson"]],
     // Real numbers only (no $ or commas). Leave null until we have them.
     raised: null,
     goal: null,

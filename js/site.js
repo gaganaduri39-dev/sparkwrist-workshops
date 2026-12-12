@@ -57,6 +57,12 @@
     });
   }
 
+  // Hero: Sparky says hi, and the real numbers
+  $("#hero-bot").innerHTML = `<p class="bubble">${esc(S.home.botHello)}</p>${UI.sparky(150, { dark: true })}`;
+  const nSkills = Object.keys(S.skills).length;
+  $("#hero-stats").innerHTML = [[S.weeks.length, "weekly sessions"], [nSkills, "skills to earn"], [S.weeks.length * 5, "hands-on tasks"], ["100%", "of every $5 donated"]]
+    .map(([v, k]) => `<li><strong>${v}</strong><span>${k}</span></li>`).join("");
+
   // This week bar
   const tw = thisWeek();
   const W = S.weeks[tw.index];
@@ -72,7 +78,8 @@
   $("#path-meta").innerHTML = [["Modules", S.weeks.length], ["Skills", Object.keys(S.skills).length], ["Level", "Easy"], ["Time", isNaN(total) || !total ? "6 sessions" : `~${Math.round(total / 60)} hours`]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
   $("#modules").innerHTML = S.weeks.map((w, i) => `
-    <li class="module ${i === tw.index && tw.started && !tw.over ? "is-now" : ""}" id="week-${w.n}">
+    <li class="module has-art ${i === tw.index && tw.started && !tw.over ? "is-now" : ""}" id="week-${w.n}">
+      <div class="mod-art">${UI.art(w.n)}</div>
       <div class="mod-top">
         <span class="mod-icon">${icon(w.icon, 24)}</span>
         <span class="mod-n">Week ${w.n}${weekDate(i) ? " · " + weekDate(i) : ""}</span>
@@ -92,6 +99,36 @@
   const ses = [["clock", "When", S.session.when], ["pin", "Where", S.session.where], ["calendar", "Length", `${S.session.minutes} minutes per session`], ["people", "Supervision", S.session.ratio]];
   $("#session-list").innerHTML = ses.map(([ic, k, v]) => `<div><dt>${icon(ic, 20)}${k}</dt><dd>${ph(v)}</dd></div>`).join("");
 
+  // Inside the club app: tabs that swap a real screenshot
+  const shots = S.home.app, shot = $("#app-shot"), tabs = $("#app-tabs");
+  tabs.innerHTML = shots.map((x, i) => `<button type="button" role="tab" id="app-tab-${i}" aria-controls="app-panel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}">
+      <span class="app-tab-ic">${icon(x.icon, 22)}</span><span><strong>${esc(x.title)}</strong><span>${esc(x.text)}</span></span></button>`).join("");
+  const pick = (i, focus) => {
+    tabs.querySelectorAll("button").forEach((b, j) => { b.setAttribute("aria-selected", String(j === i)); b.tabIndex = j === i ? 0 : -1; if (j === i && focus) b.focus(); });
+    shot.src = shots[i].img; shot.alt = shots[i].alt;
+    $("#app-panel").setAttribute("aria-labelledby", "app-tab-" + i);
+  };
+  pick(0);
+  tabs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i); });
+  tabs.addEventListener("keydown", (e) => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const cur = +tabs.querySelector('[aria-selected="true"]').dataset.i;
+    pick((cur + d + shots.length) % shots.length, true);
+  });
+
+  // Meet Sparky
+  const M = S.home.sparky;
+  $("#meet-sparky").innerHTML = `
+    <div class="meet-bot">${UI.sparky(170, { dark: true })}</div>
+    <div class="meet-copy">
+      <h3>${esc(M.title)}</h3>
+      <p>${esc(M.text)}</p>
+      <div class="meet-asks">${M.asks.map((q) => `<button type="button" data-ask-sparky data-q="${esc(q)}">${esc(q)}</button>`).join("")}
+        <button type="button" class="btn btn-yellow btn-sm" data-ask-sparky><span>Ask Sparky</span></button></div>
+    </div>`;
+
   // How it works
   $("#steps").innerHTML = S.steps.map((s, i) => `
     <li class="step">
@@ -102,16 +139,17 @@
 
   // Money
   $("[data-money-statement]").innerHTML = esc(S.money.statement).replace("→", '<span class="arrow" aria-label="goes">→</span>');
-  const M = S.money;
-  const pct = M.raised != null && M.goal ? Math.min(100, Math.round((M.raised / M.goal) * 100)) : 0;
+  const M2 = S.money;
+  const pct = M2.raised != null && M2.goal ? Math.min(100, Math.round((M2.raised / M2.goal) * 100)) : 0;
   const fmt = (n) => "$" + Number(n).toLocaleString("en-US");
-  const raised = M.raised != null ? fmt(M.raised) : M.raisedLabel;
-  const goal = M.goal != null ? fmt(M.goal) : M.goalLabel;
+  const raised = M2.raised != null ? fmt(M2.raised) : M2.raisedLabel;
+  const goal = M2.goal != null ? fmt(M2.goal) : M2.goalLabel;
   $("#money-progress").innerHTML = `
     <p class="mp-label"><strong>${ph(raised)}</strong> raised of ${ph(goal)} goal</p>
     <div class="mp-bar" role="progressbar" aria-label="Money raised" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="mp-fill"></div></div>
     <p class="small">Every band sold moves this bar. We update it after each session.</p>`;
   $(".mp-fill").style.width = pct + "%";
+  $("#money-flow").innerHTML = M2.flow.map(([v, k]) => `<li><strong>${esc(v)}</strong><span>${esc(k)}</span></li>`).join("");
 
   // Parents
   $("#safety").innerHTML = S.parents.safety.map((t) => `<li>${icon("check", 22)}<span>${ph(t)}</span></li>`).join("");
@@ -147,7 +185,7 @@
 /* Scroll reveal: fade and rise once, with a small stagger inside each group. */
 (() => {
   if (!document.body.classList.contains("home")) return;
-  const groups = [".week-bar", ".path-head", "#modules > li", ".session-box", "#steps > li", ".money-grid > *", ".safety li, #slip-link", ".card-box, .parents-contact", "#team-list > li", ".faq-grid > :first-child, .faq-item", ".footer-grid > *"];
+  const groups = [".week-bar", ".path-head", "#modules > li", ".session-box", ".app-show", ".meet", "#money-flow > li", "#steps > li", ".money-grid > *", ".safety li, #slip-link", ".card-box, .parents-contact", "#team-list > li", ".faq-grid > :first-child, .faq-item", ".footer-grid > *"];
   const items = [];
   groups.forEach((sel) => document.querySelectorAll(sel).forEach((el, i) => { el.classList.add("reveal"); el.style.setProperty("--d", Math.min(i, 6) * 0.08 + "s"); items.push(el); }));
   const bar = document.querySelector(".mp-bar");

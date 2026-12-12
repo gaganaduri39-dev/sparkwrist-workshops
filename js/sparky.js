@@ -11,17 +11,13 @@
   let online = true; // flips to false the first time the server says it has no AI key
   let busy = false;
 
-  const mark = (size) => `<svg class="sparky-mark" viewBox="0 0 200 230" width="${size}" height="${Math.round(size * 1.15)}" aria-hidden="true" focusable="false">
-    <path d="M100 8 L184 38 V108 C184 164 148 203 100 222 C52 203 16 164 16 108 V38 Z" fill="#2F6FEB" stroke="#13294B" stroke-width="12" stroke-linejoin="round"/>
-    <path d="M112 52 L70 124 H98 L88 178 L132 104 H104 Z" fill="#FFD23F" stroke="#13294B" stroke-width="8" stroke-linejoin="round"/></svg>`;
-
   const wrap = document.createElement("div");
   wrap.className = "sparky";
   wrap.innerHTML = `
     <section class="sparky-panel" id="sparky-panel" role="dialog" aria-modal="false" aria-labelledby="sparky-title" hidden>
       <header class="sparky-head">
-        <span class="sparky-avatar">${mark(26)}</span>
-        <div><h2 id="sparky-title">${esc(P.name)}</h2><p>Club helper</p></div>
+        <span class="sparky-avatar">${UI.sparky(40, { face: true, dark: true, wave: false })}</span>
+        <div><h2 id="sparky-title">${esc(P.name)}</h2><p>Your club helper robot</p></div>
         <button type="button" class="sparky-close" aria-label="Close ${esc(P.name)}">${icon("plus", 22)}</button>
       </header>
       <div class="sparky-log" role="log" aria-live="polite"></div>
@@ -33,7 +29,7 @@
       </form>
       <p class="sparky-privacy">${esc(P.privacy)}</p>
     </section>
-    <button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel">${mark(22)}<span>Ask ${esc(P.name)}</span></button>`;
+    <button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel">${UI.sparky(38, { face: true, dark: true, wave: false })}<span>Ask ${esc(P.name)}</span></button>`;
   document.body.appendChild(wrap);
 
   const panel = wrap.querySelector(".sparky-panel");
@@ -161,5 +157,6 @@
     form.querySelector("button").disabled = false;
     input.focus();
   }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-ask-sparky]"); if (!b) return; e.preventDefault(); set(true); if (b.dataset.q) ask(b.dataset.q, P.quick.includes(b.dataset.q)); });
   form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
 })();

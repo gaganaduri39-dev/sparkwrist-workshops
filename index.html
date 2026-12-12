@@ -22,6 +22,7 @@
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <ul>
           <li><a href="#path">Learning path</a></li>
+          <li><a href="#app">The app</a></li>
           <li><a href="#how">How it works</a></li>
           <li><a href="#money">The money</a></li>
           <li><a href="#parents">Parents</a></li>
@@ -44,25 +45,24 @@
             <a class="btn btn-yellow" href="order.html"><span>Get a wristband</span><span class="btn-stub" aria-hidden="true">$5</span></a>
             <a class="btn btn-outline" href="#path"><span>See the curriculum</span></a>
           </div>
-          <ul class="hero-facts">
-            <li><span data-icon-sm="check"></span>6 weekly sessions</li>
-            <li><span data-icon-sm="check"></span>No experience needed</li>
-            <li><span data-icon-sm="check"></span>Taught by high schoolers</li>
-          </ul>
+          <ul class="hero-stats" id="hero-stats"></ul>
           <p class="hero-slogan" data-slogan></p>
         </div>
 
+        <div class="hero-side">
+          <div class="hero-bot" id="hero-bot"></div>
         <aside class="login-card" id="login-card" aria-labelledby="login-title">
-          <h2 id="login-title">Club log in</h2>
-          <p class="muted small">For kids in the club and our leaders.</p>
-          <form id="home-login" class="stack" novalidate>
-            <label class="field"><span>Nickname</span><input name="name" autocomplete="username" required maxlength="20"></label>
-            <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
-            <p class="form-error" role="alert" hidden></p>
-            <button class="btn btn-full" type="submit"><span>Log in</span></button>
-          </form>
-          <p class="login-alt">New to the club? <a href="app.html#/signup">Make your account</a><br>Club leader? <a href="app.html#/signup/leader">Leader sign up</a></p>
-        </aside>
+            <h2 id="login-title">Club log in</h2>
+            <p class="muted small">For kids in the club and our leaders.</p>
+            <form id="home-login" class="stack" novalidate>
+              <label class="field"><span>Nickname</span><input name="name" autocomplete="username" required maxlength="20"></label>
+              <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+              <p class="form-error" role="alert" hidden></p>
+              <button class="btn btn-full" type="submit"><span>Log in</span></button>
+            </form>
+            <p class="login-alt">New to the club? <a href="app.html#/signup">Make your account</a><br>Club leader? <a href="app.html#/signup/leader">Leader sign up</a></p>
+          </aside>
+        </div>
       </div>
     </section>
 
@@ -87,7 +87,23 @@
       </div>
     </section>
 
-    <section class="section section-white" id="how" aria-labelledby="how-title">
+    <section class="section section-white" id="app" aria-labelledby="app-title">
+      <div class="container">
+        <p class="eyebrow center">The club app</p>
+        <h2 id="app-title" class="center">Kids log in and learn by doing</h2>
+        <p class="muted center">Every kid gets their own account with a made-up nickname. Here's what they see.</p>
+        <div class="app-show">
+          <div class="app-tabs" role="tablist" aria-label="Screens from the club app" id="app-tabs"></div>
+          <figure class="browser" id="app-panel" role="tabpanel">
+            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>SparkWrist club app</span></div>
+            <img id="app-shot" src="assets/app-dashboard.jpg" width="1920" height="1140" alt="" loading="lazy">
+          </figure>
+        </div>
+        <div class="meet" id="meet-sparky"></div>
+      </div>
+    </section>
+
+    <section class="section" id="how" aria-labelledby="how-title">
       <div class="container">
         <h2 id="how-title" class="center">How it works</h2>
         <p class="muted center">One band, six weeks, one cause.</p>
@@ -100,6 +116,7 @@
         <div>
           <h2 id="money-title" class="money-statement" data-money-statement></h2>
           <p class="money-line" data-text="money.line"></p>
+          <ol class="flow" id="money-flow"></ol>
         </div>
         <div class="money-progress" id="money-progress"></div>
       </div>

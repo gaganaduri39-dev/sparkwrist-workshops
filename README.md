@@ -8,9 +8,13 @@ The club site and learning app for **SparkWrist Workshops**, our FBLA Event Plan
 
 | Page | What it does |
 | --- | --- |
-| `index.html` | The club page, laid out like a learning platform: a navy hero with club log in, a "this week" bar, the learning path (6 module cards with skills and time), how it works, where the money goes, parents, team, FAQ |
+| `index.html` | The club page, laid out like a learning platform: a navy hero with Sparky and club log in, a "this week" bar, the learning path (6 illustrated module cards), real screenshots of the club app, Meet Sparky, how it works, where the money goes, parents, team, FAQ |
 | `app.html` | The club app. Kids sign up with a made-up nickname, then work through each week: **step-by-step walkthrough → activity → quiz → take-home**. Leaders run each session from **Teach mode** (`Leader hub → Start teaching`): put it on the projector, and it shows the step kids should be on, plus a "You say" script and tips. Use the arrow keys to move between steps. The app has a left sidebar (Dashboard, Learning path, My skills, Certificate). The dashboard shows stat cards, a "Continue learning" card and module progress, and each week opens as a "room" with 5 tasks (Step by step, Activity, Drill, Quiz, Take home). Each finished week lights up a piece of their shield. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
 | `order.html` | Wristband order form with a confirmation (no real payments yet) |
+
+**XP and levels:** kids earn XP for every task (+40), every skill learned (+50) and every shield piece (+100), and level up from Rookie to Spark Legend. Nothing extra is stored: XP is counted from their progress. Names and numbers are in `xp` and `levels` in `js/content.js`.
+
+**Artwork:** Sparky the robot and the six week illustrations are drawn in code (`UI.sparky()` and `UI.art(n)` in `js/ui.js`), so there are no image files to manage. The three app screenshots on the homepage are real captures saved in `assets/`.
 
 **Shield:** each kid builds a 6-piece shield (redrawn from the OpenShield lightning-bolt logo). Every finished week lights up one piece, and all six power the bolt.
 
@@ -28,10 +32,12 @@ The six activities run right in the browser:
 5. Real or Fake? (spotting phishing messages)
 6. Get ready to present (Showcase Day plan)
 
-**Sparky (helper bot):** the "Ask Sparky" button on every page opens a chat helper for tech trouble (log in, Scratch, Wi-Fi, frozen laptop) and for this week's lesson. It knows which week the kid is on, never gives quiz answers, tells kids to get a leader if something feels wrong, and blocks messages that look like personal info (emails, phone numbers, addresses, "my name is") before they leave the laptop.
-- **With AI:** add an `ANTHROPIC_API_KEY` variable on the host (Railway → Variables). The server then asks Claude (`claude-opus-5-5` by default; set `SPARKY_MODEL` to change it). Requests are rate-limited per device and only the last 12 messages are sent. No nicknames or progress are sent.
-- **With our own Ollama service (what we use now):** the Railway project has a private `ollama` service (the `ollama/ollama` image, models saved on a volume, no public URL). The site has `OLLAMA_BASE_URL=http://${{ollama.RAILWAY_PRIVATE_DOMAIN}}:11434`, and on boot it downloads the model in `OLLAMA_MODEL` (default `llama3.2:3b`). No per-message fees, just the service's running cost. Claude is used instead if `ANTHROPIC_API_KEY` is set.
-- **Without either:** Sparky still works, answering from the help topics in `js/content.js` (`sparky.topics`), the code words list and the curriculum. Edit those topics to add your own answers.
+**Sparky (helper robot):** the "Ask Sparky" button on every page opens a chat helper for tech trouble (log in, Scratch, Wi-Fi, frozen laptop) and for this week's lesson. It knows which week the kid is on, never gives quiz answers, tells kids to get a leader if something feels wrong, and blocks messages that look like personal info (emails, phone numbers, addresses, "my name is") before they leave the laptop.
+- **Instant answers:** the quick buttons and common tech trouble are answered right away from the checked help topics in `js/content.js` (`sparky.topics`). Edit those to add your own.
+- **AI answers (what we use now):** other questions go to our own private `ollama` service on Railway (the `ollama/ollama` image, model saved on a volume, no public URL). The site has `OLLAMA_BASE_URL=http://${{ollama.RAILWAY_PRIVATE_DOMAIN}}:11434` and downloads the model in `OLLAMA_MODEL` (default `llama3.2:3b`) on boot. Replies stream in word by word. If the AI is busy, slow or off, Sparky uses the built-in answers instead.
+- **Speed note:** Ollama sees every CPU core on the host, not the few a Railway service really gets, and crawls if it uses them all. The server reads the container's real CPU limit and passes it as the thread count (override with `OLLAMA_THREADS`). Open `/api/sparky` in a browser to see which brain is on and how fast it is.
+- **Claude instead:** add `ANTHROPIC_API_KEY` on the site service and Sparky uses Claude (`SPARKY_MODEL`, default `claude-opus-5-5`).
+- We never log what kids type, only timings. Only the last 8 messages are sent, with no nicknames or progress.
 
 ## Editing content
 

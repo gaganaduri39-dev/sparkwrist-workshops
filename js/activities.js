@@ -52,7 +52,7 @@ const Activities = (() => {
       const [gx, gy] = L.goal;
       s += `<g transform="translate(${gx * 50 + 14} ${gy * 50 + 10})"><path d="M4 2v28" class="flag-pole"/><path d="M5 3h18l-5 6 5 6H5z" class="flag"/></g>`;
       const [rx, ry] = pos;
-      s += `<g class="bot ${crashed ? "crashed" : ""}" transform="translate(${rx * 50 + 9} ${ry * 50 + 9})"><rect width="32" height="30" rx="8" class="bot-body"/><circle cx="11" cy="13" r="3.5" class="bot-eye"/><circle cx="21" cy="13" r="3.5" class="bot-eye"/><path d="M11 22h10" class="bot-mouth"/><path d="M16 0v-5" class="bot-ant"/></g>`;
+      s += `<g class="bot ${crashed ? "crashed" : ""}" transform="translate(${rx * 50 + 9} ${ry * 50 + 9})"><path d="M16 0v-4" class="bot-ant"/><circle cx="16" cy="-6" r="3" class="bot-tip"/><rect width="32" height="30" rx="9" class="bot-body"/><rect x="5" y="6" width="22" height="17" rx="6" class="bot-visor"/><circle cx="11" cy="13" r="3" class="bot-eye"/><circle cx="21" cy="13" r="3" class="bot-eye"/><path d="M12.5 18.5q3.5 2.6 7 0" class="bot-mouth"/></g>`;
       grid.innerHTML = s;
     };
     const renderProg = () => {
