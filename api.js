@@ -54,27 +54,31 @@ async function checkPw(u, pw) {
   return !!u && h.length === want.length && crypto.timingSafeEqual(h, want);
 }
 
-/* First run: make the codes, and the admin account from ADMIN_NAME / ADMIN_PASSWORD.
-   Changing ADMIN_PASSWORD later resets the admin's password, which is how you recover a lost one. */
+/* First run: make the codes and the admin accounts.
+   Changing an admin's password in the variables resets it, which is how you recover a lost one. */
 async function boot() {
   const st = db.settings;
   if (!st.classCode) st.classCode = process.env.CLASS_CODE || newCode("SPARK");
   if (!st.leaderCode) st.leaderCode = process.env.LEADER_CODE || `LEAD-${rand(5)}`;
-  const pw = process.env.ADMIN_PASSWORD, name = str(process.env.ADMIN_NAME || "admin", 20).trim();
-  if (pw) {
-    const tag = sha(name + "\n" + pw);
-    if (st.adminSeed !== tag) {
-      const k = keyOf(name);
-      const u = db.users[k] || (db.users[k] = { key: k, name, createdAt: new Date().toISOString(), state: {}, subs: {} });
-      u.role = "leader"; u.admin = true;
-      await setPw(u, pw);
-      Object.keys(db.sessions).forEach((s) => { if (db.sessions[s].key === k) delete db.sessions[s]; });
-      st.adminSeed = tag;
-      console.log(`[api] admin account "${name}" is ready.`);
-    }
-  } else if (!Object.values(db.users).some((u) => u.admin)) {
-    console.log("[api] no ADMIN_PASSWORD set, so there is no admin account yet.");
+  // Admins come from ADMIN_NAME / ADMIN_PASSWORD, plus ADMIN_ACCOUNTS="Name:password,Name:password".
+  const wanted = [];
+  if (process.env.ADMIN_PASSWORD) wanted.push([str(process.env.ADMIN_NAME || "admin", 20).trim(), process.env.ADMIN_PASSWORD]);
+  String(process.env.ADMIN_ACCOUNTS || "").split(",").forEach((pair) => {
+    const i = pair.indexOf(":");
+    if (i > 0) wanted.push([str(pair.slice(0, i), 20).trim(), pair.slice(i + 1).trim()]);
+  });
+  st.adminSeeds = st.adminSeeds || {};
+  for (const [name, pw] of wanted) {
+    const k = keyOf(name), tag = sha(name + "\n" + pw);
+    if (!k || pw.length < 10 || st.adminSeeds[k] === tag || (k === keyOf(process.env.ADMIN_NAME || "admin") && st.adminSeed === tag)) continue;
+    const u = db.users[k] || (db.users[k] = { key: k, name, createdAt: new Date().toISOString(), state: {}, subs: {} });
+    u.role = "leader"; u.admin = true;
+    await setPw(u, pw);
+    endSessions(k);
+    st.adminSeeds[k] = tag;
+    console.log(`[api] admin account "${name}" is ready.`);
   }
+  if (!wanted.length && !Object.values(db.users).some((u) => u.admin)) console.log("[api] no ADMIN_PASSWORD set, so there is no admin account yet.");
   flush();
 }
 const ready = boot();

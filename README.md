@@ -95,7 +95,8 @@ Connect this GitHub repo; Railway runs `npm start`. Set these variables on the s
 | Variable | What it's for |
 | --- | --- |
 | `DATA_DIR` | Where accounts and projects are saved. Point it at a volume (for example `/data`) so they survive new deploys. |
-| `ADMIN_NAME`, `ADMIN_PASSWORD` | The admin account. |
+| `ADMIN_NAME`, `ADMIN_PASSWORD` | One admin account. |
+| `ADMIN_ACCOUNTS` | More admins, written as `Name:password,Name:password`. |
 | `OLLAMA_BASE_URL` | Sparky's AI service (optional). |
 
 `server.js` adds security headers (CSP, HSTS, no framing) and only serves the public files.
