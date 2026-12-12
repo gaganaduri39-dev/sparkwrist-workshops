@@ -152,7 +152,7 @@ window.SPARK = {
     aboutTitle: "What is SparkWrist Workshops?",
     about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 4th and 5th graders to code and stay safe online, one free workshop a week for six weeks. This site is where kids log in and learn along with each workshop.",
     rows: [
-      { art: 1, title: "Make things with code", text: "Kids program a robot, draw with loops, and build a game they can really play. No experience needed." },
+      { art: 1, title: "Make things with code", text: "Kids code in Scratch, a block coding language made at MIT. They program a robot, draw with loops, and build a game they can really play. No experience needed." },
       { art: 4, title: "Crack codes and stay safe", text: "They crack secret messages, build strong passwords, and learn to spot trick messages online." },
       { art: "shield", title: "Earn a shield piece every week", text: "Finish a week's activity, drill and quiz to light up a piece. Light up all six to earn a certificate." }
     ],
@@ -174,6 +174,44 @@ window.SPARK = {
       text: "Stuck on a step? Laptop acting up? Kids can ask Sparky anytime. Sparky explains things in simple words, never gives away quiz answers, and reminds kids to keep personal info private.",
       asks: ["What's a loop?", "Scratch won't load", "Help with this week"]
     }
+  },
+
+  // What we teach, spelled out. Shown on the homepage under "What is it?".
+  teach: {
+    title: "What we teach",
+    lead: "Three weeks of coding in Scratch, two weeks of cybersecurity, then a showcase for parents.",
+    tracks: [
+      {
+        when: "Weeks 1 to 3",
+        title: "Coding in Scratch",
+        text: "Scratch is a free coding language made at MIT for ages 8 to 16. Kids snap blocks together instead of typing, so they learn how programs work without worrying about spelling. It runs in a web browser at scratch.mit.edu, with nothing to install.",
+        demo: "blocks",
+        points: [
+          ["Sequences", "putting instructions in the right order"],
+          ["Debugging", "finding and fixing a mistake in a program"],
+          ["Loops", "using a repeat block to do a job over and over"],
+          ["Events", "starting code with a click or a key press"],
+          ["If / then", "making a program decide what to do"]
+        ],
+        make: "a sprite that moves and talks, pattern art drawn with loops, and a catch game that keeps score."
+      },
+      {
+        when: "Weeks 4 and 5",
+        title: "Cybersecurity basics",
+        text: "No hacking tools, and kids never type a real password. They learn the habits that keep them safe, using paper cipher wheels and the games on this site.",
+        demo: "cipher",
+        points: [
+          ["Caesar cipher", "writing and cracking secret messages by shifting letters"],
+          ["Strong passwords", "why three or four random words beat a short password"],
+          ["Phishing", "spotting a fake message and knowing what to do"],
+          ["Private info", "what to never share online"],
+          ["Digital footprint", "why what you post can stay online"]
+        ],
+        make: "a secret-code card for their family and a family online-safety checklist."
+      }
+    ],
+    finish: { when: "Week 6", title: "Showcase Day", text: "Kids finish a Scratch game, explain how it works, and present it to parents. Light up all six shield pieces and they take home a certificate." },
+    note: "We don't teach typed languages like Python or JavaScript in these workshops. The ideas kids learn in Scratch (loops, events and if/then) are the same ideas those languages use."
   },
 
   steps: [
@@ -213,6 +251,7 @@ window.SPARK = {
   ],
 
   faq: [
+    { q: "What coding language do kids learn?", a: "Scratch, a free block coding language made at MIT. Kids snap blocks together instead of typing. We don't teach Python or JavaScript, but loops, events and if/then work the same way in those languages." },
     { q: "Do kids need any coding experience?", a: "No. Week 1 starts from zero. Kids who already know Scratch get bonus challenges." },
     { q: "Do they need a laptop?", a: "It helps, but it's not required. [We'll have some loaner laptops.]" },
     { q: "Does it cost anything?", a: "No. The workshops are free. Each kid brings {items} non-perishable food items and gets a wristband for all 6 weeks." },

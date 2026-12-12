@@ -64,6 +64,32 @@
     <div class="row"><div class="row-art">${artBlock(r.art)}</div>
       <div><h3>${esc(r.title)}</h3><p>${ph(r.text)}</p></div></div>`).join("");
 
+  // What we teach: the language, the topics, and what kids make
+  const demos = {
+    blocks: `<div class="demo blocks" role="img" aria-label="Four code blocks snapped together: when the flag is clicked, repeat 4 times, move 100 steps, turn 90 degrees. This draws a square.">
+        <span class="blk blk-y">when flag clicked</span>
+        <span class="blk blk-c">repeat 4</span>
+        <span class="blk blk-b blk-in">move 100 steps</span>
+        <span class="blk blk-b blk-in">turn 90 degrees</span>
+        <span class="demo-cap">This code draws a square.</span></div>`,
+    cipher: `<div class="demo cipher" role="img" aria-label="A Caesar cipher: the word HELLO, with every letter shifted 3 places, becomes KHOOR.">
+        <span class="tiles">${"HELLO".split("").map((c) => `<span>${c}</span>`).join("")}</span>
+        <span class="shift">shift 3 letters</span>
+        <span class="tiles tiles-y">${"KHOOR".split("").map((c) => `<span>${c}</span>`).join("")}</span></div>`
+  };
+  const T = S.teach;
+  $("#learn-grid").innerHTML = T.tracks.map((t) => `
+    <article class="track">
+      <p class="when-tag">${esc(t.when)}</p>
+      <h3>${esc(t.title)}</h3>
+      <p>${ph(t.text)}</p>
+      ${demos[t.demo] || ""}
+      <ul class="learn-list">${t.points.map(([a, b]) => `<li><strong>${esc(a)}:</strong> ${esc(b)}</li>`).join("")}</ul>
+      <p class="learn-make"><strong>Kids make:</strong> ${ph(t.make)}</p>
+    </article>`).join("");
+  $("#learn-finish").innerHTML = `<p class="when-tag">${esc(T.finish.when)}</p>
+    <div><h3>${esc(T.finish.title)}</h3><p>${ph(T.finish.text)}</p></div>`;
+
   // The six weeks: pick a badge, see that week
   const tw = thisWeek();
   const weekTabs = $("#week-tabs"), weekPanel = $("#week-panel");
