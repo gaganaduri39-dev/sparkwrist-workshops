@@ -140,16 +140,31 @@ window.SPARK = {
     title: "Weekly coding and cybersecurity club for 4th and 5th graders.",
     sub: "$5 wristband. 100% donated to MD Anderson Children's Cancer Hospital.",
     note: "Run by Gagan, Krishay and Woody at Bridgeland High School, with help from other clubs at our school.",
-    botHello: "Hi, I'm Sparky! Log in and let's code.",
-    // "Inside the club app" on the homepage. The pictures are real screenshots of the app (assets/).
-    app: [
-      { icon: "shield", title: "A dashboard that's all theirs", text: "Kids earn XP, level up from Rookie to Spark Legend, and light up a shield piece for every week they finish.", img: "assets/app-dashboard.jpg", alt: "The kid dashboard: a welcome banner with Sparky the robot, level and XP, progress for each week, and the shield." },
-      { icon: "laptop", title: "Lessons, one step at a time", text: "A leader walks the class through each step on the projector while kids follow along on their own screens.", img: "assets/app-lesson.jpg", alt: "A week page with five tasks. The Step by step lesson is open on step 4 of 10." },
-      { icon: "blocks", title: "Activities right in the browser", text: "Program a robot, draw with loops, build a game, crack secret codes and spot trick messages. Then a drill makes it stick.", img: "assets/app-activity.jpg", alt: "The Week 1 activity: a grid with a robot and a flag, and buttons to add moves to a program." }
+
+    // "What is it?" Three short rows, each with a picture. art is a week number (1 to 6) or "shield".
+    aboutTitle: "What is SparkWrist Workshops?",
+    about: "High schoolers teach 4th and 5th graders to code and stay safe online. One session a week, for six weeks.",
+    rows: [
+      { art: 1, title: "Make things with code", text: "Kids program a robot, draw with loops, and build a game they can really play. No experience needed." },
+      { art: 4, title: "Crack codes and stay safe", text: "They crack secret messages, build strong passwords, and learn to spot trick messages online." },
+      { art: "shield", title: "Earn a shield piece every week", text: "Finish a week's activity, drill and quiz to light up a piece. Light up all six to earn a certificate." }
     ],
+
+    pathTitle: "Six weeks, six shield pieces",
+    pathLead: "Pick a week to see what kids learn, what we do, and what they take home.",
+
+    // "Inside the club app". The pictures are real screenshots of the app (assets/).
+    appTitle: "Kids log in and learn by doing",
+    appLead: "Every kid gets their own account with a made-up nickname. Here's what they see.",
+    app: [
+      { tab: "Their map", text: "Each week is an island. Kids earn XP, level up from Rookie to Spark Legend, and plant a flag on every island they finish.", img: "assets/app-dashboard.jpg", alt: "The kid's map: a welcome block with Sparky the robot, then six islands, one for each week." },
+      { tab: "Lessons", text: "A leader walks the class through each step on the projector while kids follow along on their own screens.", img: "assets/app-lesson.jpg", alt: "A week page with five numbered tasks. The step-by-step lesson is open." },
+      { tab: "Activities", text: "Program a robot, draw with loops, build a game, crack secret codes and spot trick messages. Then a drill makes it stick.", img: "assets/app-activity.jpg", alt: "The Week 1 activity: a grid with a robot and a flag, and buttons to add moves to a program." }
+    ],
+
     sparky: {
       title: "Meet Sparky, the club's helper robot",
-      text: "Stuck on a step? Laptop acting up? Kids can ask Sparky anytime. Sparky explains ideas in simple words, never gives away quiz answers, and reminds kids to keep personal info private.",
+      text: "Stuck on a step? Laptop acting up? Kids can ask Sparky anytime. Sparky explains things in simple words, never gives away quiz answers, and reminds kids to keep personal info private.",
       asks: ["What's a loop?", "Scratch won't load", "Help with this week"]
     }
   },

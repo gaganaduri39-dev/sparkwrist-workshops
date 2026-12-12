@@ -8,13 +8,15 @@ The club site and learning app for **SparkWrist Workshops**, our FBLA Event Plan
 
 | Page | What it does |
 | --- | --- |
-| `index.html` | The club page, laid out like a learning platform: a navy hero with Sparky and club log in, a "this week" bar, the learning path (6 illustrated module cards), real screenshots of the club app, Meet Sparky, how it works, where the money goes, parents, team, FAQ |
-| `app.html` | The club app. Kids sign up with a made-up nickname, then work through each week: **step-by-step walkthrough → activity → quiz → take-home**. Leaders run each session from **Teach mode** (`Leader hub → Start teaching`): put it on the projector, and it shows the step kids should be on, plus a "You say" script and tips. Use the arrow keys to move between steps. The app has a left sidebar (Dashboard, Learning path, My skills, Certificate). The dashboard shows stat cards, a "Continue learning" card and module progress, and each week opens as a "room" with 5 tasks (Step by step, Activity, Drill, Quiz, Take home). Each finished week lights up a piece of their shield. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
+| `index.html` | The club page: a blue hero with our island artwork and Sparky, what the club is, the six weeks (pick a badge to see a week), real screenshots of the club app, Meet Sparky, how it works, where the money goes, parents, team, questions |
+| `app.html` | The club app. Kids sign up with a made-up nickname, then work through each week: **step-by-step walkthrough → activity → quiz → take-home**. Leaders run each session from **Teach mode** (`Leader hub → Start teaching`): put it on the projector, and it shows the step kids should be on, plus a "You say" script and tips. Use the arrow keys to move between steps. The menu sits in the blue header (My map, My skills, Certificate). The home screen is a map: each week is an island, a finished week gets a flag, and Sparky stands on the next one. Each week has 5 numbered tasks (Step by step, Activity, Drill, Quiz, Take home). Each finished week lights up a piece of their shield. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
 | `order.html` | Wristband order form with a confirmation (no real payments yet) |
 
 **XP and levels:** kids earn XP for every task (+40), every skill learned (+50) and every shield piece (+100), and level up from Rookie to Spark Legend. Nothing extra is stored: XP is counted from their progress. Names and numbers are in `xp` and `levels` in `js/content.js`.
 
-**Artwork:** Sparky the robot and the six week illustrations are drawn in code (`UI.sparky()` and `UI.art(n)` in `js/ui.js`), so there are no image files to manage. The three app screenshots on the homepage are real captures saved in `assets/`.
+**The look:** flat colour blocks (blue, yellow, navy, white), thick navy outlines, big headings and very few boxes. No gradients or patterns.
+
+**Artwork:** Sparky the robot, the islands and the six week pictures are our own drawings, made in code (`UI.sparky()`, `UI.island()`, `UI.scene()` and `UI.art(n)` in `js/ui.js`), so there are no image files to manage. The three app screenshots on the homepage are real captures saved in `assets/`.
 
 **Shield:** each kid builds a 6-piece shield (redrawn from the OpenShield lightning-bolt logo). Every finished week lights up one piece, and all six power the bolt.
 

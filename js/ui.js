@@ -164,6 +164,88 @@ const UI = (() => {
   };
   const art = (n) => `<svg class="week-art" viewBox="0 0 320 150" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet">${(ART[n] || ART[1])()}</svg>`;
 
+  /* ---------- Islands: the club's world. Flat shapes, thick navy outlines. ----------
+     An island is a flat top, a cliff under it, and a lighter ring of shallow water. */
+  const INK = "#13294B";
+  const LANDS = [
+    { top: "#FFD23F", side: "#D9A300" },   // yellow
+    { top: "#FFFFFF", side: "#A9C2EE" },   // white
+    { top: "#BFD6FF", side: "#7FA6EE" }    // light blue
+  ];
+  // A path for a shape made of straight up/down/left/right edges, with rounded corners.
+  function poly(pts, r = 16) {
+    const n = pts.length; let d = "";
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+      const a = [p1[0] - Math.sign(p1[0] - p0[0]) * r, p1[1] - Math.sign(p1[1] - p0[1]) * r];
+      const b = [p1[0] + Math.sign(p2[0] - p1[0]) * r, p1[1] + Math.sign(p2[1] - p1[1]) * r];
+      d += `${i ? "L" : "M"}${a} Q${p1} ${b} `;
+    }
+    return d + "Z";
+  }
+  function land(pts, { color = 0, depth = 26, r = 16, ring = 20 } = {}) {
+    const d = poly(pts, r), c = LANDS[color % 3];
+    return `<path d="${d}" transform="translate(0 ${depth})" fill="#4C8DFF" stroke="#4C8DFF" stroke-width="${ring}" stroke-linejoin="round"/>
+      <path d="${d}" transform="translate(0 ${depth})" fill="${c.side}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="${d}" fill="${c.top}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  }
+  // Props that sit on islands.
+  const flagProp = (x, y, h = 46, fill = "#2F6FEB", mark = "check") => `<path d="M${x} ${y} v${-h}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+    <rect x="${x + 1}" y="${y - h}" width="34" height="24" rx="4" fill="${fill}" stroke="${INK}" stroke-width="3"/>
+    ${mark === "check" ? `<path d="M${x + 10} ${y - h + 12} l5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${x + 20} ${y - h + 4} l-8 10 h6 l-2 7 8 -10 h-6 z" fill="#FFD23F" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`}`;
+  const signProp = (x, y, text) => `<rect x="${x + 22}" y="${y + 26}" width="8" height="26" fill="#A9C2EE" stroke="${INK}" stroke-width="3"/>
+    <rect x="${x}" y="${y}" width="52" height="32" rx="6" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>
+    <text x="${x + 26}" y="${y + 22}" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="15" fill="${INK}">${text}</text>`;
+  const laptopProp = (x, y) => `<rect x="${x}" y="${y}" width="150" height="96" rx="12" fill="${INK}" stroke="${INK}" stroke-width="3"/>
+    <rect x="${x + 10}" y="${y + 10}" width="130" height="76" rx="6" fill="#2F6FEB"/>
+    <rect x="${x + 22}" y="${y + 22}" width="62" height="14" rx="5" fill="#FFD23F"/><rect x="${x + 34}" y="${y + 42}" width="82" height="14" rx="5" fill="#FFFFFF"/><rect x="${x + 34}" y="${y + 62}" width="50" height="14" rx="5" fill="#FFFFFF"/>
+    <rect x="${x - 16}" y="${y + 96}" width="182" height="16" rx="8" fill="#BFD6FF" stroke="${INK}" stroke-width="3"/>`;
+  const blocksProp = (x, y) => `<rect x="${x}" y="${y}" width="86" height="24" rx="7" fill="#FFD23F" stroke="${INK}" stroke-width="3"/>
+    <rect x="${x + 14}" y="${y + 24}" width="86" height="24" rx="7" fill="#2F6FEB" stroke="${INK}" stroke-width="3"/>
+    <rect x="${x + 14}" y="${y + 48}" width="64" height="24" rx="7" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>`;
+  const shieldProp = (x, y, k = 0.36) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="${SHIELD}" fill="#2F6FEB" stroke="${INK}" stroke-width="${3 / k}" stroke-linejoin="round"/><path d="${BOLT}" fill="#FFD23F" stroke="${INK}" stroke-width="${2.5 / k}" stroke-linejoin="round"/></g>`;
+  const waves = (list) => list.map(([x, y, w = 44]) => `<rect x="${x}" y="${y}" width="${w}" height="14" rx="7" fill="#4C8DFF"/>`).join("");
+  // Sparky placed inside another drawing.
+  const bot = (x, y, w, opts = {}) => sparky(w, opts).replace("<svg ", `<svg x="${x}" y="${y}" `);
+
+  /* The two big island scenes on either side of the homepage headline. */
+  function scene(side) {
+    if (side === "left") return `<svg class="scene scene-left" viewBox="0 0 440 640" aria-hidden="true" focusable="false">
+      ${waves([[330, 20], [372, 48, 36], [300, 610], [40, 10, 36]])}
+      ${land([[-80, 150], [230, 150], [230, 70], [350, 70], [350, 330], [190, 330], [190, 450], [-80, 450]], { depth: 44, r: 28, ring: 26 })}
+      ${flagProp(300, 150, 58, "#2F6FEB", "bolt")}
+      ${signProp(22, 350, "&lt;/&gt;")}
+      ${bot(60, 148, 170)}
+      ${land([[250, 500], [400, 500], [400, 580], [250, 580]], { color: 1, depth: 26, r: 20 })}
+      <path d="M325 516 l7 14.4 15.9 2.2 -11.5 11.1 2.8 15.8 -14.2 -7.6 -14.2 7.6 2.8 -15.8 -11.5 -11.1 15.9 -2.2 z" fill="#FFD23F" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    </svg>`;
+    return `<svg class="scene scene-right" viewBox="0 0 440 640" aria-hidden="true" focusable="false">
+      ${waves([[30, 40], [70, 68, 36], [330, 600], [20, 560, 36]])}
+      ${land([[110, 110], [520, 110], [520, 400], [290, 400], [290, 310], [110, 310]], { color: 1, depth: 44, r: 28, ring: 26 })}
+      ${laptopProp(200, 150)}
+      ${blocksProp(330, 300)}
+      ${shieldProp(140, 196)}
+      ${land([[40, 440], [200, 440], [200, 530], [40, 530]], { depth: 26, r: 20 })}
+      <g transform="translate(92 452) scale(2.3)" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${PATHS.padlock}</g>
+    </svg>`;
+  }
+
+  /* One island per week for the map. state: "done" plants a flag, "here" puts Sparky on it. */
+  const SHAPES = [
+    [[20, 22], [200, 22], [200, 112], [20, 112]],
+    [[20, 22], [140, 22], [140, 48], [200, 48], [200, 112], [20, 112]],
+    [[20, 46], [84, 46], [84, 22], [200, 22], [200, 112], [20, 112]]
+  ];
+  function island(n, state = "") {
+    const W = S.weeks[n - 1], here = state === "here";
+    return `<svg class="island" viewBox="0 0 220 160" aria-hidden="true" focusable="false">
+      ${land(SHAPES[(n - 1) % 3], { color: n - 1, depth: 22, ring: 16 })}
+      <g transform="translate(${here ? 116 : 84} 40) scale(2.3)" fill="none" stroke="${INK}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${PATHS[W.icon] || ""}</g>
+      ${state === "done" ? flagProp(170, 62, 44) : ""}
+      ${here ? bot(26, 28, 74) : ""}
+    </svg>`;
+  }
+
   /* Which week is "this week"? Uses startDate from content.js; falls back to Week 1. */
   function thisWeek() {
     if (!S.startDate) return { index: 0, started: false };
@@ -179,5 +261,5 @@ const UI = (() => {
     return isNaN(d) ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   };
 
-  return { esc, ph, isPh, logo, icon, shield, sparky, art, thisWeek, weekDate };
+  return { esc, ph, isPh, logo, icon, shield, sparky, art, scene, island, thisWeek, weekDate };
 })();

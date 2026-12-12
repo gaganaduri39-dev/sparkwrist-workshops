@@ -29,7 +29,7 @@
       </form>
       <p class="sparky-privacy">${esc(P.privacy)}</p>
     </section>
-    <button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel">${UI.sparky(38, { face: true, dark: true, wave: false })}<span>Ask ${esc(P.name)}</span></button>`;
+    <button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel">${UI.sparky(40, { face: true, wave: false })}<span>Ask ${esc(P.name)}</span></button>`;
   document.body.appendChild(wrap);
 
   const panel = wrap.querySelector(".sparky-panel");
