@@ -1,18 +1,20 @@
-/* The learning site for the workshops: log in, your shield, the 6 weeks, and the leader hub.
-   Hash routes: #/login  #/signup  #/signup/leader  #/week/3/quiz  #/certificate  #/hub  #/hub/week/2  #/account */
+/* The learning site for the workshops: log in, your map, the 6 weeks, projects and the playground.
+   Leader screens (run sheets, grading, the class list) are in js/hub.js.
+   Hash routes: #/login  #/signup  #/signup/leader  #/week/3/quiz  #/play  #/certificate  #/account  #/hub/... */
 (() => {
   const S = window.SPARK;
   const { esc, ph, icon, shield, sparky, art, island, thisWeek, weekDate } = UI;
   const view = document.getElementById("view");
-  const STEPS = [["lesson", "Step by step"], ["activity", "Activity"], ["drill", "Drill"], ["quiz", "Quiz"], ["takehome", "Take home"]];
-  const LOG = "spk_log_v1";
+  const STEPS = [["lesson", "Step by step"], ["activity", "Code lab"], ["drill", "Drill"], ["quiz", "Quiz"], ["takehome", "Project"]];
+  // A week can rename a task in content.js with tabs: { activity: "Plan your talk" }.
+  const tabName = (W, k) => (W && W.tabs && W.tabs[k]) || STEPS.find(([x]) => x === k)[1];
 
   const prog = (u, n) => (u.progress && u.progress[n]) || {};
   const stepDone = (p, k) => k === "lesson" ? !!p.lesson : k === "activity" ? !!p.activity : k === "drill" ? !!p.drill : k === "quiz" ? (p.quiz || 0) >= 2 : !!p.taskDone;
   const punched = (u, n) => { const p = prog(u, n); return !!(p.activity && p.drill && (p.quiz || 0) >= 2); };
 
-  /* Skills tracker. Drilled skills: mastered at 3+ right and 70%+ accuracy.
-     "Show and tell" is earned by finishing the Week 6 presentation plan. */
+  /* Skills tracker. A drilled skill is learned after 3 of the last 4 drill answers are right.
+     "Show and tell" is earned by finishing the Week 6 talk plan. */
   function skill(u, key) {
     const def = S.skills[key];
     if (def.noDrill) { const ok = !!prog(u, def.week).activity; return { r: ok ? 1 : 0, t: ok ? 1 : 0, h: "", acc: ok ? 1 : 0, status: ok ? "mastered" : "new" }; }
@@ -76,7 +78,8 @@
     if (after.xp <= before.xp) return;
     toast(after.n > before.n ? `Level up! You're a ${after.name} now` : `+${after.xp - before.xp} XP`, after.n > before.n);
   }
-  const go = (h) => { location.hash = h; };
+  // Go to a screen. If we are already on that address (log in from "#/"), redraw it.
+  const go = (h) => { if ((location.hash || "#/") === h) route(); else location.hash = h; };
   const initials = (n) => n.trim().split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
   const title = (t) => { document.title = `${t} · SparkWrist Workshops`; };
 
@@ -88,8 +91,8 @@
     const h = location.hash || "#/";
     const leader = u.role === "leader";
     const links = leader
-      ? [["#/hub", "Leader hub", /^#\/?$|^#\/hub/], ["#/teach/1", "Teach", /^#\/teach/], ["#/path", "The 6 weeks", /^#\/(path|week)/]]
-      : [["#/", "My map", /^#\/?$|^#\/(path|week)/], ["#/skills", "My skills", /^#\/skills/], ["#/certificate", "Certificate", /^#\/certificate/]];
+      ? [["#/hub", "Run sheets", /^#\/?$|^#\/hub\/?$|^#\/hub\/week|^#\/teach/], ["#/hub/grade", "Grade", /^#\/hub\/grade/], ["#/hub/class", "Class", /^#\/hub\/(class|kid|signups)/], ["#/path", "The 6 weeks", /^#\/(path|week)/], ["#/play", "Playground", /^#\/play/]]
+      : [["#/", "My map", /^#\/?$|^#\/(path|week)/], ["#/skills", "My skills", /^#\/skills/], ["#/play", "Playground", /^#\/play/], ["#/certificate", "Certificate", /^#\/certificate/]];
     nav.innerHTML = `<ul>${links.map(([href, label, re]) => `<li><a href="${href}"${re.test(h) ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul>
       <a class="nav-user" href="#/account"${/^#\/account/.test(h) ? ' aria-current="page"' : ""}><span class="nav-dot" aria-hidden="true">${esc(initials(u.name))}</span><span>${esc(u.name)}</span></a>
       <button type="button" class="nav-out" data-out>Log out</button>`;
@@ -111,7 +114,7 @@
         <div class="auth-bot"><p class="bubble">Welcome back! Type your nickname and password.</p>${sparky(118, { dark: true })}</div>
         <div class="panel">
           <h1 class="page-title">Workshop log in</h1>
-          <p class="page-sub">Kids and leaders both log in here.</p>
+          <p class="page-sub">Students and leaders both log in here.</p>
           <form id="f" class="stack" novalidate>
             <label class="field"><span>Nickname</span><input name="name" autocomplete="username" maxlength="20" required></label>
             <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
@@ -120,7 +123,7 @@
           </form>
           <p class="login-alt">New here? <a href="#/signup">Make your account</a><br>Workshop leader? <a href="#/signup/leader">Leader sign up</a></p>
         </div>
-        <p class="small muted">Forgot your password? Ask a leader to help you make a new account. Your account lives only on this laptop.</p>
+        <p class="small muted">Forgot your password? Ask a leader. They can reset it for you.</p>
       </div>`, "Log in");
     const f = view.querySelector("#f"), err = f.querySelector(".form-error");
     f.addEventListener("submit", async (e) => {
@@ -137,11 +140,11 @@
     const kid = role === "kid";
     render(`
       <div class="narrow">
-        <div class="auth-bot"><p class="bubble">${kid ? "Pick a fun made-up nickname. Never your real name!" : "Hi, leader! You need the leader code."}</p>${sparky(118, { dark: true })}</div>
+        <div class="auth-bot"><p class="bubble">${kid ? "Pick a made-up nickname, never your real name. The class code is on the board." : "Hi, leader! You need the leader code."}</p>${sparky(118, { dark: true })}</div>
         <div class="panel">
           <h1 class="page-title">${kid ? "Make your workshop account" : "Leader sign up"}</h1>
           <div class="role-switch" role="navigation" aria-label="Account type">
-            <a href="#/signup" ${kid ? 'aria-current="page"' : ""}>I'm a kid in the workshops</a>
+            <a href="#/signup" ${kid ? 'aria-current="page"' : ""}>I'm a student</a>
             <a href="#/signup/leader" ${kid ? "" : 'aria-current="page"'}>I'm a leader</a>
           </div>
           <form id="f" class="stack" novalidate>
@@ -152,11 +155,13 @@
             <label class="field"><span>Grade</span>
               <select name="grade" required><option value="">Choose…</option><option>6th grade</option><option>7th grade</option><option>8th grade</option></select></label>
             <label class="field"><span>Wristband number <span class="hint">(optional, it's printed on your band)</span></span>
-              <input name="band" maxlength="12" inputmode="numeric" autocomplete="off"></label>` : `
+              <input name="band" maxlength="12" inputmode="numeric" autocomplete="off"></label>
+            <label class="field"><span>Class code</span><span class="hint">It's written on the board in the workshop room.</span>
+              <input name="code" autocomplete="off" autocapitalize="characters" required></label>` : `
             <label class="field"><span>Leader code</span><span class="hint">Gagan, Krishay or Woody can give you this.</span>
               <input name="code" autocomplete="off" required></label>`}
             <label class="field"><span>Password</span>
-              <span class="hint">${kid ? "At least 8 letters. Two or three words stuck together work great." : "At least 10 characters."}</span>
+              <span class="hint">${kid ? "At least 8 characters. Three random words stuck together work great. Don't reuse one from another site." : "At least 10 characters."}</span>
               <input name="password" type="password" autocomplete="new-password" required></label>
             <p class="form-error" role="alert" hidden></p>
             <button class="btn btn-full" type="submit"><span>Make my account</span></button>
@@ -171,7 +176,7 @@
       if (kid && !f.grade.value) { err.textContent = "Pick your grade."; err.hidden = false; return; }
       f.querySelector("button").disabled = true;
       try {
-        await Auth.signUp({ role, name: f.name.value, grade: kid ? f.grade.value : "", band: kid ? f.band.value : "", code: kid ? "" : f.code.value, password: f.password.value });
+        await Auth.signUp({ role, name: f.name.value, grade: kid ? f.grade.value : "", band: kid ? f.band.value : "", code: f.code.value, password: f.password.value });
         go(kid ? "#/" : "#/hub");
       } catch (ex) { err.textContent = ex.message; err.hidden = false; f.querySelector("button").disabled = false; }
     });
@@ -223,7 +228,7 @@
         </div>
         <div class="welcome-bot"><p class="bubble">${esc(tip)}</p>${sparky(150)}</div>
       </section>
-      <div class="sec-head"><h2 id="mp">My map</h2><p>Finish a week's activity, drill and quiz to plant your flag.</p></div>
+      <div class="sec-head"><h2 id="mp">My map</h2><p>Finish a week's code lab, drill and quiz to plant your flag.</p></div>
       ${map(u)}
       <div class="dash-two">
         <section class="shield-block my-band" aria-labelledby="mb">
@@ -241,13 +246,29 @@
           <ul class="stamps">${Object.keys(S.skills).map((k) => stamp(u, k, newStamps.includes(k))).join("")}</ul>
         </section>
       </div>
+      <section class="projects" aria-labelledby="pj">
+        <div class="sec-head"><h2 id="pj">My projects</h2><p>Turn in each week's project. A leader grades it and writes feedback.</p></div>
+        <ul class="proj-list">${S.weeks.map((w) => { const st = subState(u, w.n); return `<li><a href="#/week/${w.n}/takehome"><span class="proj-wk">Week ${w.n}</span><strong>${esc(w.task.title)}</strong><span class="chip chip-${st.k}">${esc(st.label)}</span></a></li>`; }).join("")}</ul>
+      </section>
       <p class="help-line"><span>Stuck on something?</span><button type="button" class="btn btn-ghost btn-sm" data-ask-sparky>Ask Sparky</button></p>`, "My map");
+    // Pick up new grades without logging out.
+    const seen = JSON.stringify(u.subs || {});
+    Auth.refresh().then((x) => { if (x && JSON.stringify(x.subs || {}) !== seen && /^#\/?$/.test(location.hash || "#/")) dashboard(x); });
+  }
+
+  /* Where a project stands: not started, turned in, graded or sent back. */
+  function subState(u, n) {
+    const sub = (u.subs || {})[n];
+    if (!sub) return { k: "none", label: "Not turned in" };
+    if (sub.status === "returned") return { k: "fix", label: "Sent back: fix and turn in again" };
+    if (sub.status === "graded") return { k: "graded", label: `Graded: ${sub.score} of ${sub.max}` };
+    return { k: "wait", label: "Turned in" };
   }
 
   function path(u) {
     render(`
       <h1 class="page-title">The 6 weeks</h1>
-      <p class="page-sub">Each week is an island: a step-by-step lesson, an activity, a drill, a quiz and a take-home.</p>
+      <p class="page-sub">Each week is an island: a step-by-step lesson, a code lab, a drill, a quiz and a project.</p>
       <div class="sec-head"><span></span></div>
       ${map(u)}`, "The 6 weeks");
   }
@@ -258,12 +279,12 @@
     if (!W) return go("#/");
     if (!STEPS.some(([k]) => k === step)) step = "lesson";
     const p = prog(u, n);
-    const nav = STEPS.map(([k, label]) => `<li><a href="#/week/${n}/${k}" class="${stepDone(p, k) ? "done" : ""}" ${k === step ? 'aria-current="step"' : ""}>${stepDone(p, k) ? icon("check", 18) : ""}${label}</a></li>`).join("");
+    const nav = STEPS.map(([k, label]) => `<li><a href="#/week/${n}/${k}" class="${stepDone(p, k) ? "done" : ""}" ${k === step ? 'aria-current="step"' : ""}>${stepDone(p, k) ? icon("check", 18) : ""}${tabName(W, k)}</a></li>`).join("");
     const idx = STEPS.findIndex(([k]) => k === step);
     const nextStep = STEPS[idx + 1];
     const foot = (canNext = true) => `<div class="step-foot">
-      ${idx > 0 ? `<a href="#/week/${n}/${STEPS[idx - 1][0]}">${icon("back", 18)} ${STEPS[idx - 1][1]}</a>` : `<a href="#/">${icon("back", 18)} My map</a>`}
-      ${nextStep ? `<a class="btn ${canNext ? "" : "btn-ghost"}" href="#/week/${n}/${nextStep[0]}" data-next><span>Next: ${nextStep[1]}</span></a>` : n < 6 ? `<a class="btn" href="#/week/${n + 1}"><span>On to Week ${n + 1}</span></a>` : '<a class="btn" href="#/certificate"><span>My certificate</span></a>'}
+      ${idx > 0 ? `<a href="#/week/${n}/${STEPS[idx - 1][0]}">${icon("back", 18)} ${tabName(W, STEPS[idx - 1][0])}</a>` : `<a href="#/">${icon("back", 18)} My map</a>`}
+      ${nextStep ? `<a class="btn ${canNext ? "" : "btn-ghost"}" href="#/week/${n}/${nextStep[0]}" data-next><span>Next: ${tabName(W, nextStep[0])}</span></a>` : n < 6 ? `<a class="btn" href="#/week/${n + 1}"><span>On to Week ${n + 1}</span></a>` : '<a class="btn" href="#/certificate"><span>My certificate</span></a>'}
     </div>`;
 
     let body = "";
@@ -278,7 +299,7 @@
         ${stepBody(W, n, st, 2)}
         <div class="wt-nav">
           ${i > 0 ? `<a class="btn btn-ghost" href="#/week/${n}/lesson/${i}"><span>Back</span></a>` : "<span></span>"}
-          ${i < M - 1 ? `<a class="btn" href="#/week/${n}/lesson/${i + 2}"><span>Next step</span></a>` : `<a class="btn" href="#/week/${n}/activity"><span>Done! Go to the activity</span></a>`}
+          ${i < M - 1 ? `<a class="btn" href="#/week/${n}/lesson/${i + 2}"><span>Next step</span></a>` : `<a class="btn" href="#/week/${n}/activity"><span>Done! Go to: ${tabName(W, "activity")}</span></a>`}
         </div>
         <details class="wt-all"><summary>See all ${M} steps</summary><ol>${WT.map((x, j) => `<li><a href="#/week/${n}/lesson/${j + 1}" ${j === i ? 'aria-current="step"' : ""}>${esc(x.title)}</a></li>`).join("")}</ol></details>
       </div>`;
@@ -300,7 +321,7 @@
         <p class="act-note" id="qres" role="status"></p>
       </form>${foot((p.quiz || 0) >= 2)}`;
     } else {
-      body = `<h2 class="h-small">Take home: ${ph(W.takeHome)}</h2><p class="act-intro">${ph(W.task.prompt)}</p><div id="task"></div>${foot()}`;
+      body = `<h2 class="h-small">Project: ${esc(W.task.title)}</h2><p class="act-intro">${ph(W.task.prompt)}</p><div id="task"></div>${foot()}`;
     }
 
     const pc = pct(u, n);
@@ -310,7 +331,7 @@
       return `<section class="task ${open ? "is-open" : ""} ${dn ? "is-done" : ""}">
         <a class="task-head" href="#/week/${n}/${k}" ${open ? 'aria-current="step"' : ""}>
           <span class="task-num" aria-hidden="true">${dn ? icon("check", 22) : i + 1}</span>
-          <span class="task-label"><span class="sr">Task ${i + 1}: </span>${label}</span>
+          <span class="task-label"><span class="sr">Task ${i + 1}: </span>${tabName(W, k)}</span>
           <span class="task-state">${dn ? "Done" : open ? "" : "To do"}</span>
         </a>
         ${open ? `<div class="task-body">${body}</div>` : ""}
@@ -319,7 +340,7 @@
     render(`
       <header class="week-top">
         <div>
-          <p class="crumb"><a href="#/">${u.role === "leader" ? "Leader hub" : "My map"}</a> / Week ${n} of 6</p>
+          <p class="crumb"><a href="#/">${u.role === "leader" ? "Run sheets" : "My map"}</a> / Week ${n} of 6</p>
           <h1 class="page-title">${esc(W.title)}</h1>
           <p class="week-learn">${esc(W.learn)}</p>
           <div class="xpbar on-blue" aria-hidden="true"><span data-w="${pc}"></span></div>
@@ -333,6 +354,7 @@
         <ul class="stamps week-skills">${W.skills.map((k) => stamp(u, k)).join("")}</ul>
       </section>`, `Week ${n}: ${W.title}`);
 
+    if (step === "lesson") mountCode(view);
     if (step === "activity") {
       Activities.run(W.activity.type, view.querySelector("#act"), (data) => {
         const was = punched(Auth.current(), n);
@@ -340,7 +362,7 @@
         afterSave(n, was);
         const nx = view.querySelector("[data-next]");
         if (nx) nx.classList.remove("btn-ghost");
-      }, p.actData);
+      }, p.actData, W.activity, (data) => save(n, { actData: data }));
     }
     if (step === "drill") {
       Drills.run(view.querySelector("#drill"), W, recordAnswer, () => {
@@ -358,13 +380,20 @@
   }
 
   /* One walkthrough step: what kids see on their screens. */
-  const TAB = { activity: "Activity", drill: "Drill", quiz: "Quiz", takehome: "Take home" };
   function stepBody(W, n, st, h = 2) {
     const L = st.lesson != null ? W.lesson[st.lesson] : null;
     return `<h${h} class="wt-title">${esc(st.title)}</h${h}>
       ${L ? `<p class="wt-text">${ph(L.p)}</p>` : st.kids ? `<p class="wt-text">${ph(st.kids)}</p>` : ""}
+      ${st.code ? `<div class="wt-code" data-code="${esc(st.code)}"></div>` : ""}
       ${st.do ? `<ol class="wt-do">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol>` : ""}
-      ${st.go ? `<p class="wt-go"><a href="#/week/${n}/${st.go}">${icon("arrow", 18)} Open the ${TAB[st.go]} tab</a></p>` : ""}`;
+      ${st.go ? `<p class="wt-go"><a href="#/week/${n}/${st.go}">${icon("arrow", 18)} Open the ${esc(tabName(W, st.go))} task</a></p>` : ""}`;
+  }
+  // Turn each example in a step into a small editor students (and the projector) can run and change.
+  function mountCode(root) {
+    root.querySelectorAll("[data-code]").forEach((el) => {
+      const code = el.dataset.code;
+      PyRun.editor(el, { code, starter: code, file: "example.py", minRows: 3, maxRows: 14 });
+    });
   }
 
   /* Leader teach mode: put this on the projector and walk the class through each step. */
@@ -383,8 +412,8 @@
         </div>
         <ol class="teach-pills" aria-label="Steps">${WT.map((x, j) => `<li><a href="#/teach/${n}/${j + 1}" ${j === i ? 'aria-current="step"' : ""} title="${esc(x.title)}">${j + 1}</a></li>`).join("")}</ol>
         <div class="teach-grid">
-          <section class="teach-screen" aria-label="What kids see">
-            <p class="teach-step">Kids: go to <strong>step ${i + 1}</strong> of ${M}</p>
+          <section class="teach-screen" aria-label="What students see">
+            <p class="teach-step">Students: go to <strong>step ${i + 1}</strong> of ${M}</p>
             ${stepBody(W, n, st, 1)}
           </section>
           <aside class="teach-notes" aria-label="Leader notes">
@@ -398,6 +427,7 @@
           ${i < M - 1 ? `<a class="btn" href="#/teach/${n}/${i + 2}" data-next-step><span>Next: ${esc(WT[i + 1].title)}</span></a>` : n < 6 ? `<a class="btn" href="#/hub/week/${n}"><span>Finish Week ${n}</span></a>` : `<a class="btn" href="#/hub"><span>Finish the workshops</span></a>`}
         </div>
       </div>`, `Teach Week ${n}`);
+    mountCode(view);
   }
   document.addEventListener("keydown", (e) => {
     if (!location.hash.startsWith("#/teach/") || e.target.closest("input, textarea, select")) return;
@@ -443,7 +473,7 @@
       save(n, { quiz: best });
       if (score >= 2) {
         res.className = "act-note good";
-        res.textContent = `${score} of 3 right. You passed!` + (prog(Auth.current(), n).activity ? "" : " Do the activity too to punch your band.");
+        res.textContent = `${score} of 3 right. You passed!` + (prog(Auth.current(), n).activity ? "" : " Finish the code lab too to light up this week's shield piece.");
         const nx = view.querySelector("[data-next]");
         if (nx) nx.classList.remove("btn-ghost");
       } else {
@@ -454,90 +484,83 @@
     });
   }
 
-  /* ---------- Take-homes ---------- */
+  /* ---------- Projects: write it, check it, turn it in, read the grade ---------- */
+  const when = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch { return ""; } };
+  function gradeBox(W, sub) {
+    if (!sub) return `<div class="proj-status is-none"><strong>Not turned in yet.</strong> Finish the checklist, then press Turn in.</div>`;
+    if (sub.status === "submitted") return `<div class="proj-status is-wait"><strong>Turned in ${esc(when(sub.at))}.</strong> A leader will grade it soon. You can keep improving it and turn it in again.${sub.prev ? ` Last grade: ${sub.prev.score} of ${sub.prev.max}.` : ""}</div>`;
+    const back = sub.status === "returned";
+    return `<div class="proj-status ${back ? "is-fix" : "is-graded"}">
+        <p><strong>${back ? "Sent back to fix." : "Graded."}</strong> You scored <strong>${sub.score} out of ${sub.max}</strong>${sub.by ? `, graded by ${esc(sub.by)}` : ""}.${back ? " Read the feedback, fix your code, and turn it in again." : ""}</p>
+        <ul class="check-list">${W.task.rubric.map((r, i) => `<li class="${sub.marks && sub.marks[i] ? "ok" : "no"}">${icon(sub.marks && sub.marks[i] ? "check" : "minus", 18)}<span>${esc(r)}</span></li>`).join("")}</ul>
+        ${sub.comment ? `<p class="proj-feedback"><strong>Feedback:</strong> ${esc(sub.comment)}</p>` : ""}
+      </div>`;
+  }
   function task(u, W, n) {
     const box = view.querySelector("#task");
-    const p = prog(u, n), t = p.task || {};
-    const type = W.task.type;
-    const printBtn = '<button type="button" class="btn btn-ghost no-print" data-print><span>Print it</span></button>';
-
-    if (type === "scratch") {
-      box.innerHTML = `<form id="tf" class="stack">
-          <label class="field"><span>Your Scratch project link</span><input name="link" inputmode="url" placeholder="https://scratch.mit.edu/projects/123456" value="${esc(t.link || "")}"></label>
-          <p class="form-error" role="alert" hidden></p>
-          <button class="btn" type="submit"><span>Save my project</span></button>
-        </form>
-        <p class="small muted">No Scratch account yet? Ask a parent to help you make one at scratch.mit.edu. You can also save your project to the computer.</p>
-        <div id="saved">${t.link ? savedLink(t.link) : ""}</div>`;
-      box.querySelector("#tf").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const link = e.target.link.value.trim(), err = box.querySelector(".form-error");
-        if (!/^https:\/\/scratch\.mit\.edu\/projects\/\d+\/?$/.test(link)) { err.textContent = "That doesn't look like a Scratch project link. It should look like https://scratch.mit.edu/projects/123456"; err.hidden = false; return; }
-        err.hidden = true;
-        save(n, { task: { link }, taskDone: true });
-        box.querySelector("#saved").innerHTML = savedLink(link);
-      });
-    } else if (type === "codecard") {
-      box.innerHTML = `<form id="tf" class="form-grid">
-          <label class="field full"><span>Your secret message</span><input name="msg" maxlength="60" value="${esc(t.msg || "")}" placeholder="MEET ME AT THE PARK"></label>
-          <label class="field"><span>Key (shift 1 to 25)</span><input name="key" type="number" min="1" max="25" value="${esc(t.key || 3)}"></label>
-          <div class="field"><span>&nbsp;</span><button class="btn" type="submit"><span>Make my card</span></button></div>
-        </form><div id="card"></div>`;
-      const make = (msg, key) => {
-        const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        box.querySelector("#card").innerHTML = `<div class="printable">
-          <h3>Secret code card from ${esc(u.name)}</h3>
-          <p class="codecard-msg">${esc(Activities.shift(msg.toUpperCase(), key))}</p>
-          <p>Crack it! Each letter was shifted forward. Use the strips to slide it back. (Hint: the key is between 1 and 25.)</p>
-          <pre class="strips">real: ${abc.split("").join(" ")}</pre>
-          <p class="small muted">Made at SparkWrist Workshops · ${esc(S.school)}</p>
-        </div><div class="act-row">${printBtn}</div>`;
-      };
-      if (t.msg) make(t.msg, t.key);
-      box.querySelector("#tf").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const msg = e.target.msg.value.trim(), key = Math.min(25, Math.max(1, parseInt(e.target.key.value, 10) || 3));
-        if (!/[a-z]/i.test(msg)) return;
-        save(n, { task: { msg, key }, taskDone: true });
-        make(msg, key);
-      });
-    } else if (type === "checklist") {
-      const RULES = ["We use strong passwords made of 3 or 4 random words.", "We never share passwords, except with a parent.", "We don't click links in messages that rush us or promise free stuff.", "We keep our full name, address and school private online.", "If something online feels weird or scary, we tell a grown-up right away.", "We think before we post, because posts can stay online forever.", "We only chat with people we know in real life.", "We ask before downloading apps or games."];
-      const picked = t.rules || [];
-      box.innerHTML = `<ul class="checks no-print">${RULES.map((r, i) => `<li><label><input type="checkbox" value="${i}" ${picked.includes(i) ? "checked" : ""}><span>${esc(r)}</span></label></li>`).join("")}</ul>
-        <div class="act-row no-print"><button type="button" class="btn" id="mk"><span>Make our checklist</span></button></div><div id="card"></div>`;
-      const make = (ids) => {
-        box.querySelector("#card").innerHTML = `<div class="printable"><h3>Our family online-safety rules</h3>
-          <ul class="checks">${ids.map((i) => `<li><label><input type="checkbox" aria-label="Done"><span>${esc(RULES[i])}</span></label></li>`).join("")}</ul>
-          <p class="small muted">Made by ${esc(u.name)} at SparkWrist Workshops · ${esc(S.school)}</p></div><div class="act-row">${printBtn}</div>`;
-      };
-      if (picked.length) make(picked);
-      box.querySelector("#mk").addEventListener("click", () => {
-        const ids = [...box.querySelectorAll(".checks.no-print input:checked")].map((x) => +x.value);
-        if (ids.length < 3) { box.querySelector("#card").innerHTML = '<p class="form-error" role="alert">Pick at least 3 rules for your family.</p>'; return; }
-        save(n, { task: { rules: ids }, taskDone: true });
-        make(ids);
-      });
-    } else if (type === "certificate") {
-      const pun = punches(u);
-      const left = S.weeks.filter((w) => !pun[w.n - 1]);
-      if (left.length) {
-        box.innerHTML = `<p>Still to finish: ${left.map((w) => `<a href="#/week/${w.n}">Week ${w.n}</a>`).join(", ")}.</p>`;
-      } else {
-        box.innerHTML = '<a class="btn" href="#/certificate"><span>Open my certificate</span></a>';
-        if (!p.taskDone) save(n, { taskDone: true });
-      }
+    const T = W.task, p = prog(u, n), leader = u.role === "leader";
+    const sub = (u.subs || {})[n];
+    const draft = p.task && p.task.code;
+    box.innerHTML = `
+      <div id="grade">${leader ? "" : gradeBox(W, sub)}</div>
+      <h3 class="h-small">What to build</h3>
+      <ol class="proj-steps">${T.steps.map((x) => `<li>${ph(x)}</li>`).join("")}</ol>
+      ${T.stretch ? `<details class="proj-stretch"><summary>Finished early? Stretch goals</summary><ul>${T.stretch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
+      <div id="proj-ed"></div>
+      <div class="act-row"><button type="button" class="btn btn-ghost" data-check><span>Check my code</span></button></div>
+      <ul class="check-list" aria-live="polite"></ul>
+      ${leader ? '<p class="small muted">Leaders can try the project here. Only students turn projects in.</p>' : `
+      <form id="turnin" class="stack turnin">
+        <label class="field"><span>Note to your leader</span><span class="hint">One or two sentences: what does your program do, and what was the hardest part?</span>
+          <textarea name="note" rows="3" maxlength="400">${esc(sub ? sub.note || "" : "")}</textarea></label>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn" type="submit"><span>${sub ? "Turn in again" : "Turn in"}</span></button>
+        <p class="form-ok" role="status" hidden></p>
+      </form>`}`;
+    let timer = null;
+    const ed = PyRun.editor(box.querySelector("#proj-ed"), {
+      code: draft != null ? draft : sub ? sub.code : undefined, starter: T.starter, maxRows: 30,
+      onChange: (v) => { if (leader) return; clearTimeout(timer); timer = setTimeout(() => { if (Auth.current()) save(n, { task: { code: v } }); }, 2000); }
+    });
+    const list = box.querySelector(".check-list");
+    let last = null;
+    async function runChecks() {
+      list.innerHTML = `<li class="wait">Checking your code...</li>`;
+      const res = await PyRun.check(ed.get(), T.checks);
+      last = { pass: res.filter((r) => r.ok).length, total: res.length, code: ed.get() };
+      list.innerHTML = res.map((r) => `<li class="${r.ok ? "ok" : "no"}">${icon(r.ok ? "check" : "minus", 18)}<span>${esc(r.say)}</span></li>`).join("")
+        + `<li class="sum">${last.pass === last.total ? "All checks passed. Nice work." : `${last.pass} of ${last.total} checks passed. You can still turn it in, but try to fix the rest first.`}</li>`;
+      return last;
     }
-    box.addEventListener("click", (e) => { if (e.target.closest("[data-print]")) window.print(); });
+    const checkBtn = box.querySelector("[data-check]");
+    checkBtn.addEventListener("click", async () => { checkBtn.disabled = true; await runChecks(); checkBtn.disabled = false; });
+    const f = box.querySelector("#turnin");
+    if (!f) return;
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = f.querySelector(".form-error"), ok = f.querySelector(".form-ok"), btn = f.querySelector("button");
+      err.hidden = true; ok.hidden = true;
+      if (f.note.value.trim().length < 10) { err.textContent = "Write a short note first: what does your program do, and what was hard?"; err.hidden = false; f.note.focus(); return; }
+      btn.disabled = true;
+      try {
+        clearTimeout(timer);
+        const auto = last && last.code === ed.get() ? last : await runChecks();
+        const s2 = await Auth.turnIn(n, ed.get(), f.note.value.trim(), { pass: auto.pass, total: auto.total });
+        save(n, { task: { code: ed.get() }, taskDone: true });
+        box.querySelector("#grade").innerHTML = gradeBox(W, s2);
+        btn.querySelector("span").textContent = "Turn in again";
+        ok.textContent = "Turned in! A leader will grade it and you'll see your score here."; ok.hidden = false;
+      } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+      btn.disabled = false;
+    });
   }
-  const savedLink = (link) => `<p class="form-ok">Saved: <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(link)}</a></p>`;
 
   function certificate(u) {
     const pun = punches(u);
     if (pun.some((x) => !x)) {
       render(`<a class="back" href="#/">${icon("back", 18)} My map</a><div class="panel"><h1 class="page-title">Almost there</h1>
         <p class="page-sub">Finish all 6 weeks to unlock your certificate. You have ${pun.filter(Boolean).length} so far.</p>
-        <div class="act-row"><a class="btn" href="#/"><span>Back to my shield</span></a></div></div>`, "Certificate");
+        <div class="act-row"><a class="btn" href="#/"><span>Back to my map</span></a></div></div>`, "Certificate");
       return;
     }
     const d = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
@@ -547,7 +570,7 @@
         <h1>Certificate of completion</h1>
         <p>This certifies that</p>
         <p class="cert-name">${esc(u.name)}</p>
-        <p>finished all six weeks of SparkWrist Workshops: coding, loops, if/then games, secret codes, strong passwords and staying safe online.</p>
+        <p>finished all six weeks of SparkWrist Workshops: Python programming and cybersecurity, from a first line of code to a working security toolkit.</p>
         <p class="cert-skills">${Object.keys(S.skills).filter((k) => skill(u, k).status === "mastered").map((k) => esc(S.skills[k].name)).join(" · ")}</p>
         <p class="small muted">${esc(d)} · ${esc(S.school)}</p>
         <p class="small">${esc(S.slogan)}</p>
@@ -574,142 +597,86 @@
       <div class="act-row no-print"><button type="button" class="btn" data-print><span>Print my skills card</span></button></div>`, "Skills card");
     view.querySelector("[data-print]").addEventListener("click", () => window.print());
   }
-  function kidDetail(u, name) {
-    const k = Auth.kidsOnDevice().find((x) => x.name.toLowerCase() === name.toLowerCase());
-    if (!k) return go("#/hub");
-    const weak = Object.keys(S.skills).filter((key) => { const st = skill(k, key); return !S.skills[key].noDrill && st.t >= 3 && st.acc < 0.6; });
-    render(`<a class="back" href="#/hub">${icon("back", 18)} Leader hub</a>
-      <h1 class="page-title">${esc(k.name)}</h1>
-      <p class="page-sub">${esc(k.grade)}${k.band ? " · band #" + esc(k.band) : ""} · ${punches(k).filter(Boolean).length} of 6 weeks done · ${masteredCount(k)} of ${Object.keys(S.skills).length} skills learned · Level ${level(k).n} (${esc(level(k).name)}), ${level(k).xp} XP</p>
-      ${weak.length ? `<p class="form-error">Needs help with: ${weak.map((key) => `${esc(S.skills[key].name)} (${Math.round(skill(k, key).acc * 100)}% right)`).join(", ")}. Try a quick one-on-one and redo that week's drill together.</p>` : ""}
-      <div class="panel keep">
-        <h2 class="h-small">Skills</h2>
-        <div class="table-wrap"><table><thead><tr><th>Skill</th><th>Week</th><th class="c">Right</th><th class="c">Tries</th><th class="c">Accuracy</th><th>Status</th></tr></thead>
-        <tbody>${Object.keys(S.skills).map((key) => { const st = skill(k, key); return `<tr><td>${esc(S.skills[key].name)}</td><td>${S.skills[key].week}</td><td class="c">${S.skills[key].noDrill ? "–" : st.r}</td><td class="c">${S.skills[key].noDrill ? "–" : st.t}</td><td class="c">${st.t && !S.skills[key].noDrill ? Math.round(st.acc * 100) + "%" : "–"}</td><td>${st.status === "mastered" ? "<strong>Learned</strong>" : st.status === "practicing" ? "Practicing" : "Not started"}</td></tr>`; }).join("")}</tbody></table></div>
-      </div>
-      <div class="panel keep">
-        <h2 class="h-small">Weeks</h2>
-        <div class="table-wrap"><table><thead><tr><th>Week</th>${STEPS.map(([, l]) => `<th class="c">${l}</th>`).join("")}<th>Take-home</th></tr></thead>
-        <tbody>${S.weeks.map((w) => { const p = prog(k, w.n); return `<tr><td>${w.n}. ${esc(w.title)}</td>${STEPS.map(([key]) => `<td class="c"><span class="punch ${stepDone(p, key) ? "on" : ""}"></span><span class="sr">${stepDone(p, key) ? "done" : "not yet"}</span></td>`).join("")}<td>${p.task && p.task.link ? `<a href="${esc(p.task.link)}" target="_blank" rel="noopener noreferrer">Scratch project</a>` : p.taskDone ? "Done" : "–"}</td></tr>`; }).join("")}</tbody></table></div>
-      </div>
-      ${skillsCard(k, esc(k.name))}
-      <div class="act-row no-print"><button type="button" class="btn btn-ghost" data-print><span>Print skills card</span></button></div>`, k.name);
-    view.querySelector("[data-print]").addEventListener("click", () => window.print());
+  /* ---------- Playground: write any Python you like ---------- */
+  function play(u) {
+    render(`<a class="back" href="#/">${icon("back", 18)} Back</a>
+      <h1 class="page-title">Playground</h1>
+      <p class="page-sub">Write any Python you like and press Run. Nothing here is graded. It saves on this laptop.</p>
+      <div id="play"></div>
+      <p class="help-line"><span>Stuck on an error?</span><button type="button" class="btn btn-ghost btn-sm" data-ask-sparky>Ask Sparky</button></p>`, "Playground");
+    PyRun.editor(view.querySelector("#play"), { storeKey: "spk_play_" + u.name.toLowerCase(), starter: '# Try anything. For example:\nname = input("Pick a codename: ")\nfor i in range(3):\n    print("Hello, agent " + name)\n', minRows: 12, maxRows: 34, file: "playground.py" });
   }
 
   /* ---------- Account ---------- */
   function account(u) {
+    const kid = u.role === "kid";
     render(`<a class="back" href="#/">${icon("back", 18)} Back</a>
       <div class="narrow"><div class="panel">
         <h1 class="page-title">My account</h1>
         <dl class="facts">
-          <div><dt>${u.role === "leader" ? "Name" : "Nickname"}</dt><dd>${esc(u.name)}</dd></div>
-          ${u.role === "kid" ? `<div><dt>Grade</dt><dd>${esc(u.grade)}</dd></div><div><dt>Wristband number</dt><dd>${esc(u.band || "Not added")}</dd></div>` : "<div><dt>Account type</dt><dd>Workshop leader</dd></div>"}
+          <div><dt>${kid ? "Nickname" : "Name"}</dt><dd>${esc(u.name)}</dd></div>
+          ${kid ? `<div><dt>Grade</dt><dd>${esc(u.grade)}</dd></div><div><dt>Wristband number</dt><dd>${esc(u.band || "Not added")}</dd></div>` : `<div><dt>Account type</dt><dd>${u.admin ? "Workshop admin" : "Workshop leader"}</dd></div>`}
         </dl>
-        <p class="small muted">Your account and progress are saved only in this browser on this laptop. Nothing is sent anywhere.</p>
-        <div class="act-row"><button type="button" class="btn btn-ghost" data-out><span>Log out</span></button><button type="button" class="btn-text" id="del">Delete my account</button></div>
+        <p class="small muted">${kid ? "Your account, code and progress are saved on the workshop site, so you can log in from any laptop. Only the workshop leaders can see your work." : "Leader accounts can see every student's progress and code, so keep this password private and log out on shared laptops."}</p>
+        <h2 class="h-small">Change my password</h2>
+        <form id="pw" class="stack" novalidate>
+          <label class="field"><span>Current password</span><input name="old" type="password" autocomplete="current-password" required></label>
+          <label class="field"><span>New password</span><span class="hint">At least ${kid ? 8 : 10} characters. Three random words work great.</span><input name="next" type="password" autocomplete="new-password" required></label>
+          <p class="form-error" role="alert" hidden></p>
+          <button class="btn btn-sm" type="submit"><span>Change password</span></button>
+          <p class="form-ok" role="status" hidden>Password changed.</p>
+        </form>
+        <div class="act-row"><button type="button" class="btn btn-ghost" data-out><span>Log out</span></button>${u.admin ? "" : '<button type="button" class="btn-text" id="del">Delete my account</button>'}</div>
       </div></div>`, "My account");
-    view.querySelector("#del").addEventListener("click", () => {
-      if (confirm("Delete your account and all your progress on this laptop? This can't be undone.")) { Auth.remove(); go("#/login"); }
-    });
-  }
-
-  /* ---------- Leader hub ---------- */
-  const loadLog = () => { try { return JSON.parse(localStorage.getItem(LOG)) || {}; } catch { return {}; } };
-
-  function hub(u, n) {
-    const tw = thisWeek();
-    n = n || tw.index + 1;
-    const W = S.weeks.find((w) => w.n === n) || S.weeks[0];
-    const kids = Auth.kidsOnDevice().sort((a, b) => a.name.localeCompare(b.name));
-    const log = loadLog();
-    const total = W.plan.steps.reduce((s, x) => s + x.min, 0);
-    const itemsTotal = Object.values(log).reduce((s, x) => s + (+x.items || 0), 0);
-    render(`
-      <h1 class="page-title">Leader hub</h1>
-      <p class="page-sub">Run sheets for each session, plus progress for kids who use this laptop.</p>
-      <nav class="week-pills" aria-label="Pick a week">${S.weeks.map((w) => `<a href="#/hub/week/${w.n}" ${w.n === W.n ? 'aria-current="page"' : ""}>Week ${w.n}</a>`).join("")}</nav>
-      <div class="hub-grid">
-        <section class="hub-main panel keep" aria-labelledby="rs">
-          <p class="wk-n">Week ${W.n} run sheet${weekDate(W.n - 1) ? " · " + weekDate(W.n - 1) : ""} · about ${total} minutes</p>
-          <h2 id="rs" class="h-small">${esc(W.title)}</h2>
-          <p><strong>Goal:</strong> ${ph(W.learn)}</p>
-          <p><strong>Kids will be able to say:</strong> ${W.skills.map((k) => esc(S.skills[k].can)).join(" ")}</p>
-          <p class="small muted">Standards: ${W.standards.map(esc).join("; ")} (CSTA K-12 CS Standards)</p>
-          <h3 class="h-small">Bring</h3>
-          <ul class="mats">${W.plan.materials.map((m) => `<li>${ph(m)}</li>`).join("")}</ul>
-          <h3 class="h-small">Plan</h3>
-          <ol class="run-steps">${W.plan.steps.map((s) => `<li><span class="min">${s.min} min</span><span>${ph(s.what)}</span></li>`).join("")}</ol>
-          <h3 class="h-small">Step-by-step script</h3>
-          <ol class="run-steps script">${W.walkthrough.map((x, j) => `<li><span class="min">Step ${j + 1}</span><span><strong>${esc(x.title)}.</strong> ${ph(x.say || "")}</span></li>`).join("")}</ol>
-          <h3 class="h-small">Quiz answers</h3>
-          <ol class="mats">${W.quiz.map((q) => `<li>${esc(q.q)} <strong>${esc(q.options[q.answer])}</strong></li>`).join("")}</ol>
-          <div class="act-row no-print"><a class="btn" href="#/teach/${W.n}/1"><span>Start teaching Week ${W.n}</span></a><button type="button" class="btn btn-ghost" data-print><span>Print run sheet</span></button><a href="#/week/${W.n}">Preview what kids see</a></div>
-        </section>
-        <aside class="hub-side no-print">
-          <div class="panel">
-            <h2 class="h-small">Session log</h2>
-            <p class="small muted">Saved on this laptop. Use it for the FBLA report.</p>
-            <form id="log" class="stack">
-              <label class="field"><span>Kids at Week ${W.n}</span><input name="kids" type="number" min="0" max="500" value="${esc((log[W.n] || {}).kids || "")}"></label>
-              <label class="field"><span>Food items collected at Week ${W.n}</span><input name="items" type="number" min="0" max="5000" value="${esc((log[W.n] || {}).items || "")}"></label>
-              <label class="field"><span>Notes</span><textarea name="notes" rows="3" maxlength="500">${esc((log[W.n] || {}).notes || "")}</textarea></label>
-              <button class="btn btn-sm" type="submit"><span>Save log</span></button>
-              <p class="form-ok" id="logok" role="status" hidden>Saved.</p>
-            </form>
-            <p class="small">All weeks: <strong>${itemsTotal}</strong> food items logged for ${ph(S.foodBank)}. Put the real total in <code>food.collected</code> in js/content.js.</p>
-          </div>
-        </aside>
-      </div>
-      <details class="panel no-print sources"><summary><strong>Where our curriculum comes from</strong></summary><ul class="mats">${S.sources.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>
-      <section class="panel no-print" aria-labelledby="kd">
-        <h2 id="kd" class="h-small">Kids on this laptop (${kids.length})</h2>
-        <p class="small muted">Click a nickname to see their skills, drill accuracy and who needs extra help.</p>
-        ${kids.length ? `<div class="table-wrap"><table>
-          <thead><tr><th>Nickname</th><th>Grade</th><th>Band</th>${S.weeks.map((w) => `<th class="c">W${w.n}</th>`).join("")}<th class="c">Skills</th><th class="c">Level</th><th>Projects</th></tr></thead>
-          <tbody>${kids.map((k) => `<tr><td><a href="#/hub/kid/${encodeURIComponent(k.name)}">${esc(k.name)}</a></td><td>${esc(k.grade)}</td><td>${esc(k.band || "–")}</td>
-            ${S.weeks.map((w) => `<td class="c"><span class="punch ${punched(k, w.n) ? "on" : ""}"></span><span class="sr">${punched(k, w.n) ? "done" : "not yet"}</span></td>`).join("")}
-            <td class="c">${masteredCount(k)}/${Object.keys(S.skills).length}</td>
-            <td class="c">${level(k).n}</td>
-            <td>${S.weeks.filter((w) => prog(k, w.n).task && prog(k, w.n).task.link).map((w) => `<a href="${esc(prog(k, w.n).task.link)}" target="_blank" rel="noopener noreferrer">W${w.n}</a>`).join(" ") || "–"}</td></tr>`).join("")}</tbody>
-        </table></div>` : '<p class="muted">No kid accounts on this laptop yet. Kids make one at the start of Week 1.</p>'}
-      </section>`, "Leader hub");
-    view.querySelector("[data-print]").addEventListener("click", () => { document.body.classList.add("print-only-this"); window.print(); document.body.classList.remove("print-only-this"); });
-    view.querySelector("#log").addEventListener("submit", (e) => {
+    const f = view.querySelector("#pw"), err = f.querySelector(".form-error"), ok = f.querySelector(".form-ok");
+    f.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const f = e.target, L = loadLog();
-      L[W.n] = { kids: f.kids.value, items: f.items.value, notes: f.notes.value.slice(0, 500) };
-      localStorage.setItem(LOG, JSON.stringify(L));
-      hub(u, W.n);
-      view.querySelector("#logok").hidden = false;
+      err.hidden = true; ok.hidden = true;
+      try { await Auth.changePassword(f.old.value, f.next.value); f.reset(); ok.hidden = false; }
+      catch (ex) { err.textContent = ex.message; err.hidden = false; }
+    });
+    const del = view.querySelector("#del");
+    if (del) del.addEventListener("click", async () => {
+      const pw = prompt("This deletes your account, your code and all your progress. It can't be undone.\n\nType your password to delete it:");
+      if (!pw) return;
+      try { await Auth.remove(pw); go("#/login"); } catch (ex) { alert(ex.message); }
     });
   }
+
+  // Shared with js/hub.js (the leader screens).
+  window.App = { S, STEPS, tabName, prog, stepDone, punched, punches, skill, masteredCount, level, render, go, skillsCard, subState, when, toast, minutes, view };
 
   /* ---------- Router ---------- */
   function route() {
-    const me = Auth.current();
-    document.querySelectorAll("[data-account-link]").forEach((x) => { x.textContent = me ? (me.role === "leader" ? "Leader hub" : "My map") : "Log in"; });
-    const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     const u = Auth.current();
+    document.querySelectorAll("[data-account-link]").forEach((x) => { x.textContent = u ? (u.role === "leader" ? "Leader hub" : "My map") : "Log in"; });
+    const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     const [a, b, c, d] = parts;
     menu(u);
     document.getElementById("main").classList.toggle("sea", !u);
     if (a === "signup") return u ? go("#/") : signup(b === "leader" ? "leader" : "kid");
     if (!u) return login();
     if (a === "login") return go("#/");
+    const leader = u.role === "leader";
     if (a === "week") return week(u, parseInt(b, 10), c, parseInt(d, 10));
-    if (a === "teach") return u.role === "leader" ? teach(u, parseInt(b, 10), parseInt(c, 10)) : go("#/");
+    if (a === "teach") return leader ? teach(u, parseInt(b, 10), parseInt(c, 10)) : go("#/");
     if (a === "path") return path(u);
+    if (a === "play") return play(u);
     if (a === "certificate") return certificate(u);
     if (a === "skills") return skillsPage(u);
     if (a === "account") return account(u);
-    if (a === "hub" && b === "kid") return u.role === "leader" ? kidDetail(u, decodeURIComponent(c || "")) : go("#/");
-    if (a === "hub") return u.role === "leader" ? hub(u, b === "week" ? parseInt(c, 10) : 0) : go("#/");
-    return u.role === "leader" ? hub(u) : dashboard(u);
+    if (a === "hub") return leader ? Hub.route(u, parts.slice(1)) : go("#/");
+    return leader ? Hub.route(u, []) : dashboard(u);
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-out]")) { Auth.signOut(); go("#/login"); }
   });
+  let warned = 0;
+  window.addEventListener("spk-sync", (e) => {
+    if (!e.detail.ok && Date.now() - warned > 20000) { warned = Date.now(); toast("Couldn't save. Check the Wi-Fi. We'll keep trying.", true); }
+  });
   window.addEventListener("hashchange", route);
-  route();
+  window.addEventListener("spk-auth", route);
+  view.innerHTML = '<p class="muted loading">Loading...</p>';
+  Auth.ready.then(route);
 })();

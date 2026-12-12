@@ -84,13 +84,13 @@
     if (/\b(this week|lesson|help me|today)\b/.test(t)) {
       const W = S.weeks[(w || (UI.thisWeek().index + 1)) - 1];
       const skills = W.skills.map((k) => S.skills[k] && S.skills[k].can).filter(Boolean).join(" ");
-      return `Week ${W.n} is "${W.title}". ${W.learn} By the end: ${skills} Start with Step by step, then try the activity. Ask me about any word you don't know.`;
+      return `Week ${W.n} is "${W.title}". ${W.learn} By the end: ${skills} Start with Step by step, then try the code lab. Ask me about any word you don't know.`;
     }
     let best = null, score = 0;
     P.topics.forEach((tp) => { const s = tp.k.filter((k) => t.includes(k)).length; if (s > score) { score = s; best = tp; } });
     if (best) return best.a;
     const v = (S.drillBank && S.drillBank.vocab || []).find(([word]) => t.includes(" " + word.toLowerCase().replace(/s$/, "")));
-    if (v) return `${v[0]}: ${v[1]}. Want an example? Ask a leader to show you one in Scratch, or try this week's drill.`;
+    if (v) return `${v[0]}: ${v[1]}. Want to see it work? Try it in the Playground, or ask a leader.`;
     const sk = Object.values(S.skills).find((s) => t.includes(s.name.toLowerCase().split(" ")[0].replace(/s$/, "")));
     if (sk) { const W = S.weeks[sk.week - 1]; return `${sk.name} is in Week ${sk.week}: ${W.title}. The goal: "${sk.can}" ${W.learn}`; }
     if (/^\s*(hi|hey|hello|yo|sup)\b/.test(t)) return P.hello;

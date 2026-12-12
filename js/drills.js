@@ -1,8 +1,8 @@
 /* Drills: quick-fire practice that makes each idea stick.
- *  - Questions are generated fresh every time, so kids can't just memorize answers.
+ *  - Questions are generated fresh every time, so students can't just memorize answers.
  *  - A missed question comes back 2 questions later (retrieval practice).
  *  - About 1 in 3 questions reviews an earlier week (spiral review).
- *  - Finish by getting GOAL answers right. Every answer updates the kid's skills tracker.
+ *  - Finish by getting GOAL answers right. Every answer updates the student's skills tracker.
  */
 const Drills = (() => {
   const S = window.SPARK;
@@ -18,128 +18,98 @@ const Drills = (() => {
     const options = shuffle([String(right), ...uniq]);
     return { q, options, answer: options.indexOf(String(right)), why, art };
   };
-  const ARW = { up: "↑", down: "↓", left: "←", right: "→" };
-  const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-  const L = "ABCDEFGHIJKLMNOP";
-
-  // 4x4 grid picture with letters, a robot and (optionally) a flag.
-  function grid(start, flag) {
-    let s = "";
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-      s += `<rect x="${x * 44 + 2}" y="${y * 44 + 2}" width="40" height="40" rx="7" class="dg-cell"/>`;
-      if (!(x === start[0] && y === start[1]) && !(flag && x === flag[0] && y === flag[1])) s += `<text x="${x * 44 + 22}" y="${y * 44 + 28}" text-anchor="middle" class="dg-l">${L[y * 4 + x]}</text>`;
-    }
-    if (flag) s += `<g transform="translate(${flag[0] * 44 + 12} ${flag[1] * 44 + 8})"><path d="M3 2v26" class="dg-pole"/><path d="M4 3h16l-4 5 4 5H4z" class="dg-flag"/></g>`;
-    s += `<g transform="translate(${start[0] * 44 + 8} ${start[1] * 44 + 9})"><rect width="28" height="26" rx="7" class="dg-bot"/><circle cx="10" cy="11" r="3" fill="#fff"/><circle cx="18" cy="11" r="3" fill="#fff"/></g>`;
-    return `<svg class="drill-grid" viewBox="0 0 178 178" role="img" aria-label="4 by 4 grid of lettered squares with a robot${flag ? " and a flag" : ""}">${s}</svg>`;
-  }
-  // A random walk that never leaves the grid or steps back where it just was.
-  function walk(start, n) {
-    let [x, y] = start;
-    const moves = [];
-    let guard = 0;
-    while (moves.length < n && guard++ < 200) {
-      const m = pick(Object.keys(D));
-      const nx = x + D[m][0], ny = y + D[m][1];
-      const last = moves[moves.length - 1];
-      const back = last && D[last][0] === -D[m][0] && D[last][1] === -D[m][1];
-      if (nx < 0 || ny < 0 || nx > 3 || ny > 3 || back) continue;
-      moves.push(m); x = nx; y = ny;
-    }
-    return { moves, end: [x, y] };
-  }
+  // A block of Python inside a question.
+  const py = (code) => `<pre class="drill-pre">${esc(code)}</pre>`;
   const shiftWord = (w, k) => w.replace(/[A-Z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 65 + k + 26) % 26) + 65));
 
   const GEN = {
-    sequence: [
-      () => {
-        const start = [rnd(4), rnd(4)];
-        const { moves, end } = walk(start, 3);
-        const near = [[end[0] + 1, end[1]], [end[0] - 1, end[1]], [end[0], end[1] + 1], [end[0], end[1] - 1], start]
-          .filter(([x, y]) => x >= 0 && y >= 0 && x < 4 && y < 4 && !(x === start[0] && y === start[1])).map(([x, y]) => L[y * 4 + x]);
-        return mc(`The robot runs this program: <span class="drill-code">${moves.map((m) => ARW[m]).join(" ")}</span> Which square does it end on?`,
-          L[end[1] * 4 + end[0]], shuffle(near), "Follow each arrow one step at a time, in order. Computers do exactly that.", grid(start));
-      },
-      () => {
-        const r = pick(B.routines), i = rnd(3);
-        return mc(`Put these in order: <em>${shuffle(r).map(esc).join(" · ")}</em>. What comes right after "${esc(r[i])}"?`,
-          r[i + 1], shuffle(r.filter((_, j) => j !== i + 1 && j !== i)), `The order is: ${r.map(esc).join(" → ")}. An algorithm is steps in the right order.`);
-      },
-      () => {
-        const r = pick(B.routines);
-        return mc(`Which step should come FIRST? <em>${shuffle(r).map(esc).join(" · ")}</em>`, r[0], shuffle(r.slice(1)), `You have to ${esc(r[0].toLowerCase())} before anything else. Order matters!`);
-      }
+    printinput: [
+      () => { const a = pick(B.names), b = pick(B.things); return mc(`What does this print?${py(`print("${a}" + "${b}")`)}`, a + b, [`${a} ${b}`, `${a}+${b}`, "An error"], "+ glues two pieces of text together with nothing in between. Add a space yourself if you want one."); },
+      () => { const x = 2 + rnd(7), y = 2 + rnd(7); return mc(`What does this print?${py(`print("${x} + ${y}")`)}`, `${x} + ${y}`, [x + y, "An error"], "The quotes make it text, so Python prints it exactly as written. No math happens."); },
+      () => { const x = 2 + rnd(7), y = 2 + rnd(7); return mc(`What does this print?${py(`print(${x} + ${y})`)}`, x + y, [`${x} + ${y}`, `${x}${y}`], "No quotes, so these are numbers and Python adds them."); },
+      () => { const n = 10 + rnd(5); return mc(`The user types ${n}. What is in the variable age?${py(`age = input("How old are you? ")`)}`, `The text "${n}"`, [`The number ${n}`, `The text "How old are you?"`], "input() always gives back text, even when someone types digits. Use int() to make it a number."); },
+      () => mc(`What is wrong with this line?${py(`print(Hello)`)}`, "Hello needs quotes around it", ["print should have a capital P", "Nothing is wrong"], "Without quotes, Python thinks Hello is a variable name and can't find it."),
+      () => mc("What does input() do?", "Shows a question and waits for the user to type", ["Prints text on the screen", "Repeats code"], "input() listens. print() talks.")
     ],
-    debug: [
-      () => {
-        // Keep making puzzles until exactly one step can be changed to fix the program.
-        const endOf = (st, ms) => ms.reduce(([x, y], m) => [x + D[m][0], y + D[m][1]], st);
-        let start, moves, end, bug, wrong, tries = 0;
-        do {
-          start = [0, rnd(4)];
-          ({ moves, end } = walk(start, 4));
-          bug = rnd(moves.length);
-          wrong = moves.slice();
-          wrong[bug] = pick(Object.keys(D).filter((m) => m !== moves[bug]));
-        } while (tries++ < 50 && wrong.some((_, j) => j !== bug && Object.keys(D).some((m) => { const t = wrong.slice(); t[j] = m; const e = endOf(start, t); return e[0] === end[0] && e[1] === end[1]; })));
-        const others = shuffle([...Array(moves.length).keys()].filter((i) => i !== bug)).map((i) => `Step ${i + 1}`);
-        return mc(`This program should take the robot to the flag, but it has one bug: <span class="drill-code">${wrong.map((m, i) => `${i + 1}. ${ARW[m]}`).join("&nbsp;&nbsp; ")}</span> Which step is wrong?`,
-          `Step ${bug + 1}`, others, `Step ${bug + 1} should be ${ARW[moves[bug]]}. Trace the program one step at a time to find bugs.`, grid(start, end));
-      },
-      () => mc("Your program does something you didn't expect. What should you do first?", "Go through it step by step to find the bug", ["Delete everything and give up", "Make the program longer"], "Debugging means tracing your steps to find the one that's wrong."),
-      () => {
-        const n = 3 + rnd(3);
-        return mc(`You want the cat to say hello ${n} times, but it only says it once. What's the most likely bug?`, "The say block isn't inside the repeat", ["The cat is the wrong color", "The green flag is broken"], "If a block is outside the loop, it only runs once. Check what's inside the loop.");
-      }
-    ],
-    loop: [
-      () => { const n = 2 + rnd(5), k = 1 + rnd(3); return mc(`<span class="drill-code">repeat ${n} times: ${Array(k).fill("clap").join(", ")}</span> How many claps in total?`, n * k, [n + k, n, n * k + n], `${n} times × ${k} clap${k > 1 ? "s" : ""} each = ${n * k}.`); },
-      () => { const n = 3 + rnd(4), st = pick([10, 20, 25, 50]); return mc(`<span class="drill-code">repeat ${n} times: move ${st} steps</span> How far does the sprite move in total?`, n * st, [n + st, st, (n + 1) * st], `${n} × ${st} = ${n * st} steps.`); },
-      () => { const n = 3 + rnd(4); return mc(`Which loop does the same thing as: <span class="drill-code">${Array(n).fill("move, turn").join(", ")}</span>`, `repeat ${n}: move, turn`, [`repeat ${n * 2}: move, turn`, `repeat ${n}: move`], `"move, turn" happens ${n} times, so: repeat ${n}.`); },
-      () => mc("Why do coders use loops?", "To repeat code without copying it over and over", ["To make the computer turn off", "To change a sprite's color"], "Loops keep code short and easy to change.")
-    ],
-    angles: [
-      () => { const n = pick([3, 4, 5, 6, 8, 9, 10, 12]); return mc(`To draw a shape with ${n} corners, how many degrees should each turn be?`, 360 / n, [Math.round(360 / (n + 1)), 90 === 360 / n ? 60 : 90, 180], `360 ÷ ${n} corners = ${360 / n} degrees.`); },
-      () => { const [n, name] = pick([[3, "triangle"], [4, "square"], [5, "pentagon"], [6, "hexagon"], [8, "octagon"]]); return mc(`<span class="drill-code">repeat ${n}: move 100, turn ${360 / n}</span> What shape does it draw?`, `A ${name}`, ["A triangle", "A square", "A hexagon", "A circle"].filter((x) => x !== `A ${name}`), `${n} sides with ${360 / n}° turns makes a ${name}.`); },
-      () => mc("How many degrees do you turn to go all the way around?", 360, [100, 180, 90], "A full turn is always 360 degrees.")
-    ],
-    events: [
-      () => mc("Which one is an event?", pick(["Pressing the space key", "Clicking the green flag", "Clicking on a sprite", "The timer reaching 0"]), shuffle(["The color blue", "The number 7", "A sprite's name", "The word hello"]), "An event is something that happens, and it starts code running."),
-      () => { const [k, act] = pick([["up arrow", "jump"], ["space", "shoot a star"], ["left arrow", "move left"], ["right arrow", "move right"]]); return mc(`<span class="drill-code">when ${k} key pressed → ${act}</span> You press the ${k} key. What happens?`, `The sprite will ${act}`, ["Nothing happens", "The game ends"], `The event (pressing ${k}) starts the code under it.`); },
-      () => mc("In Scratch, which color are the event blocks like 'when green flag clicked'?", "Yellow", ["Blue", "Purple"], "Event blocks are yellow and sit at the top of a script.")
+    variables: [
+      () => { const x = 2 + rnd(8), y = 2 + rnd(8); return mc(`What does this print?${py(`a = ${x}\nb = ${y}\na = a + b\nprint(a)`)}`, x + y, [x, y, `${x}${y}`], `a starts as ${x}. Then a + b is ${x + y}, and that goes back into a.`); },
+      () => { const x = 2 + rnd(6); return mc(`What does this print?${py(`x = ${x}\nx = x + 1\nx = x * 2\nprint(x)`)}`, (x + 1) * 2, [x * 2 + 1, x, x + 3], `Go line by line: ${x}, then ${x + 1}, then ${(x + 1) * 2}.`); },
+      () => { const n = pick(B.names); return mc(`What does this print?${py(`name = "${n}"\nprint("name")`)}`, "name", [n, "An error"], "The quotes mean \"print this exact text\". To print what's in the variable, write print(name)."); },
+      () => { const n = pick(B.names); return mc(`What does this print?${py(`name = "${n}"\nprint(name)`)}`, n, ["name", "An error"], "No quotes, so Python looks inside the variable called name."); },
+      () => mc("Which is the best name for a variable that holds a player's score?", "score", ["s", "thing1"], "Pick names that say what's inside. Future you will thank you."),
+      () => { const a = pick(B.names), b = pick(B.names.filter((x) => x !== a)); return mc(`What does this print?${py(`agent = "${a}"\nagent = "${b}"\nprint(agent)`)}`, b, [a, a + b], "A variable holds one value. Putting in a new one replaces the old one."); }
     ],
     conditionals: [
-      () => { const t = 3 + rnd(6), sc = rnd(12); return mc(`<span class="drill-code">if score &gt; ${t} then say "You win!" else say "Keep going!"</span> The score is ${sc}. What does the sprite say?`, sc > t ? "You win!" : "Keep going!", ["You win!", "Keep going!", "Nothing"], `Is ${sc} more than ${t}? ${sc > t ? "Yes" : "No"}, so it says "${sc > t ? "You win!" : "Keep going!"}"`); },
-      () => { const w = pick(["rainy", "sunny"]); return mc(`If it's rainy, then take an umbrella. Else, take sunglasses. Today it's ${w}. What do you take?`, w === "rainy" ? "An umbrella" : "Sunglasses", ["An umbrella", "Sunglasses", "Both"], `It's ${w}, so the ${w === "rainy" ? "if" : "else"} part runs.`); },
-      () => mc("In a catch game, which rule makes the score go up?", "If the apple touches the basket, then add 1 point", ["Repeat forever: add 1 point", "When the green flag is clicked, add 1 point"], "The score should only go up IF the apple is caught. That's a conditional."),
-      () => { const lives = rnd(3); return mc(`<span class="drill-code">if lives = 0 then game over</span> You have ${lives} lives left. Is it game over?`, lives === 0 ? "Yes" : "No", ["Yes", "No", "Maybe"], `The if checks lives = 0. You have ${lives}, so ${lives === 0 ? "yes, game over" : "the game keeps going"}.`); }
+      () => { const secret = 5 + rnd(10), g = 1 + rnd(18); const out = g === secret ? "Correct" : g < secret ? "Too low" : "Too high"; return mc(`What does this print?${py(`secret = ${secret}\nguess = ${g}\nif guess == secret:\n    print("Correct")\nelif guess < secret:\n    print("Too low")\nelse:\n    print("Too high")`)}`, out, ["Correct", "Too low", "Too high"], `Is ${g} equal to ${secret}? ${g === secret ? "Yes." : `No. Is ${g} less than ${secret}? ${g < secret ? "Yes." : "No, so else runs."}`}`); },
+      () => { const age = 9 + rnd(8); return mc(`What does this print?${py(`age = ${age}\nif age >= 13:\n    print("Access granted")\nelse:\n    print("Access denied")`)}`, age >= 13 ? "Access granted" : "Access denied", ["Access granted", "Access denied", "Nothing"], `>= means "greater than or equal to". Is ${age} at least 13? ${age >= 13 ? "Yes" : "No"}.`); },
+      () => mc("Which line checks whether guess is equal to secret?", "if guess == secret:", ["if guess = secret:", "if guess equals secret:"], "Two equals signs compare. One equals sign puts a value into a variable."),
+      () => mc(`What is missing from this line?${py(`if tries > 3\n    print("Locked out")`)}`, "A colon at the end of the if line", ["A second equals sign", "Quotes around tries"], "if, elif, else, while, for and def lines all end with a colon."),
+      () => { const t = 1 + rnd(5); return mc(`What does this print?${py(`tries = ${t}\nif tries > 3:\n    print("Locked out")\nprint("Done")`)}`, t > 3 ? "Locked out, then Done" : "Done", ["Locked out, then Done", "Done", "Locked out"], `Done is not indented, so it always prints. Locked out only prints when tries is more than 3.`); }
+    ],
+    loops: [
+      () => { const k = 3 + rnd(4); return mc(`How many times does this print Hi?${py(`n = ${k}\nwhile n > 0:\n    print("Hi")\n    n = n - 1`)}`, k, [k - 1, k + 1, "Forever"], `n counts down from ${k} to 1, then the check n > 0 is false. That's ${k} times.`); },
+      () => mc(`What happens when you run this?${py(`n = 3\nwhile n > 0:\n    print(n)`)}`, "It prints 3 forever", ["It prints 3 2 1", "It prints 3 once"], "Nothing inside the loop changes n, so the check stays true. That's an infinite loop."),
+      () => { const k = 3 + rnd(3); const sum = (k * (k + 1)) / 2; return mc(`What does this print?${py(`total = 0\nn = 1\nwhile n <= ${k}:\n    total = total + n\n    n = n + 1\nprint(total)`)}`, sum, [k, sum + k + 1, sum - 1], `It adds 1 + 2 + ... + ${k}, which is ${sum}.`); },
+      () => mc("What makes a while loop stop?", "Its check becomes false", ["It runs out of lines", "It always stops after 10 times"], "A while loop keeps going as long as its check is true."),
+      () => mc("Trying every possible code until one works is called...", "A brute-force attack", ["Phishing", "Debugging"], "Brute force means guessing everything. Lockouts and long passwords stop it.")
+    ],
+    strings: [
+      () => { const w = pick(B.words); return mc(`What does this print?${py(`print(len("${w}"))`)}`, w.length, [w.length - 1, w.length + 1], `len() counts the characters. ${w} has ${w.length}.`); },
+      () => { const w = pick(B.words.filter((x) => x.length >= 4)), i = rnd(3); return mc(`What does this print?${py(`word = "${w}"\nprint(word[${i}])`)}`, w[i], [w[i + 1], w[i === 0 ? 2 : i - 1]], `Counting starts at 0, so word[${i}] is letter number ${i + 1}: ${w[i]}.`); },
+      () => { const w = pick(B.words); return mc(`How many times does the loop run?${py(`for letter in "${w}":\n    print(letter)`)}`, w.length, [1, 26], `A for loop runs once for every letter. ${w} has ${w.length} letters.`); },
+      () => { const w = pick(["BANANA", "MISSISSIPPI", "LETTER", "COFFEE", "BALLOON"]), ch = pick([...new Set(w.split(""))]); const c = w.split("").filter((x) => x === ch).length; return mc(`What does this print?${py(`count = 0\nfor letter in "${w}":\n    if letter == "${ch}":\n        count = count + 1\nprint(count)`)}`, c, [c + 1, c === 1 ? 2 : c - 1, w.length], `The loop checks every letter and counts the ${ch}s. There ${c === 1 ? "is 1" : "are " + c}.`); },
+      () => { const w = pick(B.names).toLowerCase(); return mc(`What does this print?${py(`print("${w}".upper())`)}`, w.toUpperCase(), [w, w[0].toUpperCase() + w.slice(1)], ".upper() gives back the text in capital letters."); }
     ],
     caesar: [
       () => { const w = pick(B.words), k = 1 + rnd(4), c = shiftWord(w, k); const same = B.words.filter((x) => x.length === w.length && x !== w); return mc(`Crack it! The key is ${k}. <span class="drill-code">${c}</span> Shift each letter back ${k}.`, w, shuffle(same).slice(0, 2).concat([shiftWord(w, 1)]), `${c.split("").map((ch, i) => `${ch}→${w[i]}`).join(", ")}. The word is ${w}.`); },
-      () => { const w = pick(B.words), k = 1 + rnd(3); return mc(`Code the word <span class="drill-code">${w}</span> with a key of ${k}. (Move each letter forward ${k}.)`, shiftWord(w, k), [shiftWord(w, -k), shiftWord(w, k + 1)], `${w.split("").map((ch) => `${ch}→${shiftWord(ch, k)}`).join(", ")}.`); },
-      () => { const ch = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[rnd(26)], k = 1 + rnd(5); return mc(`With a shift of ${k}, what does ${ch} become?`, shiftWord(ch, k), [shiftWord(ch, k + 1), shiftWord(ch, -k)], `Count forward ${k} letters from ${ch}.`); },
-      () => mc("Why is a Caesar cipher easy to crack?", "There are only 25 keys, so you can try them all", ["It uses numbers", "Nobody knows about it"], "Only 25 shifts. Real encryption has billions and billions of keys.")
+      () => { const w = pick(B.words), k = 1 + rnd(3); return mc(`Encrypt <span class="drill-code">${w}</span> with a key of ${k}. (Move each letter forward ${k}.)`, shiftWord(w, k), [shiftWord(w, -k), shiftWord(w, k + 1)], `${w.split("").map((ch) => `${ch}→${shiftWord(ch, k)}`).join(", ")}.`); },
+      () => { const spot = 22 + rnd(4), k = 3 + rnd(4); return mc(`A letter is at spot ${spot} and the key is ${k}. What is the new spot?${py(`new_spot = (${spot} + ${k}) % 26`)}`, (spot + k) % 26, [spot + k, (spot + k) % 26 + 1, 26], `${spot} + ${k} = ${spot + k}, which is past 25. % 26 wraps it around to ${(spot + k) % 26}.`); },
+      () => mc("You encrypted a message with key 5. Which key decrypts it?", "-5", ["5", "26"], "Decrypting shifts the letters back the other way."),
+      () => mc("Why is a Caesar cipher easy to crack?", "There are only 25 keys, so you can try them all", ["It uses capital letters", "Nobody knows about it"], "Only 25 shifts. Real encryption has far too many keys to try."),
+      () => mc("In a cipher, what is the key?", "The secret number that scrambles and unscrambles the message", ["The scrambled message", "The first letter"], "Plaintext is the real message, ciphertext is the scrambled one, and the key turns one into the other.")
+    ],
+    functions: [
+      () => { const k = 3 + rnd(9); return mc(`What does this print?${py(`def double(n):\n    return n * 2\n\nprint(double(${k}))`)}`, k * 2, [k, k + 2, "Nothing"], `double(${k}) sends back ${k} × 2.`); },
+      () => { const n = pick(B.names); return mc(`What does this print?${py(`def greet(name):\n    print("Hi " + name)`)}`, "Nothing", [`Hi ${n}`, "Hi name"], "The function is defined but never called. Add a line like greet(\"Fox\") to run it."); },
+      () => { const x = 2 + rnd(6), y = 2 + rnd(6); return mc(`What is in the variable total?${py(`def add(a, b):\n    return a + b\n\ntotal = add(${x}, ${y})`)}`, x + y, [`${x}${y}`, "Nothing"], `return sends ${x + y} back, and it gets saved in total.`); },
+      () => mc(`In this line, what is password?${py(`def score_password(password):`)}`, "A parameter: the value the function is given", ["The function's name", "A list"], "The names in the brackets are the inputs the function needs."),
+      () => mc("What is the difference between print and return?", "print shows a value; return sends it back to the code that called the function", ["They are the same", "return shows a value; print saves it"], "Use return when the rest of your program needs the answer.")
     ],
     passwords: [
-      () => { const strong = pick(["pickle-rocket-ocean-lamp", "purple-taco-volcano", "giraffe-pancake-moon-7", "snowy-banjo-lemon-kite"]); return mc("Which password is the strongest?", strong, shuffle(["max2015", "password1", "abc123", "Tg7!", "soccer", "iloveyou"]), "Long passwords made of random words are the hardest to guess."); },
-      () => mc("Who can you share your password with?", "A parent or guardian", ["Your best friend", "Someone in a game who asks nicely"], "Only a trusted grown-up who helps keep you safe."),
-      () => mc("Should you use the same password for every game and app?", "No, use a different one for each", ["Yes, so it's easy to remember", "Only for games"], "If one gets stolen, the others stay safe."),
-      () => { const w = pick(["fluffy2016", "minecraft", "123456", "qwerty"]); return mc(`Why is "${w}" a weak password?`, "It's short or common, so it's easy to guess", ["It has too many letters", "It's too hard to type"], "Tricksters try common words, names, years and patterns first.");
-      }
+      () => { const strong = pick(["pickle-rocket-ocean-lamp", "purple-taco-volcano-kite", "giraffe-pancake-moon-sofa", "snowy-banjo-lemon-kite"]); return mc("Which password is the strongest?", strong, shuffle(["jordan2012", "password1", "abc123", "Tg7!x", "soccer", "iloveyou"]), "Length matters most. A long passphrase of random words is very hard to guess."); },
+      () => mc("How many different 4-digit PINs are there?", "10,000", ["100", "1,000,000"], "0000 to 9999 is 10,000. A computer can try them all almost instantly."),
+      () => mc("Should you use the same password for every site?", "No, use a different one for each", ["Yes, so it's easy to remember", "Only for games"], "If one site leaks it, attackers try it everywhere else."),
+      () => { const w = pick(["fluffy2016", "minecraft", "123456", "qwerty", "password1"]); return mc(`Why is "${w}" a weak password?`, "It's short or common, so it's on an attacker's first-guess list", ["It has too many letters", "It's too hard to type"], "Attackers try common words, names, years and keyboard patterns first."); },
+      () => mc("What does two-step login add?", "A second proof, like a code, so a stolen password isn't enough", ["A longer password", "A second username"], "Even if someone gets your password, they still can't get in."),
+      () => mc("You built a password checker. What should you type into it?", "Made-up passwords only", ["Your real password", "A friend's password"], "A real password belongs only on the site it's for.")
+    ],
+    lists: [
+      () => { const l = shuffle(B.things).slice(0, 4), i = rnd(4); return mc(`What does this print?${py(`flags = ${JSON.stringify(l)}\nprint(flags[${i}])`)}`, l[i], l.filter((_, j) => j !== i), `Counting starts at 0, so flags[${i}] is item number ${i + 1}.`); },
+      () => { const k = 3 + rnd(3), l = shuffle(B.things).slice(0, k); return mc(`What does this print?${py(`flags = ${JSON.stringify(l)}\nprint(len(flags))`)}`, k, [k - 1, k + 1], `len() counts the items in the list. There are ${k}.`); },
+      () => { const k = 3 + rnd(3); return mc(`How many times does this loop run?${py(`for i in range(${k}):\n    print(i)`)}`, k, [k - 1, k + 1], `range(${k}) gives 0 up to ${k - 1}. That's ${k} numbers.`); },
+      () => { const k = 3 + rnd(3); return mc(`What is the last number this prints?${py(`for i in range(${k}):\n    print(i)`)}`, k - 1, [k, k + 1], `range(${k}) starts at 0 and stops before ${k}.`); },
+      () => { const l = shuffle(B.things).slice(0, 3); return mc(`What happens here?${py(`flags = ${JSON.stringify(l)}\nprint(flags[3])`)}`, "An IndexError", [l[2], l[0]], "The list has items 0, 1 and 2. There is no item 3."); },
+      () => mc("Two lists line up: messages and answers. Which answer goes with messages[2]?", "answers[2]", ["answers[3]", "answers[0]"], "Lists that are kept in the same order share the same position numbers.")
     ],
     phishing: [
       () => { const m = pick(B.messages); return mc(`<span class="drill-msg"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> Real or fake?`, m.fake ? "Fake" : "Real", [m.fake ? "Real" : "Fake"], m.fake ? `Fake. Red flag: ${m.flag.toLowerCase()}.` : "Real. It's from someone you know and doesn't ask for anything private."); },
-      () => { const m = pick(B.messages.filter((x) => x.fake)); const other = shuffle(B.messages.filter((x) => x.fake && x.flag !== m.flag)).map((x) => x.flag); return mc(`<span class="drill-msg"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> What's the biggest red flag?`, m.flag, other.concat(["It uses capital letters"]), `${m.flag}. When you see a red flag: don't click, tell a grown-up.`); },
-      () => mc("You get a message with a red flag. What do you do?", "Don't click, and tell a grown-up", ["Click to see what happens", "Send it to your friends"], "You're never in trouble for asking a grown-up.")
+      () => { const m = pick(B.messages.filter((x) => x.fake)); const other = shuffle(B.messages.filter((x) => x.fake && x.flag !== m.flag)).map((x) => x.flag); return mc(`<span class="drill-msg"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> What's the biggest red flag?`, m.flag, other.concat(["It uses capital letters"]), `Red flag: ${m.flag.toLowerCase()}.`); },
+      () => mc("You get a message with a red flag. What do you do?", "Don't click. Go to the real site yourself and tell an adult", ["Click to see what happens", "Reply and ask if it's real"], "Never use the link in the message. Type the real address yourself."),
+      () => mc("Why is phishing so common?", "Tricking a person is easier than breaking a password", ["It needs a very fast computer", "It only works on old phones"], "Most stolen accounts were handed over by someone who was tricked."),
+      () => mc("Someone asks you to send them a login code that was texted to you. What is it?", "A phishing trick: never share login codes", ["A normal request from support", "A way to earn rewards"], "Nobody real needs your login code. It's the second lock on your account.")
     ],
-    privacy: [
-      () => { const ok = Math.random() < 0.45, item = ok ? pick(B.shareOk) : pick(B.keepPrivate); return mc(`Someone online you don't know asks for ${esc(item)}. Should you share it?`, ok ? "It's okay to share" : "No, keep it private", ["It's okay to share", "No, keep it private", "Yes, if they're nice"], ok ? `${item[0].toUpperCase() + item.slice(1)} doesn't tell anyone who or where you are.` : `${item[0].toUpperCase() + item.slice(1)} is private. It could tell a stranger who or where you are.`); },
-      () => mc("You post a photo and delete it a minute later. Is it gone forever?", "Not always, someone could have saved it", ["Yes, deleting erases it everywhere", "Only if you post it again"], "That's your digital footprint. Think before you post."),
-      () => mc("A friend wants to post a picture of you. What should they do first?", "Ask you if it's okay", ["Post it right away", "Add your address to it"], "Always ask before posting about someone else.")
-    ],
-    vocab: [
-      () => { const [t, d] = pick(B.vocab); return mc(`What does <strong>${esc(t)}</strong> mean?`, d, shuffle(B.vocab.filter((v) => v[0] !== t)).map((v) => v[1]), `${t}: ${d.toLowerCase()}.`); },
-      () => { const [t, d] = pick(B.vocab); return mc(`Which word means: "${esc(d)}"?`, t, shuffle(B.vocab.filter((v) => v[0] !== t)).map((v) => v[0]), `${t}: ${d.toLowerCase()}.`); }
+    debug: [
+      () => { const [code, type, why] = pick([
+        ['score = 10\nprint(scroe)', "NameError", "scroe is a typo. Python doesn't know that name."],
+        ['if score > 5\n    print("Win")', "SyntaxError", "The if line is missing its colon."],
+        ['age = "12"\nprint(age + 1)', "TypeError", "You can't add text and a number. Use int(age) first."],
+        ['n = int("cat")', "ValueError", "int() only works on digits, and cat isn't a number."],
+        ['flags = ["rush", "prize"]\nprint(flags[5])', "IndexError", "The list only has items 0 and 1."]
+      ]); return mc(`Which error does this code cause?${py(code)}`, type, ["NameError", "SyntaxError", "TypeError", "ValueError", "IndexError"].filter((x) => x !== type), why); },
+      () => mc("Your program shows an error on line 9. What should you do first?", "Read the error, then look at line 9 and the line above it", ["Delete everything and start over", "Run it again and hope"], "The error names the type and the line. The real mistake is often one line up."),
+      () => { const bug = 1 + rnd(3); const lines = ['guess = int(input("Guess: "))', 'if guess == 7:', '    print("Correct")']; const broken = lines.slice(); broken[bug - 1] = [ 'guess = int(input("Guess: ")', 'if guess == 7', '    print("Correct)' ][bug - 1]; return mc(`One line has a bug. Which one?${py(broken.map((l, i) => `${i + 1}  ${l}`).join("\n"))}`, `Line ${bug}`, [1, 2, 3].filter((x) => x !== bug).map((x) => `Line ${x}`), ["Line 1 is missing a closing bracket.", "Line 2 is missing its colon.", "Line 3 is missing a closing quote."][bug - 1]); },
+      () => mc("What is the best way to test a program?", "Try unexpected inputs, like letters where numbers go", ["Only type the inputs you know work", "Never run it twice"], "Test like an attacker. Every crash you find first is one your users never see."),
+      () => mc(`This prints Welcome only once at the very end. Why?${py(`for i in range(3):\n    print("Hi")\nprint("Welcome")`)}`, "print(\"Welcome\") is not indented, so it's outside the loop", ["range(3) only runs once", "Welcome is spelled wrong"], "Only indented lines belong to the loop.")
     ]
   };
 
@@ -177,7 +147,7 @@ const Drills = (() => {
       answered = false;
       card.innerHTML = `
         <p class="drill-skill">${esc(S.skills[skill].name)}${due >= 0 ? " · try again" : S.skills[skill].week < week.n && week.n !== 6 ? " · review" : ""}</p>
-        <div class="drill-q-wrap">${cur.art ? `<div class="drill-art">${cur.art}</div>` : ""}<p class="drill-q" id="dq">${cur.q}</p></div>
+        <div class="drill-q-wrap">${cur.art ? `<div class="drill-art">${cur.art}</div>` : ""}<div class="drill-q" id="dq">${cur.q}</div></div>
         <div class="drill-opts" role="group" aria-labelledby="dq">${cur.options.map((o, i) => `<button type="button" class="drill-opt" data-i="${i}"><span class="drill-key" aria-hidden="true">${i + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>
         <div class="drill-fb" role="status"></div>`;
       card.querySelectorAll(".drill-opt").forEach((b) => b.addEventListener("click", () => answer(+b.dataset.i)));

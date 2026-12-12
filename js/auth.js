@@ -1,97 +1,97 @@
 /* SparkWrist accounts.
  *
- * Two kinds of account, both stored only in this browser (localStorage):
- *   kid    -> made-up nickname + grade (+ optional wristband number). No email or real name.
- *   leader -> first name + the leader code from content.js.
+ * Accounts live on the workshop server (api.js), so a student can log in from any laptop and
+ * leaders can see and grade their work.
+ *   student ("kid") -> made-up nickname + grade + the class code from the workshop room. No email or real name.
+ *   leader          -> first name + the leader code.
  *
- * Passwords are never stored: each one gets a random 16-byte salt and is run
- * through PBKDF2-SHA256 (210,000 iterations) with the Web Crypto API.
+ * Passwords are sent once over HTTPS and never stored: the server keeps only a salted scrypt hash.
+ * Logging in sets an HttpOnly cookie that page scripts can't read.
+ *
+ * This file keeps a copy of the logged-in account in memory (and in localStorage, so pages draw
+ * straight away). Progress changes are saved to the server a moment later.
  */
 const Auth = (() => {
-  const USERS = "spk_users_v1";
-  const SESSION = "spk_session_v1";
-  const ITER = 210000;
-  const enc = new TextEncoder();
+  const CACHE = "spk_me_v2", DIRTY = "spk_dirty_v2";
+  const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* storage blocked */ } };
+  let me = null;
+  try { me = JSON.parse(get(CACHE)); } catch { me = null; }
+  const keep = () => put(CACHE, me ? JSON.stringify(me) : null);
+  const tell = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
 
-  const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
-  const unhex = (h) => new Uint8Array(h.match(/.{2}/g).map((x) => parseInt(x, 16)));
-  const load = () => { try { return JSON.parse(localStorage.getItem(USERS)) || {}; } catch { return {}; } };
-  const save = (u) => localStorage.setItem(USERS, JSON.stringify(u));
-  const keyOf = (name) => name.trim().toLowerCase().replace(/\s+/g, " ");
-
-  async function derive(pw, salt) {
-    const k = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
-    return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ITER }, k, 256));
-  }
-  function same(a, b) {
-    if (a.length !== b.length) return false;
-    let d = 0;
-    for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
-    return d === 0;
-  }
-
-  function checkName(n, role) {
-    n = n.trim();
-    if (n.length < 3 || n.length > 20) return role === "kid" ? "Your nickname needs 3 to 20 letters or numbers." : "Use 3 to 20 characters.";
-    if (!/^[A-Za-z0-9 _-]+$/.test(n)) return "Use only letters, numbers, spaces, - or _.";
-    return "";
+  async function api(method, url, body) {
+    let r;
+    try {
+      r = await fetch(url, { method, credentials: "same-origin", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined, keepalive: method !== "GET" });
+    } catch {
+      const e = new Error("Can't reach the workshop site. Check the Wi-Fi, then try again."); e.offline = true; throw e;
+    }
+    let d = {};
+    try { d = await r.json(); } catch { /* not JSON */ }
+    if (!r.ok) {
+      // The server says we're logged out (a leader reset the password, or the session ran out): show the log-in page.
+      if (r.status === 401 && me && url !== "/api/login" && url !== "/api/me") { me = null; put(DIRTY, null); keep(); tell("spk-auth"); }
+      const e = new Error(d.error || "Something went wrong. Try again."); e.status = r.status; throw e;
+    }
+    return d;
   }
 
-  async function signUp({ role, name, grade, band, code, password }) {
-    const nErr = checkName(name, role);
-    if (nErr) throw new Error(nErr);
-    if (role === "leader" && code.trim() !== window.SPARK.leaderCode) throw new Error("That leader code isn't right. Ask Gagan, Krishay or Woody.");
-    const min = role === "kid" ? 8 : 10;
-    if (password.length < min) throw new Error(role === "kid" ? "Make your password at least 8 characters. Try two or three words stuck together." : "Leader passwords need at least 10 characters.");
-    const users = load();
-    const key = keyOf(name);
-    if (users[key]) throw new Error(role === "kid" ? "Someone on this computer already has that nickname. Add a number to make it yours." : "That name is already used on this computer.");
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    users[key] = {
-      role,
-      name: name.trim(),
-      grade: role === "kid" ? grade : "",
-      band: role === "kid" ? String(band || "").trim().slice(0, 12) : "",
-      salt: hex(salt),
-      hash: await derive(password, salt),
-      createdAt: new Date().toISOString(),
-      progress: {}
-    };
-    save(users);
-    start(key);
-    return users[key];
+  /* Saving progress: wait a moment so quick changes go as one request, and retry if the Wi-Fi drops. */
+  let timer = null, sending = false;
+  const state = () => ({ progress: me.progress || {}, skills: me.skills || {}, seenPunches: me.seenPunches || [], seenStamps: me.seenStamps || [] });
+  async function push() {
+    clearTimeout(timer); timer = null;
+    if (!me || sending) return;
+    sending = true;
+    try { await api("POST", "/api/me/state", state()); put(DIRTY, null); tell("spk-sync", { ok: true }); }
+    catch (e) {
+      if (e.status !== 401) { tell("spk-sync", { ok: false }); timer = setTimeout(push, 8000); }
+    }
+    sending = false;
+    if (me && get(DIRTY) && !timer) timer = setTimeout(push, 400);
   }
-
-  async function signIn(name, password) {
-    const key = keyOf(name);
-    const u = load()[key];
-    const h = await derive(password, u ? unhex(u.salt) : new Uint8Array(16));
-    if (!u || !same(h, u.hash)) throw new Error("That name or password doesn't match. Check your spelling, or ask a leader for help.");
-    start(key);
-    return u;
-  }
-
-  const start = (key) => localStorage.setItem(SESSION, JSON.stringify({ key, at: Date.now() }));
-  const sessionKey = () => { try { return JSON.parse(localStorage.getItem(SESSION)).key; } catch { return null; } };
-  const current = () => { const k = sessionKey(); return k ? load()[k] || null : null; };
   function update(fn) {
-    const k = sessionKey();
-    const users = load();
-    if (!k || !users[k]) return null;
-    fn(users[k]);
-    save(users);
-    return users[k];
+    if (!me) return null;
+    fn(me);
+    keep();
+    put(DIRTY, me.name);
+    if (!timer) timer = setTimeout(push, 500);
+    return me;
   }
-  const signOut = () => localStorage.removeItem(SESSION);
-  // For leaders: every kid account saved on this laptop (no password data).
-  const kidsOnDevice = () => Object.values(load()).filter((u) => u.role === "kid").map(({ salt, hash, ...rest }) => rest);
-  function remove() {
-    const k = sessionKey();
-    const users = load();
-    delete users[k];
-    save(users);
-    signOut();
-  }
+  window.addEventListener("pagehide", () => { if (get(DIRTY)) push(); });
 
-  return { signUp, signIn, signOut, current, update, kidsOnDevice, remove };
+  // Ask the server who is logged in. If this laptop has unsaved progress for the same account, send it up first.
+  const ready = (async () => {
+    const before = me ? me.name : null;
+    try {
+      const d = await api("GET", "/api/me");
+      if (me && get(DIRTY) === d.user.name && me.name === d.user.name) {
+        me = Object.assign({}, d.user, state());
+        keep(); await push();
+      } else { me = d.user; put(DIRTY, null); keep(); }
+    } catch (e) {
+      if (e.status === 401) { me = null; put(DIRTY, null); keep(); }
+    }
+    if ((me ? me.name : null) !== before) tell("spk-auth");
+  })();
+
+  async function signUp(f) { const d = await api("POST", "/api/signup", f); me = d.user; put(DIRTY, null); keep(); return me; }
+  async function signIn(name, password) { const d = await api("POST", "/api/login", { name, password }); me = d.user; put(DIRTY, null); keep(); return me; }
+  function signOut() {
+    const flush = get(DIRTY) && me ? api("POST", "/api/me/state", state()).catch(() => {}) : Promise.resolve();
+    me = null; put(DIRTY, null); keep();
+    return flush.then(() => api("POST", "/api/logout", {})).catch(() => {});
+  }
+  async function turnIn(week, code, note, auto) {
+    const d = await api("POST", "/api/submit", { week, code, note, auto });
+    me.subs = me.subs || {}; me.subs[week] = d.sub; keep();
+    return d.sub;
+  }
+  async function remove(password) { await api("POST", "/api/me/delete", { password }); me = null; put(DIRTY, null); keep(); }
+  const changePassword = (old, next) => api("POST", "/api/password", { old, next });
+  // Fresh copy from the server, so a student sees a new grade without logging out.
+  async function refresh() { try { const d = await api("GET", "/api/me"); if (me && !get(DIRTY)) { me = d.user; keep(); } else if (me) { me.subs = d.user.subs; keep(); } } catch { /* keep what we have */ } return me; }
+
+  return { ready, api, signUp, signIn, signOut, current: () => me, update, turnIn, remove, changePassword, refresh };
 })();

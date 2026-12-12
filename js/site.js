@@ -18,6 +18,8 @@
 
   // If someone is logged in on this laptop, the header link goes to their page instead.
   const me = typeof Auth !== "undefined" && Auth.current();
+  // If the server says the login changed (logged out elsewhere, or logged in on the app page), redraw.
+  if (typeof Auth !== "undefined" && !document.getElementById("view")) window.addEventListener("spk-auth", () => location.reload());
   all("[data-account-link]").forEach((a) => { if (me) a.textContent = me.role === "leader" ? "Leader hub" : "My map"; });
 
   const btn = $(".menu-btn"), nav = $("#site-nav");
@@ -53,7 +55,7 @@
     $("#hero-actions").innerHTML = `<a class="btn btn-white" href="app.html">${me.role === "leader" ? "Open the leader hub" : "Go to my map"}</a>
       <a class="btn btn-yellow" href="order.html">Sign up</a>`;
     $("#hero-note").innerHTML = `Hi, ${esc(me.name)}! You're logged in on this laptop. <button type="button" class="btn-text" id="home-out">Log out</button>`;
-    $("#home-out").addEventListener("click", () => { Auth.signOut(); location.reload(); });
+    $("#home-out").addEventListener("click", () => { Auth.signOut().then(() => location.reload()); });
   }
 
   // What is it: picture on one side, a few words on the other
@@ -64,14 +66,12 @@
     <div class="row"><div class="row-art">${artBlock(r.art)}</div>
       <div><h3>${esc(r.title)}</h3><p>${ph(r.text)}</p></div></div>`).join("");
 
-  // What we teach: the language, the topics, and what kids make
+  // What we teach: the language, the topics, and what students make
   const demos = {
-    blocks: `<div class="demo blocks" role="img" aria-label="Four code blocks snapped together: when the flag is clicked, repeat 4 times, move 100 steps, turn 90 degrees. This draws a square.">
-        <span class="blk blk-y">when flag clicked</span>
-        <span class="blk blk-c">repeat 4</span>
-        <span class="blk blk-b blk-in">move 100 steps</span>
-        <span class="blk blk-b blk-in">turn 90 degrees</span>
-        <span class="demo-cap">This code draws a square.</span></div>`,
+    python: `<div class="demo pycode" role="img" aria-label="A few lines of Python that ask for a codename and print a welcome message.">
+        <pre><span class="c1">name</span> = <span class="c2">input</span>(<span class="c3">"Pick a codename: "</span>)
+<span class="c2">print</span>(<span class="c3">"Welcome, agent "</span> + <span class="c1">name</span>)</pre>
+        <span class="demo-cap">Real Python from Week 1.</span></div>`,
     cipher: `<div class="demo cipher" role="img" aria-label="A Caesar cipher: the word HELLO, with every letter shifted 3 places, becomes KHOOR.">
         <span class="tiles">${"HELLO".split("").map((c) => `<span>${c}</span>`).join("")}</span>
         <span class="shift">shift 3 letters</span>
@@ -85,7 +85,7 @@
       <p>${ph(t.text)}</p>
       ${demos[t.demo] || ""}
       <ul class="learn-list">${t.points.map(([a, b]) => `<li><strong>${esc(a)}:</strong> ${esc(b)}</li>`).join("")}</ul>
-      <p class="learn-make"><strong>Kids make:</strong> ${ph(t.make)}</p>
+      <p class="learn-make"><strong>Students make:</strong> ${ph(t.make)}</p>
     </article>`).join("");
   $("#learn-finish").innerHTML = `<p class="when-tag">${esc(T.finish.when)}</p>
     <div><h3>${esc(T.finish.title)}</h3><p>${ph(T.finish.text)}</p></div>`;
@@ -105,7 +105,7 @@
         <p class="wk">Week ${w.n}${weekDate(i) ? " · " + weekDate(i) : ""}</p>
         <h3>${esc(w.title)}</h3>
         <dl class="facts">
-          <div><dt>Kids learn</dt><dd>${ph(w.learn)}</dd></div>
+          <div><dt>Students learn</dt><dd>${ph(w.learn)}</dd></div>
           <div><dt>What we do</dt><dd>${ph(w.do)}</dd></div>
           <div><dt>Take home</dt><dd>${ph(w.takeHome)}</dd></div>
           <div><dt>Skills</dt><dd>${(w.skills || []).map((k) => esc(S.skills[k] ? S.skills[k].name : k)).join(", ")}</dd></div>

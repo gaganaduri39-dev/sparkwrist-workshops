@@ -93,49 +93,30 @@ const UI = (() => {
   /* One illustration per week, drawn for a dark navy panel (320 x 150). */
   const F = 'font-family="Bricolage Grotesque, Arial Narrow, sans-serif" font-weight="700"';
   const ART = {
-    // Week 1: program the robot across the grid to the flag.
-    1: () => {
-      let cells = "";
-      const on = { "0,2": 1, "1,2": 1, "2,2": 1, "2,1": 1, "2,0": 1, "3,0": 1, "4,0": 1, "5,0": 1 };
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) cells += `<rect x="${55 + c * 36}" y="${24 + r * 36}" width="30" height="30" rx="8" fill="${on[c + "," + r] ? "#2F6FEB" : "#FFFFFF"}" fill-opacity="${on[c + "," + r] ? ".55" : ".07"}" stroke="#FFFFFF" stroke-opacity=".16"/>`;
-      return `${cells}
-        <path d="M70 111 H142 V39 H240" fill="none" stroke="#FFD23F" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 9"/>
-        <path d="M250 50 V27" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/><path d="M251 28 h15 l-4 6 4 6 h-15 z" fill="#FFD23F"/>
-        <path d="M70 99 v-6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><circle cx="70" cy="91" r="3" fill="#FFD23F"/>
-        <rect x="57" y="99" width="26" height="22" rx="8" fill="#2F6FEB" stroke="#FFFFFF" stroke-width="2.5"/><rect x="61" y="104" width="18" height="11" rx="5" fill="#13294B"/><circle cx="66" cy="109.5" r="2.4" fill="#FFD23F"/><circle cx="74" cy="109.5" r="2.4" fill="#FFD23F"/>
-        <g fill="#13294B"><rect x="96" y="103" width="18" height="16" rx="5" fill="#FFD23F"/><path d="M101 111 h8 m-3 -3 3 3 -3 3" fill="none" stroke="#13294B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="133" y="67" width="18" height="16" rx="5" fill="#FFD23F"/><path d="M142 79 v-8 m-3 3 3 -3 3 3" fill="none" stroke="#13294B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="187" y="31" width="18" height="16" rx="5" fill="#FFD23F"/><path d="M192 39 h8 m-3 -3 3 3 -3 3" fill="none" stroke="#13294B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-    },
-    // Week 2: a loop draws a hexagon, one side at a time.
+    // Week 1: a first Python program and what it prints.
+    1: () => `
+        <rect x="22" y="18" width="186" height="114" rx="12" fill="#FFFFFF" fill-opacity=".08" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="2.5"/>
+        <circle cx="38" cy="34" r="4" fill="#FF6B57"/><circle cx="52" cy="34" r="4" fill="#FFD23F"/><circle cx="66" cy="34" r="4" fill="#FFFFFF" fill-opacity=".6"/>
+        <path d="M22 46 h186" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="2"/>
+        <text x="36" y="70" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="13" fill="#FFFFFF">name = <tspan fill="#FFD23F">input</tspan>()</text>
+        <text x="36" y="92" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="13" fill="#FFFFFF"><tspan fill="#FFD23F">print</tspan>("Hi " + name)</text>
+        <rect x="36" y="104" width="9" height="16" rx="2" fill="#FFD23F"/>
+        <path d="M214 75 h22 m-7 -7 7 7 -7 7" fill="none" stroke="#FFD23F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="244" y="54" width="62" height="42" rx="10" fill="#FFD23F"/><text x="275" y="81" text-anchor="middle" ${F} font-size="16" fill="#13294B">Hi Fox</text>`,
+    // Week 2: a vault dial and three guesses: too low, too high, cracked.
     2: () => {
-      const pts = [0, 1, 2, 3, 4, 5].map((i) => [160 + 40 * Math.cos((Math.PI / 3) * i - Math.PI / 2), 75 + 40 * Math.sin((Math.PI / 3) * i - Math.PI / 2)].map((v) => v.toFixed(1)));
-      const dots = pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#13294B" stroke="#FFFFFF" stroke-width="2.5"/>`).join("");
-      return `<circle cx="160" cy="75" r="60" fill="#2F6FEB" fill-opacity=".18"/>
-        <path d="M160 15 A60 60 0 1 1 108 45" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M116 31 L100 40.5 L115 50 z" fill="#FFD23F" stroke="#FFD23F" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M${pts.slice(0, 6).map((p) => p.join(" ")).join(" L")}" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M${pts[5].join(" ")} L${pts[0].join(" ")}" stroke="#FFD23F" stroke-width="4.5" stroke-dasharray="2 8" stroke-linecap="round"/>
-        ${dots}<circle cx="${pts[5][0]}" cy="${pts[5][1]}" r="7" fill="#FFD23F" stroke="#13294B" stroke-width="2.5"/>
-        <rect x="14" y="40" width="74" height="28" rx="8" fill="#FFD23F"/><text x="51" y="59" text-anchor="middle" ${F} font-size="14" fill="#13294B">repeat 6</text>
-        <rect x="26" y="74" width="70" height="26" rx="8" fill="#2F6FEB" stroke="#FFFFFF" stroke-opacity=".35"/><text x="61" y="92" text-anchor="middle" ${F} font-size="13" fill="#FFFFFF">move 50</text>
-        <rect x="26" y="104" width="70" height="26" rx="8" fill="#2F6FEB" stroke="#FFFFFF" stroke-opacity=".35"/><text x="61" y="122" text-anchor="middle" ${F} font-size="13" fill="#FFFFFF">turn 60</text>
-        <path d="M18 68 V124 h8" fill="none" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${238 + (i % 3) * 24}" y="${52 + Math.floor(i / 3) * 24}" width="16" height="16" rx="5" fill="${i < 4 ? "#FFD23F" : "#FFFFFF"}" fill-opacity="${i < 4 ? 1 : 0.18}"/>`).join("")}
-        <text x="270" y="118" text-anchor="middle" ${F} font-size="13" fill="#FFFFFF" fill-opacity=".8">4 of 6</text>`;
+      const ticks = Array.from({ length: 12 }, (_, i) => { const a = (Math.PI / 6) * i; return `<path d="M${(96 + 44 * Math.cos(a)).toFixed(1)} ${(75 + 44 * Math.sin(a)).toFixed(1)} L${(96 + 52 * Math.cos(a)).toFixed(1)} ${(75 + 52 * Math.sin(a)).toFixed(1)}" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`; }).join("");
+      const row = (y, n, mark, on) => `<rect x="188" y="${y}" width="110" height="28" rx="8" fill="${on ? "#FFD23F" : "#FFFFFF"}" fill-opacity="${on ? 1 : 0.1}" stroke="#FFFFFF" stroke-opacity="${on ? 0 : 0.35}"/>
+        <text x="204" y="${y + 19}" ${F} font-size="15" fill="${on ? "#13294B" : "#FFFFFF"}">${n}</text>
+        <text x="286" y="${y + 19}" text-anchor="end" ${F} font-size="13" fill="${on ? "#13294B" : "#FFFFFF"}" fill-opacity="${on ? 1 : 0.85}">${mark}</text>`;
+      return `<circle cx="96" cy="75" r="60" fill="#2F6FEB" fill-opacity=".22" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="2.5"/>
+        ${ticks}
+        <circle cx="96" cy="75" r="30" fill="#13294B" stroke="#FFD23F" stroke-width="3.5"/>
+        <path d="M96 75 L112 55" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><circle cx="96" cy="75" r="7" fill="#FFD23F"/>
+        ${row(22, "12", "too low", false)}${row(60, "17", "too high", false)}${row(98, "15", "cracked!", true)}`;
     },
-    // Week 3: if the apple touches the basket, then score a point.
-    3: () => `
-        <rect x="20" y="30" width="158" height="34" rx="9" fill="#FFD23F"/><text x="34" y="52" ${F} font-size="14" fill="#13294B">if apple hits basket</text>
-        <path d="M30 64 V108 h10" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="42" y="72" width="112" height="30" rx="9" fill="#2F6FEB" stroke="#FFFFFF" stroke-opacity=".35"/><text x="56" y="92" ${F} font-size="14" fill="#FFFFFF">score + 1</text>
-        <rect x="42" y="108" width="112" height="26" rx="9" fill="#FFFFFF" fill-opacity=".1" stroke="#FFFFFF" stroke-opacity=".3"/><text x="56" y="126" ${F} font-size="13" fill="#FFFFFF" fill-opacity=".85">new apple</text>
-        <path d="M244 18 v10 M244 36 v8" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="244" cy="66" r="15" fill="#FF6B57" stroke="#13294B" stroke-width="3"/><path d="M244 52 q2 -8 9 -9" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="239" cy="61" r="3.5" fill="#FFFFFF" fill-opacity=".6"/>
-        <path d="M206 98 v14 a14 14 0 0 0 14 14 h48 a14 14 0 0 0 14 -14 v-14" fill="#FFFFFF" fill-opacity=".12" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-        <path d="M200 98 h88" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="M220 110 v6 M244 110 v6 M268 110 v6" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="290" cy="38" r="17" fill="#FFD23F"/><text x="290" y="44" text-anchor="middle" ${F} font-size="16" fill="#13294B">+1</text>`,
-    // Week 4: a Caesar cipher wheel and a locked message.
-    4: () => {
+    // Week 3: a Caesar cipher wheel and a locked message.
+    3: () => {
       const ring = (letters, r, color) => [...letters].map((ch, i) => { const a = (Math.PI / 4) * i - Math.PI / 2; return `<text x="${(104 + r * Math.cos(a)).toFixed(1)}" y="${(80 + r * Math.sin(a)).toFixed(1)}" text-anchor="middle" ${F} font-size="13" fill="${color}">${ch}</text>`; }).join("");
       return `<circle cx="104" cy="75" r="58" fill="#2F6FEB" fill-opacity=".22" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="2.5"/>
         <circle cx="104" cy="75" r="38" fill="#13294B" stroke="#FFD23F" stroke-width="2.5"/>
@@ -146,6 +127,14 @@ const UI = (() => {
         <rect x="196" y="88" width="104" height="32" rx="9" fill="#FFD23F"/><text x="248" y="110" text-anchor="middle" ${F} font-size="16" letter-spacing="3" fill="#13294B">KHOOR</text>
         <text x="248" y="138" text-anchor="middle" ${F} font-size="12" fill="#FFFFFF" fill-opacity=".7">shift 3</text>`;
     },
+    // Week 4: a password box and a strength meter.
+    4: () => `
+        <rect x="24" y="24" width="272" height="42" rx="11" fill="#FFFFFF"/>
+        ${Array.from({ length: 12 }, (_, i) => `<circle cx="${46 + i * 17}" cy="45" r="5" fill="#13294B"/>`).join("")}
+        <rect x="252" y="36" width="30" height="18" rx="4" fill="#2F6FEB"/><path d="M259 36 v-5 a8 8 0 0 1 16 0 v5" fill="none" stroke="#2F6FEB" stroke-width="4"/>
+        ${[0, 1, 2, 3].map((i) => `<rect x="${24 + i * 54}" y="80" width="46" height="14" rx="7" fill="${i < 3 ? "#FFD23F" : "#FFFFFF"}" fill-opacity="${i < 3 ? 1 : 0.18}"/>`).join("")}
+        <text x="296" y="93" text-anchor="end" ${F} font-size="15" fill="#FFFFFF">3 of 4</text>
+        ${[["12+ characters", 1], ["has a number", 1], ["not common", 1]].map(([t], i) => `<circle cx="${34 + i * 96}" cy="120" r="9" fill="#FFD23F"/><path d="M${29 + i * 96} 120 l4 4 6 -8" fill="none" stroke="#13294B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="${48 + i * 96}" y="125" ${F} font-size="11" fill="#FFFFFF">${t}</text>`).join("")}`,
     // Week 5: a trick message with a warning, and a shield that stops it.
     5: () => `
         <rect x="22" y="26" width="160" height="100" rx="12" fill="#FFFFFF"/>

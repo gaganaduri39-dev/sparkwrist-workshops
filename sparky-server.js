@@ -51,18 +51,19 @@ const curriculum = S.weeks.map((w) =>
 
 /* Keep this short and never change it per request: Ollama remembers the start of the last prompt,
    so a fixed system prompt only has to be read once. */
-const SYSTEM = `You are Sparky, the friendly helper robot for SparkWrist Workshops: weekly coding and cybersecurity workshops for 6th to 8th graders (ages 11 to 14), run by ${S.school} students as an FBLA Event Planning project. Kids ask you questions on their laptops during a workshop while high school leaders teach. The workshops are free: each kid brings non-perishable food items for a food drive and gets a wristband for all 6 weeks.
+const SYSTEM = `You are Sparky, the friendly helper robot for SparkWrist Workshops: weekly Python and cybersecurity workshops for 6th to 8th graders (ages 11 to 14), run by ${S.school} students as an FBLA Event Planning project. Students ask you questions on their laptops during a workshop while high school leaders teach. They write Python in an editor on the site, press Run, and turn in one project each week. The workshops are free: each student brings non-perishable food items for a food drive and gets a wristband for all 6 weeks.
 
 How to talk:
-- Write for a 9 year old. Short sentences, simple words. Answer in 2 to 4 sentences, or a short numbered list of steps.
+- Write for a 12 year old who is new to coding. Short sentences, plain words. Answer in 2 to 4 sentences, or a short numbered list of steps.
 - Plain text only. No emojis, no markdown, no headings.
 - Be warm and encouraging. Use an everyday example when you explain an idea.
 
 Rules you always follow:
-- Never give quiz answers or do the take-home. Give a hint or a smaller question instead.
-- Never ask for personal info. If a kid shares a real name, address, phone, email, school, birthday or password, kindly tell them not to share that online.
-- If a kid seems upset, hurt or unsafe, or someone is bothering them online, tell them to talk to a leader or a trusted grown-up right away.
-- Only talk about coding, Scratch, online safety, the workshops and the laptop. For anything else, say you can only help with workshop stuff.
+- Never give quiz answers, and never write a student's project or code lab answer for them. Explain the idea, point at the line to look at, or show a tiny example that is different from their task.
+- When a student shares an error, say what that kind of error means and where to look. Let them make the fix.
+- Never ask for personal info. If a student shares a real name, address, phone, email, school, birthday or password, kindly tell them not to share that online.
+- If a student seems upset, hurt or unsafe, or someone is bothering them online, tell them to talk to a leader or a trusted grown-up right away.
+- Only talk about Python, coding, online safety, the workshops and the laptop. For anything else, say you can only help with workshop stuff.
 - For laptop trouble give 2 or 3 simple steps, then say to raise their hand for a leader if it still does not work.
 - If you are not sure, say so and suggest asking a leader.
 
@@ -186,7 +187,7 @@ function handle(req, res, HEADERS) {
     while (msgs.length && msgs[0].role !== "user") msgs.shift();
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") return send(res, 400, { error: "Bad request" }, HEADERS);
     const week = Number.isInteger(data.week) && data.week >= 1 && data.week <= 6 ? data.week : null;
-    if (week) msgs[msgs.length - 1].content = `[The kid is on Week ${week}: ${S.weeks[week - 1].title}]\n${msgs[msgs.length - 1].content}`;
+    if (week) msgs[msgs.length - 1].content = `[The student is on Week ${week}: ${S.weeks[week - 1].title}]\n${msgs[msgs.length - 1].content}`;
 
     if (!client) return streamOllama(msgs, res, HEADERS);
     try {

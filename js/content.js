@@ -14,9 +14,9 @@ window.SPARK = {
   // (kids bring food). The team needs to pick a new slogan.
   slogan: "Spark lives with hope, and code with care five dollars gives a child a share!",
 
-  /* How it works now: the workshops are free. Each kid brings food items and gets a wristband for all 6 weeks.
+  /* How it works now: the workshops are free. Each student brings food items and gets a wristband for all 6 weeks.
      Fill these in when the team decides. They are used all over the site. */
-  foodItems: "[3]",                          // how many non-perishable items each kid brings
+  foodItems: "[3]",                          // how many non-perishable items each student brings
   foodBank: "[food bank / pantry name]",     // where everything we collect goes
   wristbandPhrase: "[new wristband phrase]", // the words printed on the wristband
   // The one-line pitch. {items} and {bank} are filled in from the two lines above.
@@ -26,77 +26,73 @@ window.SPARK = {
   email: "[email]",
   formLink: "[form link]",       // permission slip form
 
-  // Leaders type this code to make a leader account on a workshop laptop.
-  // Change it before the first session. (It's a light gate, not real security:
-  // this file is public, and leader accounts can only see data on that laptop.)
-  leaderCode: "spark-leader-2026",
+  // The class code (students) and leader code are NOT in this file, because this file is public.
+  // They live on the server. Leaders see them in the leader hub under Class.
 
   // Date of the Week 1 session (YYYY-MM-DD). Used to show "this week" and dates.
   // Leave empty until it's decided.
   startDate: "",
 
-  /* Skills each kid earns. "can" is the line on their stamp and skills card.
-     Drilled skills are mastered after 3+ right answers at 70%+ accuracy. */
+  /* Skills each student earns. "can" is the line on their stamp and skills card.
+     A drilled skill is learned after 3 of the last 4 drill answers are right. */
   skills: {
-    sequence: { name: "Sequences", can: "I can put instructions in the right order.", week: 1 },
-    debug: { name: "Debugging", can: "I can find and fix a bug in a program.", week: 1 },
-    loop: { name: "Loops", can: "I can use a loop to repeat code.", week: 2 },
-    angles: { name: "Shapes and turns", can: "I can work out the turn to draw any shape.", week: 2 },
-    events: { name: "Events", can: "I can use events to start my code.", week: 3 },
-    conditionals: { name: "If / then", can: "I can use if/then so a program makes decisions.", week: 3 },
-    caesar: { name: "Secret codes", can: "I can code and crack a Caesar cipher.", week: 4 },
-    passwords: { name: "Strong passwords", can: "I can tell a strong password from a weak one.", week: 4 },
-    phishing: { name: "Spot the trick", can: "I can spot a phishing message and know what to do.", week: 5 },
-    privacy: { name: "Private info", can: "I know what to keep private online.", week: 5 },
-    vocab: { name: "Code words", can: "I can explain what coding and safety words mean.", week: 6 },
-    explain: { name: "Show and tell", can: "I can explain how my project works.", week: 6, noDrill: true }
+    printinput: { name: "Print and input", can: "I can use print() and input() to make a program talk and listen.", week: 1 },
+    variables: { name: "Variables", can: "I can store a value in a variable and use it later.", week: 1 },
+    conditionals: { name: "If / else", can: "I can use if, elif and else so a program makes decisions.", week: 2 },
+    loops: { name: "While loops", can: "I can use a while loop to repeat code until something changes.", week: 2 },
+    strings: { name: "Strings and for loops", can: "I can loop through text one letter at a time.", week: 3 },
+    caesar: { name: "Caesar cipher", can: "I can encrypt and crack a Caesar cipher.", week: 3 },
+    functions: { name: "Functions", can: "I can write a function with def and use what it returns.", week: 4 },
+    passwords: { name: "Strong passwords", can: "I can explain what makes a password strong.", week: 4 },
+    lists: { name: "Lists", can: "I can store many values in a list and loop through them.", week: 5 },
+    phishing: { name: "Spot the phish", can: "I can spot the red flags in a phishing message and know what to do.", week: 5 },
+    debug: { name: "Debugging", can: "I can read an error message and fix the bug.", week: 6 },
+    explain: { name: "Show and tell", can: "I can explain how my program works.", week: 6, noDrill: true }
   },
 
   // Where our lessons come from, shown to leaders and in the README.
   // We follow the same big ideas as these free curricula; we don't copy their materials.
   sources: [
-    "Code.org CS Fundamentals: unplugged activities (like \"My Robotic Friends\") and sequences, loops, events, conditionals and debugging",
-    "CSTA K-12 Computer Science Standards, grades 3 to 5 (level 1B)",
-    "Google's Be Internet Awesome and Common Sense Education digital citizenship lessons",
-    "CISA's Secure Our World tips: strong passwords and recognizing phishing"
+    "CSTA K-12 Computer Science Standards, grades 6 to 8 (Level 2). Each week's standards are listed on its run sheet.",
+    "The official Python tutorial at docs.python.org, for how the language works",
+    "CISA's Secure Our World tips: strong passwords, password managers, two-step login and recognizing phishing",
+    "Google's Be Internet Awesome and Common Sense Education digital citizenship lessons for middle school"
   ],
 
   /* Word banks the drills pull random questions from. Add more any time. */
   drillBank: {
-    routines: [
-      ["Get your toothbrush", "Put toothpaste on it", "Brush your teeth", "Rinse your mouth"],
-      ["Dig a small hole", "Drop in a seed", "Cover it with dirt", "Water it"],
-      ["Go to scratch.mit.edu", "Click Create", "Drag in a block", "Click the green flag"],
-      ["Get two slices of bread", "Spread peanut butter", "Put the slices together", "Take a bite"],
-      ["Put on socks", "Put on shoes", "Tie the laces", "Go outside"],
-      ["Open the door", "Walk inside", "Close the door", "Take off your backpack"]
-    ],
-    words: ["CAT", "DOG", "SUN", "BUG", "KEY", "CODE", "SAFE", "LOCK", "STAR", "FISH", "BAND", "LOOP"],
+    words: ["CAT", "DOG", "SUN", "BUG", "KEY", "CODE", "SAFE", "LOCK", "STAR", "FISH", "BAND", "LOOP", "BYTE", "HACK"],
+    names: ["Fox", "Taco", "Nova", "Pixel", "Comet", "Blaze"],
+    things: ["rush", "prize", "threat", "link", "typo", "login", "gift", "alert"],
+    // Sparky uses these to explain a word.
     vocab: [
-      ["Algorithm", "A list of steps to do a task"],
+      ["Variable", "A named box that holds a value, like color = \"blue\""],
+      ["String", "Text inside quotes, like \"hello\""],
+      ["Function", "A named block of code you can run again and again. You make one with def"],
+      ["Parameter", "A value a function is given, listed inside its brackets"],
+      ["Loop", "Code that repeats. A while loop repeats until its check is false; a for loop goes through items one at a time"],
+      ["List", "One variable that holds many values in order, inside square brackets"],
+      ["Indentation", "The 4 spaces at the start of a line that tell Python which lines belong to an if, a loop or a function"],
       ["Bug", "A mistake in a program"],
       ["Debugging", "Finding and fixing mistakes in code"],
-      ["Loop", "Code that repeats"],
-      ["Event", "Something that happens, like a click or key press, that starts code"],
-      ["Conditional", "An if/then rule that lets a program decide"],
-      ["Sprite", "A character or object you program in Scratch"],
-      ["Cipher", "A way to turn a message into a secret code"],
-      ["Key", "The secret number or word that unlocks a code"],
-      ["Phishing", "A trick message that tries to steal your info"],
-      ["Digital footprint", "Everything you leave behind online"],
-      ["Password", "A secret that proves an account is yours"]
+      ["Cipher", "A way to scramble a message into a secret code"],
+      ["Key", "The secret number or word that scrambles and unscrambles a message"],
+      ["Encryption", "Scrambling a message so only someone with the key can read it"],
+      ["Brute force", "Trying every possible password or key until one works"],
+      ["Phishing", "A fake message that tries to trick you into giving up a password or personal info"],
+      ["Two-step login", "A code as well as your password, so a stolen password isn't enough to get in"],
+      ["Password manager", "An app that remembers a different strong password for every site"]
     ],
-    shareOk: ["your favorite food", "your favorite animal", "the name of your favorite book", "your favorite color", "a game you like"],
-    keepPrivate: ["your home address", "your password", "your phone number", "what school you go to", "your full name", "your birthday"],
     messages: [
-      { from: "Your teacher, on the class website", text: "Reminder: library books are due Thursday.", fake: false, flag: "" },
-      { from: "FreeGemz <win@gemz-free.biz>", text: "Type your password to get 5,000 free gems!", fake: true, flag: "It asks for your password" },
+      { from: "Your teacher, on the class website", text: "Reminder: the science project is due Thursday.", fake: false, flag: "" },
+      { from: "FreeCoins <win@coins-free.biz>", text: "Type your password in the next 5 minutes to get 5,000 free coins!", fake: true, flag: "It asks for your password" },
       { from: "Grandma", text: "Can't wait to see you Sunday!", fake: false, flag: "" },
-      { from: "Security Alert", text: "Your tablet is broken! Click here in 2 minutes or lose everything!", fake: true, flag: "It rushes you and scares you" },
-      { from: "gamer_kid_10", text: "Don't tell your parents we're chatting. What's your address?", fake: true, flag: "It asks you to keep secrets and share private info" },
+      { from: "Security Alert", text: "Your account was hacked! Click here in 2 minutes or lose everything!", fake: true, flag: "It rushes you and scares you" },
+      { from: "new_friend_22", text: "Don't tell your parents we're chatting. What school do you go to?", fake: true, flag: "It asks you to keep secrets and share private info" },
       { from: "Your coach", text: "Practice moved to 5:00 today.", fake: false, flag: "" },
-      { from: "Prize Center <prizes@v-bucks-winner.co>", text: "You won a FREE phone! Click the link to claim.", fake: true, flag: "Free stuff that's too good to be true, from a weird website" },
-      { from: "Rob1ox Support <help@rob1ox-account.net>", text: "Your account will be deleted. Log in here to save it.", fake: true, flag: "The website name is spelled wrong" }
+      { from: "Prize Center <prizes@phone-winner.co>", text: "You won a FREE phone! Click the link to claim.", fake: true, flag: "A prize that's too good to be true, from a strange address" },
+      { from: "GameHub Support <help@gamehub-acc0unt.net>", text: "Your account will be deleted. Log in here to save it.", fake: true, flag: "The sender's address is spelled wrong" },
+      { from: "Login code", text: "Hey, I sent my code to your phone by mistake. Can you send it back to me?", fake: true, flag: "It asks for a login code" }
     ]
   },
 
@@ -104,10 +100,10 @@ window.SPARK = {
     when: "[Day and time]",
     where: "[Location]",
     minutes: "[00]",
-    ratio: "1 adult : [00] kids"
+    ratio: "1 adult : [00] students"
   },
 
-  /* XP and levels on the learning site. XP is worked out from what a kid has finished:
+  /* XP and levels on the learning site. XP is worked out from what a student has finished:
      each task done, each skill learned, and each shield piece. Change names or numbers here. */
   xp: { task: 40, skill: 50, piece: 100 },
   levels: [
@@ -127,18 +123,23 @@ window.SPARK = {
     name: "Sparky",
     hello: "Hi, I'm Sparky! I help with tech trouble and with this week's lesson. What do you need?",
     privacy: "Never type your real name, address, phone number, school or passwords here.",
-    quick: ["I can't log in", "Scratch won't load", "Help with this week", "What's a loop?", "My laptop is frozen"],
+    quick: ["I can't log in", "My code has an error", "Help with this week", "What's a variable?", "How do I turn in?"],
     stuck: "I'm not sure about that one. Raise your hand and a leader will come help you.",
     personal: "Whoa, that looks like personal info! Please don't share your real name, address, phone, email or passwords online, not even with me. Try asking again without it.",
     topics: [
-      { k: ["log in", "login", "sign in", "password", "forgot", "can't get in", "cant get in"], a: "Check your nickname is spelled the same way you made it, and that Caps Lock is off. Still stuck? Raise your hand. A leader can help you make a fresh account on this laptop." },
-      { k: ["scratch", "won't load", "wont load", "not loading", "blank"], a: "Try this: 1) Refresh the page. 2) Check the Wi-Fi icon. 3) Close other tabs. 4) Open scratch.mit.edu in a new tab. If it still won't load, tell a leader and pair up with a buddy for now." },
-      { k: ["wifi", "wi-fi", "internet", "offline", "no connection"], a: "Look at the Wi-Fi icon in the corner. If it has an X, click it and ask a leader which network to pick. Your progress is saved on this laptop, so you won't lose anything." },
-      { k: ["frozen", "freeze", "stuck", "not responding", "slow", "lag"], a: "Wait 10 seconds. Then refresh the page. If the whole laptop is frozen, hold the power button until it turns off, wait, and turn it back on. Tell a leader if it happens again." },
-      { k: ["sound", "audio", "hear", "volume", "mute"], a: "Check the volume keys and the speaker icon, and make sure the tab isn't muted. Headphones plugged in? Sound goes there instead." },
-      { k: ["battery", "charge", "charger", "dead", "power"], a: "Ask a leader for a charger or a loaner laptop. Your work is saved, so you can keep going on another laptop by logging in." },
+      { k: ["log in", "login", "sign in", "password", "forgot", "can't get in", "cant get in"], a: "Check your nickname is spelled the way you made it, and that Caps Lock is off. Forgot your password? Raise your hand. A leader can reset it from the leader hub." },
+      { k: ["class code", "sign up", "signup", "make an account"], a: "To make an account you need the class code. It's written on the board in the workshop room. Pick a nickname, not your real name." },
+      { k: ["indent", "indentation", "spaces", "unindent"], a: "Lines inside an if, a loop or a function need 4 spaces at the start, and they all have to line up. Press Tab in the editor to type 4 spaces. Check the line the error names, and the one above it." },
+      { k: ["syntax", "syntaxerror", "bad input", "colon", "quote", "bracket"], a: "A SyntaxError means Python couldn't read a line. Go to the line number in the error and check for a missing colon (:), a missing quote (\") or a missing bracket. Check the line above it too." },
+      { k: ["nameerror", "not defined", "doesn't know"], a: "A NameError means Python doesn't know that name. Check your spelling and capital letters. Text needs quotes, and a variable has to be made before you use it." },
+      { k: ["error", "red", "bug", "won't run", "wont run", "doesn't work", "doesnt work", "broken", "crash"], a: "Errors are normal! Read the red box: it names the kind of error and the line number. Go to that line and check the line above it too. Look for a missing colon, quote or bracket, and check your spelling. Fix one thing, then press Run again." },
+      { k: ["never stops", "infinite", "forever", "stuck running", "stop button"], a: "Press Stop. A loop that never ends means nothing inside it changes. In a while loop, make sure something in the loop moves it toward the end, like tries = tries + 1." },
+      { k: ["turn in", "turn it in", "submit", "grade", "graded", "score", "feedback"], a: "Open the Project task for that week. Press Check my code, write a short note, then press Turn in. A leader grades it, and your score and feedback show up on that same page. You can fix it and turn it in again." },
+      { k: ["wifi", "wi-fi", "internet", "offline", "no connection", "not saved", "save"], a: "Look at the Wi-Fi icon in the corner. If it has an X, click it and ask a leader which network to pick. Your work saves to the workshop site when you're online, so you can log in from any laptop." },
+      { k: ["frozen", "freeze", "not responding", "slow", "lag"], a: "If your code is still running, press Stop. If the page is stuck, refresh it: your code is saved. If the whole laptop is frozen, tell a leader." },
+      { k: ["battery", "charge", "charger", "dead", "power"], a: "Ask a leader for a charger or a loaner laptop. Your work is saved to your account, so just log in on the other laptop." },
       { k: ["zoom", "too big", "too small", "can't see", "cant see"], a: "Press Ctrl and + to make things bigger, Ctrl and - to make them smaller, and Ctrl and 0 to reset. On a Mac use Cmd." },
-      { k: ["where", "find my lesson", "what do i do", "lost", "next"], a: "Log in, then open your dashboard. The Continue card shows exactly where you left off. Each week has 5 tasks: Step by step, Activity, Drill, Quiz and Take home." },
+      { k: ["where", "find my lesson", "what do i do", "lost", "next"], a: "Log in, then look at your map. The big button shows exactly where you left off. Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project." },
       { k: ["quiz", "answer", "answers"], a: "I can't give quiz answers, but I can help you think! Go back to the Step by step lesson for that week, then try the drill. You need 2 out of 3 on the quiz." },
       { k: ["certificate", "shield", "stamp"], a: "Each week you finish lights up one piece of your shield. Finish all 6 to unlock your certificate." }
     ]
@@ -150,81 +151,83 @@ window.SPARK = {
 
     // "What is it?" Three short rows, each with a picture. art is a week number (1 to 6) or "shield".
     aboutTitle: "What is SparkWrist Workshops?",
-    about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 6th to 8th graders to code and stay safe online, one free workshop a week for six weeks. This site is where kids log in and learn along with each workshop.",
+    about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 6th to 8th graders Python and cybersecurity, one free workshop a week for six weeks. This site is where students log in, write their code and turn in their projects.",
     rows: [
-      { art: 1, title: "Make things with code", text: "Kids code in Scratch, a block coding language made at MIT. They program a robot, draw with loops, and build a game they can really play. No experience needed." },
-      { art: 4, title: "Crack codes and stay safe", text: "They crack secret messages, build strong passwords, and learn to spot trick messages online." },
-      { art: "shield", title: "Earn a shield piece every week", text: "Finish a week's activity, drill and quiz to light up a piece. Light up all six to earn a certificate." }
+      { art: 1, title: "Write real Python", text: "Students type real Python, the language used by engineers and security teams. It runs right in the browser, so there's nothing to install. No experience needed." },
+      { art: 4, title: "Build security tools", text: "Every project is a security tool: a cipher machine, a password strength checker, and a phishing quiz they write themselves." },
+      { art: "shield", title: "Turn in projects, get feedback", text: "Each week ends with a project. Leaders grade it and write feedback. Finish all six weeks to earn a certificate." }
     ],
 
     pathTitle: "Six weeks, six shield pieces",
-    pathLead: "Pick a week to see what kids learn, what we do, and what they take home.",
+    pathLead: "Pick a week to see what students learn, what they build, and what they take home.",
 
     // The learning site. The pictures are real screenshots of it (assets/).
-    appTitle: "Kids log in and learn by doing",
-    appLead: "Every kid gets their own account with a made-up nickname. Here's what they see.",
+    appTitle: "Students log in and learn by doing",
+    appLead: "Every student gets an account with a made-up nickname. Here's what they see.",
     app: [
-      { tab: "Their map", text: "Each week is an island. Kids earn XP, level up from Rookie to Spark Legend, and plant a flag on every island they finish.", img: "assets/app-dashboard.jpg", alt: "The kid's map: a welcome block with Sparky the robot, then six islands, one for each week." },
-      { tab: "Lessons", text: "A leader walks the class through each step on the projector while kids follow along on their own screens.", img: "assets/app-lesson.jpg", alt: "A week page with five numbered tasks. The step-by-step lesson is open." },
-      { tab: "Activities", text: "Program a robot, draw with loops, build a game, crack secret codes and spot trick messages. Then a drill makes it stick.", img: "assets/app-activity.jpg", alt: "The Week 1 activity: a grid with a robot and a flag, and buttons to add moves to a program." }
+      { tab: "Their map", text: "Each week is an island. Students earn XP, level up from Rookie to Spark Legend, and plant a flag on every island they finish.", img: "assets/app-dashboard.jpg", alt: "The student's map: a welcome block with Sparky the robot, then six islands, one for each week." },
+      { tab: "Code editor", text: "Students write Python and press Run. Errors come with a plain-English hint, and every challenge checks itself.", img: "assets/app-lesson.jpg", alt: "A code lab challenge: a Python editor with line numbers, a Run button and the program's output underneath." },
+      { tab: "Projects", text: "Each week's project is turned in on the site. Leaders grade it with a rubric and write feedback the student can read.", img: "assets/app-activity.jpg", alt: "A project page with a checklist, the code editor, and a Turn in button." }
     ],
 
     sparky: {
       title: "Meet Sparky, the workshop helper robot",
-      text: "Stuck on a step? Laptop acting up? Kids can ask Sparky anytime. Sparky explains things in simple words, never gives away quiz answers, and reminds kids to keep personal info private.",
-      asks: ["What's a loop?", "Scratch won't load", "Help with this week"]
+      text: "Stuck on an error? Laptop acting up? Students can ask Sparky anytime. Sparky explains things in plain words, gives hints but never the finished answer, and reminds students to keep personal info private.",
+      asks: ["What's a variable?", "My code has an error", "Help with this week"]
     }
   },
 
   // What we teach, spelled out. Shown on the homepage under "What is it?".
   teach: {
     title: "What we teach",
-    lead: "Three weeks of coding in Scratch, two weeks of cybersecurity, then a showcase for parents.",
+    lead: "Real Python, used to build cybersecurity tools. Six weeks, six projects.",
     tracks: [
       {
-        when: "Weeks 1 to 3",
-        title: "Coding in Scratch",
-        text: "Scratch is a free coding language made at MIT for ages 8 to 16. Kids snap blocks together instead of typing, so they learn how programs work without worrying about spelling. It runs in a web browser at scratch.mit.edu, with nothing to install.",
-        demo: "blocks",
+        when: "The language",
+        title: "Python",
+        text: "Python is a typed coding language used by engineers and security teams around the world. Students write it in an editor on this site and press Run. It works in any web browser, with nothing to install and no outside account.",
+        demo: "python",
         points: [
-          ["Sequences", "putting instructions in the right order"],
-          ["Debugging", "finding and fixing a mistake in a program"],
-          ["Loops", "using a repeat block to do a job over and over"],
-          ["Events", "starting code with a click or a key press"],
-          ["If / then", "making a program decide what to do"]
+          ["Print, input and variables", "making a program talk, listen and remember"],
+          ["If, elif and else", "making a program decide"],
+          ["While and for loops", "repeating code and walking through text"],
+          ["Functions", "writing your own commands with def and return"],
+          ["Lists", "handling many values at once"],
+          ["Debugging", "reading an error message and fixing the bug"]
         ],
-        make: "a sprite that moves and talks, pattern art drawn with loops, and a catch game that keeps score."
+        make: "six working programs, each one turned in and graded."
       },
       {
-        when: "Weeks 4 and 5",
-        title: "Cybersecurity basics",
-        text: "No hacking tools, and kids never type a real password. They learn the habits that keep them safe, using paper cipher wheels and the games on this site.",
+        when: "The theme",
+        title: "Cybersecurity",
+        text: "Every project teaches a security idea. No hacking tools, and students never type a real password. They learn how attacks work so they know how to stay safe.",
         demo: "cipher",
         points: [
-          ["Caesar cipher", "writing and cracking secret messages by shifting letters"],
-          ["Strong passwords", "why three or four random words beat a short password"],
-          ["Phishing", "spotting a fake message and knowing what to do"],
-          ["Private info", "what to never share online"],
-          ["Digital footprint", "why what you post can stay online"]
+          ["Private info", "why you use a codename online"],
+          ["Brute force", "why a 4-digit PIN is a weak lock"],
+          ["Encryption", "scrambling a message with a key"],
+          ["Strong passwords", "why length beats symbols"],
+          ["Phishing", "the red flags, and what to do"],
+          ["Two-step login", "why a stolen password shouldn't be enough"]
         ],
-        make: "a secret-code card for their family and a family online-safety checklist."
+        make: "a codename generator, a vault game, a cipher machine, a password checker and a phishing quiz."
       }
     ],
-    finish: { when: "Week 6", title: "Showcase Day", text: "Kids finish a Scratch game, explain how it works, and present it to parents. Light up all six shield pieces and they take home a certificate." },
-    note: "We don't teach typed languages like Python or JavaScript in these workshops. The ideas kids learn in Scratch (loops, events and if/then) are the same ideas those languages use."
+    finish: { when: "Week 6", title: "Showcase Day", text: "Students put their tools behind one menu, a security toolkit, and present it to parents. Finish all six weeks to take home a certificate." },
+    note: "New to coding? That's expected. Week 1 starts from zero, and Python is the language most schools use for a first typed language."
   },
 
   steps: [
-    { title: "Bring food", text: "Each kid brings {items} non-perishable food items on the first day." },
+    { title: "Bring food", text: "Each student brings {items} non-perishable food items on the first day." },
     { title: "Get your wristband", text: "The wristband gets them into all 6 weeks. It says: {phrase}." },
-    { title: "Learn to code", text: "Kids log in here every week, learn to code, and learn to stay safe online." }
+    { title: "Learn to code", text: "Students log in here every week, write Python, and build tools that keep people safe online." }
   ],
 
   /* Where the food goes. */
   food: {
     title: "Where the food goes",
     line: "Everything we collect is donated to {bank} to help families in our community.",
-    flow: [["{items}", "Food items from each kid"], ["1", "Wristband"], ["6", "Free workshops"]],
+    flow: [["{items}", "Food items from each student"], ["1", "Wristband"], ["6", "Free workshops"]],
     // Real numbers only. Leave null until we have them, and the placeholders below show instead.
     collected: null,
     goal: null,
@@ -236,9 +239,9 @@ window.SPARK = {
 
   parents: {
     safety: [
-      "There's always adult supervision: 1 adult for every [00] kids.",
-      "Kids stay in the room the whole session and are only picked up by a parent or someone listed on the permission slip.",
-      "Kid accounts use a made-up nickname. We never ask for their real name, email or birthday, and nothing they do here is shared online."
+      "There's always adult supervision: 1 adult for every [00] students.",
+      "Students stay in the room the whole session and are only picked up by a parent or someone listed on the permission slip.",
+      "Student accounts use a made-up nickname and a class code from the workshop room. We never ask for a real name, email or birthday. Only the workshop leaders can see a student's code and progress."
     ],
     bring: ["{items} food items on the first day", "Their wristband, every week after that", "A water bottle", "A laptop or Chromebook if you have one ([we'll have loaners])"],
     contact: "Questions? Email us at [email]."
@@ -251,651 +254,1055 @@ window.SPARK = {
   ],
 
   faq: [
-    { q: "What coding language do kids learn?", a: "Scratch, a free block coding language made at MIT. Kids snap blocks together instead of typing. We don't teach Python or JavaScript, but loops, events and if/then work the same way in those languages." },
-    { q: "Do kids need any coding experience?", a: "No. Week 1 starts from zero. Kids who already know Scratch get bonus challenges." },
-    { q: "Do they need a laptop?", a: "It helps, but it's not required. [We'll have some loaner laptops.]" },
-    { q: "Does it cost anything?", a: "No. The workshops are free. Each kid brings {items} non-perishable food items and gets a wristband for all 6 weeks." },
+    { q: "What coding language do students learn?", a: "Python. It's a real, typed language used by engineers and security teams, and it's the most common first typed language in schools. Students write it right on this site." },
+    { q: "Do students need any coding experience?", a: "No. Week 1 starts from zero. Students who already code get stretch goals on every project." },
+    { q: "Do they need a laptop?", a: "It helps, but it's not required. Any laptop or Chromebook with a web browser works. [We'll have some loaner laptops.]" },
+    { q: "Do they need to install anything or make another account?", a: "No. Python runs inside this site. The only account is their workshop account, which uses a made-up nickname." },
+    { q: "Does it cost anything?", a: "No. The workshops are free. Each student brings {items} non-perishable food items and gets a wristband for all 6 weeks." },
     { q: "Where does the food go?", a: "Everything we collect is donated to {bank} to help families in our community." },
     { q: "What if we forget the food on day one?", a: "[Bring it next week, you can still join]." },
-    { q: "What if my kid misses a week?", a: "That's fine. Each week stands on its own, and they can catch up on that week's lesson here at home." },
-    { q: "Is it safe?", a: "Yes. There's always adult supervision (1 adult : [00] kids), and kid accounts never use real names or personal info." },
+    { q: "What if my student misses a week?", a: "That's fine. They can log in at home and do that week's lesson, code lab and project on their own." },
+    { q: "Is it safe?", a: "Yes. There's always adult supervision (1 adult : [00] students). Student accounts never use real names, and only workshop leaders can see their work." },
     { q: "How long is each session?", a: "[00] minutes, [Day and time], at [Location]." }
   ],
 
-  /* ---------------------------------------------------------------
-   * The 6 weeks. Each week has:
-   *   learn / do / takeHome  -> the short summary shown on the homepage
-   *   lesson                 -> what kids read when they log in
-   *   activity               -> the in-browser activity (type is the game)
-   *   quiz                   -> 3 questions, kids need 2 right
-   *   task                   -> the take-home
-   *   plan                   -> the leader's run sheet for the session
-   * --------------------------------------------------------------- */
+  /* The six weeks. Each one has:
+       lesson       short cards of new ideas
+       walkthrough  the step-by-step class. Students see "kids", "do" and "code" on their laptops.
+                    Leaders also see "say" and "tip" in Teach mode. lesson: N shows that lesson card.
+                    code: is a runnable example. go: opens that tab.
+       activity     the code lab: short challenges that check themselves
+       quiz         3 questions, 2 right to pass
+       task         the project students turn in. "checks" run automatically; "rubric" is what leaders grade (1 point each).
+       plan         the run sheet for leaders */
   weeks: [
     {
       n: 1,
-      title: "Hello, Computer",
+      title: "Hello, Python",
       icon: "laptop",
-      skills: ["sequence", "debug"],
-      standards: ["1B-AP-08 Compare and refine algorithms", "1B-AP-15 Test and debug a program"],
-      learn: "What code is, and how computers follow instructions exactly.",
-      do: "An unplugged \"program your robot partner\" game, then everyone makes their first Scratch sprite.",
-      takeHome: "Their first Scratch project link.",
+      skills: ["printinput", "variables"],
+      standards: ["2-AP-11 Create clearly named variables that represent different data types and perform operations on their values", "2-AP-19 Document programs in order to make them easier to follow, test, and debug"],
+      learn: "What Python is, and how print, variables and input make a program that talks back.",
+      do: "Write your first lines of Python, then build a codename generator.",
+      takeHome: "A codename generator you wrote yourself.",
       lesson: [
-        { h: "Code is a list of instructions", p: "A computer can't guess what you mean. It does exactly what you tell it, one step at a time, in order. That list of steps is called code, or a program." },
-        { h: "Order matters", p: "\"Put on shoes, then socks\" gives you a very weird morning. Computers are the same. If the steps are in the wrong order, the program does the wrong thing. Fixing that is called debugging." },
-        { h: "Meet Scratch", p: "Scratch lets you write code by snapping blocks together. Each block is one instruction. The character you program is called a sprite." }
+        { h: "Python is a real language", p: "Python is a typed coding language used at places like NASA, Netflix and Instagram, and by security teams to test and protect systems. You type instructions, press Run, and the computer follows them from top to bottom, exactly as written." },
+        { h: "print() shows things", p: "print(\"Hello\") shows Hello in the output. Text needs quotes around it. Python calls text a string. Numbers don't need quotes, and Python can do math with them." },
+        { h: "Variables remember things", p: "A variable is a named box that holds a value. color = \"blue\" puts blue in a box called color. Later, print(color) shows blue. Pick names that say what's inside." },
+        { h: "input() listens", p: "input(\"Pick a nickname: \") shows the question and waits. Whatever the person types comes back as text, so you can save it in a variable and use it later." },
+        { h: "Why a codename?", p: "Online, your real name is private info. A codename is a nickname that isn't your real name. It lets you play and post without telling strangers who you are. That's why your workshop account uses a nickname too." }
       ],
-      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
-      // A step with lesson: N shows that lesson card. go: opens that tab.
       walkthrough: [
         {
-          title: "Welcome to SparkWrist!",
-          kids: "Put on your wristband. You're going to learn to code and to stay safe online, and every week you finish lights up a piece of your shield.",
-          do: [
-            "Find your seat and a laptop.",
-            "If you haven't yet, make your workshop account with a made-up nickname.",
-            "Wave when you see your shield on the screen."
-          ],
-          say: "Hi everyone! Who here has played a video game? Every game you've played is made of code, and by the end of today you'll write some. Let's get everyone logged in first. Use a nickname, not your real name.",
-          tip: "Walk around and help kids sign up. Write each kid's nickname on their name tag so they don't forget it."
+          title: "Warm-up: the human computer",
+          kids: "A computer does exactly what it's told. Nothing more, nothing less.",
+          do: ["Tell your leader, one step at a time, how to draw a smiley face.", "Watch what happens when an instruction isn't exact."],
+          say: "I'm a computer. I only do exactly what I'm told. Tell me, one step at a time, how to draw a smiley face on the board. (Take every instruction literally. \"Draw a circle\" gets a tiny circle in the corner.) See? Computers are fast, but they never guess what you meant. Code is how we give exact instructions.",
+          tip: "Two minutes, tops. The laugh is the point. Then get everyone logged in with the class code."
         },
         {
-          title: "Code is a list of instructions",
+          title: "Python is a real language",
           lesson: 0,
-          say: "Computers are super fast but not smart. They can't guess. If I told a computer 'make me a sandwich' it would have no idea. I'd have to say every single step.",
-          tip: "Ask: what steps does it take to brush your teeth? Write 4 or 5 on the board."
+          say: "For six weeks you're writing Python. Not a toy version. The same language that engineers and security teams use. Everything you type here runs right in this page, so there is nothing to install."
         },
         {
-          title: "Unplugged: program a robot",
-          kids: "Time to stand up! Pair up. One of you is the Robot and one is the Coder.",
-          do: [
-            "The Coder lays arrow cards in a row: forward, turn left, turn right.",
-            "The Robot follows the cards exactly, one at a time, on the tape grid.",
-            "Get the Robot to the star. Then switch jobs."
-          ],
-          say: "Robots, you can ONLY do what the card says. No guessing! Coders, if your robot goes the wrong way, that's not the robot's fault. It's a bug in your code.",
-          tip: "Have the tape grid ready before kids arrive. About 15 minutes."
-        },
-        {
-          title: "Order matters (debugging)",
+          title: "Your first line",
           lesson: 1,
-          say: "Did anyone's robot walk the wrong way? What did you do? You found the bad card and swapped it. That's called debugging. Real programmers do it all day long.",
-          tip: "Celebrate mistakes here. Bugs are normal."
+          code: `print("Hello, world!")
+print("I am learning Python")
+print(2 + 3)`,
+          do: ["Press Run.", "Change the words inside the quotes, then run it again.", "Now break it on purpose: delete one quote mark and run. Read the error, then fix it."],
+          say: "Everyone press Run. Three lines of code, three lines of output, top to bottom. Now change the message to anything you like. Now break it on purpose: delete one quote mark and press Run. That red box is an error. Every coder on Earth sees errors all day long. It tells you the line number. Put the quote back.",
+          tip: "Make the first error together, on purpose, so nobody panics when it happens for real."
         },
         {
-          title: "Program the robot on the computer",
-          kids: "Now do the same thing on your laptop.",
-          do: [
-            "Click the Activity tab at the top.",
-            "Click the arrow buttons to add moves to your program.",
-            "Press Run. If the robot hits a wall, click the wrong step to remove it and try again.",
-            "Beat all 3 levels."
-          ],
-          go: "activity",
-          say: "Same idea, but now the robot is on the screen. Click the arrows to build your program, then press Run. If you crash, find the bug!",
-          tip: "Fast finishers: help a neighbor without touching their mouse."
-        },
-        {
-          title: "Meet Scratch",
+          title: "Variables remember things",
           lesson: 2,
-          say: "Scratch is a free website made by MIT where you code by snapping blocks together, like LEGO. The cat is called a sprite. Today we'll make it move and talk.",
-          tip: "Show scratch.mit.edu on the projector."
+          code: `color = "blue"
+animal = "fox"
+print(color)
+print(color + " " + animal)`,
+          do: ["Press Run.", "Change blue and fox to your own words.", "What happens if you print(\"color\") with quotes? Try it."],
+          say: "A variable is a box with a name on it. The equals sign puts something in the box. Plus glues two pieces of text together. Try this: put quotes around color inside print. Now it prints the word color, not what's in the box. Quotes mean \"this exact text\". No quotes means \"look inside the variable\".",
+          tip: "The quotes vs. no quotes mix-up is the number one Week 1 bug. Spend a minute on it."
         },
         {
-          title: "Open Scratch",
-          kids: "Let's open Scratch.",
-          do: [
-            "Open a new tab and go to scratch.mit.edu",
-            "Click Create at the top left.",
-            "You'll see the orange cat. That's your sprite!",
-            "Look at the colors on the left: each color is a different kind of block."
-          ],
-          say: "Everyone go to scratch.mit.edu and click Create. Hands up when you see the cat.",
-          tip: "If a kid has a Scratch account from home, they can sign in. Otherwise they don't need one today."
+          title: "input() listens",
+          lesson: 3,
+          code: `name = input("Pick a nickname: ")
+print("Welcome, agent " + name)`,
+          do: ["Press Run. Type an answer in the box under the output and press Enter.", "Add a second question that asks for a favorite food.", "Print a sentence that uses both answers."],
+          say: "input shows a question, then waits. Whatever you type goes into the variable. Run it, type a nickname, press Enter. Now add a second question on your own.",
+          tip: "Walk the room. Most stuck students are missing a closing quote or bracket."
         },
         {
-          title: "Make your sprite move and talk",
-          kids: "Build this program by dragging blocks into the middle area.",
-          do: [
-            "Click the yellow Events color. Drag 'when green flag clicked' into the middle.",
-            "Click the blue Motion color. Drag 'move 10 steps' and snap it under the yellow block. Change 10 to 50.",
-            "Click the purple Looks color. Drag 'say Hello! for 2 seconds' and snap it under.",
-            "Click the green flag above the stage. Your cat moves and says hello!"
-          ],
-          say: "Watch me do it on the projector first, then you try. The yellow block starts everything. Snap the blue one under it until you see a gray shadow.",
-          tip: "Common bug: blocks not snapped together. Look for gaps."
+          title: "Why a codename?",
+          lesson: 4,
+          say: "Quick security moment. Why did we ask you for a nickname and not your real name when you signed up? Right: your real name is private information. Today's project builds a codename generator, so you always have a safe name ready."
         },
         {
-          title: "Save your project",
-          kids: "Save your work so you keep it.",
-          do: [
-            "With a Scratch account: click Share, then copy the link from the top of the browser.",
-            "No account: click File, then Save to your computer.",
-            "Paste your link in the Take home tab if you have one."
-          ],
+          title: "Code lab",
+          kids: "Three short challenges. Each one checks itself.",
+          do: ["Open the Code lab task.", "Read the challenge, write your code, press Run to test it.", "Press Check my code. Green ticks mean you got it."],
+          go: "activity",
+          say: "Open the Code lab. Three short challenges. Press Run as many times as you like, it never counts against you. When you think it's right, press Check my code.",
+          tip: "Challenge 2 has three bugs on purpose. Let them fix one at a time and re-run."
+        },
+        {
+          title: "Project: codename generator",
+          kids: "Build a program that asks a few questions and prints a secret agent codename.",
+          do: ["Open the Project task.", "Follow the numbered comments in the starter code.", "Press Check my code, write a short note, then press Turn in."],
           go: "takehome",
-          say: "Let's save! If you have an account, click Share and copy the link. If not, File then Save to your computer.",
-          tip: "Kids can add the link at home with a parent later."
+          say: "Project time. Your program asks at least two questions and builds a codename from the answers. When it works, write one or two sentences in the note box and press Turn in. We grade every project and you'll see your score and feedback on this page.",
+          tip: "Fast finishers: try the stretch goals under the checklist."
         },
         {
-          title: "Drill it until it sticks",
-          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
-          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          title: "Drill",
+          kids: "Quick practice. Answer questions until you get 8 right. Miss one and it comes back later.",
+          do: ["Open the Drill task.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you press Next."],
           go: "drill",
-          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
-          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+          say: "Drills are like free throws: reps make it stick. If you miss one, it comes back so you get another try.",
+          tip: "Skip this in class if you're short on time. It makes good practice at home."
         },
         {
-          title: "Quiz time",
-          kids: "Answer 3 quick questions. Get 2 right and Week 1 is done!",
-          do: [
-            "Click the Quiz tab.",
-            "Answer all 3 questions and click Check my answers.",
-            "Show a leader your shield!"
-          ],
+          title: "Quiz and wrap-up",
+          kids: "Three questions to finish the week.",
+          do: ["Open the Quiz task. You need 2 out of 3.", "Make sure your project says Turned in.", "Show a leader your map."],
           go: "quiz",
-          say: "Last thing: the quiz. You need 2 out of 3. Then come show me your shield on the screen and I'll punch your real wristband.",
-          tip: "Punch the physical wristbands as kids finish."
+          say: "Last thing: three quiz questions. Then check your project says Turned in. Next week we use Python to crack a vault."
         }
       ],
-      activity: { type: "robot", title: "Program the robot", intro: "Get the robot to the flag. Add moves to your program, then press Run. If it crashes, fix your steps and try again." },
+      activity: {
+        type: "pylab", title: "Code lab: first lines", intro: "Three short challenges. Press Run to test, then Check my code.",
+        challenges: [
+          {
+            title: "Say hello",
+            prompt: "Make the program print two lines: a greeting, then a made-up codename.",
+            starter: `# Print a greeting, then a made-up codename on the next line.
+print("Hello!")
+`,
+            hint: "You need a second print() on its own line, with your codename in quotes.",
+            checks: [
+              { say: "Uses print() two times", src: "print\\s*\\([\\s\\S]*print\\s*\\(" },
+              { say: "Prints at least two lines", out: "\\S.*\\n.*\\S" }
+            ]
+          },
+          {
+            title: "Fix the bugs",
+            prompt: "This program has 3 bugs. Run it, read the error, and fix them one at a time. It should print: red wolf, then Codename ready.",
+            starter: `# 3 bugs are hiding here. Fix one, press Run, repeat.
+animal = "wolf
+color = "red"
+print(colour + " " + animal)
+Print("Codename ready")
+`,
+            hint: "Bug 1: a missing quote. Bug 2: a variable name is spelled two different ways. Bug 3: Python cares about capital letters.",
+            checks: [
+              { say: "Runs with no errors", ends: true },
+              { say: "Prints red wolf", out: "red wolf" },
+              { say: "Prints Codename ready", out: "Codename ready" }
+            ]
+          },
+          {
+            title: "Ask and answer",
+            prompt: "Ask for a favorite food with input(), save it in a variable, then print a sentence that uses it.",
+            starter: `# Ask a question, save the answer, then use it in a sentence.
+food = input("Favorite food? ")
+`,
+            hint: "Try: print(\"I like \" + food + \" too!\")",
+            checks: [
+              { say: "Uses input()", src: "input\\s*\\(" },
+              { say: "Prints a sentence with the answer in it", inputs: ["tacos"], out: "\\S.*tacos|tacos.*\\S" }
+            ]
+          }
+        ]
+      },
       quiz: [
-        { q: "What is code?", options: ["A secret password", "A list of instructions for a computer", "A type of computer"], answer: 1, why: "Code is a list of steps the computer follows exactly." },
-        { q: "Your robot walked into a wall. What should you do?", options: ["Give up", "Find the wrong step and fix it", "Turn off the computer"], answer: 1, why: "Finding and fixing mistakes is called debugging. Every coder does it." },
-        { q: "In Scratch, what is a sprite?", options: ["A character you program", "A drink", "A broken block"], answer: 0, why: "A sprite is the character or object your code controls." }
+        { q: "What does print(\"2 + 3\") show?", options: ["5", "2 + 3", "An error"], answer: 1, why: "The quotes make it text, so Python prints it exactly. Without quotes, print(2 + 3) shows 5." },
+        { q: "What does a variable do?", options: ["Repeats code", "Stores a value under a name so you can use it later", "Asks the user a question"], answer: 1, why: "A variable is a named box that holds a value." },
+        { q: "Why use a codename online and not your real name?", options: ["Real names are too long", "Your real name is private info", "Websites don't allow real names"], answer: 1, why: "Your real name helps strangers find out who you are. A nickname keeps that private." }
       ],
-      task: { type: "scratch", prompt: "Make a sprite that moves and says hello in Scratch, then paste the link to your project here." },
-      plan: {
-        materials: ["Masking tape grid on the floor (5 x 5)", "Arrow cards (forward, turn left, turn right)", "Laptops logged in to Scratch"],
+      task: {
+        type: "project", title: "Codename generator",
+        prompt: "Build a program that asks a few questions and prints a secret agent codename made from the answers.",
         steps: [
-          { min: 5, what: "Welcome, name tags (nicknames only), collect food items, hand out wristbands" },
-          { min: 15, what: "Unplugged: kids \"program\" a robot partner across the tape grid with arrow cards" },
-          { min: 10, what: "Everyone logs in here and does the Program the Robot activity" },
-          { min: 20, what: "Scratch: make a sprite move and say hello" },
-          { min: 5, what: "Quiz, save Scratch link as the take-home, punch wristbands" }
+          "Ask at least 2 questions with input() and save each answer in a variable.",
+          "Join the answers to make a codename, like Blue Fox.",
+          "Print a welcome line that uses the codename.",
+          "Keep a comment (#) at the top that says what the program does."
+        ],
+        stretch: ["Add .upper() to print the codename in capitals.", "Ask for a lucky number and add it to the end."],
+        starter: `# Codename generator: asks questions and builds a secret agent codename.
+
+print("--- CODENAME GENERATOR ---")
+color = input("Favorite color? ")
+
+# 1. Ask one more question and save the answer in a variable.
+
+# 2. Make the codename by joining your variables with +
+
+# 3. Print a welcome line that uses the codename.
+`,
+        checks: [
+          { say: "Asks at least 2 questions with input()", src: "input\\s*\\([\\s\\S]*input\\s*\\(" },
+          { say: "Runs with no errors", inputs: ["Blue", "Fox", "Seven", "Nine", "Ten", "Zed"], ends: true },
+          { say: "Prints a codename that uses both answers", inputs: ["Blue", "Fox", "Seven", "Nine", "Ten", "Zed"], out: "Blue[\\s\\S]*Fox|Fox[\\s\\S]*Blue" }
+        ],
+        rubric: [
+          "It runs with no errors.",
+          "It asks at least 2 questions and saves the answers in variables.",
+          "The codename is built from the answers.",
+          "Variable names make sense, and the note explains what the program does."
+        ]
+      },
+      plan: {
+        materials: ["Laptops (one per student, or pairs)", "Projector showing Teach mode", "The class code written on the board", "Whiteboard and marker for the warm-up"],
+        steps: [
+          { min: 5, what: "Collect food items, hand out wristbands, write the class code on the board" },
+          { min: 5, what: "Everyone makes an account (nickname, not real name) and logs in" },
+          { min: 5, what: "Warm-up: the human computer" },
+          { min: 15, what: "Teach steps 2 to 6: print, variables, input (students run each example)" },
+          { min: 10, what: "Code lab: three short challenges" },
+          { min: 15, what: "Project: codename generator. Turn in." },
+          { min: 5, what: "Quiz and wrap-up" }
         ]
       }
     },
     {
       n: 2,
-      title: "Loops and Patterns",
-      icon: "loop",
-      skills: ["loop", "angles"],
-      standards: ["1B-AP-10 Create programs with sequences, events, loops and conditionals", "1B-AP-12 Modify and remix a program"],
-      learn: "Repeat blocks, and why computers are great at doing things over and over.",
-      do: "Draw shapes and patterns with code, then remix a friend's pattern.",
-      takeHome: "A pattern art project.",
+      title: "Crack the Vault",
+      icon: "key",
+      skills: ["conditionals", "loops"],
+      standards: ["2-AP-12 Design and iteratively develop programs that combine control structures, including nested loops and compound conditionals", "2-NI-05 Explain how physical and digital security measures protect electronic information"],
+      learn: "How if, elif and else let a program decide, and how a while loop repeats until something changes.",
+      do: "Build a vault game where the player has to guess the secret code.",
+      takeHome: "A guessing game, and the reason a 4-digit PIN is a weak lock.",
       lesson: [
-        { h: "Don't repeat yourself", p: "To draw a square you could write \"move, turn\" four times. Or you could say \"repeat 4 times: move, turn\". That's a loop. It's shorter and easier to fix." },
-        { h: "Turning math", p: "To get all the way around a shape you turn 360 degrees in total. A square has 4 corners, so each turn is 360 ÷ 4 = 90. A triangle has 3, so each turn is 120." },
-        { h: "Loops make patterns", p: "Put a shape inside another loop and turn a little each time, and you get spirals and flowers. That's how a lot of computer art is made." }
+        { h: "if makes a decision", p: "if checks whether something is true. If it is, the indented lines under it run. else catches everything else. The colon and the 4 spaces matter: they tell Python which lines belong to the if." },
+        { h: "Comparing things", p: "== means \"is equal to\". It has two equals signs because one = already means \"put this in a variable\". < and > mean less than and greater than. input() always gives text, so wrap it in int() to get a number you can compare." },
+        { h: "elif adds more choices", p: "elif is short for \"else if\". Python checks each one from the top and runs the first one that is true: too low, too high, or correct." },
+        { h: "while repeats", p: "A while loop keeps running its indented lines as long as its check is true. Something inside the loop has to change, or it never stops. That's called an infinite loop, and it's the most common loop bug." },
+        { h: "Guessing is an attack", p: "Trying every possible code until one works is called a brute-force attack. A 4-digit PIN has only 10,000 possibilities, and a computer can try them all almost instantly. That's why real systems lock you out after a few wrong tries, and why long passwords matter." }
       ],
-      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
-      // A step with lesson: N shows that lesson card. go: opens that tab.
       walkthrough: [
         {
-          title: "Warm-up: be the robot",
-          kids: "Stand up! Let's draw a square with our bodies.",
-          do: [
-            "Take 3 steps forward.",
-            "Turn right.",
-            "Do that again... and again... and again."
-          ],
-          say: "How many times did we do 'walk, turn'? Four! What if I just said 'repeat 4 times: walk, turn'? That's a loop.",
-          tip: "Keep it quick and silly, about 5 minutes."
+          title: "Warm-up: guess my number",
+          kids: "Your leader is thinking of a number from 1 to 100. How few guesses do you need?",
+          do: ["Guess a number. Your leader only says higher or lower.", "Count the guesses. Can the class do it in 7 or fewer?"],
+          say: "I'm thinking of a number from 1 to 100. I'll only say higher or lower. (Play one round and count guesses on the board.) What was the smartest first guess? 50, because it cuts the options in half. You just ran a loop in your heads: guess, check, repeat. Today we code exactly that.",
+          tip: "If they always guess the middle, it never takes more than 7 guesses. Let them discover it."
         },
         {
-          title: "Don't repeat yourself",
+          title: "if makes a decision",
           lesson: 0,
-          say: "Programmers are lazy in a good way. Instead of copying the same blocks over and over, we wrap them in a repeat block."
+          code: `age = 12
+if age >= 13:
+    print("You can make your own account.")
+else:
+    print("Ask a parent to help you sign up.")`,
+          do: ["Press Run.", "Change age to 15 and run again.", "Delete the colon after else and run. Read the error, then fix it."],
+          say: "The if asks a yes-or-no question. Yes: run the indented lines under it. No: run the lines under else. Lots of apps use this exact check, because many of them need you to be 13. Change the age and watch the other branch run. Now delete a colon and see what the error looks like.",
+          tip: "Indentation errors start today. Tab types 4 spaces in the editor."
         },
         {
-          title: "The turning trick",
+          title: "Comparing things",
           lesson: 1,
-          say: "To go all the way around you turn 360 degrees. So for any shape, divide 360 by the number of corners. Square: 360 divided by 4 is 90.",
-          tip: "Write 360 ÷ corners = turn on the board and leave it up."
+          say: "Two things trip everybody up. One: checking if things are equal uses two equals signs. Two: input always gives you text, even if someone types a number. Wrap it in int and now it's a number you can compare."
         },
         {
-          title: "Draw with loops",
-          kids: "Use the trick to draw shapes.",
-          do: [
-            "Click the Activity tab.",
-            "Change the repeat number and the turn.",
-            "Press Draw. Make all 4 shapes it asks for."
-          ],
-          go: "activity",
-          say: "Use the 360 trick. The star is a secret challenge: it's 144!",
-          tip: "Kids stuck on the triangle: 360 ÷ 3 = 120."
-        },
-        {
-          title: "Loops make patterns",
+          title: "elif adds more choices",
           lesson: 2,
-          say: "Here's the cool part. Put a loop inside a loop and you get spirals and flowers."
+          code: `secret = 7
+guess = int(input("Guess a number from 1 to 10: "))
+if guess == secret:
+    print("Correct!")
+elif guess < secret:
+    print("Too low")
+else:
+    print("Too high")`,
+          do: ["Run it three times: guess too low, too high, and correct.", "Change the secret number and test again."],
+          say: "Three possible answers needs three branches. Python checks from the top and takes the first one that's true. Run it three times and make each branch happen once. That's called testing every path."
         },
         {
-          title: "Turn on the Pen in Scratch",
-          kids: "Let's draw in Scratch.",
-          do: [
-            "Go to scratch.mit.edu and click Create.",
-            "Click the blue button at the bottom left (Add Extension).",
-            "Pick Pen. Green pen blocks show up on the left."
-          ],
-          say: "Bottom left corner, the blue button. Choose Pen."
+          title: "while repeats",
+          lesson: 3,
+          code: `tries = 3
+while tries > 0:
+    print("Tries left:", tries)
+    tries = tries - 1
+print("Locked out!")`,
+          do: ["Press Run.", "Change 3 to 5.", "Delete the line tries = tries - 1 and run. What happens? Press Stop, then put it back."],
+          say: "A while loop repeats as long as its check is true. Each time around, tries goes down by one, until the check is false. Now delete the line that subtracts and run it. It never stops. Press Stop. That's an infinite loop: nothing inside changes, so the check stays true forever.",
+          tip: "Everyone should hit Stop on an infinite loop once today, so it isn't scary later."
         },
         {
-          title: "Draw a square with a loop",
-          kids: "Build this program:",
-          do: [
-            "Events: 'when green flag clicked'.",
-            "Pen: 'erase all', then 'pen down'.",
-            "Control (orange): drag 'repeat 10' and change 10 to 4.",
-            "Inside the repeat: Motion 'move 100 steps' and 'turn right 90 degrees'.",
-            "Click the green flag!"
-          ],
-          say: "Put the move and turn INSIDE the repeat, like a sandwich.",
-          tip: "If it draws a line only: the turn is outside the loop."
+          title: "Guessing is an attack",
+          lesson: 4,
+          say: "Security moment. If a phone only has a 4-digit PIN, how many possible codes are there? Ten thousand. A person would need hours. A computer needs less than a second. So what stops it? Lockouts: after a few wrong tries, the phone makes you wait. Today's game is a vault you crack by guessing."
         },
         {
-          title: "Make it a pattern",
-          kids: "Now make art!",
-          do: [
-            "Drag another 'repeat' around your whole square loop. Set it to 12.",
-            "Inside the big loop, after the square, add 'turn right 30 degrees'.",
-            "Click the green flag. Try other numbers. Change the pen color too!"
-          ],
-          say: "Wrap your square in ANOTHER loop and add a little turn. Then swap screens with a neighbor and remix theirs."
+          title: "Code lab",
+          kids: "Three challenges: an age check, a guess check, and a countdown.",
+          do: ["Open the Code lab task.", "Test each one with more than one input.", "Press Check my code."],
+          go: "activity",
+          say: "Code lab. The checks run your program with different inputs, so test both branches before you press Check.",
+          tip: "Challenge 1: the edge case is exactly 13. Use >= not >."
         },
         {
-          title: "Drill it until it sticks",
-          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
-          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          title: "Project: crack the vault",
+          kids: "Build a guessing game. The vault picks a secret number and the player keeps guessing until they crack it.",
+          do: ["Open the Project task.", "Fill in the numbered comments.", "Play your game, then press Check my code and Turn in."],
+          go: "takehome",
+          say: "Project: the vault picks a random number from 1 to 20. Your loop keeps asking until the player gets it. After each guess, say too high or too low. At the end, say how many tries it took. Stretch goal: lock the vault after 5 wrong tries, like a real phone.",
+          tip: "Common bug: the hint lines are not indented inside the while loop."
+        },
+        {
+          title: "Drill",
+          kids: "Quick practice. Get 8 right. Some questions review last week.",
+          do: ["Open the Drill task.", "Read the code in each question line by line, like the computer would."],
           go: "drill",
-          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
-          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+          say: "Drill time. Trace the code one line at a time. Some questions bring back Week 1 so you don't lose it."
         },
         {
-          title: "Save, quiz, punch",
-          kids: "Save your pattern and take the quiz.",
-          do: [
-            "Save or share your project and paste the link in Take home.",
-            "Do the Quiz (get 2 of 3 right).",
-            "Show a leader your shield."
-          ],
+          title: "Quiz and wrap-up",
+          kids: "Three questions to finish the week.",
+          do: ["Open the Quiz task. You need 2 out of 3.", "Check your project says Turned in."],
           go: "quiz",
-          say: "Save your art, then quiz time."
+          say: "Three quiz questions, then make sure your vault is turned in. Next week: secret codes."
         }
       ],
-      activity: { type: "turtle", title: "Draw with loops", intro: "Set the repeat number and the turn, then press Draw. Make each shape the challenge asks for." },
+      activity: {
+        type: "pylab", title: "Code lab: decisions and loops", intro: "Three challenges. Test each one with more than one input before you check it.",
+        challenges: [
+          {
+            title: "Old enough?",
+            prompt: "Print Access granted if the age is 13 or more. Print Access denied if it's less.",
+            starter: `age = int(input("How old are you? "))
+# If age is 13 or more, print "Access granted". Otherwise print "Access denied".
+`,
+            hint: "Use if age >= 13: and else: with the prints indented under them. >= means \"greater than or equal to\".",
+            checks: [
+              { say: "Says granted for age 15", inputs: ["15"], out: "granted", notOut: "denied" },
+              { say: "Says denied for age 9", inputs: ["9"], out: "denied", notOut: "granted" },
+              { say: "Gets exactly 13 right (13 is old enough)", inputs: ["13"], out: "granted", notOut: "denied" }
+            ]
+          },
+          {
+            title: "High, low or right",
+            prompt: "The secret is 42. Print Too low, Too high or Correct for the player's guess.",
+            starter: `secret = 42
+guess = int(input("Guess: "))
+# Use if, elif and else to print "Too low", "Too high" or "Correct".
+`,
+            hint: "Start with: if guess == secret: then elif guess < secret: then else:",
+            checks: [
+              { say: "Uses elif", src: "elif\\s" },
+              { say: "Says too low for 10", inputs: ["10"], out: "low", notOut: "high|correct" },
+              { say: "Says too high for 90", inputs: ["90"], out: "high", notOut: "low|correct" },
+              { say: "Says correct for 42", inputs: ["42"], out: "correct", notOut: "low|high" }
+            ]
+          },
+          {
+            title: "Countdown",
+            prompt: "Use a while loop to print 5, 4, 3, 2, 1 (one per line), and then Liftoff!",
+            starter: `count = 5
+# Use a while loop to print 5 4 3 2 1, one per line.
+# After the loop, print "Liftoff!"
+`,
+            hint: "while count > 0: then print(count) and count = count - 1, both indented. Liftoff is NOT indented.",
+            checks: [
+              { say: "Uses a while loop", src: "while\\s" },
+              { say: "Counts 5 4 3 2 1, then Liftoff!", out: "5\\s+4\\s+3\\s+2\\s+1\\s+Liftoff" },
+              { say: "Stops by itself", ends: true }
+            ]
+          }
+        ]
+      },
       quiz: [
-        { q: "What does a loop do?", options: ["Repeats some code", "Deletes code", "Makes the computer faster"], answer: 0, why: "A loop repeats the blocks inside it." },
-        { q: "How many degrees should each turn be to draw a square?", options: ["45", "90", "120"], answer: 1, why: "360 ÷ 4 corners = 90 degrees." },
-        { q: "Why use a loop instead of copying blocks?", options: ["It's shorter and easier to change", "It looks cooler", "Scratch makes you"], answer: 0, why: "Change one number in the loop instead of fixing every copy." }
+        { q: "Which one checks if guess is equal to secret?", options: ["guess = secret", "guess == secret", "guess equals secret"], answer: 1, why: "Two equals signs compare. One equals sign puts a value in a variable." },
+        { q: "What makes a while loop stop?", options: ["It always stops after 10 times", "Its check becomes false", "The computer gets tired"], answer: 1, why: "A while loop runs as long as its check is true, so something inside must change." },
+        { q: "Why do phones lock you out after a few wrong PINs?", options: ["To stop brute-force guessing", "To save battery", "Because the screen is broken"], answer: 0, why: "A lockout stops someone (or a program) from trying all 10,000 PINs." }
       ],
-      task: { type: "scratch", prompt: "Make a pattern art project in Scratch using at least one repeat block. Paste the link here." },
-      plan: {
-        materials: ["Laptops with Scratch (Pen extension)", "Whiteboard for the 360 ÷ corners trick"],
+      task: {
+        type: "project", title: "Crack the vault",
+        prompt: "Build a guessing game. The vault picks a secret number, and the player keeps guessing until they crack it.",
         steps: [
-          { min: 5, what: "Warm-up: act out a square with your body (move, turn x 4)" },
-          { min: 10, what: "Lesson: loops and the 360 ÷ corners trick" },
-          { min: 10, what: "Draw with Loops activity here" },
-          { min: 25, what: "Scratch Pen: draw a shape, then a spiral; remix a neighbor's pattern" },
-          { min: 5, what: "Quiz, save link, punch wristbands" }
+          "The vault picks a secret number from 1 to 20 with random.randint(1, 20).",
+          "A while loop keeps asking for a guess.",
+          "After each wrong guess, say if it was too high or too low.",
+          "When the player gets it, say how many tries it took."
+        ],
+        stretch: ["Lock the vault after 5 wrong tries, like a real phone.", "Let the player pick easy (1 to 10) or hard (1 to 100)."],
+        starter: `# Crack the vault: guess the secret code.
+import random
+
+secret = random.randint(1, 20)
+tries = 0
+guess = 0
+
+print("The vault is locked. The code is a number from 1 to 20.")
+
+while guess != secret:
+    guess = int(input("Your guess: "))
+    tries = tries + 1
+    # 1. If the guess is too low, say so.
+    # 2. If the guess is too high, say so.
+
+# 3. The loop is over, so they cracked it. Print how many tries it took.
+`,
+        checks: [
+          { say: "Picks a random secret with random.randint", src: "random\\.randint\\s*\\(" },
+          { say: "Keeps asking in a while loop", src: "while\\s" },
+          { say: "Tells the player too high and too low", src: "high[\\s\\S]*low|low[\\s\\S]*high", flags: "i" },
+          { say: "Stops by itself once the code is cracked", inputs: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], ends: true }
+        ],
+        rubric: [
+          "It runs with no errors.",
+          "The secret is random, and the loop keeps asking until the player wins (or is locked out).",
+          "It says too high or too low after each wrong guess.",
+          "It says how many tries it took, and the note explains how the loop knows when to stop."
+        ]
+      },
+      plan: {
+        materials: ["Laptops", "Projector showing Teach mode", "Whiteboard for counting guesses"],
+        steps: [
+          { min: 5, what: "Warm-up: guess my number (higher or lower)" },
+          { min: 15, what: "Teach steps 2 to 6: if, comparing, elif, while, brute force" },
+          { min: 12, what: "Code lab: age check, guess check, countdown" },
+          { min: 20, what: "Project: crack the vault. Turn in." },
+          { min: 5, what: "Quiz and wrap-up" }
         ]
       }
     },
     {
       n: 3,
-      title: "If This, Then That",
-      icon: "blocks",
-      skills: ["events", "conditionals"],
-      standards: ["1B-AP-10 Create programs with sequences, events, loops and conditionals", "1B-AP-11 Break a problem into smaller parts"],
-      learn: "Conditionals and events: how a program decides what to do next.",
-      do: "Build a simple catch game in Scratch.",
-      takeHome: "A game they can actually play.",
+      title: "Secret Codes",
+      icon: "padlock",
+      skills: ["strings", "caesar"],
+      standards: ["2-NI-06 Apply multiple methods of encryption to model the secure transmission of information", "2-AP-12 Design and iteratively develop programs that combine control structures"],
+      learn: "How to loop through text one letter at a time, and how a Caesar cipher scrambles a message.",
+      do: "Crack a coded message by hand, then write a program that encrypts and decrypts.",
+      takeHome: "A cipher machine, and a coded message for someone at home to crack.",
       lesson: [
-        { h: "Programs make decisions", p: "\"If it's raining, then bring an umbrella.\" That's a conditional. Programs check if something is true, and only then do the action." },
-        { h: "Events start the action", p: "An event is something that happens, like clicking the green flag or pressing a key. In Scratch, \"when left arrow key pressed\" is an event." },
-        { h: "Games are full of ifs", p: "If the apple touches the basket, then add a point. If it hits the ground, then lose a life. Every game you've played works like this." }
+        { h: "Caesar's code", p: "Over 2,000 years ago, Julius Caesar hid messages by shifting every letter the same number of places. With a shift of 3, A becomes D and HELLO becomes KHOOR. The scrambled message is called ciphertext. The shift number is the key." },
+        { h: "for loops walk through text", p: "A string is a row of letters. A for loop visits them one at a time. for letter in message: runs the indented lines once for every letter, and letter holds the current one." },
+        { h: "Shifting with an alphabet", p: "Keep the alphabet in a string. alphabet.find(letter) gives a letter's position, and A is at 0. Add the key to get the new position. % 26 wraps around the end, so Z plus 1 goes back to A." },
+        { h: "Decrypting is shifting back", p: "To decrypt, shift the other way: use a negative key. Encrypting with 3 and then with -3 gets your message back." },
+        { h: "Why Caesar is weak", p: "There are only 25 possible keys, so an attacker can try them all in seconds. That's brute force again. Modern encryption, like the lock icon in your browser, uses keys so large that trying them all would take longer than the age of the universe." }
       ],
-      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
-      // A step with lesson: N shows that lesson card. go: opens that tab.
       walkthrough: [
         {
-          title: "Warm-up: if I clap...",
-          kids: "Listen carefully!",
-          do: [
-            "IF the leader claps, THEN jump.",
-            "IF the leader snaps, THEN sit down.",
-            "If neither happens, stay still!"
-          ],
-          say: "If I clap, then you jump. If I snap, then you sit. Ready?",
-          tip: "Try to trick them. It's fun and it sticks."
+          title: "Warm-up: crack it",
+          kids: "A secret message is on the board: KHOOR ZRUOG. Can you crack it?",
+          do: ["Hint: every letter was moved forward 3 places.", "K goes back 3 to H. Keep going."],
+          say: "There's a secret message on the board: KHOOR ZRUOG. Every letter was moved forward three places in the alphabet. Work with a partner. First pair to crack it, hands up. (It says HELLO WORLD.)",
+          tip: "Write KHOOR ZRUOG on the board before students arrive. Paper cipher wheels are a nice extra if you have them."
         },
         {
-          title: "Programs make decisions",
+          title: "Caesar's code",
           lesson: 0,
-          say: "That game was if/then. Computers check if something is true, and only then do the action."
+          say: "You just cracked a Caesar cipher, the same trick Julius Caesar used for army messages two thousand years ago. Three words to know: plaintext is the real message. Ciphertext is the scrambled one. The key is the shift number."
         },
         {
-          title: "Events start the action",
+          title: "for loops walk through text",
           lesson: 1,
-          say: "An event is something that happens: a click, a key press. Scratch's yellow blocks are all events."
+          code: `message = "HELLO"
+for letter in message:
+    print(letter)`,
+          do: ["Press Run.", "Change the message to your nickname.", "Change print(letter) to print(letter + \"!\")"],
+          say: "To scramble a message we have to touch every letter. A for loop does that: it hands us one letter at a time. Five letters, so the indented line runs five times.",
+          tip: "Last week's while loop needed a counter. A for loop counts for you."
         },
         {
-          title: "Games are full of ifs",
+          title: "Shifting with an alphabet",
           lesson: 2,
-          say: "Think of your favorite game. What's one if/then rule in it?",
-          tip: "Take 3 or 4 answers from kids."
+          code: `alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+letter = "Y"
+key = 3
+spot = alphabet.find(letter)
+new_spot = (spot + key) % 26
+print(letter, "is at spot", spot)
+print("It becomes", alphabet[new_spot])`,
+          do: ["Press Run. Y is at spot 24. 24 + 3 = 27, which is past the end.", "% 26 wraps 27 around to 1, which is B.", "Change the letter and the key. Predict the answer before you run it."],
+          say: "Here's the whole trick for one letter. Find where the letter is. Add the key. If we go past Z, percent 26 wraps us back to the start, like a clock going past 12. Y plus 3 wraps around to B. Predict, then run.",
+          tip: "% is the remainder after dividing. 27 % 26 is 1. Don't go deeper than the clock idea."
         },
         {
-          title: "Build the catch game rules",
-          kids: "Match each event to what it should do, then play!",
-          do: [
-            "Click the Activity tab.",
-            "Pick the right 'then' for each rule.",
-            "Click Check my rules. Then catch 5 apples with the arrow keys."
-          ],
+          title: "Decrypting is shifting back",
+          lesson: 3,
+          say: "How do we unscramble? Shift backwards. A key of minus 3 undoes a key of 3. So one program can do both jobs."
+        },
+        {
+          title: "Why Caesar is weak",
+          lesson: 4,
+          say: "Would you protect your bank account with this? No. There are only 25 keys. You could try them all by hand. Real encryption uses the same idea, a key that scrambles and unscrambles, but with so many possible keys that guessing is hopeless."
+        },
+        {
+          title: "Code lab",
+          kids: "Three challenges: spell it out, count a letter, and shift one letter.",
+          do: ["Open the Code lab task.", "Press Check my code after each one."],
           go: "activity",
-          say: "Match the rules, and if you get them all right, your game turns on."
+          say: "Code lab. These three are the pieces of the cipher. Get them working and the project is mostly done.",
+          tip: "Challenge 3: test with Y. If it crashes, they forgot % 26."
         },
         {
-          title: "Scratch: make a basket",
-          kids: "Now build it for real in Scratch.",
-          do: [
-            "Go to scratch.mit.edu and click Create.",
-            "Delete the cat: click the trash can on its picture.",
-            "Click Choose a Sprite and pick 'Bowl'.",
-            "Events: 'when left arrow key pressed' then Motion: 'change x by -10'.",
-            "Events: 'when right arrow key pressed' then 'change x by 10'."
-          ],
-          say: "The bowl is our basket. Left arrow moves x by minus 10, right arrow by plus 10."
+          title: "Project: Caesar cipher machine",
+          kids: "Build a program that encrypts any message with any key, and decrypts it with a negative key.",
+          do: ["Open the Project task.", "Fill in the three numbered steps inside the loop.", "Test it: HELLO with key 3 should give KHOOR.", "Encrypt a message for a friend. Tell them the key and see if their program decrypts it."],
+          go: "takehome",
+          say: "Project: the cipher machine. The starter loops through the message already. Your job is the three lines that shift each letter. Test with HELLO and key 3. When it works, encrypt a message and pass it to a neighbor with the key.",
+          tip: "Common bug: adding the old letter to result and not the new one."
         },
         {
-          title: "Scratch: make the apple fall",
-          kids: "Add an apple that falls.",
-          do: [
-            "Choose a Sprite: pick 'Apple'.",
-            "Events: 'when green flag clicked'.",
-            "Motion: 'go to x: 0 y: 180'.",
-            "Control: 'forever', with Motion 'change y by -5' inside."
-          ],
-          say: "The apple starts at the top and forever moves down."
-        },
-        {
-          title: "Scratch: if it touches, add a point",
-          kids: "The big if/then!",
-          do: [
-            "Variables (orange): Make a Variable called score.",
-            "Inside the forever loop add Control 'if ... then'.",
-            "Sensing: put 'touching Bowl?' in the if.",
-            "Inside the if: 'change score by 1' and 'go to x: (pick random -200 to 200) y: 180'."
-          ],
-          say: "This is the if/then rule from the activity: if the apple touches the bowl, add a point.",
-          tip: "Extra challenge: if the apple touches the bottom (y < -170), start again at the top."
-        },
-        {
-          title: "Drill it until it sticks",
-          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
-          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          title: "Drill",
+          kids: "Quick practice. Get 8 right.",
+          do: ["Open the Drill task."],
           go: "drill",
-          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
-          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+          say: "Drill time. You'll crack a few codes by hand."
         },
         {
-          title: "Save, quiz, punch",
-          kids: "Save your game and take the quiz.",
-          do: [
-            "Save or share and paste the link in Take home.",
-            "Do the Quiz.",
-            "Show a leader your shield."
-          ],
+          title: "Quiz and wrap-up",
+          kids: "Three questions to finish the week.",
+          do: ["Open the Quiz task. You need 2 out of 3.", "Check your project says Turned in."],
           go: "quiz",
-          say: "You built a real game! Save it and quiz time."
+          say: "Quiz, then make sure the cipher is turned in. Take a coded message home and see if your family can crack it."
         }
       ],
-      activity: { type: "rules", title: "Build the catch game", intro: "Match each event to what the game should do. Get all the rules right, then play your game and catch 5 apples." },
+      activity: {
+        type: "pylab", title: "Code lab: letters and loops", intro: "Three challenges. Together they are the pieces of a cipher.",
+        challenges: [
+          {
+            title: "Spell it out",
+            prompt: "Use a for loop to print each letter of the word on its own line.",
+            starter: `word = "CIPHER"
+# Use a for loop to print each letter on its own line.
+`,
+            hint: "for letter in word: and then print(letter), indented.",
+            checks: [
+              { say: "Uses a for loop", src: "for\\s+\\w+\\s+in\\s" },
+              { say: "Prints C I P H E R, one per line", out: "C\\s+I\\s+P\\s+H\\s+E\\s+R", flags: "" }
+            ]
+          },
+          {
+            title: "Count the letter",
+            prompt: "Count how many times the letter S is in the word. The answer should print as a number.",
+            starter: `word = "MISSISSIPPI"
+count = 0
+# Loop through word. Each time the letter is "S", add 1 to count.
+
+print(count)
+`,
+            hint: "Inside the loop: if letter == \"S\": and then count = count + 1, indented twice.",
+            checks: [
+              { say: "Uses a for loop", src: "for\\s+\\w+\\s+in\\s" },
+              { say: "Prints 4", out: "(^|\\s)4(\\s|$)" }
+            ]
+          },
+          {
+            title: "Shift one letter",
+            prompt: "Ask for a capital letter, shift it forward by 3, and print the new letter. Y should become B.",
+            starter: `alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+letter = input("A capital letter: ")
+key = 3
+# Find the letter's spot, add the key, wrap with % 26, and print the new letter.
+`,
+            hint: "spot = alphabet.find(letter), then print(alphabet[(spot + key) % 26])",
+            checks: [
+              { say: "A becomes D", inputs: ["A"], out: "(^|\\W)D(\\W|$)", flags: "" },
+              { say: "Y wraps around to B", inputs: ["Y"], out: "(^|\\W)B(\\W|$)", flags: "" }
+            ]
+          }
+        ]
+      },
       quiz: [
-        { q: "\"If it's raining, then bring an umbrella\" is an example of a...", options: ["Loop", "Conditional", "Sprite"], answer: 1, why: "If/then is a conditional: do something only when it's true." },
-        { q: "Which one is an event?", options: ["Pressing the space key", "The color blue", "The number 7"], answer: 0, why: "An event is something that happens, like a key press or a click." },
-        { q: "In a catch game, what should happen if the apple touches the basket?", options: ["The game ends", "Add a point", "Nothing"], answer: 1, why: "If the apple touches the basket, then the score goes up." }
+        { q: "With a key of 3, what does CAT become?", options: ["FDW", "ZXQ", "DBU"], answer: 0, why: "C to F, A to D, T to W. Each letter moves forward 3." },
+        { q: "In for letter in message: how many times does the loop run?", options: ["Once", "Once for every letter in message", "26 times"], answer: 1, why: "A for loop visits each letter one at a time." },
+        { q: "Why is a Caesar cipher easy to crack?", options: ["It only has 25 possible keys", "It uses capital letters", "It's too old to work"], answer: 0, why: "With so few keys, you can try them all. Real encryption has far too many keys to guess." }
       ],
-      task: { type: "scratch", prompt: "Build your catch game in Scratch (a basket that moves with the arrow keys and a falling apple). Paste the link here." },
-      plan: {
-        materials: ["Laptops with Scratch", "Printed \"if / then\" cards for the warm-up"],
+      task: {
+        type: "project", title: "Caesar cipher machine",
+        prompt: "Build a program that encrypts any message with any key, and decrypts it with a negative key.",
         steps: [
-          { min: 5, what: "Warm-up: \"If I clap, then you jump\" game" },
-          { min: 10, what: "Lesson: conditionals and events" },
-          { min: 10, what: "Build the Catch Game activity here" },
-          { min: 25, what: "Scratch: basket moves with arrow keys, apple falls, score goes up" },
-          { min: 5, what: "Quiz, save link, punch wristbands" }
+          "Ask for a message and a key (a number).",
+          "Loop through the message one letter at a time.",
+          "Shift each letter by the key, wrapping around with % 26.",
+          "Leave spaces and punctuation alone.",
+          "Test it: HELLO with key 3 gives KHOOR. KHOOR with key -3 gives HELLO."
+        ],
+        stretch: ["Add a brute-force cracker: print the message shifted by every key from 1 to 25.", "Ask the user to pick encrypt or decrypt, so they never type a negative key."],
+        starter: `# Caesar cipher machine: scrambles a message by shifting every letter.
+alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+message = input("Message: ").upper()
+key = int(input("Key (try 3, or -3 to decrypt): "))
+
+result = ""
+for letter in message:
+    if letter in alphabet:
+        # 1. Find this letter's spot in the alphabet.
+        # 2. Add the key and wrap around with % 26.
+        # 3. Add the NEW letter to result (right now it adds the old one).
+        result = result + letter
+    else:
+        # Spaces and punctuation stay the same.
+        result = result + letter
+
+print("Result:", result)
+`,
+        checks: [
+          { say: "HELLO with key 3 becomes KHOOR", inputs: ["HELLO", "3"], out: "KHOOR", flags: "" },
+          { say: "Wraps around: XYZ with key 3 becomes ABC", inputs: ["XYZ", "3"], out: "ABC", flags: "" },
+          { say: "Decrypts: KHOOR with key -3 becomes HELLO", inputs: ["KHOOR", "-3"], out: "HELLO", flags: "" },
+          { say: "Keeps spaces: HI YOU with key 1 becomes IJ ZPV", inputs: ["HI YOU", "1"], out: "IJ ZPV", flags: "" }
+        ],
+        rubric: [
+          "It runs with no errors.",
+          "It encrypts correctly (HELLO with key 3 gives KHOOR) and wraps around past Z.",
+          "It decrypts with a negative key and leaves spaces alone.",
+          "The note explains how the shift works, in the student's own words."
+        ]
+      },
+      plan: {
+        materials: ["Laptops", "Projector showing Teach mode", "KHOOR ZRUOG written on the board", "Paper cipher wheels (optional)"],
+        steps: [
+          { min: 7, what: "Warm-up: crack KHOOR ZRUOG in pairs" },
+          { min: 15, what: "Teach steps 2 to 6: Caesar, for loops, shifting, decrypting, why it's weak" },
+          { min: 12, what: "Code lab: spell it out, count a letter, shift one letter" },
+          { min: 20, what: "Project: Caesar cipher machine. Trade coded messages. Turn in." },
+          { min: 5, what: "Quiz and wrap-up" }
         ]
       }
     },
     {
       n: 4,
-      title: "Secret Codes and Strong Passwords",
-      icon: "padlock",
-      skills: ["caesar", "passwords"],
-      standards: ["1B-NI-05 Discuss real-world cybersecurity problems and how to protect personal information"],
-      learn: "How a Caesar cipher works and what makes a password strong.",
-      do: "Crack coded messages with a cipher decoder, then play a password strength meter game.",
-      takeHome: "A secret-code card to try with family.",
+      title: "Password Checker",
+      icon: "shield",
+      skills: ["functions", "passwords"],
+      standards: ["2-AP-14 Create procedures with parameters to organize code and make it easier to reuse", "2-NI-05 Explain how physical and digital security measures protect electronic information"],
+      learn: "How to write your own functions, and what really makes a password strong.",
+      do: "Write a program that scores any password and says how to make it stronger.",
+      takeHome: "A password strength checker to test made-up passwords at home.",
       lesson: [
-        { h: "Caesar's code", p: "Over 2,000 years ago Julius Caesar hid messages by shifting every letter. With a shift of 3, A becomes D and CAT becomes FDW. The shift number is the key." },
-        { h: "Why it's easy to crack", p: "There are only 25 possible shifts, so you can just try them all. Real computer codes (encryption) have so many keys that trying them all would take millions of years." },
-        { h: "Strong passwords are long", p: "Short passwords like cat123 get guessed in seconds. Pick 3 or 4 random words, like purple-taco-rocket. Use a different one for each account, and only share it with a parent." }
+        { h: "Functions are your own commands", p: "print() and input() are functions somebody else wrote. def lets you write your own. Give it a name, list what it needs inside the brackets, and indent the lines that belong to it. Nothing runs until you call it by name." },
+        { h: "return sends back an answer", p: "A function can hand a result back with return. Then you can save it or print it: answer = double(21). Write the function once, use it again and again with different inputs." },
+        { h: "What makes a password strong", p: "Length matters most. Every extra character multiplies the number of guesses an attacker needs. A long passphrase made of random words, like maple-rocket-tiger-lamp, beats a short password full of symbols. Never reuse a password, and never use names, birthdays or common words." },
+        { h: "Checking text", p: "len(password) gives its length. A loop with .isdigit() finds numbers, and .isupper() finds capital letters. The word in checks whether something is inside a list: if password in common:" },
+        { h: "Never test a real password", p: "Only type made-up passwords into a checker, even one you wrote yourself. A real password belongs in exactly one place: the site it's for. A password manager can remember them for you." }
       ],
-      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
-      // A step with lesson: N shows that lesson card. go: opens that tab.
       walkthrough: [
         {
-          title: "Warm-up: crack it!",
-          kids: "Look at the board: KHOOR. It's a secret word. Can you crack it?",
-          do: [
-            "Hint: each letter moved forward 3 spots.",
-            "K goes back 3 to H..."
-          ],
-          say: "Who can crack KHOOR? It's HELLO, shifted by 3!",
-          tip: "Write KHOOR on the board before kids arrive."
+          title: "Warm-up: rank the passwords",
+          kids: "Four passwords are on the board. Which would last longest against a hacker?",
+          do: ["Rank them from weakest to strongest with a partner.", "Be ready to say why."],
+          say: "Four passwords on the board: password1, Tr0ub4!, jordan2012, and maple-rocket-tiger-lamp. With a partner, rank them weakest to strongest. (Take answers.) The winner is the long one, even with no symbols. password1 and jordan2012 are on every attacker's first-guess list. Short ones fall to brute force. Length wins.",
+          tip: "Write the four passwords on the board before class. Never ask anyone for a real password."
         },
         {
-          title: "Caesar's code",
+          title: "Functions are your own commands",
           lesson: 0,
-          say: "Julius Caesar used this trick 2,000 years ago to send secret army messages. The shift number is the key."
+          code: `def greet(name):
+    print("Welcome, agent " + name)
+
+greet("Fox")
+greet("Taco")`,
+          do: ["Press Run.", "Add a third greet() with your own nickname.", "Delete the three greet lines and run. What prints? Why?"],
+          say: "def makes a new command. This one is called greet, and it needs one thing: a name. The indented line is what it does. Then we call it twice with different names. Delete the calls at the bottom and run: nothing prints. Defining a function doesn't run it. Calling it does.",
+          tip: "\"Defined but never called\" is the classic functions bug."
         },
         {
-          title: "Make a cipher wheel",
-          kids: "Build your own code machine.",
-          do: [
-            "Cut out the big circle and the small circle.",
-            "Put the small one on top and push the brad through the middle.",
-            "Turn the small wheel 3 spots. Now A lines up with D!"
-          ],
-          say: "Turn your wheel to a key and you can code or decode any message.",
-          tip: "Pre-cut circles save a lot of time."
-        },
-        {
-          title: "Why it's easy to crack",
+          title: "return sends back an answer",
           lesson: 1,
-          say: "There are only 25 possible keys, so you can just try them all. Real computers use codes with so many keys it would take millions of years."
+          code: `def double(n):
+    return n * 2
+
+answer = double(21)
+print(answer)
+print(double(5) + 1)`,
+          do: ["Press Run.", "Write a function called triple and print triple(4)."],
+          say: "print shows something on the screen. return hands a value back to the code that called the function, so you can keep using it. double of 21 comes back as 42 and we store it. Now write triple on your own."
         },
         {
-          title: "Strong passwords",
+          title: "What makes a password strong",
           lesson: 2,
-          say: "A password is a key for your account. Short ones get guessed in seconds. Three or four random words is the trick.",
-          tip: "Remind kids: never type their REAL password into any game or activity."
+          say: "Back to the warm-up. Why does length win? Every character you add multiplies the guesses needed. Eight characters can fall in minutes. Four random words would take longer than anyone will ever try. And never reuse one: if one site leaks it, attackers try it everywhere."
         },
         {
-          title: "Crack it, then lock it",
-          kids: "Crack the spy's message, then make a practice password.",
-          do: [
-            "Click the Activity tab.",
-            "Slide the shift until the message makes sense, and type it in.",
-            "Make up a practice password (not your real one!) until it says Strong."
-          ],
+          title: "Checking text",
+          lesson: 3,
+          code: `password = "maple7"
+has_number = False
+for ch in password:
+    if ch.isdigit():
+        has_number = True
+
+print("Length:", len(password))
+print("Has a number:", has_number)`,
+          do: ["Press Run.", "Change the password to one with no numbers and run again.", "Change .isdigit() to .isupper() and test with a capital letter."],
+          say: "How does a program inspect a password? len gives the length. For numbers, we loop through every character and ask: is this one a digit? Same loop as last week's cipher. Swap isdigit for isupper and it finds capital letters."
+        },
+        {
+          title: "Never test a real password",
+          lesson: 4,
+          say: "Rule for today and for life: never type a real password into a checker, a quiz, or a game. Not even your own program. Make one up."
+        },
+        {
+          title: "Code lab",
+          kids: "Three challenges: write a function, return an answer, find a number.",
+          do: ["Open the Code lab task.", "Press Check my code after each one."],
           go: "activity",
-          say: "Part 1, crack the message. Part 2, make a practice password. Don't use your real one!"
+          say: "Code lab. Three small functions. You'll reuse two of them in the project.",
+          tip: "Challenge 2: return True or False, don't print it."
         },
         {
-          title: "Make your secret-code card",
-          kids: "Make a code for your family to crack.",
-          do: [
-            "Click the Take home tab.",
-            "Type a secret message and pick a key.",
-            "Click Make my card, then Print it."
-          ],
+          title: "Project: password strength checker",
+          kids: "Build a program that scores a password out of 4 and rates it Weak, OK or Strong.",
+          do: ["Open the Project task.", "Finish the numbered steps.", "Test it with made-up passwords only.", "Press Check my code and Turn in."],
           go: "takehome",
-          say: "Make a secret message for someone at home. Don't tell them the key!",
-          tip: "Print cards for the class at the end."
+          say: "Project: a password checker with four rules. One point each: twelve or more characters, has a number, has a capital, and isn't on the common list. Then print a rating and one tip. Test with made-up passwords only.",
+          tip: "Common bug: has_capital still returns False because step 1 was skipped."
         },
         {
-          title: "Drill it until it sticks",
-          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
-          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          title: "Drill",
+          kids: "Quick practice. Get 8 right.",
+          do: ["Open the Drill task."],
           go: "drill",
-          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
-          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+          say: "Drill time."
         },
         {
-          title: "Quiz and punch",
-          kids: "Take the quiz and punch Week 4.",
-          do: [
-            "Click the Quiz tab and answer all 3.",
-            "Show a leader your shield."
-          ],
+          title: "Quiz and wrap-up",
+          kids: "Three questions to finish the week.",
+          do: ["Open the Quiz task. You need 2 out of 3.", "Check your project says Turned in."],
           go: "quiz",
-          say: "Quiz time!"
+          say: "Quiz, then check your project is turned in. Homework if you want it: ask a parent whether your family uses a password manager."
         }
       ],
-      activity: { type: "codes", title: "Crack it, then lock it", intro: "First crack the spy's message. Then build a practice password that rates Strong." },
+      activity: {
+        type: "pylab", title: "Code lab: functions", intro: "Three small functions. You'll reuse them in the project.",
+        challenges: [
+          {
+            title: "Your first function",
+            prompt: "Change shout so it prints the word in capitals with ! on the end. shout(\"hello\") should print HELLO!",
+            starter: `# Change shout so it prints the word in capitals with ! on the end.
+
+def shout(word):
+    print(word)
+
+shout("hello")
+shout("python")
+`,
+            hint: "word.upper() makes capitals. Join the ! on with +",
+            checks: [
+              { say: "Has a function called shout", src: "def\\s+shout\\s*\\(" },
+              { say: "Prints HELLO! then PYTHON!", out: "HELLO!\\s+PYTHON!", flags: "" }
+            ]
+          },
+          {
+            title: "Return it",
+            prompt: "Finish is_long so it returns True when the password has 12 or more characters, and False when it's shorter.",
+            starter: `# Finish is_long: True for 12 or more characters, False for shorter.
+
+def is_long(password):
+    return False
+
+print(is_long("cat"))
+print(is_long("maple-rocket-tiger"))
+print(is_long("exactly12chr"))
+`,
+            hint: "len(password) >= 12 is already True or False, so you can return it directly.",
+            checks: [
+              { say: "Uses len()", src: "len\\s*\\(" },
+              { say: "Prints False, True, True", out: "False\\s+True\\s+True", flags: "" }
+            ]
+          },
+          {
+            title: "Find the number",
+            prompt: "Finish has_number so it returns True if the password has at least one digit.",
+            starter: `# Finish has_number: True if the password has at least one digit.
+
+def has_number(password):
+    for ch in password:
+        # If ch is a digit, return True right away.
+        pass
+    return False
+
+print(has_number("maple"))
+print(has_number("maple7"))
+`,
+            hint: "Replace pass with: if ch.isdigit(): and then return True, indented under the if.",
+            checks: [
+              { say: "Uses .isdigit()", src: "isdigit\\s*\\(" },
+              { say: "Prints False, then True", out: "False\\s+True", flags: "" }
+            ]
+          }
+        ]
+      },
       quiz: [
-        { q: "With a shift of 1, what does B become?", options: ["A", "C", "D"], answer: 1, why: "Shifting forward by 1 turns B into C." },
-        { q: "Which password is the strongest?", options: ["max2015", "password", "giraffe-pancake-volcano"], answer: 2, why: "Long passwords made of random words are hardest to guess." },
-        { q: "Who can you share your password with?", options: ["Your best friend", "Your parent or guardian", "Anyone who asks nicely"], answer: 1, why: "Only a parent or guardian who helps keep you safe." }
+        { q: "What does return do in a function?", options: ["Prints a value on the screen", "Sends a value back to the code that called it", "Deletes the function"], answer: 1, why: "return hands back a result so the rest of the program can use it." },
+        { q: "Which password is strongest?", options: ["P@ss1!", "jordan2012", "maple-rocket-tiger-lamp"], answer: 2, why: "Length matters most. A long passphrase of random words beats a short one with symbols." },
+        { q: "You wrote a password checker. Which password should you test it with?", options: ["Your real one, to see if it's good", "A made-up one", "Your friend's"], answer: 1, why: "A real password belongs only on the site it's for. Always test with made-up ones." }
       ],
-      task: { type: "codecard", prompt: "Write a secret message, pick a key, and print a code card for your family to crack." },
-      plan: {
-        materials: ["Paper cipher wheels (two circles + brad fastener)", "Laptops"],
+      task: {
+        type: "project", title: "Password strength checker",
+        prompt: "Build a program that scores a made-up password out of 4, rates it Weak, OK or Strong, and gives one tip.",
         steps: [
-          { min: 5, what: "Warm-up: write KHOOR on the board. Who can crack it? (HELLO, shift 3)" },
-          { min: 10, what: "Lesson: Caesar cipher and strong passwords" },
-          { min: 10, what: "Build paper cipher wheels" },
-          { min: 20, what: "Crack It, Then Lock It activity here" },
-          { min: 10, what: "Make and print secret-code cards, quiz, punch wristbands" }
+          "Give 1 point for each rule: 12 or more characters, has a number, has a capital letter, is not in the common list.",
+          "Print the score like this: Score: 3 out of 4",
+          "Print a rating: Weak for 0 or 1, OK for 2 or 3, Strong for 4.",
+          "Print one tip that would make the password stronger.",
+          "Keep the scoring inside the score_password function."
+        ],
+        stretch: ["Add a fifth rule of your own, like \"has a symbol\".", "Print a different tip for each rule the password failed."],
+        starter: `# Password strength checker.
+# Only test made-up passwords. Never type a real one.
+
+common = ["password", "123456", "qwerty", "letmein", "iloveyou", "abc123"]
+
+def has_number(password):
+    for ch in password:
+        if ch.isdigit():
+            return True
+    return False
+
+def has_capital(password):
+    # 1. Finish this one. It works just like has_number, but with .isupper()
+    return False
+
+def score_password(password):
+    score = 0
+    if len(password) >= 12:
+        score = score + 1
+    if has_number(password):
+        score = score + 1
+    # 2. Add a point if it has a capital letter.
+    # 3. Add a point if it is NOT in the common list.
+    return score
+
+password = input("Type a made-up password: ")
+score = score_password(password)
+print("Score:", score, "out of 4")
+# 4. Print Weak (0 or 1), OK (2 or 3) or Strong (4).
+# 5. Print one tip to make it stronger.
+`,
+        checks: [
+          { say: "Scoring is in a function called score_password", src: "def\\s+score_password\\s*\\(" },
+          { say: "\"password\" scores 0 out of 4 and is rated Weak", inputs: ["password"], out: "\\b0 out of 4[\\s\\S]*weak" },
+          { say: "\"maple7\" scores 2 out of 4 and is rated OK", inputs: ["maple7"], out: "\\b2 out of 4[\\s\\S]*\\bok\\b" },
+          { say: "\"Maple-Rocket-Tiger-7\" scores 4 out of 4 and is rated Strong", inputs: ["Maple-Rocket-Tiger-7"], out: "\\b4 out of 4[\\s\\S]*strong", notOut: "weak" }
+        ],
+        rubric: [
+          "It runs with no errors.",
+          "The score is right for all four rules (length, number, capital, not common).",
+          "It prints a rating (Weak, OK or Strong) and a useful tip.",
+          "The scoring is inside functions, and the note explains what makes a password strong."
+        ]
+      },
+      plan: {
+        materials: ["Laptops", "Projector showing Teach mode", "Four passwords on the board: password1, Tr0ub4!, jordan2012, maple-rocket-tiger-lamp"],
+        steps: [
+          { min: 5, what: "Warm-up: rank the four passwords" },
+          { min: 15, what: "Teach steps 2 to 6: def, return, strong passwords, checking text" },
+          { min: 12, what: "Code lab: three small functions" },
+          { min: 20, what: "Project: password strength checker. Turn in." },
+          { min: 5, what: "Quiz and wrap-up" }
         ]
       }
     },
     {
       n: 5,
-      title: "Staying Safe Online",
-      icon: "shield",
-      skills: ["phishing", "privacy"],
-      standards: ["1B-NI-05 Discuss real-world cybersecurity problems and how to protect personal information", "1B-IC-20 Seek diverse perspectives (group role-play)"],
-      learn: "Spotting phishing and fake messages, keeping info private, and your digital footprint.",
-      do: "A \"Real or Fake?\" game with made-up messages.",
-      takeHome: "A family online-safety checklist.",
+      title: "Spot the Phish",
+      icon: "bug",
+      skills: ["lists", "phishing"],
+      standards: ["2-NI-05 Explain how physical and digital security measures protect electronic information", "2-IC-23 Describe tradeoffs between allowing information to be public and keeping information private and secure", "2-AP-11 Create clearly named variables that represent different data types and perform operations on their values"],
+      learn: "The red flags of a phishing message, and how lists let a program handle many things at once.",
+      do: "Play Real or Fake, then code your own phishing quiz to test your friends and family.",
+      takeHome: "A phishing quiz game you wrote, to try on your family.",
+      tabs: { activity: "Game and code lab" },
       lesson: [
-        { h: "Trick messages", p: "Some messages pretend to be a game, a school or a friend so you'll click a bad link or type your password. Grown-ups call this phishing." },
-        { h: "Red flags", p: "Free stuff that's too good to be true. \"Hurry, only 5 minutes!\" A message asking for your password. A weird website name like g4me-prizes.biz. If you see one: don't click, and tell a grown-up." },
-        { h: "Your digital footprint", p: "What you post online can stay there for a long time, even if you delete it. Keep your full name, address, school and passwords private, and think before you share." }
+        { h: "What phishing is", p: "Phishing is a fake message that tries to trick you into giving up a password, money or personal info, or into clicking a bad link. It's the most common way accounts get stolen, because tricking a person is easier than breaking a password." },
+        { h: "The red flags", p: "Watch for: a rush (\"act in 5 minutes!\"), a threat or a prize, a request for your password or a login code, a sender address that's slightly off, and links that don't match the real site. One red flag is enough to stop." },
+        { h: "What to do", p: "Don't click, don't reply, don't type anything. Go to the real site yourself by typing its address. Tell a parent, a teacher, or the person the message claims to be from. Turn on two-step login, so a stolen password alone isn't enough to get in." },
+        { h: "Lists hold many things", p: "A list is one variable that holds many values, in order, inside square brackets. A for loop visits each item. len() counts them. flags[0] is the first one, because counting starts at 0." },
+        { h: "Lists that line up", p: "Two lists can work as a pair: messages[0] goes with answers[0]. A loop over range(len(messages)) gives you 0, 1, 2 and so on, so you can use the same number for both lists." }
       ],
-      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
-      // A step with lesson: N shows that lesson card. go: opens that tab.
       walkthrough: [
         {
-          title: "Warm-up: you won?!",
-          kids: "Look at the pop-up on the screen. Real or fake?",
-          do: [
-            "Think: who sent it?",
-            "What does it want you to do?"
-          ],
-          say: "'YOU WON A FREE TABLET! Click here!' Real or fake? Why?",
-          tip: "Show a printed fake pop-up."
+          title: "Warm-up: real or fake?",
+          kids: "Your leader will read two messages. Stand up if you think it's fake.",
+          do: ["Listen for what the message wants you to do.", "Listen for a rush, a prize or a threat."],
+          say: "I'll read two messages. Stand up if it's fake. One: \"Reminder from the library, your book is due Friday.\" Two: \"Your game account will be DELETED in 10 minutes. Log in at this link to save it.\" (Take a vote.) What gave the second one away? The rush, the threat, and a link to log in. Those are red flags.",
+          tip: "Ask what the message wants them to do. That question catches most phishing."
         },
         {
-          title: "Trick messages",
+          title: "What phishing is",
           lesson: 0,
-          say: "Some messages pretend to be someone you trust so you'll click or give away your password. It's called phishing, like fishing for your info."
+          say: "That second message is called phishing. Most stolen accounts aren't hacked with clever code. Somebody was simply tricked into handing over the password. So the best security tool you have is your own brain."
         },
         {
-          title: "Red flags",
+          title: "The red flags",
           lesson: 1,
-          say: "Let's make a red flag list together: free stuff, hurry, asking for passwords, weird websites, keep-it-secret.",
-          tip: "Write the red flags on the board."
+          say: "Five red flags. A rush. A threat or a prize. Asking for your password or a login code. A sender address that's a little bit wrong. A link that doesn't match the real site. You only need to spot one."
         },
         {
-          title: "Real or Fake?",
-          kids: "Spot the tricks.",
-          do: [
-            "Click the Activity tab.",
-            "Read each message. Who's it from? What does it want?",
-            "Click Real or Fake. Get all 6 right."
-          ],
-          go: "activity",
-          say: "Look for the red flags on the board."
-        },
-        {
-          title: "Your digital footprint",
+          title: "What to do",
           lesson: 2,
-          say: "Everything you post leaves a footprint. What should you never share online?"
+          say: "And if you spot one? Don't click, don't reply. If it might be real, go to the site yourself by typing the address. Tell an adult. You're never in trouble for asking. And turn on two-step login: even if someone gets your password, they still can't get in."
         },
         {
-          title: "What would you do?",
-          kids: "Act it out with your group.",
-          do: [
-            "Your group gets a card with a situation.",
-            "Decide what to do.",
-            "Act it out for everyone!"
-          ],
-          say: "Each group gets a situation, like 'a stranger in a game asks what school you go to'. Show us what you'd do.",
-          tip: "Always land on: don't click, tell a grown-up, you're never in trouble for asking."
+          title: "Play Real or Fake",
+          kids: "Six messages. Decide which are real and which are fake.",
+          do: ["Open the Game and code lab task.", "Sort all six messages. Read why after each one."],
+          go: "activity",
+          say: "Open the game. Six messages: real or fake? Read the reason after each one. Stop when you finish the game. We'll do the code part together next.",
+          tip: "Give this 4 minutes, then bring everyone back for lists."
         },
         {
-          title: "Family safety checklist",
-          kids: "Make rules for your whole family.",
-          do: [
-            "Click the Take home tab.",
-            "Pick at least 3 rules.",
-            "Click Make our checklist, then Print it. Stick it on the fridge!"
-          ],
+          title: "Lists hold many things",
+          lesson: 3,
+          code: `flags = ["a rush", "a prize", "asks for your password"]
+print(len(flags))
+print(flags[0])
+for flag in flags:
+    print("Watch out for", flag)`,
+          do: ["Press Run.", "Add a fourth red flag to the list.", "Change flags[0] to flags[1]. Then try flags[9]. Read the error."],
+          say: "That game stored six messages. How? A list: one variable holding many values, in square brackets, separated by commas. len counts them. Square brackets with a number pick one out, and counting starts at zero. Ask for item 9 and you get an IndexError, because there is no item 9.",
+          tip: "\"Counting starts at 0\" needs saying twice."
+        },
+        {
+          title: "Lists that line up",
+          lesson: 4,
+          code: `messages = ["Your teacher: homework is due Friday", "You won a FREE phone! Click now"]
+answers = ["real", "fake"]
+for i in range(len(messages)):
+    print(messages[i], "->", answers[i])`,
+          do: ["Press Run.", "Add a third message and a third answer. Keep them in the same order."],
+          say: "A quiz needs questions and answers. Two lists, kept in the same order. range of len gives us 0, then 1, and we use that number to pick from both lists. Add a third message and its answer.",
+          tip: "If the two lists are different lengths, they'll get an IndexError. That's a good bug to hit once."
+        },
+        {
+          title: "Code lab",
+          kids: "Two challenges: a red flag list and a score keeper.",
+          do: ["Go back to the Game and code lab task.", "Press Check my code after each one."],
+          go: "activity",
+          say: "Back to the same task for two short code challenges."
+        },
+        {
+          title: "Project: phishing quiz game",
+          kids: "Write your own Real or Fake quiz. Make up the messages yourself.",
+          do: ["Open the Project task.", "Add at least 2 more messages and answers.", "Finish the numbered steps so it checks answers and keeps score.", "Have a neighbor play it, then Turn in."],
           go: "takehome",
-          say: "Pick the rules your family will follow and print it."
+          say: "Project: your own phishing quiz. Write at least four messages, some real, some fake. Make the fake ones sneaky, with real red flags. Your loop asks real or fake, checks the answer and keeps score. Then swap seats and play your neighbor's quiz.",
+          tip: "Remind them: no real names, real phone numbers or real links in their messages."
         },
         {
-          title: "Drill it until it sticks",
-          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
-          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
+          title: "Drill",
+          kids: "Quick practice. Get 8 right.",
+          do: ["Open the Drill task."],
           go: "drill",
-          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
-          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+          say: "Drill time."
         },
         {
-          title: "Quiz and punch",
-          kids: "Take the quiz and punch Week 5.",
-          do: [
-            "Click the Quiz tab and answer all 3.",
-            "Show a leader your shield."
-          ],
+          title: "Quiz and wrap-up",
+          kids: "Three questions to finish the week.",
+          do: ["Open the Quiz task. You need 2 out of 3.", "Check your project says Turned in."],
           go: "quiz",
-          say: "Quiz time!"
+          say: "Quiz, then turn in. Next week is Showcase Day. Start thinking about which project you want to show your family."
         }
       ],
-      activity: { type: "realfake", title: "Real or Fake?", intro: "Read each message and decide if it's real or a trick. Get them all right to finish." },
+      activity: {
+        type: "pylab", pre: "realfake", title: "Real or Fake, then code lab", intro: "First sort the six messages. Then two short code challenges.",
+        challenges: [
+          {
+            title: "Red flag list",
+            prompt: "Put at least 3 phishing red flags in the list. Print how many there are, then print each one on its own line.",
+            starter: `# Make this a list of at least 3 phishing red flags.
+flags = ["it rushes you"]
+
+# Print how many flags are in the list, then print each one on its own line.
+`,
+            hint: "print(len(flags)) and then for flag in flags: print(flag)",
+            checks: [
+              { say: "The list has at least 3 items", src: "\\[[^\\]]*,[^\\]]*,[^\\]]*\\]" },
+              { say: "Uses len() and a for loop", src: "len\\s*\\([\\s\\S]*for\\s|for\\s[\\s\\S]*len\\s*\\(" },
+              { say: "Prints the count and every flag", out: "[3-9]\\s*\\n[\\s\\S]*\\S[\\s\\S]*\\n[\\s\\S]*\\S" }
+            ]
+          },
+          {
+            title: "Score keeper",
+            prompt: "Count how many guesses match the answers, then print the score. It should print 2.",
+            starter: `answers = ["fake", "real", "fake", "fake"]
+guesses = ["fake", "fake", "fake", "real"]
+score = 0
+# Loop through the positions 0, 1, 2, 3.
+# Add 1 to score each time the guess matches the answer. Then print the score.
+`,
+            hint: "for i in range(len(answers)): then if guesses[i] == answers[i]: then score = score + 1",
+            checks: [
+              { say: "Uses a for loop", src: "for\\s+\\w+" },
+              { say: "Prints 2", out: "(^|\\s)2(\\s|$)" }
+            ]
+          }
+        ]
+      },
       quiz: [
-        { q: "A message says \"Type your password to get 5,000 free gems!\" What is it?", options: ["A great prize", "A trick to steal your password", "A message from your teacher"], answer: 1, why: "Real games never ask for your password." },
-        { q: "Which of these should you keep private?", options: ["Your favorite color", "Your home address", "Your favorite animal"], answer: 1, why: "Your address tells strangers where you live." },
-        { q: "You see a red flag in a message. What should you do?", options: ["Click to see what happens", "Don't click, and tell a grown-up", "Send it to friends"], answer: 1, why: "Don't click, and tell a trusted adult. You're never in trouble for asking." }
+        { q: "A message says: \"Your account will be deleted in 10 minutes! Log in here.\" What's the biggest red flag?", options: ["It rushes you and wants you to log in from a link", "It's too short", "It mentions your account"], answer: 0, why: "A rush plus a login link is classic phishing. Go to the real site yourself." },
+        { q: "flags = [\"rush\", \"prize\", \"threat\"]. What is flags[0]?", options: ["prize", "rush", "An error"], answer: 1, why: "Counting starts at 0, so flags[0] is the first item." },
+        { q: "You think a message might be phishing. What should you do?", options: ["Click the link to check", "Reply and ask if it's real", "Don't click. Go to the real site yourself and tell an adult"], answer: 2, why: "Never use the link in the message. Type the real address yourself." }
       ],
-      task: { type: "checklist", prompt: "Pick the rules your family will follow, then print your family online-safety checklist and stick it on the fridge." },
-      plan: {
-        materials: ["Printed fake messages for the warm-up", "Laptops", "Printer for checklists"],
+      task: {
+        type: "project", title: "Phishing quiz game",
+        prompt: "Write your own Real or Fake quiz game. Make up the messages yourself, then test a friend.",
         steps: [
-          { min: 5, what: "Warm-up: show a fake \"You won!\" pop-up. Real or fake?" },
-          { min: 10, what: "Lesson: red flags and digital footprint" },
-          { min: 15, what: "Real or Fake? activity here" },
-          { min: 15, what: "Groups act out \"what would you do\" situations" },
-          { min: 10, what: "Make family checklists, quiz, punch wristbands" }
+          "Have at least 4 messages in the list: a mix of real and fake. Write your own.",
+          "Keep the answers list in the same order as the messages.",
+          "For each message, ask the player: real or fake?",
+          "Tell them if they were right, and keep score.",
+          "At the end, print the score (like: You got 3 out of 4) and one tip for spotting phishing."
+        ],
+        stretch: ["Add a third list of reasons, and print why each message was real or fake.", "Give a rating at the end: Phish food, Careful clicker or Phish spotter."],
+        starter: `# Phishing quiz game: can the player tell real messages from fake ones?
+messages = [
+    "Your teacher on the class site: the field trip form is due Monday.",
+    "FREE GAME COINS!!! Type your password in the next 5 minutes to claim.",
+]
+answers = ["real", "fake"]
+# 1. Add at least 2 more messages above, and their answers. Write your own.
+#    No real names, phone numbers or links.
+
+score = 0
+print("--- REAL OR FAKE? ---")
+
+for i in range(len(messages)):
+    print()
+    print(messages[i])
+    guess = input("real or fake? ").lower()
+    # 2. If the guess matches answers[i], add 1 to score and print "Correct!"
+    # 3. Otherwise print "Not quite" and the right answer.
+
+# 4. Print the final score, like: You got 3 out of 4
+# 5. Print one tip for spotting a phishing message.
+`,
+        checks: [
+          { say: "Loops through the messages", src: "for\\s+\\w+\\s+in\\s" },
+          { say: "Asks the player real or fake", src: "input\\s*\\(" },
+          { say: "Runs to the end with no errors", inputs: ["fake", "fake", "fake", "fake", "fake", "fake", "fake", "fake", "fake", "fake", "fake", "fake"], ends: true },
+          { say: "Prints the score at the end, like 3 out of 4", inputs: ["fake", "fake", "fake", "fake", "fake", "fake", "fake", "fake", "fake", "fake", "fake", "fake"], out: "\\d+\\s*(out of|/)\\s*\\d+" }
+        ],
+        rubric: [
+          "It runs with no errors.",
+          "It has at least 4 messages the student wrote, with a mix of real and fake.",
+          "It checks each answer, keeps score, and prints the score at the end.",
+          "The fake messages use real red flags, and the note names one of them."
+        ]
+      },
+      plan: {
+        materials: ["Laptops", "Projector showing Teach mode", "Two warm-up messages to read aloud (they're in step 1)"],
+        steps: [
+          { min: 5, what: "Warm-up: stand up if it's fake" },
+          { min: 8, what: "Teach steps 2 to 4: phishing, red flags, what to do" },
+          { min: 5, what: "Play Real or Fake" },
+          { min: 10, what: "Teach steps 6 and 7: lists, then two code lab challenges" },
+          { min: 22, what: "Project: phishing quiz game. Swap and play. Turn in." },
+          { min: 5, what: "Quiz and wrap-up" }
         ]
       }
     },
@@ -903,108 +1310,163 @@ window.SPARK = {
       n: 6,
       title: "Showcase Day",
       icon: "star",
-      skills: ["vocab", "explain"],
-      standards: ["1B-AP-17 Describe choices made during program development", "1B-AP-15 Test and debug a program"],
-      learn: "How to finish a project and explain how it works.",
-      do: "Kids finish and present a Scratch game to parents.",
-      takeHome: "A certificate and their finished project.",
+      skills: ["debug", "explain"],
+      standards: ["2-AP-13 Decompose problems and subproblems into parts to facilitate the design, implementation, and review of programs", "2-AP-17 Systematically test and refine programs using a range of test cases", "2-AP-19 Document programs in order to make them easier to follow, test, and debug"],
+      learn: "How to combine everything into one program, test it, and explain how it works.",
+      do: "Build a menu that runs your tools, then present it to parents.",
+      takeHome: "A certificate and your finished security toolkit.",
+      tabs: { activity: "Plan your talk" },
       lesson: [
-        { h: "Finish strong", p: "Pick your favorite project from the workshops and polish it: add a title screen, instructions, or a sound. Small finishing touches make a big difference." },
-        { h: "Explain your code", p: "When you present, say three things: what your game does, one block you used and why, and one bug you fixed. That's exactly how real programmers present their work." },
-        { h: "You did it", p: "Six weeks ago you didn't know what a sprite was. Now you can code games and spot online tricks. Teach someone at home one thing you learned." }
+        { h: "A menu ties it together", p: "A menu is a while loop that shows choices, asks for one, and runs the matching function. It keeps going until the user picks quit. Almost every app you use is a loop waiting for your next choice." },
+        { h: "Test like an attacker", p: "Good coders try to break their own programs. Type something unexpected: a letter where a number goes, nothing at all, a choice that isn't on the menu. Every crash you find first is one your users never see." },
+        { h: "Reading errors", p: "An error message has three clues: the type (like NameError or SyntaxError), the line number, and a short reason. Go to that line, and check the line above it too. Fix one thing, then run again." },
+        { h: "Explaining your code", p: "If you can explain it, you understand it. Say what the program does, show it running, then point at one part and explain how it works. Comments in your code help the next person, and future you." }
       ],
-      // Step-by-step walkthrough. Kids see "kids" + "do" on their laptop; leaders also see "say" and "tip" in Teach mode.
-      // A step with lesson: N shows that lesson card. go: opens that tab.
       walkthrough: [
         {
-          title: "It's Showcase Day!",
-          kids: "Today you show your family what you built.",
-          do: [
-            "Open your favorite project from the workshops.",
-            "Get ready to explain it."
-          ],
-          say: "Six weeks ago you didn't know what a sprite was. Today you're presenting your own games!",
-          tip: "Set up chairs for parents and test the projector before they arrive."
+          title: "Welcome to Showcase Day",
+          kids: "Today you finish your security toolkit and show it off.",
+          do: ["Log in and open Week 6.", "Have your earlier projects ready. You can copy your own code from them."],
+          say: "Welcome to Showcase Day. First half: build your toolkit. Second half: show it to your families. Two minutes each. You've written five real programs. Today you put them behind one menu.",
+          tip: "Set up chairs for parents before students arrive. Decide the presenting order now."
         },
         {
-          title: "Finish strong",
+          title: "A menu ties it together",
           lesson: 0,
-          say: "Pick one thing to polish: a title, instructions or a sound."
+          code: `def say_hi():
+    print("Hi!")
+
+choice = ""
+while choice != "q":
+    print("1. Say hi   q. Quit")
+    choice = input("Pick one: ")
+    if choice == "1":
+        say_hi()
+print("Bye!")`,
+          do: ["Press Run. Pick 1 a few times, then q.", "Add a second function and a second menu choice."],
+          say: "A menu is a while loop. Show the choices, ask for one, run the function that matches, and go around again until they type q. Every tool is its own function, so the menu stays short.",
+          tip: "This is Week 2 (while, if) plus Week 4 (functions). Say so."
         },
         {
-          title: "Add a finishing touch",
-          kids: "Pick one and add it in Scratch:",
-          do: [
-            "A title: Looks 'say Catch the apples! for 2 seconds' when the flag is clicked.",
-            "A sound: Sound 'start sound pop' when you score.",
-            "Instructions: click Share and type how to play."
-          ],
-          say: "Add just one finishing touch."
-        },
-        {
-          title: "Explain your code",
+          title: "Test like an attacker",
           lesson: 1,
-          say: "When you present, say three things: what it does, one block you used and why, and one bug you fixed."
+          say: "Before anyone else touches your program, try to break it yourself. Type banana at the menu. Type nothing and press Enter. If it crashes, fix it now, not in front of your family."
         },
         {
-          title: "Plan what you'll say",
-          kids: "Fill in your presentation plan.",
-          do: [
-            "Click the Activity tab.",
-            "Paste your project link.",
-            "Answer the 3 questions. That's your speech!"
-          ],
-          go: "activity",
-          say: "Fill this out and you'll know exactly what to say."
-        },
-        {
-          title: "Present!",
-          kids: "Your turn to shine.",
-          do: [
-            "Show your game on the big screen.",
-            "Say what it does, one block you used, and one bug you fixed.",
-            "Take a bow!"
-          ],
-          say: "Let's give a big clap for each presenter.",
-          tip: "About 2 minutes each."
-        },
-        {
-          title: "You did it",
+          title: "Reading errors",
           lesson: 2,
-          say: "Teach someone at home one thing you learned. And thank you, families: every food item you brought went to [food bank / pantry name] to help families in our community."
+          say: "When it does crash, read the red box. Three clues: what kind of error, which line, and why. Go to the line. Look one line up as well. Change one thing, run again."
         },
         {
-          title: "Drill it until it sticks",
-          kids: "Quick practice! Answer questions until you get 8 right. Miss one? It comes back later so you can nail it. You'll also see a few from earlier weeks.",
-          do: ["Click the Drill tab.", "Read each question carefully, then pick an answer.", "Read why it's right or wrong before you click Next.", "Get 8 right to finish. Do it again to master your skills!"],
-          go: "drill",
-          say: "Drills are like practicing free throws. The more you do, the more it sticks. If you miss one, don't worry: it comes back so you get another try. Watch the stamps on your skills tracker fill up.",
-          tip: "Watch the leader hub's skills column. Kids under 60% on a skill need a quick one-on-one."
+          title: "Project: security toolkit",
+          kids: "Put your best tools behind one menu.",
+          do: ["Open the Project task.", "Paste in your own code from Weeks 3 and 4, or rewrite it.", "Add at least one more tool.", "Try to break it. Then press Check my code and Turn in."],
+          go: "takehome",
+          say: "Project time. The starter has a menu and one working tool. Add your cipher and your password checker as functions, and at least one more. Your earlier projects are still on the site, so you can copy your own code.",
+          tip: "Students who are behind can present any earlier project. Everybody presents something."
         },
         {
-          title: "Quiz, certificate, final punch",
-          kids: "Last quiz, then get your certificate!",
-          do: [
-            "Click the Quiz tab and answer all 3.",
-            "Open your certificate from your shield page and print it."
-          ],
+          title: "Explaining your code",
+          lesson: 3,
+          say: "Presenting is simple. One: what does it do? Two: run it. Three: point at one part and explain how it works. Four: one bug you fixed. That's two minutes."
+        },
+        {
+          title: "Plan your talk",
+          kids: "Fill in a short plan so you know what to say.",
+          do: ["Open the Plan your talk task.", "Pick the project you'll present and answer the three questions.", "Practice once with a neighbor."],
+          go: "activity",
+          say: "Fill in the plan, then practice once with the person next to you. Two minutes each. Listeners: ask one question.",
+          tip: "Pair shy students with a friend. Presenting in pairs is fine."
+        },
+        {
+          title: "Showcase",
+          kids: "Show your family what you built.",
+          do: ["Run your program on the projector, or on your laptop.", "Explain one part of the code.", "Clap for everyone."],
+          say: "Parents, welcome. Over six weeks, these students learned Python and used it to build security tools. Each one will show you a program they wrote. (After each: one question from the audience, then applause.)",
+          tip: "Keep it moving: about 2 minutes each. Group photo only with permission."
+        },
+        {
+          title: "Quiz and certificate",
+          kids: "Last quiz, then your certificate.",
+          do: ["Open the Quiz task.", "Finish any tasks you missed in earlier weeks.", "Open your certificate from the menu and print it."],
           go: "quiz",
-          say: "Final quiz, final punch, then certificates and a group photo (only with permission)."
+          say: "Last quiz. Finish all six weeks and your certificate unlocks. The site stays open, so you can keep coding at home. And thank you: the food you brought went to [food bank / pantry name]."
         }
       ],
-      activity: { type: "showcase", title: "Get ready to present", intro: "Paste the link to the project you'll show, then plan what you'll say." },
+      activity: { type: "showcase", title: "Plan your talk", intro: "Pick the project you'll present and plan what you'll say. Two minutes is plenty." },
       quiz: [
-        { q: "What should you explain when you present?", options: ["What it does and how you built it", "Only your favorite color", "Nothing, just click play"], answer: 0, why: "Say what it does, a block you used, and a bug you fixed." },
-        { q: "Finding and fixing a mistake in code is called...", options: ["Debugging", "Looping", "Phishing"], answer: 0, why: "Debugging is fixing bugs (mistakes) in code." },
-        { q: "Which is a good finishing touch for a game?", options: ["Instructions on how to play", "Deleting the sprite", "Making it slower on purpose"], answer: 0, why: "Instructions help players know what to do." }
+        { q: "Your program shows: NameError on line 7. What should you do first?", options: ["Delete the whole program", "Go to line 7 and check the spelling of the names", "Restart the laptop"], answer: 1, why: "The error tells you the line. A NameError usually means a spelling or capital-letter mistake." },
+        { q: "What keeps a menu program running until the user quits?", options: ["A while loop", "A print", "A comment"], answer: 0, why: "The menu is a while loop that repeats until the choice is quit." },
+        { q: "What's the best way to explain your project?", options: ["Read every line out loud", "Say what it does, run it, and explain one part", "Say it works and sit down"], answer: 1, why: "Show it running, then explain how one part works." }
       ],
-      task: { type: "certificate", prompt: "Finish all 6 weeks to unlock your certificate." },
-      plan: {
-        materials: ["Projector for presentations", "Printed certificates", "Chairs set up for parents"],
+      task: {
+        type: "project", title: "Security toolkit",
+        prompt: "Put your best tools behind one menu: a program that keeps running until the user quits.",
         steps: [
-          { min: 15, what: "Kids polish their project and fill in Get Ready to Present" },
-          { min: 30, what: "Presentations to parents (about 2 minutes each)" },
-          { min: 10, what: "Certificates, final wristband punch, group photo (with permission)" }
+          "Show a menu with at least 3 tools and a way to quit.",
+          "Each tool is its own function. Reuse your own code from earlier weeks.",
+          "The menu loops until the user types q.",
+          "If the user types a choice that isn't on the menu, print a helpful message. Don't crash.",
+          "Add comments so someone else could follow your code."
+        ],
+        stretch: ["Add a tool of your own invention.", "Add a brute-force cracker that tries all 25 Caesar keys."],
+        starter: `# My security toolkit: a menu of tools I built.
+
+def codename():
+    color = input("Favorite color? ")
+    animal = input("Favorite animal? ")
+    print("Your codename is", (color + " " + animal).upper())
+
+def caesar():
+    # 1. Paste or rewrite your Caesar cipher from Week 3 here.
+    print("Coming soon")
+
+def password_check():
+    # 2. Paste or rewrite your password checker from Week 4 here.
+    print("Coming soon")
+
+choice = ""
+while choice != "q":
+    print()
+    print("--- SECURITY TOOLKIT ---")
+    print("1. Codename generator")
+    print("2. Caesar cipher")
+    print("3. Password checker")
+    print("q. Quit")
+    choice = input("Pick one: ").lower()
+    if choice == "1":
+        codename()
+    elif choice == "2":
+        caesar()
+    elif choice == "3":
+        password_check()
+    # 3. If the choice isn't on the menu (and isn't q), print a helpful message.
+
+print("Stay safe out there!")
+`,
+        checks: [
+          { say: "Has at least 3 functions", src: "(def\\s+\\w+\\s*\\([\\s\\S]*){3}" },
+          { say: "The menu is a while loop", src: "while\\s" },
+          { say: "Quits when the user types q", inputs: ["q"], ends: true },
+          { say: "Doesn't crash on a choice that isn't on the menu", inputs: ["banana", "q"], ends: true },
+          { say: "The cipher and password tools are finished (no more Coming soon)", not: "Coming soon" }
+        ],
+        rubric: [
+          "It runs with no errors and quits cleanly.",
+          "The menu has at least 3 working tools, each in its own function.",
+          "It handles a wrong menu choice without crashing.",
+          "The student presented it, or the note explains how one part works."
+        ]
+      },
+      plan: {
+        materials: ["Laptops", "Projector for presentations", "Printed certificates (or a printer)", "Chairs set up for parents"],
+        steps: [
+          { min: 5, what: "Welcome, log in, set the presenting order" },
+          { min: 8, what: "Teach steps 2 to 4: menus, testing, reading errors" },
+          { min: 17, what: "Project: security toolkit. Turn in." },
+          { min: 5, what: "Plan your talk and practice with a neighbor" },
+          { min: 20, what: "Showcase: about 2 minutes each for parents" },
+          { min: 5, what: "Quiz, certificates, thank-yous" }
         ]
       }
     }
