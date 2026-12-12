@@ -1,7 +1,7 @@
 /* Shared page chrome (logo, menu, slogan, footer) plus the homepage sections, all from js/content.js. */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, thisWeek, weekDate, isPh } = UI;
+  const { esc, ph, icon, thisWeek, weekDate, isPh, fill } = UI;
   const $ = (s) => document.querySelector(s);
   const all = (s) => document.querySelectorAll(s);
   const get = (path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), S);
@@ -9,7 +9,7 @@
 
   /* ---- On every page ---- */
   all("[data-logo]").forEach((a) => { a.innerHTML = UI.logo(); });
-  all("[data-text]").forEach((el) => { el.innerHTML = ph(get(el.dataset.text)); });
+  all("[data-text]").forEach((el) => { el.innerHTML = ph(fill(get(el.dataset.text))); });
   all("[data-school]").forEach((el) => { el.textContent = S.school; });
   all("[data-slogan-plain]").forEach((el) => { el.textContent = S.slogan; });
   const mail = (txt = S.email) => isPh(S.email) ? ph(txt) : `<a href="mailto:${esc(S.email)}">${esc(txt)}</a>`;
@@ -51,7 +51,7 @@
   $("#hero-mini").innerHTML = UI.island(1, "here");
   if (me) {
     $("#hero-actions").innerHTML = `<a class="btn btn-white" href="app.html">${me.role === "leader" ? "Open the leader hub" : "Go to my map"}</a>
-      <a class="btn btn-yellow" href="order.html"><span>Get a wristband</span><span class="btn-stub" aria-hidden="true">$5</span></a>`;
+      <a class="btn btn-yellow" href="order.html">Sign up</a>`;
     $("#hero-note").innerHTML = `Hi, ${esc(me.name)}! You're logged in on this laptop. <button type="button" class="btn-text" id="home-out">Log out</button>`;
     $("#home-out").addEventListener("click", () => { Auth.signOut(); location.reload(); });
   }
@@ -88,10 +88,10 @@
   }
   showWeek(tw.index);
   const W = S.weeks[tw.index];
-  const when = tw.over ? "This season's club is finished. Thanks for coming!" : tw.started ? `This week (${weekDate(tw.index)}):` : S.startDate ? `First session ${weekDate(0)}:` : "First session date coming soon. Up first:";
+  const when = tw.over ? "This season's workshops are finished. Thanks for coming!" : tw.started ? `This week (${weekDate(tw.index)}):` : S.startDate ? `First session ${weekDate(0)}:` : "First session date coming soon. Up first:";
   $("#this-week").innerHTML = tw.over ? esc(when) : `${esc(when)} <strong>Week ${W.n}: ${esc(W.title)}</strong>. <a href="app.html#/week/${W.n}">Open the lesson</a>`;
 
-  // The club app: real screenshots
+  // The learning site: real screenshots
   const shots = S.home.app, shotTabs = $("#shot-tabs"), img = $("#shot-img");
   shotTabs.innerHTML = shots.map((x, i) => `<button type="button" role="tab" id="shot-tab-${i}" aria-controls="shot-panel" data-i="${i}">${esc(x.tab)}</button>`).join("");
   const markShot = tabs(shotTabs, (i, focus) => showShot(i, focus));
@@ -115,25 +115,27 @@
     </div>`;
 
   // How it works: three big numbers
-  $("#steps").innerHTML = S.steps.map((s, i) => `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(s.title)}</h3><p>${ph(s.text)}</p></li>`).join("");
+  $("#steps").innerHTML = S.steps.map((s, i) => `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(s.title)}</h3><p>${ph(fill(s.text))}</p></li>`).join("");
 
-  // Money
-  const Mo = S.money;
-  $("[data-money-statement]").innerHTML = esc(Mo.statement).replace("→", '<span class="arrow" aria-label="goes">→</span>');
-  $("#money-flow").innerHTML = Mo.flow.map(([v, k]) => `<li><strong>${esc(v)}</strong><span>${esc(k)}</span></li>`).join("");
-  const pct = Mo.raised != null && Mo.goal ? Math.min(100, Math.round((Mo.raised / Mo.goal) * 100)) : 0;
-  const fmt = (n) => "$" + Number(n).toLocaleString("en-US");
-  $("#money-progress").innerHTML = `
-    <p class="mp-label"><strong>${ph(Mo.raised != null ? fmt(Mo.raised) : Mo.raisedLabel)}</strong> raised of ${ph(Mo.goal != null ? fmt(Mo.goal) : Mo.goalLabel)} goal</p>
-    <div class="mp-bar" role="progressbar" aria-label="Money raised" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="mp-fill"></div></div>
-    <p class="small">Every band sold moves this bar. We update it after each session.</p>`;
-  $(".mp-fill").style.width = pct + "%";
+  // Where the food goes
+  const F = S.food;
+  $("#food-flow").innerHTML = F.flow.map(([v, k]) => `<li><strong>${ph(fill(v))}</strong><span>${esc(k)}</span></li>`).join("");
+  const pct = F.collected != null && F.goal ? Math.min(100, Math.round((F.collected / F.goal) * 100)) : 0;
+  const num = (n) => Number(n).toLocaleString("en-US");
+  $("#food-progress").innerHTML = `
+    <h3>Items collected</h3>
+    <p class="fp-label"><strong>${ph(F.collected != null ? num(F.collected) : F.collectedLabel)}</strong> of ${ph(F.goal != null ? num(F.goal) : F.goalLabel)} items goal</p>
+    <div class="fp-bar" role="progressbar" aria-label="Food items collected" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="fp-fill"></div></div>
+    <p class="small">We count what comes in and update this after each workshop.</p>`;
+  $(".fp-fill").style.width = pct + "%";
+  $("#food-bring").innerHTML = F.bring.map((t) => `<li>${ph(t)}</li>`).join("");
+  $("#food-dont").innerHTML = `<strong>Please don't bring:</strong> ${ph(F.dontBring.charAt(0).toLowerCase() + F.dontBring.slice(1))}`;
 
   // Parents
   $("#safety").innerHTML = S.parents.safety.map((t) => `<li><span class="tick">${icon("check", 22)}</span><span>${ph(t)}</span></li>`).join("");
   const ses = [["clock", "When", S.session.when], ["pin", "Where", S.session.where], ["calendar", "How long", `${S.session.minutes} minutes per session`], ["people", "Supervision", S.session.ratio]];
   $("#session-list").innerHTML = ses.map(([ic, k, v]) => `<div>${icon(ic, 22)}<dt>${k}</dt><dd>${ph(v)}</dd></div>`).join("");
-  $("#bring").innerHTML = S.parents.bring.map((t) => `<li>${ph(t)}</li>`).join("");
+  $("#bring").innerHTML = S.parents.bring.map((t) => `<li>${ph(fill(t))}</li>`).join("");
   const slip = $("#slip-link");
   if (isPh(S.formLink)) {
     slip.removeAttribute("href");
@@ -157,7 +159,7 @@
   $("#faq-list").innerHTML = S.faq.map((f) => `
     <details class="faq-item">
       <summary><span>${esc(f.q)}</span>${icon("plus", 24, "faq-ic")}</summary>
-      <div class="faq-a"><p>${ph(f.a)}</p></div>
+      <div class="faq-a"><p>${ph(fill(f.a))}</p></div>
     </details>`).join("");
   $("#faq-contact").innerHTML = "Something else? Email " + mail() + ".";
 })();

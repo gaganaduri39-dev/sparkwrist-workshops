@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SparkWrist Workshops · Bridgeland High School</title>
-  <meta name="description" content="A weekly coding and cybersecurity club for 4th and 5th graders, taught by Bridgeland High School students. $5 wristband, 100% donated to MD Anderson Children's Cancer Hospital.">
+  <meta name="description" content="Bring food items, get a wristband, and join our free 6-week coding and cybersecurity workshops for 4th and 5th graders. An FBLA Event Planning project by Bridgeland High School students. Every can helps families in our community.">
   <meta name="theme-color" content="#2F6FEB">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
           <li><a href="#faq">Questions</a></li>
         </ul>
         <a class="nav-login" href="app.html" data-account-link>Log in</a>
-        <a class="btn btn-outline btn-sm" href="order.html">Get a wristband</a>
+        <a class="btn btn-outline btn-sm" href="order.html">Sign up</a>
       </nav>
     </div>
   </header>
@@ -36,13 +36,14 @@
     <section class="hero" aria-labelledby="hero-title">
       <div id="hero-art" aria-hidden="true"></div>
       <div class="container hero-inner">
+        <p class="hero-kicker">An FBLA Event Planning project · <span data-school></span></p>
         <h1 id="hero-title" data-text="home.title"></h1>
-        <p class="hero-sub" data-text="home.sub"></p>
+        <p class="hero-sub" data-text="pitch"></p>
         <div class="hero-actions" id="hero-actions">
-          <a class="btn btn-white" href="app.html">Club log in</a>
-          <a class="btn btn-yellow" href="order.html"><span>Get a wristband</span><span class="btn-stub" aria-hidden="true">$5</span></a>
+          <a class="btn btn-white" href="app.html">Workshop log in</a>
+          <a class="btn btn-yellow" href="order.html">Sign up</a>
         </div>
-        <p class="hero-note" id="hero-note">New to the club? <a href="app.html#/signup">Make your account</a></p>
+        <p class="hero-note" id="hero-note">New here? <a href="app.html#/signup">Make your account</a></p>
         <div class="hero-mini" id="hero-mini" aria-hidden="true"></div>
       </div>
     </section>
@@ -67,13 +68,13 @@
       </div>
     </section>
 
-    <!-- The club app -->
+    <!-- The learning site -->
     <section class="section" id="app" aria-labelledby="app-title">
       <div class="container">
         <h2 id="app-title" class="center" data-text="home.appTitle"></h2>
         <p class="lead center" data-text="home.appLead"></p>
         <div class="shots">
-          <div class="shot-tabs" role="tablist" aria-label="Screens from the club app" id="shot-tabs"></div>
+          <div class="shot-tabs" role="tablist" aria-label="Screens from the learning site" id="shot-tabs"></div>
           <figure class="shot-frame" id="shot-panel" role="tabpanel">
             <img id="shot-img" src="assets/app-dashboard.jpg" width="1920" height="1140" alt="" loading="lazy">
           </figure>
@@ -97,13 +98,20 @@
       </div>
     </section>
 
-    <!-- The money -->
-    <section class="section band-blue money" id="money" aria-labelledby="money-title">
+    <!-- Where the food goes -->
+    <section class="section band-blue food" id="food" aria-labelledby="food-title">
       <div class="container">
-        <h2 id="money-title" class="money-statement" data-money-statement></h2>
-        <p class="money-line" data-text="money.line"></p>
-        <ol class="flow" id="money-flow"></ol>
-        <div class="money-progress" id="money-progress"></div>
+        <h2 id="food-title" class="center" data-text="food.title"></h2>
+        <p class="lead center" data-text="food.line"></p>
+        <ol class="flow" id="food-flow"></ol>
+        <div class="food-grid">
+          <div class="food-block" id="food-progress"></div>
+          <div class="food-block">
+            <h3>What to bring</h3>
+            <ul class="bring cols" id="food-bring"></ul>
+            <p class="dont" id="food-dont"></p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -124,7 +132,7 @@
               <dl class="when" id="session-list"></dl>
             </div>
             <div class="side-block">
-              <h3>What to bring</h3>
+              <h3>What kids bring</h3>
               <ul class="bring" id="bring"></ul>
             </div>
           </div>
@@ -154,7 +162,7 @@
     <section class="cta band-yellow" aria-labelledby="cta-title">
       <div class="container">
         <h2 id="cta-title" data-slogan-plain></h2>
-        <a class="btn" href="order.html"><span>Get a wristband</span><span class="btn-stub" aria-hidden="true">$5</span></a>
+        <a class="btn" href="order.html">Sign up</a>
       </div>
     </section>
   </main>
@@ -165,17 +173,17 @@
         <a class="logo logo-light" href="index.html" data-logo></a>
         <p>An FBLA Event Planning project at <span data-school></span>.</p>
       </div>
-      <nav class="footer-col" aria-label="Club">
-        <h3>Club</h3>
-        <a href="app.html">Club log in</a>
+      <nav class="footer-col" aria-label="Workshops">
+        <h3>Workshops</h3>
+        <a href="app.html">Workshop log in</a>
         <a href="index.html#path">The 6 weeks</a>
-        <a href="order.html">Get a wristband</a>
+        <a href="order.html">Sign up</a>
       </nav>
       <nav class="footer-col" aria-label="Families">
         <h3>Families</h3>
         <a href="index.html#parents">Parents</a>
         <a href="index.html#faq">Questions</a>
-        <a href="index.html#money">Where the money goes</a>
+        <a href="index.html#food">Where the food goes</a>
       </nav>
       <div class="footer-col">
         <h3>Contact</h3>

@@ -10,15 +10,23 @@ window.SPARK = {
   // Set to "assets/logo.svg" to use an image logo instead of the built-in wordmark.
   logoImage: "",
 
-  // Use word for word. Never change the slogan.
+  // Use word for word for now. NOTE: it still mentions five dollars, but the workshops are free
+  // (kids bring food). The team needs to pick a new slogan.
   slogan: "Spark lives with hope, and code with care five dollars gives a child a share!",
+
+  /* How it works now: the workshops are free. Each kid brings food items and gets a wristband for all 6 weeks.
+     Fill these in when the team decides. They are used all over the site. */
+  foodItems: "[3]",                          // how many non-perishable items each kid brings
+  foodBank: "[food bank / pantry name]",     // where everything we collect goes
+  wristbandPhrase: "[new wristband phrase]", // the words printed on the wristband
+  // The one-line pitch. {items} and {bank} are filled in from the two lines above.
+  pitch: "Bring {items} food items, get a wristband, and join our free 6-week coding and cybersecurity workshops for 4th and 5th graders. Every can goes to {bank}.",
 
   school: "Bridgeland High School",
   email: "[email]",
   formLink: "[form link]",       // permission slip form
-  paymentLink: "[payment link]", // where wristband payments will go
 
-  // Leaders type this code to make a leader account on a club laptop.
+  // Leaders type this code to make a leader account on a workshop laptop.
   // Change it before the first session. (It's a light gate, not real security:
   // this file is public, and leader accounts can only see data on that laptop.)
   leaderCode: "spark-leader-2026",
@@ -99,7 +107,7 @@ window.SPARK = {
     ratio: "1 adult : [00] kids"
   },
 
-  /* XP and levels in the club app. XP is worked out from what a kid has finished:
+  /* XP and levels on the learning site. XP is worked out from what a kid has finished:
      each task done, each skill learned, and each shield piece. Change names or numbers here. */
   xp: { task: 40, skill: 50, piece: 100 },
   levels: [
@@ -112,7 +120,7 @@ window.SPARK = {
     { at: 2300, name: "Spark Legend" }
   ],
 
-  /* Sparky: the club helper bot (bottom-right button on every page).
+  /* Sparky: the workshop helper robot (bottom-right button on every page).
      With ANTHROPIC_API_KEY set on the server, Sparky answers with Claude.
      Without it, Sparky still answers from the help topics below. */
   sparky: {
@@ -125,7 +133,7 @@ window.SPARK = {
     topics: [
       { k: ["log in", "login", "sign in", "password", "forgot", "can't get in", "cant get in"], a: "Check your nickname is spelled the same way you made it, and that Caps Lock is off. Still stuck? Raise your hand. A leader can help you make a fresh account on this laptop." },
       { k: ["scratch", "won't load", "wont load", "not loading", "blank"], a: "Try this: 1) Refresh the page. 2) Check the Wi-Fi icon. 3) Close other tabs. 4) Open scratch.mit.edu in a new tab. If it still won't load, tell a leader and pair up with a buddy for now." },
-      { k: ["wifi", "wi-fi", "internet", "offline", "no connection"], a: "Look at the Wi-Fi icon in the corner. If it has an X, click it and pick the club network. Your progress is saved on this laptop, so you won't lose anything." },
+      { k: ["wifi", "wi-fi", "internet", "offline", "no connection"], a: "Look at the Wi-Fi icon in the corner. If it has an X, click it and ask a leader which network to pick. Your progress is saved on this laptop, so you won't lose anything." },
       { k: ["frozen", "freeze", "stuck", "not responding", "slow", "lag"], a: "Wait 10 seconds. Then refresh the page. If the whole laptop is frozen, hold the power button until it turns off, wait, and turn it back on. Tell a leader if it happens again." },
       { k: ["sound", "audio", "hear", "volume", "mute"], a: "Check the volume keys and the speaker icon, and make sure the tab isn't muted. Headphones plugged in? Sound goes there instead." },
       { k: ["battery", "charge", "charger", "dead", "power"], a: "Ask a leader for a charger or a loaner laptop. Your work is saved, so you can keep going on another laptop by logging in." },
@@ -137,13 +145,12 @@ window.SPARK = {
   },
 
   home: {
-    title: "Weekly coding and cybersecurity club for 4th and 5th graders.",
-    sub: "$5 wristband. 100% donated to MD Anderson Children's Cancer Hospital.",
-    note: "Run by Gagan, Krishay and Woody at Bridgeland High School, with help from other clubs at our school.",
+    title: "Bring food. Get a wristband. Learn to code.",
+    note: "Run by Gagan, Krishay and Woody at Bridgeland High School, with help from clubs at our school.",
 
     // "What is it?" Three short rows, each with a picture. art is a week number (1 to 6) or "shield".
     aboutTitle: "What is SparkWrist Workshops?",
-    about: "High schoolers teach 4th and 5th graders to code and stay safe online. One session a week, for six weeks.",
+    about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 4th and 5th graders to code and stay safe online, one free workshop a week for six weeks. This site is where kids log in and learn along with each workshop.",
     rows: [
       { art: 1, title: "Make things with code", text: "Kids program a robot, draw with loops, and build a game they can really play. No experience needed." },
       { art: 4, title: "Crack codes and stay safe", text: "They crack secret messages, build strong passwords, and learn to spot trick messages online." },
@@ -153,7 +160,7 @@ window.SPARK = {
     pathTitle: "Six weeks, six shield pieces",
     pathLead: "Pick a week to see what kids learn, what we do, and what they take home.",
 
-    // "Inside the club app". The pictures are real screenshots of the app (assets/).
+    // The learning site. The pictures are real screenshots of it (assets/).
     appTitle: "Kids log in and learn by doing",
     appLead: "Every kid gets their own account with a made-up nickname. Here's what they see.",
     app: [
@@ -163,27 +170,30 @@ window.SPARK = {
     ],
 
     sparky: {
-      title: "Meet Sparky, the club's helper robot",
+      title: "Meet Sparky, the workshop helper robot",
       text: "Stuck on a step? Laptop acting up? Kids can ask Sparky anytime. Sparky explains things in simple words, never gives away quiz answers, and reminds kids to keep personal info private.",
       asks: ["What's a loop?", "Scratch won't load", "Help with this week"]
     }
   },
 
   steps: [
-    { title: "Buy a band", text: "Parents grab a $5 wristband. One band covers all 6 weeks." },
-    { title: "Join the club", text: "Kids wear it every week, log in here, and learn to code and stay safe online." },
-    { title: "Fund a cure", text: "Every dollar goes to MD Anderson Children's Cancer Hospital in Houston." }
+    { title: "Bring food", text: "Each kid brings {items} non-perishable food items on the first day." },
+    { title: "Get your wristband", text: "The wristband gets them into all 6 weeks. It says: {phrase}." },
+    { title: "Learn to code", text: "Kids log in here every week, learn to code, and learn to stay safe online." }
   ],
 
-  money: {
-    statement: "$5 per wristband → 100% to MD Anderson Children's Cancer Hospital",
-    line: "Based in Houston, Texas, MD Anderson has a hospital just for kids fighting cancer.",
-    flow: [["$5", "One wristband"], ["6", "Weeks of club"], ["100%", "Goes to MD Anderson"]],
-    // Real numbers only (no $ or commas). Leave null until we have them.
-    raised: null,
+  /* Where the food goes. */
+  food: {
+    title: "Where the food goes",
+    line: "Everything we collect is donated to {bank} to help families in our community.",
+    flow: [["{items}", "Food items from each kid"], ["1", "Wristband"], ["6", "Free workshops"]],
+    // Real numbers only. Leave null until we have them, and the placeholders below show instead.
+    collected: null,
     goal: null,
-    raisedLabel: "$[0,000]",
-    goalLabel: "$[0,000]"
+    collectedLabel: "[000]",
+    goalLabel: "[000]",
+    bring: ["Canned soup", "Canned vegetables or fruit", "Peanut butter", "Pasta", "Rice", "Cereal", "Canned tuna or chicken"],
+    dontBring: "Glass jars, expired or opened food, homemade food."
   },
 
   parents: {
@@ -192,7 +202,7 @@ window.SPARK = {
       "Kids stay in the room the whole session and are only picked up by a parent or someone listed on the permission slip.",
       "Kid accounts use a made-up nickname. We never ask for their real name, email or birthday, and nothing they do here is shared online."
     ],
-    bring: ["A water bottle", "A laptop or Chromebook if you have one ([we'll have loaners])", "Their wristband"],
+    bring: ["{items} food items on the first day", "Their wristband, every week after that", "A water bottle", "A laptop or Chromebook if you have one ([we'll have loaners])"],
     contact: "Questions? Email us at [email]."
   },
 
@@ -205,7 +215,9 @@ window.SPARK = {
   faq: [
     { q: "Do kids need any coding experience?", a: "No. Week 1 starts from zero. Kids who already know Scratch get bonus challenges." },
     { q: "Do they need a laptop?", a: "It helps, but it's not required. [We'll have some loaner laptops.]" },
-    { q: "Where does the money go?", a: "100% of wristband money goes to MD Anderson Children's Cancer Hospital in Houston, Texas. We don't keep any of it." },
+    { q: "Does it cost anything?", a: "No. The workshops are free. Each kid brings {items} non-perishable food items and gets a wristband for all 6 weeks." },
+    { q: "Where does the food go?", a: "Everything we collect is donated to {bank} to help families in our community." },
+    { q: "What if we forget the food on day one?", a: "[Bring it next week, you can still join]." },
     { q: "What if my kid misses a week?", a: "That's fine. Each week stands on its own, and they can catch up on that week's lesson here at home." },
     { q: "Is it safe?", a: "Yes. There's always adult supervision (1 adult : [00] kids), and kid accounts never use real names or personal info." },
     { q: "How long is each session?", a: "[00] minutes, [Day and time], at [Location]." }
@@ -243,7 +255,7 @@ window.SPARK = {
           kids: "Put on your wristband. You're going to learn to code and to stay safe online, and every week you finish lights up a piece of your shield.",
           do: [
             "Find your seat and a laptop.",
-            "If you haven't yet, make your club account with a made-up nickname.",
+            "If you haven't yet, make your workshop account with a made-up nickname.",
             "Wave when you see your shield on the screen."
           ],
           say: "Hi everyone! Who here has played a video game? Every game you've played is made of code, and by the end of today you'll write some. Let's get everyone logged in first. Use a nickname, not your real name.",
@@ -358,7 +370,7 @@ window.SPARK = {
       plan: {
         materials: ["Masking tape grid on the floor (5 x 5)", "Arrow cards (forward, turn left, turn right)", "Laptops logged in to Scratch"],
         steps: [
-          { min: 5, what: "Welcome, name tags (nicknames only), hand out wristbands" },
+          { min: 5, what: "Welcome, name tags (nicknames only), collect food items, hand out wristbands" },
           { min: 15, what: "Unplugged: kids \"program\" a robot partner across the tape grid with arrow cards" },
           { min: 10, what: "Everyone logs in here and does the Program the Robot activity" },
           { min: 20, what: "Scratch: make a sprite move and say hello" },
@@ -858,7 +870,7 @@ window.SPARK = {
       do: "Kids finish and present a Scratch game to parents.",
       takeHome: "A certificate and their finished project.",
       lesson: [
-        { h: "Finish strong", p: "Pick your favorite project from the club and polish it: add a title screen, instructions, or a sound. Small finishing touches make a big difference." },
+        { h: "Finish strong", p: "Pick your favorite project from the workshops and polish it: add a title screen, instructions, or a sound. Small finishing touches make a big difference." },
         { h: "Explain your code", p: "When you present, say three things: what your game does, one block you used and why, and one bug you fixed. That's exactly how real programmers present their work." },
         { h: "You did it", p: "Six weeks ago you didn't know what a sprite was. Now you can code games and spot online tricks. Teach someone at home one thing you learned." }
       ],
@@ -869,7 +881,7 @@ window.SPARK = {
           title: "It's Showcase Day!",
           kids: "Today you show your family what you built.",
           do: [
-            "Open your favorite project from the club.",
+            "Open your favorite project from the workshops.",
             "Get ready to explain it."
           ],
           say: "Six weeks ago you didn't know what a sprite was. Today you're presenting your own games!",
@@ -920,7 +932,7 @@ window.SPARK = {
         {
           title: "You did it",
           lesson: 2,
-          say: "Teach someone at home one thing you learned. And thank you, families: every band went to MD Anderson Children's Cancer Hospital."
+          say: "Teach someone at home one thing you learned. And thank you, families: every food item you brought went to [food bank / pantry name] to help families in our community."
         },
         {
           title: "Drill it until it sticks",

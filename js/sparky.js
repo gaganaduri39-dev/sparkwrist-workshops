@@ -1,4 +1,4 @@
-/* Sparky: the club helper bot. A chat button in the corner of every page.
+/* Sparky: the workshop helper robot. A chat button in the corner of every page.
    Asks the server (Claude) when it's set up; otherwise answers from the help topics in js/content.js. */
 (() => {
   const S = window.SPARK;
@@ -17,7 +17,7 @@
     <section class="sparky-panel" id="sparky-panel" role="dialog" aria-modal="false" aria-labelledby="sparky-title" hidden>
       <header class="sparky-head">
         <span class="sparky-avatar">${UI.sparky(40, { face: true, dark: true, wave: false })}</span>
-        <div><h2 id="sparky-title">${esc(P.name)}</h2><p>Your club helper robot</p></div>
+        <div><h2 id="sparky-title">${esc(P.name)}</h2><p>Your workshop helper robot</p></div>
         <button type="button" class="sparky-close" aria-label="Close ${esc(P.name)}">${icon("plus", 22)}</button>
       </header>
       <div class="sparky-log" role="log" aria-live="polite"></div>
@@ -103,7 +103,7 @@
   const topicHit = (q) => { const t = norm(q); return P.topics.some((tp) => tp.k.some((k) => t.includes(k))); };
 
   /* Where answers come from:
-     - Quick buttons and common tech trouble: the club's own checked answers, instantly.
+     - Quick buttons and common tech trouble: our own checked answers, instantly.
      - Everything else: the AI on our server, streamed word by word. If it's busy, slow or off, built-in answers. */
   async function ask(text, preset = false) {
     text = String(text || "").trim();

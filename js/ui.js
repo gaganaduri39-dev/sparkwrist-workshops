@@ -5,6 +5,8 @@ const UI = (() => {
   // Escape, then mark any [placeholder] so the team can spot what's left to fill in.
   const ph = (s) => esc(s).replace(/\[[^\]]+\]/g, (m) => `<span class="ph">${m}</span>`);
   const isPh = (s) => /\[[^\]]+\]/.test(String(s));
+  // Fill {items}, {bank} and {phrase} in a line of text from the top of js/content.js.
+  const fill = (s) => String(s ?? "").replace(/\{items\}/g, S.foodItems).replace(/\{bank\}/g, S.foodBank).replace(/\{phrase\}/g, S.wristbandPhrase);
 
   const logo = () => S.logoImage
     ? `<img src="${esc(S.logoImage)}" alt="SparkWrist Workshops">`
@@ -64,7 +66,7 @@ const UI = (() => {
     </svg>`;
   }
 
-  /* Sparky, the club's helper robot. size = width in px. "face" crops to just the head (for avatars). */
+  /* Sparky, the workshop helper robot. size = width in px. "face" crops to just the head (for avatars). */
   function sparky(size = 120, { face = false, wave = true, dark = false, label = "" } = {}) {
     const ink = dark ? "#FFFFFF" : "#13294B"; // outline colour: white when Sparky stands on navy
     const vb = face ? "14 0 172 146" : "0 0 200 226";
@@ -164,7 +166,7 @@ const UI = (() => {
   };
   const art = (n) => `<svg class="week-art" viewBox="0 0 320 150" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet">${(ART[n] || ART[1])()}</svg>`;
 
-  /* ---------- Islands: the club's world. Flat shapes, thick navy outlines. ----------
+  /* ---------- Islands: the workshop map. Flat shapes, thick navy outlines. ----------
      An island is a flat top, a cliff under it, and a lighter ring of shallow water. */
   const INK = "#13294B";
   const LANDS = [
@@ -204,6 +206,9 @@ const UI = (() => {
     <rect x="${x + 14}" y="${y + 24}" width="86" height="24" rx="7" fill="#2F6FEB" stroke="${INK}" stroke-width="3"/>
     <rect x="${x + 14}" y="${y + 48}" width="64" height="24" rx="7" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>`;
   const shieldProp = (x, y, k = 0.36) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="${SHIELD}" fill="#2F6FEB" stroke="${INK}" stroke-width="${3 / k}" stroke-linejoin="round"/><path d="${BOLT}" fill="#FFD23F" stroke="${INK}" stroke-width="${2.5 / k}" stroke-linejoin="round"/></g>`;
+  const canProp = (x, y) => `<rect x="${x}" y="${y}" width="36" height="46" rx="7" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>
+    <rect x="${x + 1.5}" y="${y + 13}" width="33" height="20" fill="#FFD23F"/><path d="M${x} ${y + 13} h36 M${x} ${y + 33} h36" stroke="${INK}" stroke-width="3"/>
+    <ellipse cx="${x + 18}" cy="${y + 4}" rx="15" ry="4" fill="#BFD6FF" stroke="${INK}" stroke-width="2.5"/>`;
   const waves = (list) => list.map(([x, y, w = 44]) => `<rect x="${x}" y="${y}" width="${w}" height="14" rx="7" fill="#4C8DFF"/>`).join("");
   // Sparky placed inside another drawing.
   const bot = (x, y, w, opts = {}) => sparky(w, opts).replace("<svg ", `<svg x="${x}" y="${y}" `);
@@ -217,7 +222,8 @@ const UI = (() => {
       ${signProp(22, 350, "&lt;/&gt;")}
       ${bot(60, 148, 170)}
       ${land([[250, 500], [400, 500], [400, 580], [250, 580]], { color: 1, depth: 26, r: 20 })}
-      <path d="M325 516 l7 14.4 15.9 2.2 -11.5 11.1 2.8 15.8 -14.2 -7.6 -14.2 7.6 2.8 -15.8 -11.5 -11.1 15.9 -2.2 z" fill="#FFD23F" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      ${canProp(276, 510)}${canProp(322, 516)}
+      <rect x="352" y="528" width="34" height="34" rx="6" fill="#2F6FEB" stroke="${INK}" stroke-width="3"/><path d="M352 540 h34" stroke="${INK}" stroke-width="3"/>
     </svg>`;
     return `<svg class="scene scene-right" viewBox="0 0 440 640" aria-hidden="true" focusable="false">
       ${waves([[30, 40], [70, 68, 36], [330, 600], [20, 560, 36]])}
@@ -261,5 +267,5 @@ const UI = (() => {
     return isNaN(d) ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   };
 
-  return { esc, ph, isPh, logo, icon, shield, sparky, art, scene, island, thisWeek, weekDate };
+  return { esc, ph, isPh, fill, logo, icon, shield, sparky, art, scene, island, thisWeek, weekDate };
 })();

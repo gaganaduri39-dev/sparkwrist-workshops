@@ -1,6 +1,6 @@
 # SparkWrist Workshops
 
-The club site and learning app for **SparkWrist Workshops**, our FBLA Event Planning project at **Bridgeland High School**. High schoolers teach coding and cybersecurity to 4th and 5th graders once a week for 6 weeks. A $5 wristband gets a kid into all 6 weeks, and 100% of the money goes to MD Anderson Children's Cancer Hospital in Houston, Texas.
+The website and learning site for **SparkWrist Workshops**, our FBLA Event Planning project at **Bridgeland High School**. High schoolers teach coding and cybersecurity to 4th and 5th graders in free weekly workshops for 6 weeks. They are free: each kid brings non-perishable food items and gets a SparkWrist wristband that covers all 6 weeks. Everything collected goes to a food bank to help families in our community.
 
 > Spark lives with hope, and code with care five dollars gives a child a share!
 
@@ -8,9 +8,9 @@ The club site and learning app for **SparkWrist Workshops**, our FBLA Event Plan
 
 | Page | What it does |
 | --- | --- |
-| `index.html` | The club page: a blue hero with our island artwork and Sparky, what the club is, the six weeks (pick a badge to see a week), real screenshots of the club app, Meet Sparky, how it works, where the money goes, parents, team, questions |
-| `app.html` | The club app. Kids sign up with a made-up nickname, then work through each week: **step-by-step walkthrough → activity → quiz → take-home**. Leaders run each session from **Teach mode** (`Leader hub → Start teaching`): put it on the projector, and it shows the step kids should be on, plus a "You say" script and tips. Use the arrow keys to move between steps. The menu sits in the blue header (My map, My skills, Certificate). The home screen is a map: each week is an island, a finished week gets a flag, and Sparky stands on the next one. Each week has 5 numbered tasks (Step by step, Activity, Drill, Quiz, Take home). Each finished week lights up a piece of their shield. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
-| `order.html` | Wristband order form with a confirmation (no real payments yet) |
+| `index.html` | The workshops page: a blue hero with our island artwork and Sparky, what the workshops are, the six weeks (pick a badge to see a week), real screenshots of the learning site, Meet Sparky, how it works, where the money goes, parents, team, questions |
+| `app.html` | The learning site kids use during each workshop. Kids sign up with a made-up nickname, then work through each week: **step-by-step walkthrough → activity → quiz → take-home**. Leaders run each session from **Teach mode** (`Leader hub → Start teaching`): put it on the projector, and it shows the step kids should be on, plus a "You say" script and tips. Use the arrow keys to move between steps. The menu sits in the blue header (My map, My skills, Certificate). The home screen is a map: each week is an island, a finished week gets a flag, and Sparky stands on the next one. Each week has 5 numbered tasks (Step by step, Activity, Drill, Quiz, Take home). Each finished week lights up a piece of their shield. All 6 unlock a printable certificate. Leaders get a **leader hub** with run sheets, quiz answers, a session log and progress for the kids on that laptop. |
+| `order.html` | Sign-up form (parent, kid, grade, email, number of kids attending) with a confirmation. Free: families bring food items on the first day. |
 
 **XP and levels:** kids earn XP for every task (+40), every skill learned (+50) and every shield piece (+100), and level up from Rookie to Spark Legend. Nothing extra is stored: XP is counted from their progress. Names and numbers are in `xp` and `levels` in `js/content.js`.
 
@@ -43,11 +43,12 @@ The six activities run right in the browser:
 
 ## Editing content
 
-**Everything you'd want to change is in `js/content.js`**: the slogan, session details, money raised, FAQ, team roles, all 6 weeks (lessons, activities, quizzes, take-homes and leader run sheets), the leader code and the start date. Anything in `[square brackets]` is a placeholder and shows up highlighted in yellow on the site.
+**Everything you'd want to change is in `js/content.js`**: the slogan, the food drive details (`foodItems`, `foodBank`, `wristbandPhrase`, `pitch`), session details, items collected, FAQ, team roles, all 6 weeks (lessons, activities, quizzes, take-homes and leader run sheets), the leader code and the start date. Anything in `[square brackets]` is a placeholder and shows up highlighted in yellow on the site.
 
 - **Logo:** to use an image instead of the built-in wordmark, save it as `assets/logo.svg` and set `logoImage: "assets/logo.svg"`.
 - **Start date:** set `startDate: "2027-01-12"` (the Week 1 date) and the site shows "this week" and dates for each week.
-- **Money bar:** set `money.raised` and `money.goal` to real numbers (no `$` or commas).
+- **Food bar:** set `food.collected` and `food.goal` to real numbers. Until then the site shows `[000]` placeholders.
+- **Slogan:** it still mentions five dollars. The team needs to pick a new one; change `slogan` when you have it.
 - **Leader code:** change `leaderCode` before the first session.
 
 ## Accounts and privacy

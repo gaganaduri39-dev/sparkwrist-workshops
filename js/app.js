@@ -1,4 +1,4 @@
-/* The club app: log in, your shield, the 6 weeks, and the leader hub.
+/* The learning site for the workshops: log in, your shield, the 6 weeks, and the leader hub.
    Hash routes: #/login  #/signup  #/signup/leader  #/week/3/quiz  #/certificate  #/hub  #/hub/week/2  #/account */
 (() => {
   const S = window.SPARK;
@@ -80,11 +80,11 @@
   const initials = (n) => n.trim().split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
   const title = (t) => { document.title = `${t} · SparkWrist Workshops`; };
 
-  /* The club menu sits in the blue header (app.html). Kids: map, skills, certificate. Leaders: hub, teach, weeks. */
+  /* The menu sits in the blue header (app.html). Kids: map, skills, certificate. Leaders: hub, teach, weeks. */
   function menu(u) {
     const nav = document.getElementById("app-nav");
     if (!nav) return;
-    if (!u) { nav.innerHTML = `<a href="index.html">Club page</a>`; return; }
+    if (!u) { nav.innerHTML = `<a href="index.html">Workshops home</a>`; return; }
     const h = location.hash || "#/";
     const leader = u.role === "leader";
     const links = leader
@@ -110,7 +110,7 @@
       <div class="narrow">
         <div class="auth-bot"><p class="bubble">Welcome back! Type your nickname and password.</p>${sparky(118, { dark: true })}</div>
         <div class="panel">
-          <h1 class="page-title">Club log in</h1>
+          <h1 class="page-title">Workshop log in</h1>
           <p class="page-sub">Kids and leaders both log in here.</p>
           <form id="f" class="stack" novalidate>
             <label class="field"><span>Nickname</span><input name="name" autocomplete="username" maxlength="20" required></label>
@@ -118,7 +118,7 @@
             <p class="form-error" role="alert" hidden></p>
             <button class="btn btn-full" type="submit"><span>Log in</span></button>
           </form>
-          <p class="login-alt">New to the club? <a href="#/signup">Make your account</a><br>Club leader? <a href="#/signup/leader">Leader sign up</a></p>
+          <p class="login-alt">New here? <a href="#/signup">Make your account</a><br>Workshop leader? <a href="#/signup/leader">Leader sign up</a></p>
         </div>
         <p class="small muted">Forgot your password? Ask a leader to help you make a new account. Your account lives only on this laptop.</p>
       </div>`, "Log in");
@@ -139,9 +139,9 @@
       <div class="narrow">
         <div class="auth-bot"><p class="bubble">${kid ? "Pick a fun made-up nickname. Never your real name!" : "Hi, leader! You need the leader code."}</p>${sparky(118, { dark: true })}</div>
         <div class="panel">
-          <h1 class="page-title">${kid ? "Make your club account" : "Leader sign up"}</h1>
+          <h1 class="page-title">${kid ? "Make your workshop account" : "Leader sign up"}</h1>
           <div class="role-switch" role="navigation" aria-label="Account type">
-            <a href="#/signup" ${kid ? 'aria-current="page"' : ""}>I'm a kid in the club</a>
+            <a href="#/signup" ${kid ? 'aria-current="page"' : ""}>I'm a kid in the workshops</a>
             <a href="#/signup/leader" ${kid ? "" : 'aria-current="page"'}>I'm a leader</a>
           </div>
           <form id="f" class="stack" novalidate>
@@ -211,7 +211,7 @@
     const L = level(u);
     const nt = next ? nextTask(u, next.n) : null;
     const started = n || tasks;
-    const tip = !next ? "You finished everything. I'm so proud of you!" : !started ? "Hi, I'm Sparky! Press Start, and ask me if you get stuck." : tw.started && !tw.over ? `This week in club is Week ${tw.index + 1}. Your next task: ${nt[1]} in Week ${next.n}.` : `Next up: ${nt[1]} in Week ${next.n}. You've got this!`;
+    const tip = !next ? "You finished everything. I'm so proud of you!" : !started ? "Hi, I'm Sparky! Press Start, and ask me if you get stuck." : tw.started && !tw.over ? `This week's workshop is Week ${tw.index + 1}. Your next task: ${nt[1]} in Week ${next.n}.` : `Next up: ${nt[1]} in Week ${next.n}. You've got this!`;
     render(`
       <section class="welcome" aria-labelledby="wl">
         <div class="welcome-copy">
@@ -395,7 +395,7 @@
         </div>
         <div class="wt-nav">
           ${i > 0 ? `<a class="btn btn-ghost" href="#/teach/${n}/${i}" data-prev><span>Back</span></a>` : "<span></span>"}
-          ${i < M - 1 ? `<a class="btn" href="#/teach/${n}/${i + 2}" data-next-step><span>Next: ${esc(WT[i + 1].title)}</span></a>` : n < 6 ? `<a class="btn" href="#/hub/week/${n}"><span>Finish Week ${n}</span></a>` : `<a class="btn" href="#/hub"><span>Finish the club</span></a>`}
+          ${i < M - 1 ? `<a class="btn" href="#/teach/${n}/${i + 2}" data-next-step><span>Next: ${esc(WT[i + 1].title)}</span></a>` : n < 6 ? `<a class="btn" href="#/hub/week/${n}"><span>Finish Week ${n}</span></a>` : `<a class="btn" href="#/hub"><span>Finish the workshops</span></a>`}
         </div>
       </div>`, `Teach Week ${n}`);
   }
@@ -604,7 +604,7 @@
         <h1 class="page-title">My account</h1>
         <dl class="facts">
           <div><dt>${u.role === "leader" ? "Name" : "Nickname"}</dt><dd>${esc(u.name)}</dd></div>
-          ${u.role === "kid" ? `<div><dt>Grade</dt><dd>${esc(u.grade)}</dd></div><div><dt>Wristband number</dt><dd>${esc(u.band || "Not added")}</dd></div>` : "<div><dt>Account type</dt><dd>Club leader</dd></div>"}
+          ${u.role === "kid" ? `<div><dt>Grade</dt><dd>${esc(u.grade)}</dd></div><div><dt>Wristband number</dt><dd>${esc(u.band || "Not added")}</dd></div>` : "<div><dt>Account type</dt><dd>Workshop leader</dd></div>"}
         </dl>
         <p class="small muted">Your account and progress are saved only in this browser on this laptop. Nothing is sent anywhere.</p>
         <div class="act-row"><button type="button" class="btn btn-ghost" data-out><span>Log out</span></button><button type="button" class="btn-text" id="del">Delete my account</button></div>
@@ -624,7 +624,7 @@
     const kids = Auth.kidsOnDevice().sort((a, b) => a.name.localeCompare(b.name));
     const log = loadLog();
     const total = W.plan.steps.reduce((s, x) => s + x.min, 0);
-    const bandsTotal = Object.values(log).reduce((s, x) => s + (+x.bands || 0), 0);
+    const itemsTotal = Object.values(log).reduce((s, x) => s + (+x.items || 0), 0);
     render(`
       <h1 class="page-title">Leader hub</h1>
       <p class="page-sub">Run sheets for each session, plus progress for kids who use this laptop.</p>
@@ -652,12 +652,12 @@
             <p class="small muted">Saved on this laptop. Use it for the FBLA report.</p>
             <form id="log" class="stack">
               <label class="field"><span>Kids at Week ${W.n}</span><input name="kids" type="number" min="0" max="500" value="${esc((log[W.n] || {}).kids || "")}"></label>
-              <label class="field"><span>Bands sold at Week ${W.n}</span><input name="bands" type="number" min="0" max="5000" value="${esc((log[W.n] || {}).bands || "")}"></label>
+              <label class="field"><span>Food items collected at Week ${W.n}</span><input name="items" type="number" min="0" max="5000" value="${esc((log[W.n] || {}).items || "")}"></label>
               <label class="field"><span>Notes</span><textarea name="notes" rows="3" maxlength="500">${esc((log[W.n] || {}).notes || "")}</textarea></label>
               <button class="btn btn-sm" type="submit"><span>Save log</span></button>
               <p class="form-ok" id="logok" role="status" hidden>Saved.</p>
             </form>
-            <p class="small">All weeks: <strong>${bandsTotal}</strong> bands logged = <strong>$${(bandsTotal * 5).toLocaleString("en-US")}</strong> for MD Anderson. Put the real total in <code>money.raised</code> in js/content.js.</p>
+            <p class="small">All weeks: <strong>${itemsTotal}</strong> food items logged for ${ph(S.foodBank)}. Put the real total in <code>food.collected</code> in js/content.js.</p>
           </div>
         </aside>
       </div>
@@ -678,7 +678,7 @@
     view.querySelector("#log").addEventListener("submit", (e) => {
       e.preventDefault();
       const f = e.target, L = loadLog();
-      L[W.n] = { kids: f.kids.value, bands: f.bands.value, notes: f.notes.value.slice(0, 500) };
+      L[W.n] = { kids: f.kids.value, items: f.items.value, notes: f.notes.value.slice(0, 500) };
       localStorage.setItem(LOG, JSON.stringify(L));
       hub(u, W.n);
       view.querySelector("#logok").hidden = false;
