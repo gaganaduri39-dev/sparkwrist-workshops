@@ -18,12 +18,14 @@ The website and learning site for **SparkWrist Workshops**, our FBLA Event Plann
 
 | Week | Python | Security idea | Project (turned in and graded) |
 | --- | --- | --- | --- |
-| 1 Hello, Python | print, variables, input | Why you use a codename online | Codename generator |
-| 2 Crack the Vault | if / elif / else, while loops | Brute force and lockouts | Vault guessing game |
-| 3 Secret Codes | strings, for loops | Encryption and keys | Caesar cipher machine |
-| 4 Password Checker | functions, return | What makes a password strong | Password strength checker |
-| 5 Spot the Phish | lists | Phishing red flags, two-step login | Phishing quiz game |
-| 6 Showcase Day | menus, testing, debugging | Putting it together | Security toolkit, presented to parents |
+| 1 Hello, Python | print, variables, input, strings vs. ints, int() and str() | Why you use a codename online; how many PINs exist | Codename generator |
+| 2 Crack the Vault | if / elif / else, and / or, while loops | Brute force and lockouts | Vault game with a 5-try lockout |
+| 3 Secret Codes | strings, for loops, nested loops | Encryption, keys, and a brute-force attack | Caesar cipher machine |
+| 4 Password Checker | functions with parameters, return | The math of password length | Password strength checker |
+| 5 Spot the Phish | lists, parallel lists, range() | Phishing red flags, reading web addresses, two-step login | Phishing quiz game |
+| 6 Showcase Day | menus, input validation, testing | Putting it together | Security toolkit, presented to parents |
+
+The level is set for grades 6 to 8 (CSTA Level 2): data types, compound conditionals, nested loops, functions with parameters, and testing with unexpected input.
 
 Every week has the same five tasks: **Step by step** (the lesson, with examples students can run), **Code lab** (short challenges that check themselves), **Drill**, **Quiz**, and **Project**.
 

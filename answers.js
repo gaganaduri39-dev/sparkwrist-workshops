@@ -9,14 +9,14 @@ module.exports = {
   weeks: {
     1: {
       lab: [
-        `print("Hello!")
-print("Agent Fox")`,
         `animal = "wolf"
 color = "red"
 print(color + " " + animal)
 print("Codename ready")`,
         `food = input("Favorite food? ")
-print("I like " + food + " too!")`
+print("I like " + food + " too!")`,
+        `digits = int(input("How many digits? "))
+print(10 ** digits)`
       ],
       project: `# Codename generator: asks questions and builds a secret agent codename.
 
@@ -24,20 +24,26 @@ print("--- CODENAME GENERATOR ---")
 color = input("Favorite color? ")
 animal = input("Favorite animal? ")
 
-codename = color + " " + animal
+number = int(input("Favorite number? "))
+agent_number = number * 7
+
+codename = color + " " + animal + " " + str(agent_number)
 
 print("Welcome, agent " + codename + "!")`,
       watch: [
         "Missing closing quote or bracket. The error points at that line or the next one.",
         "print(\"color\") with quotes prints the word color. No quotes prints what's in the variable.",
         "Capital letters matter: Print and print are different, and so are Color and color.",
-        "Forgetting the space when joining: color + animal gives BlueFox. Add + \" \" + in the middle."
+        "Forgetting the space when joining: color + animal gives BlueFox. Add + \" \" + in the middle.",
+        "Doing math on text: input() gives a string, so number * 7 without int() prints the text 7 times.",
+        "Joining a number to text with + is a TypeError. Wrap the number in str()."
       ]
     },
     2: {
       lab: [
         `age = int(input("How old are you? "))
-if age >= 13:
+word = input("Code word: ")
+if age >= 13 and word == "sesame":
     print("Access granted")
 else:
     print("Access denied")`,
@@ -55,16 +61,16 @@ while count > 0:
     count = count - 1
 print("Liftoff!")`
       ],
-      project: `# Crack the vault: guess the secret code.
+      project: `# Crack the vault: guess the secret code before the vault locks.
 import random
 
 secret = random.randint(1, 20)
 tries = 0
 guess = 0
 
-print("The vault is locked. The code is a number from 1 to 20.")
+print("The vault is locked. The code is a number from 1 to 20. You get 5 tries.")
 
-while guess != secret:
+while guess != secret and tries < 5:
     guess = int(input("Your guess: "))
     tries = tries + 1
     if guess < secret:
@@ -72,13 +78,18 @@ while guess != secret:
     elif guess > secret:
         print("Too high")
 
-print("You cracked the vault in", tries, "tries!")`,
+if guess == secret:
+    print("You cracked the vault in", tries, "tries!")
+else:
+    print("The vault is locked. The code was", secret)`,
       watch: [
         "One = where == is needed: if guess = secret: is a SyntaxError.",
         "Forgetting int(): comparing text to a number never matches, so the loop never ends.",
         "Hint lines not indented inside the while loop, so they only run once at the end.",
         "Missing colon after if, elif, else or while.",
-        "Infinite loop: press Stop, then check that something inside the loop changes."
+        "Infinite loop: press Stop, then check that something inside the loop changes.",
+        "Using or where and is needed in the while line: then the loop only stops when BOTH are false.",
+        "Printing the win message after the loop without checking: a locked-out player is told they won."
       ]
     },
     3: {

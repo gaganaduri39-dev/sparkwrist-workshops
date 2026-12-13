@@ -37,8 +37,8 @@ window.SPARK = {
      A drilled skill is learned after 3 of the last 4 drill answers are right. */
   skills: {
     printinput: { name: "Print and input", can: "I can use print() and input() to make a program talk and listen.", week: 1 },
-    variables: { name: "Variables", can: "I can store a value in a variable and use it later.", week: 1 },
-    conditionals: { name: "If / else", can: "I can use if, elif and else so a program makes decisions.", week: 2 },
+    variables: { name: "Variables and types", can: "I can store text and numbers in variables and convert between them with int() and str().", week: 1 },
+    conditionals: { name: "If / else", can: "I can use if, elif and else, and join checks with and / or.", week: 2 },
     loops: { name: "While loops", can: "I can use a while loop to repeat code until something changes.", week: 2 },
     strings: { name: "Strings and for loops", can: "I can loop through text one letter at a time.", week: 3 },
     caesar: { name: "Caesar cipher", can: "I can encrypt and crack a Caesar cipher.", week: 3 },
@@ -64,6 +64,12 @@ window.SPARK = {
     words: ["CAT", "DOG", "SUN", "BUG", "KEY", "CODE", "SAFE", "LOCK", "STAR", "FISH", "BAND", "LOOP", "BYTE", "HACK"],
     names: ["Fox", "Taco", "Nova", "Pixel", "Comet", "Blaze"],
     things: ["rush", "prize", "threat", "link", "typo", "login", "gift", "alert"],
+    // Made-up sites for "which link is real?" questions: [the real site, a real link, fake links]
+    links: [
+      ["gamehub.com", "https://gamehub.com/login", ["https://gamehub.com.login-check.net/", "https://gamehub-login.com/account", "https://login-check.net/gamehub.com"]],
+      ["mybank.com", "https://mybank.com/signin", ["https://mybank.com.secure-verify.co/", "https://mybank-alerts.com/signin", "https://secure-verify.co/mybank.com"]],
+      ["schoolmail.org", "https://schoolmail.org/inbox", ["https://schoolmail.org.reset-now.net/", "https://schoolmail-reset.org/inbox", "https://reset-now.net/schoolmail.org"]]
+    ],
     // Sparky uses these to explain a word.
     vocab: [
       ["Variable", "A named box that holds a value, like color = \"blue\""],
@@ -189,11 +195,12 @@ window.SPARK = {
         demo: "python",
         points: [
           ["Print, input and variables", "making a program talk, listen and remember"],
-          ["If, elif and else", "making a program decide"],
-          ["While and for loops", "repeating code and walking through text"],
+          ["Strings and ints", "why text and numbers are different types, and how to convert them"],
+          ["If, elif, else, and, or", "making a program decide, even with two checks at once"],
+          ["While and for loops", "repeating code, walking through text, and loops inside loops"],
           ["Functions", "writing your own commands with def and return"],
           ["Lists", "handling many values at once"],
-          ["Debugging", "reading an error message and fixing the bug"]
+          ["Testing and debugging", "reading error messages and checking what the user typed"]
         ],
         make: "six working programs, each one turned in and graded."
       },
@@ -204,10 +211,10 @@ window.SPARK = {
         demo: "cipher",
         points: [
           ["Private info", "why you use a codename online"],
-          ["Brute force", "why a 4-digit PIN is a weak lock"],
-          ["Encryption", "scrambling a message with a key"],
-          ["Strong passwords", "why length beats symbols"],
-          ["Phishing", "the red flags, and what to do"],
+          ["Brute force", "the math of why a 4-digit PIN is a weak lock, and how lockouts stop it"],
+          ["Encryption", "scrambling a message with a key, then cracking it"],
+          ["Strong passwords", "the math of why length beats symbols"],
+          ["Phishing", "the red flags, and how to read a web address"],
           ["Two-step login", "why a stolen password shouldn't be enough"]
         ],
         make: "a codename generator, a vault game, a cipher machine, a password checker and a phishing quiz."
@@ -282,7 +289,7 @@ window.SPARK = {
       icon: "laptop",
       skills: ["printinput", "variables"],
       standards: ["2-AP-11 Create clearly named variables that represent different data types and perform operations on their values", "2-AP-19 Document programs in order to make them easier to follow, test, and debug"],
-      learn: "What Python is, and how print, variables and input make a program that talks back.",
+      learn: "What Python is, how print, variables and input work, and why text and numbers are different types.",
       do: "Write your first lines of Python, then build a codename generator.",
       takeHome: "A codename generator you wrote yourself.",
       lesson: [
@@ -290,7 +297,8 @@ window.SPARK = {
         { h: "print() shows things", p: "print(\"Hello\") shows Hello in the output. Text needs quotes around it. Python calls text a string. Numbers don't need quotes, and Python can do math with them." },
         { h: "Variables remember things", p: "A variable is a named box that holds a value. color = \"blue\" puts blue in a box called color. Later, print(color) shows blue. Pick names that say what's inside." },
         { h: "input() listens", p: "input(\"Pick a nickname: \") shows the question and waits. Whatever the person types comes back as text, so you can save it in a variable and use it later." },
-        { h: "Why a codename?", p: "Online, your real name is private info. A codename is a nickname that isn't your real name. It lets you play and post without telling strangers who you are. That's why your workshop account uses a nickname too." }
+        { h: "Why a codename?", p: "Online, your real name is private info. A codename is a nickname that isn't your real name. It lets you play and post without telling strangers who you are. That's why your workshop account uses a nickname too." },
+        { h: "Text and numbers are different types", p: "Python treats \"5\" (text, called a string) and 5 (a whole number, called an int) differently. \"5\" + \"5\" is \"55\", but 5 + 5 is 10. input() always gives a string, so use int() to turn it into a number before you do math. str() turns a number back into text. ** means \"to the power of\"." }
       ],
       walkthrough: [
         {
@@ -336,6 +344,18 @@ print("Welcome, agent " + name)`,
           tip: "Walk the room. Most stuck students are missing a closing quote or bracket."
         },
         {
+          title: "Text and numbers are different types",
+          lesson: 5,
+          code: `digits = int(input("How many digits in the PIN? "))
+combos = 10 ** digits
+print("Possible PINs:", combos)
+print("5" + "5")
+print(5 + 5)`,
+          do: ["Run it with 4. Then run it with 6.", "Delete int( and its closing bracket, then run it. Read the error, then put it back.", "Why does \"5\" + \"5\" print 55?"],
+          say: "Every value in Python has a type. Text in quotes is a string. A whole number is an int. Plus means two different things: for strings it glues, for ints it adds. And here's the catch: input always hands you a string, even if the user types 4. So we wrap it in int. Run it with 4: ten to the power of 4 is ten thousand possible PINs. Now delete the int and run it. That TypeError is Python saying: you can't do math with text.",
+          tip: "Mixing up strings and ints is the most common bug of the whole six weeks. It's worth the extra minutes here."
+        },
+        {
           title: "Why a codename?",
           lesson: 4,
           say: "Quick security moment. Why did we ask you for a nickname and not your real name when you signed up? Right: your real name is private information. Today's project builds a codename generator, so you always have a safe name ready."
@@ -346,14 +366,14 @@ print("Welcome, agent " + name)`,
           do: ["Open the Code lab task.", "Read the challenge, write your code, press Run to test it.", "Press Check my code. Green ticks mean you got it."],
           go: "activity",
           say: "Open the Code lab. Three short challenges. Press Run as many times as you like, it never counts against you. When you think it's right, press Check my code.",
-          tip: "Challenge 2 has three bugs on purpose. Let them fix one at a time and re-run."
+          tip: "Challenge 2 has three bugs on purpose: fix one, re-run, repeat. Challenge 3 needs int()."
         },
         {
           title: "Project: codename generator",
-          kids: "Build a program that asks a few questions and prints a secret agent codename.",
+          kids: "Build a program that asks a few questions, does some math, and prints a secret agent codename.",
           do: ["Open the Project task.", "Follow the numbered comments in the starter code.", "Press Check my code, write a short note, then press Turn in."],
           go: "takehome",
-          say: "Project time. Your program asks at least two questions and builds a codename from the answers. When it works, write one or two sentences in the note box and press Turn in. We grade every project and you'll see your score and feedback on this page.",
+          say: "Project time. Your program asks two questions, then asks for a number, turns it into an int, and does some math to make an agent number. Then it joins everything into a codename. When it works, write one or two sentences in the note box and press Turn in. We grade every project and you'll see your score and feedback on this page.",
           tip: "Fast finishers: try the stretch goals under the checklist."
         },
         {
@@ -373,20 +393,8 @@ print("Welcome, agent " + name)`,
         }
       ],
       activity: {
-        type: "pylab", title: "Code lab: first lines", intro: "Three short challenges. Press Run to test, then Check my code.",
+        type: "pylab", title: "Code lab: first lines", intro: "Three challenges: use an answer, fix three bugs, and do math with a number the user types.",
         challenges: [
-          {
-            title: "Say hello",
-            prompt: "Make the program print two lines: a greeting, then a made-up codename.",
-            starter: `# Print a greeting, then a made-up codename on the next line.
-print("Hello!")
-`,
-            hint: "You need a second print() on its own line, with your codename in quotes.",
-            checks: [
-              { say: "Uses print() two times", src: "print\\s*\\([\\s\\S]*print\\s*\\(" },
-              { say: "Prints at least two lines", out: "\\S.*\\n.*\\S" }
-            ]
-          },
           {
             title: "Fix the bugs",
             prompt: "This program has 3 bugs. Run it, read the error, and fix them one at a time. It should print: red wolf, then Codename ready.",
@@ -414,24 +422,39 @@ food = input("Favorite food? ")
               { say: "Uses input()", src: "input\\s*\\(" },
               { say: "Prints a sentence with the answer in it", inputs: ["tacos"], out: "\\S.*tacos|tacos.*\\S" }
             ]
+          },
+          {
+            title: "How many PINs?",
+            prompt: "Ask how many digits a PIN has, then print how many different PINs are possible. Each digit has 10 choices, so the answer is 10 to the power of the number of digits.",
+            starter: `digits = input("How many digits? ")
+# digits is text right now. Turn it into a number with int(),
+# then print 10 ** digits
+`,
+            hint: "digits = int(input(\"How many digits? \")) and then print(10 ** digits)",
+            checks: [
+              { say: "Uses int() to turn the answer into a number", src: "int\\s*\\(" },
+              { say: "A 4-digit PIN has 10000 possibilities", inputs: ["4"], out: "(^|\\D)10000(\\D|$)" },
+              { say: "A 6-digit PIN has 1000000 possibilities", inputs: ["6"], out: "(^|\\D)1000000(\\D|$)" }
+            ]
           }
         ]
       },
       quiz: [
         { q: "What does print(\"2 + 3\") show?", options: ["5", "2 + 3", "An error"], answer: 1, why: "The quotes make it text, so Python prints it exactly. Without quotes, print(2 + 3) shows 5." },
-        { q: "What does a variable do?", options: ["Repeats code", "Stores a value under a name so you can use it later", "Asks the user a question"], answer: 1, why: "A variable is a named box that holds a value." },
+        { q: "The user types 7 for x = input(\"Number: \"). What does print(x + x) show?", options: ["14", "77", "An error"], answer: 1, why: "input() gives text, so + glues the two 7s together. Use int(x) first to get 14." },
         { q: "Why use a codename online and not your real name?", options: ["Real names are too long", "Your real name is private info", "Websites don't allow real names"], answer: 1, why: "Your real name helps strangers find out who you are. A nickname keeps that private." }
       ],
       task: {
         type: "project", title: "Codename generator",
-        prompt: "Build a program that asks a few questions and prints a secret agent codename made from the answers.",
+        prompt: "Build a program that asks a few questions, does some math, and prints a secret agent codename with an agent number.",
         steps: [
           "Ask at least 2 questions with input() and save each answer in a variable.",
-          "Join the answers to make a codename, like Blue Fox.",
+          "Ask for a favorite number. Turn it into an int and do math with it to make an agent number.",
+          "Join the answers into a codename, like Blue Fox 42. Use str() to join a number to text.",
           "Print a welcome line that uses the codename.",
           "Keep a comment (#) at the top that says what the program does."
         ],
-        stretch: ["Add .upper() to print the codename in capitals.", "Ask for a lucky number and add it to the end."],
+        stretch: ["Add .upper() to print the codename in capitals.", "Print how many characters are in the codename with len()."],
         starter: `# Codename generator: asks questions and builds a secret agent codename.
 
 print("--- CODENAME GENERATOR ---")
@@ -439,20 +462,25 @@ color = input("Favorite color? ")
 
 # 1. Ask one more question and save the answer in a variable.
 
-# 2. Make the codename by joining your variables with +
+# 2. Ask for a favorite number. Use int() to turn it into a number,
+#    then do some math with it to make an agent number.
 
-# 3. Print a welcome line that uses the codename.
+# 3. Make the codename by joining your variables with +
+#    (use str() to join a number to text).
+
+# 4. Print a welcome line that uses the codename.
 `,
         checks: [
-          { say: "Asks at least 2 questions with input()", src: "input\\s*\\([\\s\\S]*input\\s*\\(" },
-          { say: "Runs with no errors", inputs: ["Blue", "Fox", "Seven", "Nine", "Ten", "Zed"], ends: true },
-          { say: "Prints a codename that uses both answers", inputs: ["Blue", "Fox", "Seven", "Nine", "Ten", "Zed"], out: "Blue[\\s\\S]*Fox|Fox[\\s\\S]*Blue" }
+          { say: "Asks at least 3 questions with input()", src: "(input\\s*\\([\\s\\S]*){3}" },
+          { say: "Uses int() to turn an answer into a number", src: "int\\s*\\(" },
+          { say: "Runs with no errors", inputs: ["11", "22", "6", "9", "10", "3"], ends: true },
+          { say: "Prints a codename that uses the answers", inputs: ["11", "22", "6", "9", "10", "3"], out: "11[\\s\\S]*22|22[\\s\\S]*11" }
         ],
         rubric: [
           "It runs with no errors.",
-          "It asks at least 2 questions and saves the answers in variables.",
-          "The codename is built from the answers.",
-          "Variable names make sense, and the note explains what the program does."
+          "It asks at least 3 questions and saves the answers in variables.",
+          "It turns a number answer into an int and does math with it.",
+          "The codename uses the answers, and the note explains what the program does."
         ]
       },
       plan: {
@@ -461,9 +489,9 @@ color = input("Favorite color? ")
           { min: 5, what: "Collect food items, hand out wristbands, write the class code on the board" },
           { min: 5, what: "Everyone makes an account (nickname, not real name) and logs in" },
           { min: 5, what: "Warm-up: the human computer" },
-          { min: 15, what: "Teach steps 2 to 6: print, variables, input (students run each example)" },
-          { min: 10, what: "Code lab: three short challenges" },
-          { min: 15, what: "Project: codename generator. Turn in." },
+          { min: 17, what: "Teach steps 2 to 7: print, variables, input, strings vs. ints (students run each example)" },
+          { min: 10, what: "Code lab: three challenges" },
+          { min: 13, what: "Project: codename generator. Turn in (or finish at home)." },
           { min: 5, what: "Quiz and wrap-up" }
         ]
       }
@@ -474,15 +502,16 @@ color = input("Favorite color? ")
       icon: "key",
       skills: ["conditionals", "loops"],
       standards: ["2-AP-12 Design and iteratively develop programs that combine control structures, including nested loops and compound conditionals", "2-NI-05 Explain how physical and digital security measures protect electronic information"],
-      learn: "How if, elif and else let a program decide, and how a while loop repeats until something changes.",
-      do: "Build a vault game where the player has to guess the secret code.",
+      learn: "How if, elif and else let a program decide, how and / or join checks, and how a while loop repeats until something changes.",
+      do: "Build a vault game where the player has 5 tries to guess the secret code before it locks.",
       takeHome: "A guessing game, and the reason a 4-digit PIN is a weak lock.",
       lesson: [
         { h: "if makes a decision", p: "if checks whether something is true. If it is, the indented lines under it run. else catches everything else. The colon and the 4 spaces matter: they tell Python which lines belong to the if." },
         { h: "Comparing things", p: "== means \"is equal to\". It has two equals signs because one = already means \"put this in a variable\". < and > mean less than and greater than. input() always gives text, so wrap it in int() to get a number you can compare." },
         { h: "elif adds more choices", p: "elif is short for \"else if\". Python checks each one from the top and runs the first one that is true: too low, too high, or correct." },
         { h: "while repeats", p: "A while loop keeps running its indented lines as long as its check is true. Something inside the loop has to change, or it never stops. That's called an infinite loop, and it's the most common loop bug." },
-        { h: "Guessing is an attack", p: "Trying every possible code until one works is called a brute-force attack. A 4-digit PIN has only 10,000 possibilities, and a computer can try them all almost instantly. That's why real systems lock you out after a few wrong tries, and why long passwords matter." }
+        { h: "Guessing is an attack", p: "Trying every possible code until one works is called a brute-force attack. A 4-digit PIN has only 10,000 possibilities, and a computer can try them all almost instantly. That's why real systems lock you out after a few wrong tries, and why long passwords matter." },
+        { h: "and, or: two checks at once", p: "and joins two checks and needs both to be true. or needs at least one to be true. while guess != secret and tries < 5: keeps looping only while the guess is wrong AND there are tries left. That one line is how a real lockout works." }
       ],
       walkthrough: [
         {
@@ -536,25 +565,38 @@ print("Locked out!")`,
           tip: "Everyone should hit Stop on an infinite loop once today, so it isn't scary later."
         },
         {
+          title: "and, or: two checks at once",
+          lesson: 5,
+          code: `age = 14
+code = "sesame"
+if age >= 13 and code == "sesame":
+    print("Access granted")
+else:
+    print("Access denied")`,
+          do: ["Press Run.", "Change the age to 10. Then put it back and change the code word. What happens each time?", "Change and to or. Now when is access granted?"],
+          say: "Real programs rarely check just one thing. A door might need the right age and the right code word. and means both checks must be true. Change one of them and it's denied. Now swap and for or: either one is enough. We'll use and in the project to build a lockout: keep looping while the guess is wrong and there are tries left.",
+          tip: "Have them say the condition out loud as a sentence. If the sentence is wrong, the code is wrong."
+        },
+        {
           title: "Guessing is an attack",
           lesson: 4,
           say: "Security moment. If a phone only has a 4-digit PIN, how many possible codes are there? Ten thousand. A person would need hours. A computer needs less than a second. So what stops it? Lockouts: after a few wrong tries, the phone makes you wait. Today's game is a vault you crack by guessing."
         },
         {
           title: "Code lab",
-          kids: "Three challenges: an age check, a guess check, and a countdown.",
+          kids: "Three challenges: a door with two locks, a guess check, and a countdown.",
           do: ["Open the Code lab task.", "Test each one with more than one input.", "Press Check my code."],
           go: "activity",
           say: "Code lab. The checks run your program with different inputs, so test both branches before you press Check.",
-          tip: "Challenge 1: the edge case is exactly 13. Use >= not >."
+          tip: "Challenge 1: both checks go on one line with and. The edge case is exactly 13: use >= not >."
         },
         {
           title: "Project: crack the vault",
-          kids: "Build a guessing game. The vault picks a secret number and the player keeps guessing until they crack it.",
+          kids: "Build a guessing game. The vault picks a secret number and the player has 5 tries before it locks.",
           do: ["Open the Project task.", "Fill in the numbered comments.", "Play your game, then press Check my code and Turn in."],
           go: "takehome",
-          say: "Project: the vault picks a random number from 1 to 20. Your loop keeps asking until the player gets it. After each guess, say too high or too low. At the end, say how many tries it took. Stretch goal: lock the vault after 5 wrong tries, like a real phone.",
-          tip: "Common bug: the hint lines are not indented inside the while loop."
+          say: "Project: the vault picks a random number from 1 to 20, and the player gets 5 tries, like a real phone. Before you type anything, read the numbered comments. That plan in plain words is called pseudocode, and real programmers write it first. Step 1 is the lockout: add a second check to the while line with and. After the loop, the program has to work out which way it ended: a win or a lockout.",
+          tip: "Common bugs: the hint lines are not indented inside the while loop, and printing the win message even when the vault locked."
         },
         {
           title: "Drill",
@@ -575,16 +617,20 @@ print("Locked out!")`,
         type: "pylab", title: "Code lab: decisions and loops", intro: "Three challenges. Test each one with more than one input before you check it.",
         challenges: [
           {
-            title: "Old enough?",
-            prompt: "Print Access granted if the age is 13 or more. Print Access denied if it's less.",
+            title: "Two locks",
+            prompt: "Ask for an age and a code word. Print Access granted only if the age is 13 or more AND the code word is sesame. Otherwise print Access denied.",
             starter: `age = int(input("How old are you? "))
-# If age is 13 or more, print "Access granted". Otherwise print "Access denied".
+word = input("Code word: ")
+# Print "Access granted" only if age is 13 or more and word is "sesame".
+# Otherwise print "Access denied".
 `,
-            hint: "Use if age >= 13: and else: with the prints indented under them. >= means \"greater than or equal to\".",
+            hint: "if age >= 13 and word == \"sesame\": then else: with the prints indented under them.",
             checks: [
-              { say: "Says granted for age 15", inputs: ["15"], out: "granted", notOut: "denied" },
-              { say: "Says denied for age 9", inputs: ["9"], out: "denied", notOut: "granted" },
-              { say: "Gets exactly 13 right (13 is old enough)", inputs: ["13"], out: "granted", notOut: "denied" }
+              { say: "Uses and to join two checks", src: "\\band\\b" },
+              { say: "Granted for age 15 with the right word", inputs: ["15", "sesame"], out: "granted", notOut: "denied" },
+              { say: "Denied for age 15 with the wrong word", inputs: ["15", "banana"], out: "denied", notOut: "granted" },
+              { say: "Denied for age 9 with the right word", inputs: ["9", "sesame"], out: "denied", notOut: "granted" },
+              { say: "Gets exactly 13 right (13 is old enough)", inputs: ["13", "sesame"], out: "granted", notOut: "denied" }
             ]
           },
           {
@@ -620,56 +666,61 @@ guess = int(input("Guess: "))
       },
       quiz: [
         { q: "Which one checks if guess is equal to secret?", options: ["guess = secret", "guess == secret", "guess equals secret"], answer: 1, why: "Two equals signs compare. One equals sign puts a value in a variable." },
-        { q: "What makes a while loop stop?", options: ["It always stops after 10 times", "Its check becomes false", "The computer gets tired"], answer: 1, why: "A while loop runs as long as its check is true, so something inside must change." },
+        { q: "The loop is: while guess != secret and tries < 5. The guess is wrong and tries is 5. Does it loop again?", options: ["Yes, because the guess is still wrong", "No, because tries < 5 is false and and needs both", "It crashes"], answer: 1, why: "and needs both checks to be true. One false check is enough to stop the loop." },
         { q: "Why do phones lock you out after a few wrong PINs?", options: ["To stop brute-force guessing", "To save battery", "Because the screen is broken"], answer: 0, why: "A lockout stops someone (or a program) from trying all 10,000 PINs." }
       ],
       task: {
         type: "project", title: "Crack the vault",
-        prompt: "Build a guessing game. The vault picks a secret number, and the player keeps guessing until they crack it.",
+        prompt: "Build a guessing game. The vault picks a secret number, and the player has 5 tries to crack it before it locks.",
         steps: [
           "The vault picks a secret number from 1 to 20 with random.randint(1, 20).",
           "A while loop keeps asking for a guess.",
           "After each wrong guess, say if it was too high or too low.",
-          "When the player gets it, say how many tries it took."
+          "The vault locks after 5 wrong tries. Add a second check to the while line with and.",
+          "After the loop, use if and else: say how many tries it took, or say the vault is locked."
         ],
-        stretch: ["Lock the vault after 5 wrong tries, like a real phone.", "Let the player pick easy (1 to 10) or hard (1 to 100)."],
-        starter: `# Crack the vault: guess the secret code.
+        stretch: ["Let the player pick easy (1 to 10) or hard (1 to 100).", "What is the fewest tries that always works for 1 to 20? Put your answer in a comment and explain why."],
+        starter: `# Crack the vault: guess the secret code before the vault locks.
 import random
 
 secret = random.randint(1, 20)
 tries = 0
 guess = 0
 
-print("The vault is locked. The code is a number from 1 to 20.")
+print("The vault is locked. The code is a number from 1 to 20. You get 5 tries.")
 
+# 1. Right now this loop never gives up. Add a second check with "and"
+#    so it also stops when tries reaches 5.
 while guess != secret:
     guess = int(input("Your guess: "))
     tries = tries + 1
-    # 1. If the guess is too low, say so.
-    # 2. If the guess is too high, say so.
+    # 2. If the guess is too low, say so.
+    # 3. If the guess is too high, say so.
 
-# 3. The loop is over, so they cracked it. Print how many tries it took.
+# 4. The loop is over. Use if and else: if they cracked it, print how many
+#    tries it took. Otherwise print that the vault is locked.
 `,
         checks: [
           { say: "Picks a random secret with random.randint", src: "random\\.randint\\s*\\(" },
-          { say: "Keeps asking in a while loop", src: "while\\s" },
+          { say: "The while line joins two checks with and", src: "while[^\\n]*\\band\\b" },
           { say: "Tells the player too high and too low", src: "high[\\s\\S]*low|low[\\s\\S]*high", flags: "i" },
-          { say: "Stops by itself once the code is cracked", inputs: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], ends: true }
+          { say: "Stops by itself once the code is cracked", inputs: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], ends: true },
+          { say: "Locks after 5 wrong tries", inputs: ["0", "0", "0", "0", "0"], ends: true }
         ],
         rubric: [
           "It runs with no errors.",
-          "The secret is random, and the loop keeps asking until the player wins (or is locked out).",
+          "The secret is random, and the loop stops when the player wins or after 5 wrong tries.",
           "It says too high or too low after each wrong guess.",
-          "It says how many tries it took, and the note explains how the loop knows when to stop."
+          "It ends with the right message for a win or a lockout, and the note explains how the loop knows when to stop."
         ]
       },
       plan: {
         materials: ["Laptops", "Projector showing Teach mode", "Whiteboard for counting guesses"],
         steps: [
           { min: 5, what: "Warm-up: guess my number (higher or lower)" },
-          { min: 15, what: "Teach steps 2 to 6: if, comparing, elif, while, brute force" },
-          { min: 12, what: "Code lab: age check, guess check, countdown" },
-          { min: 20, what: "Project: crack the vault. Turn in." },
+          { min: 18, what: "Teach steps 2 to 7: if, comparing, elif, while, and/or, brute force" },
+          { min: 12, what: "Code lab: two locks, guess check, countdown" },
+          { min: 20, what: "Project: crack the vault with a 5-try lockout. Turn in (or finish at home)." },
           { min: 5, what: "Quiz and wrap-up" }
         ]
       }
@@ -680,7 +731,7 @@ while guess != secret:
       icon: "padlock",
       skills: ["strings", "caesar"],
       standards: ["2-NI-06 Apply multiple methods of encryption to model the secure transmission of information", "2-AP-12 Design and iteratively develop programs that combine control structures"],
-      learn: "How to loop through text one letter at a time, and how a Caesar cipher scrambles a message.",
+      learn: "How to loop through text one letter at a time, how a Caesar cipher scrambles a message, and how a brute-force attack cracks it.",
       do: "Crack a coded message by hand, then write a program that encrypts and decrypts.",
       takeHome: "A cipher machine, and a coded message for someone at home to crack.",
       lesson: [
@@ -735,7 +786,20 @@ print("It becomes", alphabet[new_spot])`,
         {
           title: "Why Caesar is weak",
           lesson: 4,
-          say: "Would you protect your bank account with this? No. There are only 25 keys. You could try them all by hand. Real encryption uses the same idea, a key that scrambles and unscrambles, but with so many possible keys that guessing is hopeless."
+          code: `alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+secret = "KHOOR ZRUOG"
+
+for key in range(1, 26):
+    guess = ""
+    for letter in secret:
+        if letter in alphabet:
+            guess = guess + alphabet[(alphabet.find(letter) - key) % 26]
+        else:
+            guess = guess + letter
+    print(key, guess)`,
+          do: ["Press Run. Which line is readable? That number is the key.", "Change secret to a coded message from a friend and crack it.", "Find the loop inside the loop. Which one tries keys? Which one walks through letters?"],
+          say: "Would you protect your bank account with this? Watch. This program is a brute-force attack: it tries every key from 1 to 25 and prints each result. range(1, 26) counts from 1 up to 25. It's a loop inside a loop: the outer loop picks a key, the inner loop shifts every letter with it. Run it. One line is readable. The whole attack took less than a second. Real encryption uses the same idea, a key that scrambles and unscrambles, but with so many possible keys that trying them all is hopeless.",
+          tip: "This is the first nested loop. Trace key 1 and key 2 by hand on the board before moving on."
         },
         {
           title: "Code lab",
@@ -829,7 +893,7 @@ key = 3
           "Leave spaces and punctuation alone.",
           "Test it: HELLO with key 3 gives KHOOR. KHOOR with key -3 gives HELLO."
         ],
-        stretch: ["Add a brute-force cracker: print the message shifted by every key from 1 to 25.", "Ask the user to pick encrypt or decrypt, so they never type a negative key."],
+        stretch: ["Add a crack mode: if the user types 0 for the key, print the message shifted by every key from 1 to 25.", "Keep lowercase letters lowercase (hint: use a second alphabet string)."],
         starter: `# Caesar cipher machine: scrambles a message by shifting every letter.
 alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -866,9 +930,9 @@ print("Result:", result)
         materials: ["Laptops", "Projector showing Teach mode", "KHOOR ZRUOG written on the board", "Paper cipher wheels (optional)"],
         steps: [
           { min: 7, what: "Warm-up: crack KHOOR ZRUOG in pairs" },
-          { min: 15, what: "Teach steps 2 to 6: Caesar, for loops, shifting, decrypting, why it's weak" },
+          { min: 17, what: "Teach steps 2 to 6: Caesar, for loops, shifting, decrypting, and a brute-force attack with nested loops" },
           { min: 12, what: "Code lab: spell it out, count a letter, shift one letter" },
-          { min: 20, what: "Project: Caesar cipher machine. Trade coded messages. Turn in." },
+          { min: 18, what: "Project: Caesar cipher machine. Trade coded messages. Turn in (or finish at home)." },
           { min: 5, what: "Quiz and wrap-up" }
         ]
       }
@@ -924,7 +988,14 @@ print(double(5) + 1)`,
         {
           title: "What makes a password strong",
           lesson: 2,
-          say: "Back to the warm-up. Why does length win? Every character you add multiplies the guesses needed. Eight characters can fall in minutes. Four random words would take longer than anyone will ever try. And never reuse one: if one site leaks it, attackers try it everywhere."
+          code: `short = 26 ** 8
+long = 26 ** 16
+print("8 lowercase letters:", short, "possible passwords")
+print("16 lowercase letters:", long, "possible passwords")
+print("The long one is", long // short, "times harder to guess")`,
+          do: ["Press Run.", "Change 26 to 36 (letters plus digits). How much does that help the short one?", "Now change 8 to 9. Which change helped more: more kinds of characters, or one more character?"],
+          say: "Back to the warm-up. Why does length win? Let's do the math. With 26 lowercase letters, an 8-character password has 26 to the power of 8 possibilities: about 200 billion. Sounds like a lot, but a password-cracking computer can try billions a second. Sixteen characters has 26 to the power of 16. Run it and look at how many times bigger that is. Every character you add multiplies the total by 26. That's why four random words beat a short password full of symbols. And never reuse one: if one site leaks it, attackers try it everywhere.",
+          tip: "Let them try the two changes in the Do list. Adding one character beats adding digits."
         },
         {
           title: "Checking text",
@@ -1100,9 +1171,9 @@ print("Score:", score, "out of 4")
         materials: ["Laptops", "Projector showing Teach mode", "Four passwords on the board: password1, Tr0ub4!, jordan2012, maple-rocket-tiger-lamp"],
         steps: [
           { min: 5, what: "Warm-up: rank the four passwords" },
-          { min: 15, what: "Teach steps 2 to 6: def, return, strong passwords, checking text" },
+          { min: 17, what: "Teach steps 2 to 6: def, return, the math of password length, checking text" },
           { min: 12, what: "Code lab: three small functions" },
-          { min: 20, what: "Project: password strength checker. Turn in." },
+          { min: 18, what: "Project: password strength checker. Turn in (or finish at home)." },
           { min: 5, what: "Quiz and wrap-up" }
         ]
       }
@@ -1113,7 +1184,7 @@ print("Score:", score, "out of 4")
       icon: "bug",
       skills: ["lists", "phishing"],
       standards: ["2-NI-05 Explain how physical and digital security measures protect electronic information", "2-IC-23 Describe tradeoffs between allowing information to be public and keeping information private and secure", "2-AP-11 Create clearly named variables that represent different data types and perform operations on their values"],
-      learn: "The red flags of a phishing message, and how lists let a program handle many things at once.",
+      learn: "The red flags of a phishing message, how to read a web address, and how lists let a program handle many things at once.",
       do: "Play Real or Fake, then code your own phishing quiz to test your friends and family.",
       takeHome: "A phishing quiz game you wrote, to try on your family.",
       tabs: { activity: "Game and code lab" },
@@ -1122,7 +1193,8 @@ print("Score:", score, "out of 4")
         { h: "The red flags", p: "Watch for: a rush (\"act in 5 minutes!\"), a threat or a prize, a request for your password or a login code, a sender address that's slightly off, and links that don't match the real site. One red flag is enough to stop." },
         { h: "What to do", p: "Don't click, don't reply, don't type anything. Go to the real site yourself by typing its address. Tell a parent, a teacher, or the person the message claims to be from. Turn on two-step login, so a stolen password alone isn't enough to get in." },
         { h: "Lists hold many things", p: "A list is one variable that holds many values, in order, inside square brackets. A for loop visits each item. len() counts them. flags[0] is the first one, because counting starts at 0." },
-        { h: "Lists that line up", p: "Two lists can work as a pair: messages[0] goes with answers[0]. A loop over range(len(messages)) gives you 0, 1, 2 and so on, so you can use the same number for both lists." }
+        { h: "Lists that line up", p: "Two lists can work as a pair: messages[0] goes with answers[0]. A loop over range(len(messages)) gives you 0, 1, 2 and so on, so you can use the same number for both lists." },
+        { h: "Read the address", p: "In a web address, the real site is the last two parts before the first single slash. In https://gamehub.com.login-check.net/account the site is login-check.net, not gamehub.com. Attackers put a name you trust at the front and hope you stop reading." }
       ],
       walkthrough: [
         {
@@ -1141,6 +1213,13 @@ print("Score:", score, "out of 4")
           title: "The red flags",
           lesson: 1,
           say: "Five red flags. A rush. A threat or a prize. Asking for your password or a login code. A sender address that's a little bit wrong. A link that doesn't match the real site. You only need to spot one."
+        },
+        {
+          title: "Read the address",
+          lesson: 5,
+          do: ["Which one is really GameHub? gamehub.com/login or gamehub.com.login-check.net/account", "What about gamehub-support.co/gamehub.com ?", "Find the first single slash. Read the two parts just before it."],
+          say: "Here's a skill most adults don't have: reading a web address. Find the first single slash after the https part. The real site is the two pieces right before it. So gamehub.com slash login is GameHub. But gamehub.com.login-check.net is a site called login-check.net with gamehub.com stuck on the front to fool you. Anything after the slash can say whatever the attacker wants.",
+          tip: "Write the three addresses on the board and have students underline the real site in each."
         },
         {
           title: "What to do",
@@ -1244,7 +1323,7 @@ score = 0
         ]
       },
       quiz: [
-        { q: "A message says: \"Your account will be deleted in 10 minutes! Log in here.\" What's the biggest red flag?", options: ["It rushes you and wants you to log in from a link", "It's too short", "It mentions your account"], answer: 0, why: "A rush plus a login link is classic phishing. Go to the real site yourself." },
+        { q: "Which link really goes to gamehub.com?", options: ["https://gamehub.com.account-help.net/login", "https://gamehub.com/login", "https://account-help.net/gamehub.com"], answer: 1, why: "The real site is the two parts just before the first single slash. Only the second one ends in gamehub.com there." },
         { q: "flags = [\"rush\", \"prize\", \"threat\"]. What is flags[0]?", options: ["prize", "rush", "An error"], answer: 1, why: "Counting starts at 0, so flags[0] is the first item." },
         { q: "You think a message might be phishing. What should you do?", options: ["Click the link to check", "Reply and ask if it's real", "Don't click. Go to the real site yourself and tell an adult"], answer: 2, why: "Never use the link in the message. Type the real address yourself." }
       ],
@@ -1298,10 +1377,10 @@ for i in range(len(messages)):
         materials: ["Laptops", "Projector showing Teach mode", "Two warm-up messages to read aloud (they're in step 1)"],
         steps: [
           { min: 5, what: "Warm-up: stand up if it's fake" },
-          { min: 8, what: "Teach steps 2 to 4: phishing, red flags, what to do" },
+          { min: 10, what: "Teach steps 2 to 5: phishing, red flags, reading a web address, what to do" },
           { min: 5, what: "Play Real or Fake" },
-          { min: 10, what: "Teach steps 6 and 7: lists, then two code lab challenges" },
-          { min: 22, what: "Project: phishing quiz game. Swap and play. Turn in." },
+          { min: 10, what: "Teach steps 7 and 8: lists, then two code lab challenges" },
+          { min: 20, what: "Project: phishing quiz game. Swap and play. Turn in (or finish at home)." },
           { min: 5, what: "Quiz and wrap-up" }
         ]
       }
@@ -1318,7 +1397,7 @@ for i in range(len(messages)):
       tabs: { activity: "Plan your talk" },
       lesson: [
         { h: "A menu ties it together", p: "A menu is a while loop that shows choices, asks for one, and runs the matching function. It keeps going until the user picks quit. Almost every app you use is a loop waiting for your next choice." },
-        { h: "Test like an attacker", p: "Good coders try to break their own programs. Type something unexpected: a letter where a number goes, nothing at all, a choice that isn't on the menu. Every crash you find first is one your users never see." },
+        { h: "Test like an attacker", p: "Good coders try to break their own programs. Type something unexpected: a letter where a number goes, nothing at all, a choice that isn't on the menu. Checking input before you use it is called input validation. Every crash you find first is one your users never see." },
         { h: "Reading errors", p: "An error message has three clues: the type (like NameError or SyntaxError), the line number, and a short reason. Go to that line, and check the line above it too. Fix one thing, then run again." },
         { h: "Explaining your code", p: "If you can explain it, you understand it. Say what the program does, show it running, then point at one part and explain how it works. Comments in your code help the next person, and future you." }
       ],
@@ -1350,7 +1429,15 @@ print("Bye!")`,
         {
           title: "Test like an attacker",
           lesson: 1,
-          say: "Before anyone else touches your program, try to break it yourself. Type banana at the menu. Type nothing and press Enter. If it crashes, fix it now, not in front of your family."
+          code: `answer = input("Key (a number): ")
+if answer.isdigit():
+    key = int(answer)
+    print("Key is", key)
+else:
+    print("That's not a number. Try again.")`,
+          do: ["Run it and type 5. Run it again and type banana.", "Delete the if and else so it just does int(answer). Type banana. What happens?", "Checking what the user typed before you use it is called input validation."],
+          say: "Before anyone else touches your program, try to break it yourself. Type banana at the menu. Type nothing and press Enter. If it crashes, fix it now, not in front of your family. Here's the fix real programs use: check the input before you trust it. isdigit asks: is this text all digits? Only then do we turn it into a number. This is called input validation, and skipping it is behind a lot of real security bugs.",
+          tip: "Good testers write down their test cases: a normal input, an edge case, and a wrong input."
         },
         {
           title: "Reading errors",
@@ -1409,7 +1496,7 @@ print("Bye!")`,
           "If the user types a choice that isn't on the menu, print a helpful message. Don't crash.",
           "Add comments so someone else could follow your code."
         ],
-        stretch: ["Add a tool of your own invention.", "Add a brute-force cracker that tries all 25 Caesar keys."],
+        stretch: ["Use .isdigit() so typing a letter for the cipher key doesn't crash the program.", "Add a brute-force cracker that tries all 25 Caesar keys."],
         starter: `# My security toolkit: a menu of tools I built.
 
 def codename():
