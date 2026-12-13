@@ -132,7 +132,9 @@ const UI = (() => {
     4: () => `
         <rect x="24" y="24" width="272" height="42" rx="11" fill="#FFFFFF"/>
         ${Array.from({ length: 12 }, (_, i) => `<circle cx="${46 + i * 17}" cy="45" r="5" fill="#13294B"/>`).join("")}
-        <rect x="252" y="36" width="30" height="18" rx="4" fill="#2F6FEB"/><path d="M259 36 v-5 a8 8 0 0 1 16 0 v5" fill="none" stroke="#2F6FEB" stroke-width="4"/>
+        <path d="M262.5 43 v-5.5 a7.5 7.5 0 0 1 15 0 v5.5" fill="none" stroke="#13294B" stroke-width="4" stroke-linecap="round"/>
+        <rect x="257" y="42" width="26" height="19" rx="5" fill="#2F6FEB" stroke="#13294B" stroke-width="2.5"/>
+        <circle cx="270" cy="50" r="2.6" fill="#FFFFFF"/><path d="M270 51 v4.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
         ${[0, 1, 2, 3].map((i) => `<rect x="${24 + i * 54}" y="80" width="46" height="14" rx="7" fill="${i < 3 ? "#FFD23F" : "#FFFFFF"}" fill-opacity="${i < 3 ? 1 : 0.18}"/>`).join("")}
         <text x="296" y="93" text-anchor="end" ${F} font-size="15" fill="#FFFFFF">3 of 4</text>
         ${[["12+ long", 33], ["a number", 126], ["not common", 218]].map(([t, x]) => `<circle cx="${x}" cy="120" r="9" fill="#FFD23F"/><path d="M${x - 5} 120 l4 4 6 -8" fill="none" stroke="#13294B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="${x + 15}" y="124.5" ${F} font-size="12" fill="#FFFFFF">${t}</text>`).join("")}`,
