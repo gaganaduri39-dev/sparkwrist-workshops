@@ -103,4 +103,4 @@ Connect this GitHub repo; Railway runs `npm start`. Set these variables on the s
 
 ## Tech
 
-Plain HTML, CSS and vanilla JavaScript with no build step. The server is plain Node with no framework: `server.js` (pages and headers), `api.js` (accounts, projects, grading) and `sparky-server.js` (the helper). Fonts are Bricolage Grotesque and DM Sans from Google Fonts. Artwork is drawn in code in `js/ui.js`.
+Plain HTML, CSS and vanilla JavaScript with no build step. The server is plain Node with no framework: `server.js` (pages and headers), `api.js` (accounts, projects, grading) and `sparky-server.js` (the helper). Fonts (from Google Fonts): Baloo 2 for headings, Atkinson Hyperlegible Next for reading, and Atkinson Hyperlegible Mono for code. Atkinson Hyperlegible was made by the Braille Institute so that similar letters and numbers are easy to tell apart, which matters when you are learning to code. Artwork is drawn in code in `js/ui.js`.
