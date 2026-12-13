@@ -397,6 +397,25 @@
   }
 
   /* Leader teach mode: put this on the projector and walk the class through each step. */
+  /* What a teach screen shows is a choice saved on each device:
+       both    student screen + your script (for practising at home)
+       screen  student screen only. Put THIS on the projector, so the class never sees your script.
+       notes   your script only, in big text. Open this on your phone.
+     Every leader screen in teach mode follows the same step: press Next on your phone and the projector moves too. */
+  const TV = "spk_teach_view";
+  const teachView = () => { try { const v = localStorage.getItem(TV); return v === "screen" || v === "notes" ? v : "both"; } catch { return "both"; } };
+  let teachRev = 0, teachTimer = null, following = false;
+  async function teachPoll() {
+    if (!location.hash.startsWith("#/teach/") || document.hidden) return;
+    try {
+      const t = await Auth.api("GET", "/api/class/teach");
+      if (t.rev > teachRev) {
+        teachRev = t.rev;
+        const want = `#/teach/${t.week}/${t.step}`;
+        if (t.week && location.hash.startsWith("#/teach/") && location.hash !== want) { following = true; location.hash = want; }
+      }
+    } catch { /* offline for a moment: keep going */ }
+  }
   function teach(u, n, sub) {
     const W = S.weeks.find((w) => w.n === n);
     if (!W) return go("#/hub");
@@ -404,30 +423,55 @@
     const i = Math.max(0, Math.min(M - 1, (sub || 1) - 1));
     const st = WT[i];
     const mins = W.plan.steps.reduce((a, x) => a + x.min, 0);
+    const mode = teachView();
+    const L = st.lesson != null ? W.lesson[st.lesson] : null;
+    const notes = `<h2>You say</h2>
+            <p>${ph(st.say || "")}</p>
+            ${st.tip ? `<h3>Tip</h3><p>${ph(st.tip)}</p>` : ""}`;
     render(`
-      <div class="teach">
+      <div class="teach is-${mode}">
         <div class="teach-top">
           <a class="back" href="#/hub/week/${n}">${icon("back", 18)} Exit teach mode</a>
-          <p class="muted">Week ${n}: ${esc(W.title)} · about ${mins} min · use the arrow keys</p>
+          <p class="muted">Week ${n}: ${esc(W.title)} · about ${mins} min${mode === "notes" ? "" : " · use the arrow keys"}</p>
         </div>
+        <div class="teach-view" role="group" aria-label="What this screen shows">
+          <span class="teach-view-label">This screen shows:</span>
+          ${[["screen", "Projector (no script)"], ["notes", "My script"], ["both", "Both"]].map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${k === mode}">${l}</button>`).join("")}
+        </div>
+        ${mode === "both" ? `<p class="teach-hint">Teaching a class? Choose <strong>Projector</strong> on the laptop that's on the big screen, and open Teach mode on your phone with <strong>My script</strong>. Press Next on your phone and the projector follows.</p>` : ""}
         <ol class="teach-pills" aria-label="Steps">${WT.map((x, j) => `<li><a href="#/teach/${n}/${j + 1}" ${j === i ? 'aria-current="step"' : ""} title="${esc(x.title)}">${j + 1}</a></li>`).join("")}</ol>
+        ${mode === "notes" ? `
+        <section class="teach-notes teach-notes-big" aria-label="Leader notes">
+          <p class="teach-now">Step ${i + 1} of ${M}</p>
+          <h1 class="teach-notes-title">${esc(st.title)}</h1>
+          ${notes}
+          <h3>On the big screen</h3>
+          <p>${ph(L ? L.p : st.kids || "")}</p>
+          ${st.code ? `<p>There is example code to run${st.do ? ":" : "."}</p>` : ""}
+          ${st.do ? `<ol class="teach-do">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol>` : ""}
+        </section>` : `
         <div class="teach-grid">
           <section class="teach-screen" aria-label="What students see">
             <p class="teach-step">Students: go to <strong>step ${i + 1}</strong> of ${M}</p>
             ${stepBody(W, n, st, 1)}
           </section>
-          <aside class="teach-notes" aria-label="Leader notes">
-            <h2>You say</h2>
-            <p>${ph(st.say || "")}</p>
-            ${st.tip ? `<h3>Tip</h3><p>${ph(st.tip)}</p>` : ""}
-          </aside>
-        </div>
+          ${mode === "both" ? `<aside class="teach-notes" aria-label="Leader notes">${notes}</aside>` : ""}
+        </div>`}
         <div class="wt-nav">
           ${i > 0 ? `<a class="btn btn-ghost" href="#/teach/${n}/${i}" data-prev><span>Back</span></a>` : "<span></span>"}
           ${i < M - 1 ? `<a class="btn" href="#/teach/${n}/${i + 2}" data-next-step><span>Next: ${esc(WT[i + 1].title)}</span></a>` : n < 6 ? `<a class="btn" href="#/hub/week/${n}"><span>Finish Week ${n}</span></a>` : `<a class="btn" href="#/hub"><span>Finish the workshops</span></a>`}
         </div>
       </div>`, `Teach Week ${n}`);
     mountCode(view);
+    view.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
+      try { localStorage.setItem(TV, b.dataset.view); } catch { /* storage blocked */ }
+      following = true; // same step, new layout: nothing to tell the other screens
+      teach(u, n, i + 1);
+    }));
+    // Tell the leaders' other screens which step we're on (unless we got here by following one of them).
+    if (following) following = false;
+    else Auth.api("POST", "/api/class/teach", { week: n, step: i + 1 }).then((t) => { teachRev = Math.max(teachRev, t.rev); }).catch(() => {});
+    if (!teachTimer) teachTimer = setInterval(teachPoll, 2000);
   }
   document.addEventListener("keydown", (e) => {
     if (!location.hash.startsWith("#/teach/") || e.target.closest("input, textarea, select")) return;

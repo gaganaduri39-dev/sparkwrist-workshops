@@ -316,6 +316,17 @@ R["POST /api/class/codes"] = (req, b) => {
   return { classCode: db.settings.classCode, leaderCode: me.admin ? db.settings.leaderCode : null };
 };
 
+// Teach mode: which step the class is on, so a leader's phone and the projector stay together.
+// Kept in memory only. It is not worth saving.
+const teachNow = { week: 0, step: 0, rev: 0 };
+R["GET /api/class/teach"] = (req) => { leader(req); return teachNow; };
+R["POST /api/class/teach"] = (req, b) => {
+  leader(req);
+  const week = weekOf(b.week), step = Math.max(1, Math.min(40, parseInt(b.step, 10) || 1));
+  if (week !== teachNow.week || step !== teachNow.step) { teachNow.week = week; teachNow.step = step; teachNow.rev++; }
+  return teachNow;
+};
+
 R["GET /api/class/signups"] = (req) => { leader(req); return { signups: db.signups }; };
 R["POST /api/class/signups/remove"] = (req, b) => { leader(req); db.signups = db.signups.filter((s) => s.id !== b.id); save(); return { ok: true }; };
 

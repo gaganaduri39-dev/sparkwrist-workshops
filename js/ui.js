@@ -135,7 +135,7 @@ const UI = (() => {
         <rect x="252" y="36" width="30" height="18" rx="4" fill="#2F6FEB"/><path d="M259 36 v-5 a8 8 0 0 1 16 0 v5" fill="none" stroke="#2F6FEB" stroke-width="4"/>
         ${[0, 1, 2, 3].map((i) => `<rect x="${24 + i * 54}" y="80" width="46" height="14" rx="7" fill="${i < 3 ? "#FFD23F" : "#FFFFFF"}" fill-opacity="${i < 3 ? 1 : 0.18}"/>`).join("")}
         <text x="296" y="93" text-anchor="end" ${F} font-size="15" fill="#FFFFFF">3 of 4</text>
-        ${[["12+ characters", 1], ["has a number", 1], ["not common", 1]].map(([t], i) => `<circle cx="${34 + i * 96}" cy="120" r="9" fill="#FFD23F"/><path d="M${29 + i * 96} 120 l4 4 6 -8" fill="none" stroke="#13294B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="${48 + i * 96}" y="125" ${F} font-size="11" fill="#FFFFFF">${t}</text>`).join("")}`,
+        ${[["12+ long", 33], ["a number", 126], ["not common", 218]].map(([t, x]) => `<circle cx="${x}" cy="120" r="9" fill="#FFD23F"/><path d="M${x - 5} 120 l4 4 6 -8" fill="none" stroke="#13294B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="${x + 15}" y="124.5" ${F} font-size="12" fill="#FFFFFF">${t}</text>`).join("")}`,
     // Week 5: a trick message with a warning, and a shield that stops it.
     5: () => `
         <rect x="22" y="26" width="160" height="100" rx="12" fill="#FFFFFF"/>

@@ -165,9 +165,9 @@ window.SPARK = {
     appTitle: "Students log in and learn by doing",
     appLead: "Every student gets an account with a made-up nickname. Here's what they see.",
     app: [
-      { tab: "Their map", text: "Each week is an island. Students earn XP, level up from Rookie to Spark Legend, and plant a flag on every island they finish.", img: "assets/app-dashboard.jpg", alt: "The student's map: a welcome block with Sparky the robot, then six islands, one for each week." },
-      { tab: "Code editor", text: "Students write Python and press Run. Errors come with a plain-English hint, and every challenge checks itself.", img: "assets/app-lesson.jpg", alt: "A code lab challenge: a Python editor with line numbers, a Run button and the program's output underneath." },
-      { tab: "Projects", text: "Each week's project is turned in on the site. Leaders grade it with a rubric and write feedback the student can read.", img: "assets/app-activity.jpg", alt: "A project page with a checklist, the code editor, and a Turn in button." }
+      { tab: "Their map", text: "Each week is an island. Students earn XP, level up from Rookie to Spark Legend, and plant a flag on every island they finish.", img: "assets/app-dashboard.jpg", alt: "The student's map: a welcome block with their level and Sparky the robot, then six islands, one for each week." },
+      { tab: "Code editor", text: "Students write Python and press Run. Errors come with a plain-English hint, and every challenge checks itself.", img: "assets/app-lesson.jpg", alt: "The Playground: a Python editor with a Caesar cipher program, a Run button, and the program's output underneath." },
+      { tab: "Projects", text: "Each week's project is turned in on the site. Leaders grade it with a rubric and write feedback the student can read.", img: "assets/app-activity.jpg", alt: "A leader grading a project: the student's code and its output on the left, a four-point rubric and a feedback box on the right." }
     ],
 
     sparky: {
