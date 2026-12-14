@@ -16,8 +16,8 @@ window.SPARK = {
 
   /* How it works now: the workshops are free. Each student brings food items and gets a wristband for all 6 weeks.
      Fill these in when the team decides. They are used all over the site. */
-  foodItems: "[3]",                          // how many non-perishable items each student brings
-  foodBank: "[food bank / pantry name]",     // where everything we collect goes
+  foodItems: "3",                            // how many non-perishable items each student brings
+  foodBank: "MESA Outreach",     // where everything we collect goes
   wristbandPhrase: "[new wristband phrase]", // the words printed on the wristband
   // The one-line pitch. {items} and {bank} are filled in from the two lines above.
   pitch: "Bring {items} food items, get a wristband, and join our free 6-week coding and cybersecurity workshops for 6th to 8th graders. Every can goes to {bank}.",
@@ -1477,7 +1477,7 @@ else:
           kids: "Last quiz, then your certificate.",
           do: ["Open the Quiz task.", "Finish any tasks you missed in earlier weeks.", "Open your certificate from the menu and print it."],
           go: "quiz",
-          say: "Last quiz. Finish all six weeks and your certificate unlocks. The site stays open, so you can keep coding at home. And thank you: the food you brought went to [food bank / pantry name]."
+          say: "Last quiz. Finish all six weeks and your certificate unlocks. The site stays open, so you can keep coding at home. And thank you: the food you brought went to MESA Outreach."
         }
       ],
       activity: { type: "showcase", title: "Plan your talk", intro: "Pick the project you'll present and plan what you'll say. Two minutes is plenty." },
