@@ -42,7 +42,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 > Here is the problem. 37% of middle schools report cyberbullying at least once a week. That is higher than elementary schools or high schools. The number comes from the National Center for Education Statistics, for the 2021-22 school year.
 >
-> Our answer has three steps. One: a student brings [3] food items and gets a wristband, good for all 6 workshops. Two: they learn real Python and how to stay safe online. Three: the food helps families. It all goes to [food bank / pantry name].
+> Our answer has three steps. One: a student brings [3] food items and gets a wristband, good for all 6 workshops. Two: they learn real Python and how to stay safe online. Three: the food helps families. It all goes to MESA Outreach.
 
 ## 3. Event overview (30 seconds)
 
@@ -50,7 +50,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 **Say:**
 
-> Our purpose is to teach middle schoolers real Python and online safety, and to collect food for [food bank / pantry name].
+> Our purpose is to teach middle schoolers real Python and online safety, and to collect food for MESA Outreach.
 >
 > We set two goals: [60] wristbands earned and 6 workshops run.
 >
@@ -80,7 +80,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 >
 > Donations: [partner clubs / sponsors] gave [$60] in cash, which covered every cost. In-kind support: a classroom at Bridgeland High School [at no cost], and [loaner laptops]. Revenue: zero dollars. A wristband is earned with food. It is never sold.
 >
-> All [410] food items go to [food bank / pantry name], and cash is [held by Mr. Mosely through the school's finances].
+> All [410] food items go to MESA Outreach, and cash is [held by Mr. Mosely through the school's finances].
 
 **Editing tip (do not read out):** To change the chart: right-click it and choose Edit Data, then type your real amounts. The brackets around the amounts are part of the label format. To remove them, click an amount on the chart, open Format Data Labels, then Number, and choose Currency with 0 decimal places. Then fix the amounts in the sentences on this slide to match.
 
@@ -158,7 +158,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 > Here are our results. Attendance went from [14] students at the first workshop to [28] at the last one.
 >
-> Parents rated us [4.8] out of 5, from [22] surveys. We finished [$18] under budget. And students brought in [410] food items for [food bank / pantry name].
+> Parents rated us [4.8] out of 5, from [22] surveys. We finished [$18] under budget. And students brought in [410] food items for MESA Outreach.
 >
 > Our goals were [60] wristbands and 6 workshops. [Say whether you met each goal, with the real numbers.]
 
@@ -182,7 +182,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 **Say:**
 
-> Here is our impact: [410] food items for families in our community, through [food bank / pantry name].
+> Here is our impact: [410] food items for families in our community, through MESA Outreach.
 >
 > [Add one sentence on what the students can do now that they could not do before.]
 >

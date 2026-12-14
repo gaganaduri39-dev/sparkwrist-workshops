@@ -17,14 +17,14 @@ const NOTES = [
     rubric: 'Sets up the purpose of the event. No mark is lit yet.',
     say: [
       'Here is the problem. 37% of middle schools report cyberbullying at least once a week. That is higher than elementary schools or high schools. The number comes from the National Center for Education Statistics, for the 2021-22 school year.',
-      'Our answer has three steps. One: a student brings [3] food items and gets a wristband, good for all 6 workshops. Two: they learn real Python and how to stay safe online. Three: the food helps families. It all goes to [food bank / pantry name].'
+      'Our answer has three steps. One: a student brings [3] food items and gets a wristband, good for all 6 workshops. Two: they learn real Python and how to stay safe online. Three: the food helps families. It all goes to MESA Outreach.'
     ]
   },
   {
     n: 3, name: 'Event overview', seconds: 30,
     rubric: 'Event overview: purpose, goals, target audience, type of event. Mark 1 lights up.',
     say: [
-      'Our purpose is to teach middle schoolers real Python and online safety, and to collect food for [food bank / pantry name].',
+      'Our purpose is to teach middle schoolers real Python and online safety, and to collect food for MESA Outreach.',
       'We set two goals: [60] wristbands earned and 6 workshops run.',
       'Our target audience is 6th to 8th graders who are new to coding.',
       'The type of event is a free after-school workshop series with a food drive, at Bridgeland High School.'
@@ -45,7 +45,7 @@ const NOTES = [
     say: [
       'Our budget was [$70] and we spent [$52], so we finished [$18] under budget. The money went to [wristbands], [flyers and printing] and [snacks].',
       'Donations: [partner clubs / sponsors] gave [$60] in cash, which covered every cost. In-kind support: a classroom at Bridgeland High School [at no cost], and [loaner laptops]. Revenue: zero dollars. A wristband is earned with food. It is never sold.',
-      'All [410] food items go to [food bank / pantry name], and cash is [held by Mr. Mosely through the school\'s finances].'
+      'All [410] food items go to MESA Outreach, and cash is [held by Mr. Mosely through the school\'s finances].'
     ],
     tip: 'To change the chart: right-click it and choose Edit Data, then type your real amounts. The brackets around the amounts are part of the label format. To remove them, click an amount on the chart, open Format Data Labels, then Number, and choose Currency with 0 decimal places. Then fix the amounts in the sentences on this slide to match.'
   },
@@ -102,7 +102,7 @@ const NOTES = [
     rubric: 'Results: attendance, satisfaction, under or over budget, donation total. Mark 8 lights up, so the whole wristband is lit.',
     say: [
       'Here are our results. Attendance went from [14] students at the first workshop to [28] at the last one.',
-      'Parents rated us [4.8] out of 5, from [22] surveys. We finished [$18] under budget. And students brought in [410] food items for [food bank / pantry name].',
+      'Parents rated us [4.8] out of 5, from [22] surveys. We finished [$18] under budget. And students brought in [410] food items for MESA Outreach.',
       'Our goals were [60] wristbands and 6 workshops. [Say whether you met each goal, with the real numbers.]'
     ],
     tip: 'To change the chart: right-click it and choose Edit Data, then type your real attendance. The brackets around the numbers are part of the label format. To remove them, click a number on the chart, open Format Data Labels, then Number, and choose General.'
@@ -120,7 +120,7 @@ const NOTES = [
     n: 13, name: 'Impact and thank you', seconds: 30,
     rubric: 'Impact: the donation total in one line. Then questions.',
     say: [
-      'Here is our impact: [410] food items for families in our community, through [food bank / pantry name].',
+      'Here is our impact: [410] food items for families in our community, through MESA Outreach.',
       '[Add one sentence on what the students can do now that they could not do before.]',
       'Thank you. We are open to questions.'
     ]

@@ -12,7 +12,7 @@ var FACTS = {
   // The food drive
   itemsEach: "[3]",                          // food items each student brings
   foodItems: "[410]",                        // food items collected in total
-  foodBank: "[food bank / pantry name]",     // where the food goes
+  foodBank: "MESA Outreach",     // where the food goes
 
   // Goals
   wristbandGoal: "[60]",
