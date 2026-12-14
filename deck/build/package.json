@@ -1,0 +1,10 @@
+{
+  "name": "sparkwrist-deck-build",
+  "private": true,
+  "description": "Tools that build the SparkWrist FBLA deck (deck/index.html, the PDF and the PowerPoint file). Not part of the website.",
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^3.12.0",
+    "ttf2eot": "^3.1.0"
+  }
+}

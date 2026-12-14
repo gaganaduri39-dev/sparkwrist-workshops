@@ -1,31 +1,84 @@
 /* ==================================================================
-   EDIT YOUR NUMBERS HERE.
+   EDIT YOUR NUMBERS AND WORDS HERE.
 
    Every number on the slides and in the charts comes from this list.
-   Anything in [brackets] is a sample, not a real figure.
+   Anything in [brackets] is a sample or a prompt, not a real fact.
    Replace it with the real one, without the brackets, for example
        budget: "$70"
    and every slide and chart that uses it updates by itself.
-   Totals (spent, under budget, left over) are worked out for you.
+   Totals and percentages are worked out for you.
    ================================================================== */
 var FACTS = {
-  // Goals
-  wristbandGoal: "[60]",
-  workshopGoal: "[6]",
-
   // The food drive
   itemsEach: "[3]",                          // food items each student brings
   foodItems: "[410]",                        // food items collected in total
   foodBank: "[food bank / pantry name]",     // where the food goes
 
+  // Goals
+  wristbandGoal: "[60]",
+  workshopGoal: "6",
+
+  // Planning
+  planWeeks: "[8]",
+  meetings: "[8]",
+  planWhen: "[Weeks 1 to 3]",
+  planLead: "[Name] led [the schedule and the room].",
+  buildWhen: "[Weeks 4 to 6]",
+  buildLead: "[Name] led [the lessons and the website].",
+  launchWhen: "[Weeks 7 and 8]",
+  launchLead: "[Name] led [the flyers and sign-ups].",
+
   // Budget
   budget: "[$70]",                           // what we planned to spend
   donations: "[$60]",                        // cash donated to cover our costs
+  donors: "[partner clubs / sponsors]",
   expenses: [                                // what we spent it on: name, amount
     ["[Wristbands]", "[$28]"],
     ["[Flyers and printing]", "[$14]"],
     ["[Snacks]", "[$10]"]
-  ]
+  ],
+
+  // Logistics
+  vendors: "[Wristband supplier] and [print shop].",
+  leaders: "[3]",                            // student leaders who teach (the yellow dots on the room plan)
+  pods: "[6]",                               // tables in the room
+  podSize: "[4]",                            // seats at each table
+
+  // Marketing
+  msgStudents: "[Crack codes and build your own security tools.]",
+  msgParents: "[Free, supervised, and your child learns to stay safe online.]",
+  flyerSchools: "[middle schools]",
+  funnel: [                                  // biggest first: name, number
+    ["flyers sent", "[300]"],
+    ["QR code scans", "[85]"],
+    ["sign-ups", "[64]"]
+  ],
+
+  // Legal and risk
+  contracts: "[What we signed, and with whom.]",
+  insurance: "[How the event is covered.]",
+  permits: "[How the room was booked and approved.]",
+
+  // Workshop day
+  eventDate: "[Month day, year]",
+
+  // Challenges: what went wrong, and what we did
+  challenge1: "[Challenge 1]", fix1: "[What we did about it]",
+  challenge2: "[Challenge 2]", fix2: "[What we did about it]",
+  challenge3: "[Challenge 3]", fix3: "[What we did about it]",
+
+  // Results
+  attendance: ["[14]", "[18]", "[21]", "[24]", "[26]", "[28]"],   // one number for each workshop, in order
+  surveyScore: "[4.8]",
+  surveyCount: "[22]",
+
+  // Feedback and lessons
+  quote: "[A real quote from a parent goes here, in their own words.]",
+  quoteBy: "[Parent of a 7th grader]",
+  worked: "[What worked]",
+  didnt: "[What didn't work]",
+  lesson: "[The lesson we learned]",
+  nextTime: "[What we will change next time]"
 };
 
 (function () {
@@ -40,19 +93,20 @@ var FACTS = {
   var num = function (v) { var n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? 0 : n; };
   var isSample = function (v) { return /\[/.test(String(v)); };
   var anySample = function (list) { return list.some(isSample); };
-  // Write a worked-out number the same way its sources are written: with $ and with [brackets] while it is a sample.
-  function show(n, sample, money) {
-    var t = (money ? "$" : "") + String(Math.round(Math.abs(n) * 100) / 100);
+  // Write a worked-out number the same way its sources are written: with $ or % and with [brackets] while it is a sample.
+  function show(n, sample, unit) {
+    var t = String(Math.round(Math.abs(n) * 100) / 100);
+    t = unit === "$" ? "$" + t : unit === "%" ? t + "%" : t;
     return sample ? "[" + t + "]" : t;
   }
   var spentN = FACTS.expenses.reduce(function (s, e) { return s + num(e[1]); }, 0);
   var expSample = anySample(FACTS.expenses.map(function (e) { return e[1]; }));
   var underN = num(FACTS.budget) - spentN, leftN = num(FACTS.donations) - spentN;
   var VALUES = Object.assign({}, FACTS, {
-    spent: show(spentN, expSample, true),
-    under: show(underN, expSample || isSample(FACTS.budget), true),
+    spent: show(spentN, expSample, "$"),
+    under: show(underN, expSample || isSample(FACTS.budget), "$"),
     underWord: underN >= 0 ? "under" : "over",
-    left: show(leftN, expSample || isSample(FACTS.donations), true)
+    left: show(leftN, expSample || isSample(FACTS.donations), "$")
   });
   // A sentence about the donations that stays true whichever way the numbers fall.
   VALUES.donationNote = leftN >= 0 ? "It covered every cost, with " + VALUES.left + " left over." : "It did not cover every cost. We were " + VALUES.left + " short.";
@@ -76,7 +130,7 @@ var FACTS = {
     s.appendChild(band);
   });
 
-  /* ---------- charts ---------- */
+  /* ---------- charts and diagrams, all drawn from FACTS ---------- */
   function svg(w, h, inner) { return '<svg viewBox="0 0 ' + w + " " + h + '" width="' + w + '" height="' + h + '" role="img">' + inner + "</svg>"; }
 
   /* Budget: one bar as long as the planned budget. The filled part is what we spent, split by what it
@@ -146,9 +200,81 @@ var FACTS = {
     }
   }
 
-  function drawCharts() { budgetChart(); }
-  drawCharts();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCharts); // measure again once the fonts are in
+  /* Marketing funnel: one bar for each step, widest first, with the share that moved on to the next step. */
+  function funnelChart() {
+    var el = $("#chart-funnel");
+    if (!el) return;
+    var W = 860, H = 132, gap = 92;
+    var rows = FACTS.funnel.map(function (r) { return { name: r[0], text: r[1], v: num(r[1]) }; });
+    var max = Math.max.apply(null, rows.map(function (r) { return r.v; })) || 1;
+    var fills = [C.blue, C.navy, C.yellow], inks = [C.white, C.white, C.navy];
+    var moved = ["", "of flyers were scanned", "of scans became sign-ups"];
+    var s = "<title>" + rows.map(function (r) { return r.text + " " + r.name; }).join(", then ") + "</title>", y = 3;
+    rows.forEach(function (r, i) {
+      var w = Math.max(110, r.v / max * (W - 6)), f = fills[i % 3], inside = w > W * 0.6;
+      if (i) {
+        var pct = show(rows[i - 1].v ? r.v / rows[i - 1].v * 100 : 0, isSample(r.text) || isSample(rows[i - 1].text), "%");
+        pct = pct.replace(/(\d+)\.\d+/, function (m, a) { return String(Math.round(parseFloat(m))); });
+        s += '<path d="M34 ' + (y - gap + 16) + " v" + (gap - 34) + ' m-11 -11 l11 11 l11 -11" fill="none" stroke="' + C.navy + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+        s += '<text class="plain" x="70" y="' + (y - gap / 2 + 12) + '"><tspan style="font-weight:700">' + esc(pct) + "</tspan> " + esc(moved[i] || "moved on") + "</text>";
+      }
+      s += '<rect x="3" y="' + y + '" width="' + w + '" height="' + H + '" rx="22" fill="' + f + '" stroke="' + C.navy + '" stroke-width="6"/>';
+      s += '<text x="' + (inside ? 36 : w + 30) + '" y="' + (y + H / 2 + 19) + '"' + (inside ? ' style="fill:' + inks[i % 3] + '" data-bg="' + f + '"' : "") + '><tspan class="amt">' + esc(r.text) + '</tspan><tspan class="lbl" dx="18">' + esc(r.name) + "</tspan></text>";
+      y += H + gap;
+    });
+    el.innerHTML = svg(W, y - gap + 3, s);
+  }
+
+  /* Attendance: one column for each workshop. */
+  function attendanceChart() {
+    var el = $("#chart-attendance");
+    if (!el) return;
+    var W = 980, base = 480, tall = 370;
+    var vals = FACTS.attendance.map(function (t) { return { text: t, v: num(t) }; });
+    var max = Math.max.apply(null, vals.map(function (a) { return a.v; })) || 1;
+    var step = (W - 20) / vals.length, bw = Math.min(118, step * 0.64);
+    var s = "<title>Attendance: " + vals.map(function (a, i) { return "workshop " + (i + 1) + " " + a.text; }).join(", ") + "</title>";
+    vals.forEach(function (a, i) {
+      var h = Math.max(8, a.v / max * tall), x = 10 + step * i + (step - bw) / 2;
+      s += '<rect x="' + x + '" y="' + (base - h) + '" width="' + bw + '" height="' + (h + 20) + '" rx="16" fill="' + C.blue + '" stroke="' + C.navy + '" stroke-width="6"/>';
+      s += '<text class="amt" x="' + (x + bw / 2) + '" y="' + (base - h - 18) + '" text-anchor="middle">' + esc(a.text) + "</text>";
+      s += '<text class="plain" x="' + (x + bw / 2) + '" y="' + (base + 56) + '" text-anchor="middle">Week ' + (i + 1) + "</text>";
+    });
+    // a white strip hides the rounded bottoms, then the ground line sits on top
+    s += '<rect x="0" y="' + base + '" width="' + W + '" height="24" fill="' + C.white + '"/><path d="M4 ' + base + " H" + (W - 4) + '" stroke="' + C.navy + '" stroke-width="7" stroke-linecap="round"/>';
+    el.innerHTML = svg(W, base + 76, s);
+  }
+
+  /* The room: a screen at the front, pods of seats, leaders between them, and the door. */
+  function roomDiagram() {
+    var el = $("#room");
+    if (!el) return;
+    var W = 880, H = 570, pods = Math.max(1, Math.min(12, Math.round(num(FACTS.pods)) || 1)), size = Math.max(1, Math.min(8, Math.round(num(FACTS.podSize)) || 1));
+    var cols = pods <= 3 ? pods : Math.ceil(pods / 2), rows = Math.ceil(pods / cols);
+    var x0 = 40, y0 = 132, cw = (W - 80) / cols, ch = (H - 132 - 96) / rows;
+    var tw = Math.min(170, cw - 70), th = Math.max(40, Math.min(70, ch - 104));
+    var seat = function (x, y, fill) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="19" fill="' + fill + '" stroke="' + C.navy + '" stroke-width="5"/>'; };
+    var s = '<rect x="3" y="3" width="' + (W - 6) + '" height="' + (H - 6) + '" rx="34" fill="' + C.sky + '" stroke="' + C.navy + '" stroke-width="6"/>';
+    s += '<rect x="' + (W / 2 - 170) + '" y="26" width="340" height="28" rx="10" fill="' + C.navy + '"/><text x="' + W / 2 + '" y="94" text-anchor="middle">Screen</text>';
+    s += '<rect x="64" y="' + (H - 19) + '" width="150" height="24" rx="9" fill="' + C.yellow + '" stroke="' + C.navy + '" stroke-width="5"/><text x="139" y="' + (H - 34) + '" text-anchor="middle">Door</text>';
+    for (var i = 0; i < pods; i++) {
+      var cx = x0 + cw * (i % cols + 0.5), cy = y0 + ch * (Math.floor(i / cols) + 0.5), up = Math.ceil(size / 2), down = size - up, j;
+      for (j = 0; j < up; j++) s += seat(cx - tw / 2 + tw * (j + 0.5) / up, cy - th / 2 - 27, C.blue);
+      for (j = 0; j < down; j++) s += seat(cx - tw / 2 + tw * (j + 0.5) / down, cy + th / 2 + 27, C.blue);
+      s += '<rect x="' + (cx - tw / 2).toFixed(1) + '" y="' + (cy - th / 2).toFixed(1) + '" width="' + tw.toFixed(1) + '" height="' + th.toFixed(1) + '" rx="16" fill="' + C.white + '" stroke="' + C.navy + '" stroke-width="6"/>';
+    }
+    // three leaders: one at the screen, two in the aisles
+    s += seat(W / 2 + 222, 40, C.yellow);
+    var mid = y0 + ch * rows / 2;
+    if (cols >= 3) { s += seat(x0 + cw, mid, C.yellow) + seat(x0 + cw * (cols - 1), mid, C.yellow); }
+    else if (cols === 2) { s += seat(x0 + cw, mid, C.yellow) + seat(W - 44, mid, C.yellow); }
+    else { s += seat(44, mid, C.yellow) + seat(W - 44, mid, C.yellow); }
+    el.innerHTML = svg(W, H, s);
+  }
+
+  function drawAll() { budgetChart(); funnelChart(); attendanceChart(); roomDiagram(); }
+  drawAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll); // measure again once the fonts are in
 
   /* ---------- moving between slides: arrow keys, space, click ---------- */
   var slides = all(".slide"), cur = 0;

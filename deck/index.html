@@ -25,18 +25,18 @@
   --sky: #EAF2FF;       /* the pale blue used for quiet areas */
   --display: "Baloo 2", "Trebuchet MS", sans-serif;
   --body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
-  --mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--navy); overflow: hidden; }
 body { font: 400 40px/1.3 var(--body); color: var(--navy); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, ol, dl, dt, dd, figure { margin: 0; padding: 0; }
-h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1; }
+h1, h2, h3, dt { font-family: var(--display); font-weight: 800; line-height: 1; }
 ul, ol { list-style: none; }
 svg { display: block; overflow: visible; }
 b, strong { font-weight: 700; }
 
-/* The stage is always 1920 x 1080 and is scaled to fit the window. */
+/* The stage is always 1920 x 1080 and is scaled to fit the window. Every slide stays laid out
+   (so charts can measure their labels); only the current one is visible. */
 #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--k, 1)); }
 .slide { position: absolute; inset: 0; overflow: hidden; background: var(--white); visibility: hidden; cursor: default; }
 .slide.on { visibility: visible; }
@@ -49,7 +49,9 @@ b, strong { font-weight: 700; }
 .logo-i { position: relative; display: inline-block; }
 .logo-dot { position: absolute; left: 50%; top: 0.03em; width: 0.36em; height: 0.17em; background: var(--coral); border-radius: 999px; transform: translateX(-46%) rotate(-16deg); }
 
-.title { left: 120px; top: 48px; font-size: 168px; color: var(--navy); }
+/* Every content slide: the same giant title in the same place. Labels use the same blue heading. */
+.title { left: 120px; top: 44px; font-size: 132px; color: var(--navy); white-space: nowrap; }
+dt, .slide h3 { font-size: 52px; color: var(--blue); white-space: nowrap; }
 
 /* ---------- The wristband: a strip along the bottom of every slide ----------
    It has 8 marks, one for each part of the rubric. A mark lights up when that part is covered. */
@@ -65,38 +67,128 @@ b, strong { font-weight: 700; }
 .band .mark.new circle { stroke: var(--white); stroke-width: 3.5px; }
 .band .logo-word { position: absolute; right: 70px; top: 18px; color: var(--white); }
 .band .tip { position: absolute; right: 22px; top: 30px; width: 16px; height: 16px; border-radius: 50%; background: rgb(255 255 255 / .3); }
-.slide.blue .band { background: var(--navy); }
 
 /* ---------- 1. Cover ---------- */
 .s1 h1 { left: 116px; top: 84px; }
 .s1 h1 .logo-word { font-size: 212px; color: var(--white); }
-.s1 .word { left: 116px; top: 292px; font: 800 212px/1 var(--display); color: var(--yellow); }
-.s1 .names { left: 124px; top: 622px; font: 700 48px/1.4 var(--body); color: var(--white); }
-.s1 .from { left: 124px; top: 846px; font: 400 44px/1.2 var(--body); color: var(--white); }
-.s1 .scene { left: 986px; top: 318px; width: 892px; }
-.s1 .sea { left: 0; top: 0; }
+.s1 .word { left: 116px; top: 292px; font: 800 212px/1 var(--display); color: var(--yellow); white-space: nowrap; }
+.s1 .names { left: 124px; top: 618px; font-weight: 700; font-size: 48px; color: var(--white); white-space: nowrap; }
+.s1 .from { left: 124px; top: 846px; font-size: 44px; color: var(--white); white-space: nowrap; }
+.s1 .scene { left: 986px; top: 318px; }
+.sea { left: 0; top: 0; }
+
+/* ---------- 2. The problem and our answer ---------- */
+.s2 .big { left: 104px; top: 22px; font-size: 380px; color: var(--blue); white-space: nowrap; }
+.s2 .claim { left: 960px; top: 84px; width: 840px; font-weight: 700; font-size: 60px; }
+.s2 .source { left: 960px; top: 336px; width: 840px; font-size: 30px; }
+.s2 .answer { left: 120px; top: 462px; font-size: 64px; color: var(--navy); }
+.s2 .steps { left: 120px; top: 540px; width: 1680px; display: grid; grid-template-columns: repeat(3, 500px); column-gap: 90px; }
+.s2 .steps p { margin-top: 12px; font-size: 38px; }
 
 /* ---------- 3. Event overview ---------- */
-.s3 .title { font-size: 156px; top: 60px; }
-.s3 .wrist { left: 1300px; top: 66px; width: 500px; height: auto; }
-.s3 dl { left: 120px; top: 372px; width: 1680px; }
+.s3 .wrist { left: 1310px; top: 52px; width: 470px; height: auto; }
+.s3 dl { left: 120px; top: 356px; width: 1680px; }
 .s3 dl > div { display: grid; grid-template-columns: 500px 1fr; align-items: baseline; padding: 27px 0 25px; border-top: 3px dashed rgb(19 41 75 / .45); }
-.s3 dt { font: 800 56px/1.1 var(--display); color: var(--blue); }
-.s3 dd { font-size: 42px; line-height: 1.28; }
+.s3 dt { font-size: 56px; }
+.s3 dd { font-size: 42px; }
+
+/* ---------- 4. Planning process ---------- */
+.s4 .map { left: 120px; top: 206px; }
+.s4 .phases { left: 182px; top: 562px; width: 1618px; display: grid; grid-template-columns: 580px 580px 1fr; }
+.s4 .phases h3 { font-size: 64px; color: var(--navy); }
+.s4 .phases .when { margin-top: 6px; font-weight: 700; font-size: 38px; color: var(--blue); white-space: nowrap; }
+.s4 .phases p { font-size: 36px; padding-right: 60px; }
+.s4 .meet { left: 120px; top: 866px; font-size: 38px; white-space: nowrap; }
 
 /* ---------- 5. Budget ---------- */
-.s5 .sum { left: 770px; top: 112px; width: 1030px; font: 400 48px/1.25 var(--body); white-space: nowrap; }
+.s5 .sum { left: 640px; top: 92px; font-size: 48px; white-space: nowrap; }
 .s5 .sum b { font: 800 58px/1 var(--display); color: var(--blue); }
-.s5 .chart { left: 120px; top: 286px; width: 1680px; }
+.s5 .chart { left: 120px; top: 232px; width: 1680px; }
 .chart text { font-family: var(--body); fill: var(--navy); }
 .chart .amt { font: 800 52px var(--display); }
-.chart .lbl { font: 600 34px var(--body); }
+.chart .lbl { font: 700 34px var(--body); }
 .chart .note { font: 700 36px var(--body); }
-.s5 .cols { left: 120px; top: 606px; width: 1680px; display: grid; grid-template-columns: 500px 1fr 1fr; column-gap: 70px; }
-.s5 .cols h3 { font-size: 46px; color: var(--blue); margin-bottom: 8px; }
-.s5 .cols p { font-size: 34px; line-height: 1.3; }
-.s5 .food { left: 120px; top: 832px; width: 1400px; font: 600 36px/1.3 var(--body); }
-.s5 .cans { left: 1580px; top: 794px; width: 220px; height: auto; }
+.chart .plain { font: 400 34px var(--body); }
+.s5 .cols { left: 120px; top: 556px; width: 1680px; display: grid; grid-template-columns: 500px 1fr 1fr; column-gap: 70px; }
+.s5 .cols h3 { font-size: 46px; margin-bottom: 8px; }
+.s5 .cols p { font-size: 34px; }
+.s5 .food { left: 120px; top: 800px; width: 1400px; font-weight: 700; font-size: 36px; }
+.s5 .cans { left: 1580px; top: 770px; }
+
+/* ---------- 6. Logistics ---------- */
+.s6 dl { left: 120px; top: 232px; width: 730px; }
+.s6 dl > div { margin-bottom: 30px; }
+.s6 dd { margin-top: 4px; font-size: 38px; }
+.s6 .lay { left: 920px; top: 206px; }
+.s6 .room { left: 920px; top: 276px; width: 880px; height: 570px; }
+.room text { font: 700 30px var(--body); fill: var(--navy); }
+.s6 .key { left: 920px; top: 868px; display: flex; align-items: center; font-size: 32px; white-space: nowrap; }
+.dot { flex: none; width: 30px; height: 30px; margin-right: 10px; border-radius: 50%; border: 5px solid var(--navy); background: var(--blue); }
+.dot.yellow { background: var(--yellow); margin-left: 44px; }
+
+/* ---------- 7. Marketing and promotion ---------- */
+.s7 .msg { left: 120px; top: 226px; width: 740px; }
+.s7 .msg p { margin-top: 10px; font-size: 40px; }
+.s7 .msg p + h3 { margin-top: 46px; }
+.s7 .out { left: 940px; top: 226px; }
+.s7 .chart { left: 940px; top: 306px; width: 860px; }
+
+/* ---------- 8. Legal and risk management ---------- */
+.s8 dl { left: 120px; top: 240px; width: 520px; }
+.s8 dl > div { margin-bottom: 30px; }
+.s8 dd { margin-top: 4px; font-size: 36px; }
+.s8 .plan { left: 720px; top: 240px; }
+.s8 .checks { left: 720px; top: 314px; width: 720px; }
+.s8 .checks li { display: grid; grid-template-columns: 52px 1fr; column-gap: 24px; align-items: start; margin-bottom: 24px; }
+.s8 .checks p { font-size: 38px; }
+.s8 .lock { left: 1470px; top: 262px; }
+
+/* ---------- 9. Workshop day ---------- */
+.s9 .date { left: 1000px; top: 84px; width: 800px; text-align: right; font: 800 72px/1 var(--display); color: var(--blue); white-space: nowrap; }
+.frame { display: grid; place-items: center; background: var(--sky); border: 6px dashed var(--navy); border-radius: 28px; text-align: center; }
+.frame p { font-weight: 700; font-size: 34px; padding: 0 30px; }
+.s9 .f1 { left: 120px; top: 206px; width: 860px; height: 430px; }
+.s9 .f2 { left: 1010px; top: 206px; width: 790px; height: 205px; }
+.s9 .f3 { left: 1010px; top: 431px; width: 790px; height: 205px; }
+.s9 .line { left: 120px; top: 668px; }
+.s9 .line .t-a { font: 700 36px var(--body); fill: var(--navy); }
+.s9 .line .t-b { font: 400 34px var(--body); fill: var(--navy); }
+.s9 .walk { left: 120px; top: 874px; font-size: 36px; white-space: nowrap; }
+
+/* ---------- 10. Challenges ---------- */
+.s10 .ask { left: 120px; top: 56px; font-size: 104px; color: var(--navy); white-space: nowrap; }
+.s10 .no { left: 112px; top: 150px; font: 800 236px/1 var(--display); color: var(--blue); white-space: nowrap; }
+.s10 .fixes { left: 120px; top: 452px; width: 1320px; }
+.s10 .fixes li { display: grid; grid-template-columns: 540px 72px 1fr; column-gap: 34px; align-items: center; margin-bottom: 26px; min-height: 104px; }
+.s10 .fixes p { font-size: 40px; }
+.s10 .fixes p:first-child { font-weight: 700; }
+.s10 .bug { left: 1492px; top: 498px; }
+
+/* ---------- 11. Results ---------- */
+.s11 .att { left: 120px; top: 226px; }
+.s11 .chart { left: 120px; top: 300px; width: 980px; }
+.s11 dl { left: 1170px; top: 226px; width: 630px; }
+.s11 dl > div { margin-bottom: 44px; }
+.s11 dd { display: grid; grid-template-columns: max-content 1fr; column-gap: 24px; align-items: center; font-size: 36px; }
+.s11 dd .n { font: 800 76px/1.1 var(--display); color: var(--navy); white-space: nowrap; }
+
+/* ---------- 12. Feedback and lessons ---------- */
+.s12 .quo { left: 120px; top: 232px; }
+.s12 .said { left: 384px; top: 216px; width: 1416px; }
+.s12 .quote { font-weight: 700; font-size: 58px; }
+.s12 .who { margin-top: 16px; font-size: 36px; }
+.s12 dl { left: 120px; top: 560px; width: 1680px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 90px; row-gap: 40px; }
+.s12 dt { font-size: 56px; }
+.s12 dd { margin-top: 4px; font-size: 40px; }
+
+/* ---------- 13. Impact and thank you ---------- */
+.s13 .impact { left: 116px; top: 70px; font-size: 170px; color: var(--white); white-space: nowrap; }
+.s13 .impact .num { color: var(--yellow); }
+.s13 .for { left: 124px; top: 296px; width: 900px; font-weight: 700; font-size: 54px; color: var(--white); }
+.s13 .thanks { left: 116px; top: 556px; font: 800 124px/1 var(--display); color: var(--white); white-space: nowrap; }
+.s13 .open { left: 124px; top: 726px; font-weight: 700; font-size: 54px; color: var(--white); white-space: nowrap; }
+.s13 .sources { left: 124px; top: 868px; width: 900px; font-size: 30px; color: var(--white); }
+.s13 .scene { left: 1064px; top: 318px; }
 
 /* ---------- Printing: one slide per page, backgrounds kept ---------- */
 @page { size: 1920px 1080px; margin: 0; }
@@ -111,45 +203,98 @@ b, strong { font-weight: 700; }
 <body>
 <script>
 /* ==================================================================
-   EDIT YOUR NUMBERS HERE.
+   EDIT YOUR NUMBERS AND WORDS HERE.
 
    Every number on the slides and in the charts comes from this list.
-   Anything in [brackets] is a sample, not a real figure.
+   Anything in [brackets] is a sample or a prompt, not a real fact.
    Replace it with the real one, without the brackets, for example
        budget: "$70"
    and every slide and chart that uses it updates by itself.
-   Totals (spent, under budget, left over) are worked out for you.
+   Totals and percentages are worked out for you.
    ================================================================== */
 var FACTS = {
-  // Goals
-  wristbandGoal: "[60]",
-  workshopGoal: "[6]",
-
   // The food drive
   itemsEach: "[3]",                          // food items each student brings
   foodItems: "[410]",                        // food items collected in total
   foodBank: "[food bank / pantry name]",     // where the food goes
 
+  // Goals
+  wristbandGoal: "[60]",
+  workshopGoal: "6",
+
+  // Planning
+  planWeeks: "[8]",
+  meetings: "[8]",
+  planWhen: "[Weeks 1 to 3]",
+  planLead: "[Name] led [the schedule and the room].",
+  buildWhen: "[Weeks 4 to 6]",
+  buildLead: "[Name] led [the lessons and the website].",
+  launchWhen: "[Weeks 7 and 8]",
+  launchLead: "[Name] led [the flyers and sign-ups].",
+
   // Budget
   budget: "[$70]",                           // what we planned to spend
   donations: "[$60]",                        // cash donated to cover our costs
+  donors: "[partner clubs / sponsors]",
   expenses: [                                // what we spent it on: name, amount
     ["[Wristbands]", "[$28]"],
     ["[Flyers and printing]", "[$14]"],
     ["[Snacks]", "[$10]"]
-  ]
+  ],
+
+  // Logistics
+  vendors: "[Wristband supplier] and [print shop].",
+  leaders: "[3]",                            // student leaders who teach (the yellow dots on the room plan)
+  pods: "[6]",                               // tables in the room
+  podSize: "[4]",                            // seats at each table
+
+  // Marketing
+  msgStudents: "[Crack codes and build your own security tools.]",
+  msgParents: "[Free, supervised, and your child learns to stay safe online.]",
+  flyerSchools: "[middle schools]",
+  funnel: [                                  // biggest first: name, number
+    ["flyers sent", "[300]"],
+    ["QR code scans", "[85]"],
+    ["sign-ups", "[64]"]
+  ],
+
+  // Legal and risk
+  contracts: "[What we signed, and with whom.]",
+  insurance: "[How the event is covered.]",
+  permits: "[How the room was booked and approved.]",
+
+  // Workshop day
+  eventDate: "[Month day, year]",
+
+  // Challenges: what went wrong, and what we did
+  challenge1: "[Challenge 1]", fix1: "[What we did about it]",
+  challenge2: "[Challenge 2]", fix2: "[What we did about it]",
+  challenge3: "[Challenge 3]", fix3: "[What we did about it]",
+
+  // Results
+  attendance: ["[14]", "[18]", "[21]", "[24]", "[26]", "[28]"],   // one number for each workshop, in order
+  surveyScore: "[4.8]",
+  surveyCount: "[22]",
+
+  // Feedback and lessons
+  quote: "[A real quote from a parent goes here, in their own words.]",
+  quoteBy: "[Parent of a 7th grader]",
+  worked: "[What worked]",
+  didnt: "[What didn't work]",
+  lesson: "[The lesson we learned]",
+  nextTime: "[What we will change next time]"
 };
 </script>
 
 <div id="stage">
 
-<section class="slide blue s1" data-n="1" data-lit="0" data-nologo>
+<section class="slide blue s1" data-n="1" data-lit="0" data-nologo data-layout="cover">
   <svg class="sea" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true"><rect x="1404" y="92" width="88" height="28" rx="14" fill="#4C8DFF"/><rect x="1496" y="148" width="62" height="28" rx="14" fill="#4C8DFF"/><rect x="1772" y="66" width="62" height="28" rx="14" fill="#4C8DFF"/><rect x="1642" y="250" width="62" height="28" rx="14" fill="#4C8DFF"/><rect x="706" y="548" width="88" height="28" rx="14" fill="#4C8DFF"/><rect x="802" y="604" width="62" height="28" rx="14" fill="#4C8DFF"/><rect x="906" y="898" width="62" height="28" rx="14" fill="#4C8DFF"/><rect x="60" y="566" width="62" height="28" rx="14" fill="#4C8DFF"/></svg>
-  <h1><span class="logo-word abs" aria-hidden="true">spark wr<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist</span></h1>
-  <p class="word">Workshops</p>
+  <h1 data-pptx="pic" data-alt="SparkWrist logo"><span class="logo-word" aria-hidden="true">spark wr<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist</span></h1>
+  <p class="word" data-title>Workshops</p>
   <p class="names">Gagan Aduri<br>Krishay Kondapalli<br>Woody Liu</p>
   <p class="from">From Bridgeland High School</p>
-  <svg class="scene" viewBox="0 0 446 320" width="892" height="640" aria-hidden="true">
+  <svg class="scene" viewBox="0 0 446 320" width="892" height="640" role="img" aria-label="Sparky the robot and two students at laptops on an island. One student has a hand up and wears the wristband.">
     <path d="M24,154 Q24,128 50,128 L112,128 Q138,128 138,102 L138,106 Q138,80 164,80 L390,80 Q416,80 416,106 L416,220 Q416,246 390,246 L50,246 Q24,246 24,220 Z" transform="translate(0 40)" fill="#4C8DFF" stroke="#4C8DFF" stroke-width="26" stroke-linejoin="round"/>
       <path d="M24,154 Q24,128 50,128 L112,128 Q138,128 138,102 L138,106 Q138,80 164,80 L390,80 Q416,80 416,106 L416,220 Q416,246 390,246 L50,246 Q24,246 24,220 Z" transform="translate(0 40)" fill="#D9A300" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
       <path d="M24,154 Q24,128 50,128 L112,128 Q138,128 138,102 L138,106 Q138,80 164,80 L390,80 Q416,80 416,106 L416,220 Q416,246 390,246 L50,246 Q24,246 24,220 Z" fill="#FFD23F" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
@@ -194,19 +339,75 @@ var FACTS = {
   </svg>
 </section>
 
-<section class="slide s3" data-n="3" data-lit="1" data-new>
-  <h2 class="title">Event overview</h2>
-  <svg class="wrist" viewBox="0 0 528 300" width="528" height="300" role="img" aria-label="The SparkWrist wristband">
-    <defs><clipPath id="wrist-in"><ellipse cx="264" cy="100" rx="222" ry="78"/></clipPath></defs>
+<section class="slide s2" data-n="2" data-lit="0">
+  <h2 class="big" data-title>56%</h2>
+  <p class="claim">of 8 to 12 year olds are exposed to at least one cyber risk online.</p>
+  <p class="source">Source: DQ Institute with the World Economic Forum, 2018 DQ Impact Report (about 38,000 children in 29 countries).</p>
+  <h3 class="answer">Our answer, in three steps</h3>
+  <ol class="steps">
+    <li>
+      <svg viewBox="0 0 250 110" width="500" height="220" role="img" aria-label="Food cans, an arrow, and a wristband">
+        <rect x="4" y="44" width="36" height="46" rx="7" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
+    <rect x="5.5" y="57" width="33" height="20" fill="#FFD23F"/><path d="M4 57 h36 M4 77 h36" stroke="#13294B" stroke-width="3"/>
+    <ellipse cx="22" cy="48" rx="15" ry="4" fill="#BFD6FF" stroke="#13294B" stroke-width="2.5"/><rect x="40" y="36" width="36" height="46" rx="7" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
+    <rect x="41.5" y="49" width="33" height="20" fill="#FFD23F"/><path d="M40 49 h36 M40 69 h36" stroke="#13294B" stroke-width="3"/>
+    <ellipse cx="58" cy="40" rx="15" ry="4" fill="#BFD6FF" stroke="#13294B" stroke-width="2.5"/><rect x="76" y="44" width="36" height="46" rx="7" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
+    <rect x="77.5" y="57" width="33" height="20" fill="#FFD23F"/><path d="M76 57 h36 M76 77 h36" stroke="#13294B" stroke-width="3"/>
+    <ellipse cx="94" cy="48" rx="15" ry="4" fill="#BFD6FF" stroke="#13294B" stroke-width="2.5"/>
+        <path d="M124 68 h22 m-7.04 -7.04 l7.04 7.04 l-7.04 7.04" fill="none" stroke="#13294B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(152 36) scale(0.186)"><defs><clipPath id="wrist-s2"><ellipse cx="264" cy="100" rx="222" ry="78"/></clipPath></defs>
     <ellipse cx="264" cy="100" rx="222" ry="78" fill="#2F6FEB"/>
-    <ellipse cx="264" cy="192" rx="222" ry="78" fill="#FFFFFF" stroke="#13294B" stroke-width="7" clip-path="url(#wrist-in)"/>
+    <ellipse cx="264" cy="192" rx="222" ry="78" fill="#FFFFFF" stroke="#13294B" stroke-width="7" clip-path="url(#wrist-s2)"/>
     <ellipse cx="264" cy="100" rx="222" ry="78" fill="none" stroke="#13294B" stroke-width="7"/>
     <path d="M42 100 V192 A222 78 0 0 0 486 192 V100 A222 78 0 0 1 42 100 Z" fill="#13294B" stroke="#13294B" stroke-width="7" stroke-linejoin="round"/>
     <path d="M46.9,130.2 A222 78 0 0 0 481.1,130.2" fill="none" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round"/><path d="M46.9,194.2 A222 78 0 0 0 481.1,194.2" fill="none" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round"/>
     <ellipse cx="84.4" cy="191.8" rx="8.8" ry="15" fill="#FFFFFF" fill-opacity=".18"/><ellipse cx="146.4" cy="212.1" rx="12.7" ry="15" fill="#FFFFFF" fill-opacity=".18"/><ellipse cx="381.6" cy="212.1" rx="12.7" ry="15" fill="#FFFFFF" fill-opacity=".18"/><ellipse cx="443.6" cy="191.8" rx="8.8" ry="15" fill="#FFFFFF" fill-opacity=".18"/>
     <circle cx="264" cy="224" r="36" fill="#FFD23F"/>
-    <g transform="translate(225.6 180.3) scale(0.38)"><path d="M112 52 L70 124 H98 L88 178 L132 104 H104 Z" fill="#13294B"/></g>
-  </svg>
+    <g transform="translate(225.6 180.3) scale(0.38)"><path d="M112 52 L70 124 H98 L88 178 L132 104 H104 Z" fill="#13294B"/></g></g>
+      </svg>
+      <p><b>Bring <span data-v="itemsEach"></span> food items.</b> Get a wristband for all <span data-v="workshopGoal"></span> workshops.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 250 110" width="500" height="220" role="img" aria-label="A laptop showing code, with a shield in front of it">
+        <rect x="64" y="0" width="150" height="96" rx="12" fill="#13294B" stroke="#13294B" stroke-width="3"/>
+    <rect x="74" y="10" width="130" height="76" rx="6" fill="#2F6FEB"/>
+    <rect x="86" y="22" width="62" height="14" rx="5" fill="#FFD23F"/><rect x="98" y="42" width="82" height="14" rx="5" fill="#FFFFFF"/><rect x="98" y="62" width="50" height="14" rx="5" fill="#FFFFFF"/>
+    <rect x="48" y="96" width="182" height="16" rx="8" fill="#BFD6FF" stroke="#13294B" stroke-width="3"/>
+        <g transform="translate(20 38) scale(0.3)"><path d="M100 8 L184 38 V108 C184 164 148 203 100 222 C52 203 16 164 16 108 V38 Z" fill="#2F6FEB" stroke="#13294B" stroke-width="10" stroke-linejoin="round"/><path d="M112 52 L70 124 H98 L88 178 L132 104 H104 Z" fill="#FFD23F" stroke="#13294B" stroke-width="8.333333333333334" stroke-linejoin="round"/></g>
+      </svg>
+      <p><b>Learn real Python</b> and how to stay safe online.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 250 110" width="500" height="220" role="img" aria-label="A box of food, an arrow, and a house">
+        <rect x="14" y="24" width="36" height="46" rx="7" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
+    <rect x="15.5" y="37" width="33" height="20" fill="#FFD23F"/><path d="M14 37 h36 M14 57 h36" stroke="#13294B" stroke-width="3"/>
+    <ellipse cx="32" cy="28" rx="15" ry="4" fill="#BFD6FF" stroke="#13294B" stroke-width="2.5"/><rect x="52" y="18" width="36" height="46" rx="7" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
+    <rect x="53.5" y="31" width="33" height="20" fill="#FFD23F"/><path d="M52 31 h36 M52 51 h36" stroke="#13294B" stroke-width="3"/>
+    <ellipse cx="70" cy="22" rx="15" ry="4" fill="#BFD6FF" stroke="#13294B" stroke-width="2.5"/>
+    <rect x="36" y="38" width="24" height="30" rx="5" fill="#2F6FEB" stroke="#13294B" stroke-width="3"/>
+    <rect x="6" y="54" width="92" height="50" rx="7" fill="#FFD23F" stroke="#13294B" stroke-width="3"/>
+    <path d="M6 68 h92" stroke="#13294B" stroke-width="3"/>
+        <path d="M112 68 h22 m-7.04 -7.04 l7.04 7.04 l-7.04 7.04" fill="none" stroke="#13294B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="150" y="58" width="78" height="46" rx="5" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
+        <path d="M140 62 L189 26 L238 62 Z" fill="#2F6FEB" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="181" y="74" width="17" height="30" rx="3" fill="#FFD23F" stroke="#13294B" stroke-width="3"/>
+      </svg>
+      <p><b>The food helps families.</b> It all goes to <span data-v="foodBank"></span>.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="slide s3" data-n="3" data-lit="1" data-new>
+  <h2 class="title" data-title>Event overview</h2>
+  <svg class="wrist" viewBox="0 0 528 300" width="528" height="300" role="img" aria-label="The SparkWrist wristband"><defs><clipPath id="wrist-s3"><ellipse cx="264" cy="100" rx="222" ry="78"/></clipPath></defs>
+    <ellipse cx="264" cy="100" rx="222" ry="78" fill="#2F6FEB"/>
+    <ellipse cx="264" cy="192" rx="222" ry="78" fill="#FFFFFF" stroke="#13294B" stroke-width="7" clip-path="url(#wrist-s3)"/>
+    <ellipse cx="264" cy="100" rx="222" ry="78" fill="none" stroke="#13294B" stroke-width="7"/>
+    <path d="M42 100 V192 A222 78 0 0 0 486 192 V100 A222 78 0 0 1 42 100 Z" fill="#13294B" stroke="#13294B" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M46.9,130.2 A222 78 0 0 0 481.1,130.2" fill="none" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round"/><path d="M46.9,194.2 A222 78 0 0 0 481.1,194.2" fill="none" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round"/>
+    <ellipse cx="84.4" cy="191.8" rx="8.8" ry="15" fill="#FFFFFF" fill-opacity=".18"/><ellipse cx="146.4" cy="212.1" rx="12.7" ry="15" fill="#FFFFFF" fill-opacity=".18"/><ellipse cx="381.6" cy="212.1" rx="12.7" ry="15" fill="#FFFFFF" fill-opacity=".18"/><ellipse cx="443.6" cy="191.8" rx="8.8" ry="15" fill="#FFFFFF" fill-opacity=".18"/>
+    <circle cx="264" cy="224" r="36" fill="#FFD23F"/>
+    <g transform="translate(225.6 180.3) scale(0.38)"><path d="M112 52 L70 124 H98 L88 178 L132 104 H104 Z" fill="#13294B"/></g></svg>
   <dl>
     <div><dt>Purpose</dt><dd>Teach middle schoolers <b>real Python and online safety</b>, and collect food for <b data-v="foodBank"></b>.</dd></div>
     <div><dt>Goals</dt><dd><b><span data-v="wristbandGoal"></span> wristbands</b> earned. <b><span data-v="workshopGoal"></span> workshops</b> run.</dd></div>
@@ -215,23 +416,210 @@ var FACTS = {
   </dl>
 </section>
 
+<section class="slide s4" data-n="4" data-lit="2" data-new>
+  <h2 class="title" data-title>Planning process</h2>
+  <svg class="map" viewBox="0 0 1680 330" width="1680" height="330" role="img" aria-label="Three islands joined by a dotted route: Plan, Build and Launch. Sparky stands on the last one.">
+    <rect width="1680" height="330" rx="44" fill="#2F6FEB"/>
+    <rect x="250" y="30" width="88" height="26" rx="13" fill="#4C8DFF"/><rect x="330" y="262" width="60" height="26" rx="13" fill="#4C8DFF"/><rect x="822" y="24" width="60" height="26" rx="13" fill="#4C8DFF"/><rect x="1420" y="268" width="88" height="26" rx="13" fill="#4C8DFF"/><rect x="1540" y="40" width="60" height="26" rx="13" fill="#4C8DFF"/><rect x="40" y="150" width="60" height="26" rx="13" fill="#4C8DFF"/>
+    <path d="M430 156 H640 M1010 156 H1220" stroke="#FFD23F" stroke-width="9" stroke-dasharray="1 22" stroke-linecap="round"/>
+    <g transform="translate(62 22) scale(1.8)"><path d="M20,38 Q20,22 36,22 L184,22 Q200,22 200,38 L200,96 Q200,112 184,112 L36,112 Q20,112 20,96 Z" transform="translate(0 22)" fill="#4C8DFF" stroke="#4C8DFF" stroke-width="16" stroke-linejoin="round"/>
+      <path d="M20,38 Q20,22 36,22 L184,22 Q200,22 200,38 L200,96 Q200,112 184,112 L36,112 Q20,112 20,96 Z" transform="translate(0 22)" fill="#D9A300" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M20,38 Q20,22 36,22 L184,22 Q200,22 200,38 L200,96 Q200,112 184,112 L36,112 Q20,112 20,96 Z" fill="#FFD23F" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
+    <g transform="translate(84 40) scale(2.3)" fill="none" stroke="#13294B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></g></g>
+    <g transform="translate(642 22) scale(1.8)"><path d="M20,38 Q20,22 36,22 L124,22 Q140,22 140,38 L140,32 Q140,48 156,48 L184,48 Q200,48 200,64 L200,96 Q200,112 184,112 L36,112 Q20,112 20,96 Z" transform="translate(0 22)" fill="#4C8DFF" stroke="#4C8DFF" stroke-width="16" stroke-linejoin="round"/>
+      <path d="M20,38 Q20,22 36,22 L124,22 Q140,22 140,38 L140,32 Q140,48 156,48 L184,48 Q200,48 200,64 L200,96 Q200,112 184,112 L36,112 Q20,112 20,96 Z" transform="translate(0 22)" fill="#A9C2EE" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M20,38 Q20,22 36,22 L124,22 Q140,22 140,38 L140,32 Q140,48 156,48 L184,48 Q200,48 200,64 L200,96 Q200,112 184,112 L36,112 Q20,112 20,96 Z" fill="#FFFFFF" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
+    <g transform="translate(84 40) scale(2.3)" fill="none" stroke="#13294B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/><path d="M10 9.5l-2 2 2 2M14 9.5l2 2-2 2"/></g></g>
+    <g transform="translate(1222 22) scale(1.8)"><path d="M20,62 Q20,46 36,46 L68,46 Q84,46 84,30 L84,38 Q84,22 100,22 L184,22 Q200,22 200,38 L200,96 Q200,112 184,112 L36,112 Q20,112 20,96 Z" transform="translate(0 22)" fill="#4C8DFF" stroke="#4C8DFF" stroke-width="16" stroke-linejoin="round"/>
+      <path d="M20,62 Q20,46 36,46 L68,46 Q84,46 84,30 L84,38 Q84,22 100,22 L184,22 Q200,22 200,38 L200,96 Q200,112 184,112 L36,112 Q20,112 20,96 Z" transform="translate(0 22)" fill="#7FA6EE" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M20,62 Q20,46 36,46 L68,46 Q84,46 84,30 L84,38 Q84,22 100,22 L184,22 Q200,22 200,38 L200,96 Q200,112 184,112 L36,112 Q20,112 20,96 Z" fill="#BFD6FF" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
+    <g transform="translate(126 40) scale(2.3)" fill="none" stroke="#13294B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-3 4 3 4H5"/></g><svg x="30" y="26" class="sparky-bot waves" viewBox="0 0 200 226" width="76" height="86" aria-hidden="true" focusable="false">
+      <g class="bot-arm-l"><path d="M54 170 Q30 174 30 194" fill="none" stroke="#13294B" stroke-width="7" stroke-linecap="round"/><circle cx="30" cy="197" r="9" fill="#2F6FEB" stroke="#13294B" stroke-width="5"/></g>
+      <g class="bot-arm-r"><path d="M146 168 Q172 164 174 140" fill="none" stroke="#13294B" stroke-width="7" stroke-linecap="round"/><circle cx="174" cy="135" r="10" fill="#2F6FEB" stroke="#13294B" stroke-width="5"/></g>
+      <rect x="66" y="205" width="26" height="14" rx="7" fill="#13294B"/><rect x="108" y="205" width="26" height="14" rx="7" fill="#13294B"/>
+      <rect x="88" y="136" width="24" height="14" fill="#13294B"/>
+      <rect x="52" y="147" width="96" height="62" rx="20" fill="#FFFFFF" stroke="#13294B" stroke-width="6"/>
+      <path d="M105 158 L88 182 H99 L95 199 L113 174 H102 Z" fill="#FFD23F" stroke="#13294B" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M100 36 V20" stroke="#13294B" stroke-width="6" stroke-linecap="round"/>
+      <circle class="bot-spark" cx="100" cy="14" r="9" fill="#FFD23F" stroke="#13294B" stroke-width="5"/>
+      <rect x="17" y="70" width="18" height="36" rx="7" fill="#FFD23F" stroke="#13294B" stroke-width="5"/>
+      <rect x="165" y="70" width="18" height="36" rx="7" fill="#FFD23F" stroke="#13294B" stroke-width="5"/>
+      <rect x="30" y="34" width="140" height="106" rx="32" fill="#2F6FEB" stroke="#13294B" stroke-width="6"/>
+      <rect x="46" y="52" width="108" height="64" rx="22" fill="#13294B"/>
+      <g class="bot-eyes"><circle cx="78" cy="80" r="11" fill="#FFD23F"/><circle cx="122" cy="80" r="11" fill="#FFD23F"/><circle cx="82" cy="76" r="3.5" fill="#FFFFFF"/><circle cx="126" cy="76" r="3.5" fill="#FFFFFF"/></g>
+      <path d="M87 98 Q100 108 113 98" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="56" cy="124" r="4" fill="#FFFFFF" fill-opacity=".5"/><circle cx="144" cy="124" r="4" fill="#FFFFFF" fill-opacity=".5"/>
+    </svg></g>
+  </svg>
+  <ol class="phases">
+    <li><h3>Plan</h3><p class="when"><span data-v="planWhen"></span></p><p><span data-v="planLead"></span></p></li>
+    <li><h3>Build</h3><p class="when"><span data-v="buildWhen"></span></p><p><span data-v="buildLead"></span></p></li>
+    <li><h3>Launch</h3><p class="when"><span data-v="launchWhen"></span></p><p><span data-v="launchLead"></span></p></li>
+  </ol>
+  <p class="meet"><b>Planning meetings:</b> <span data-v="meetings"></span> weekly meetings over <span data-v="planWeeks"></span> weeks of planning.</p>
+</section>
+
 <section class="slide s5" data-n="5" data-lit="3" data-new>
-  <h2 class="title">Budget</h2>
+  <h2 class="title" data-title>Budget</h2>
   <p class="sum">We spent <b data-v="spent"></b> of our <b data-v="budget"></b> budget.</p>
-  <div class="chart" id="chart-budget"></div>
+  <div class="chart" id="chart-budget" data-chart="budget"></div>
   <div class="cols">
-    <div><h3>Donations</h3><p><span data-v="donations"></span> in cash from [partner clubs / sponsors]. <span data-v="donationNote"></span></p></div>
+    <div><h3>Donations</h3><p><span data-v="donations"></span> in cash from <span data-v="donors"></span>. <span data-v="donationNote"></span></p></div>
     <div><h3>In-kind support</h3><p>A classroom at Bridgeland High School [at no cost], and [loaner laptops].</p></div>
     <div><h3>Revenue</h3><p>$0. A wristband is earned with food. It is never sold.</p></div>
   </div>
   <p class="food">All <span data-v="foodItems"></span> food items go to <span data-v="foodBank"></span>. Cash is [held by Mr. Mosely through the school's finances].</p>
-  <svg class="cans" viewBox="0 0 106 66" width="160" aria-hidden="true">
+  <svg class="cans" viewBox="0 0 106 66" width="220" height="137" role="img" aria-label="Two food cans and a carton">
     <rect x="3" y="16" width="36" height="46" rx="7" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
     <rect x="4.5" y="29" width="33" height="20" fill="#FFD23F"/><path d="M3 29 h36 M3 49 h36" stroke="#13294B" stroke-width="3"/>
     <ellipse cx="21" cy="20" rx="15" ry="4" fill="#BFD6FF" stroke="#13294B" stroke-width="2.5"/><rect x="37" y="10" width="36" height="46" rx="7" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
     <rect x="38.5" y="23" width="33" height="20" fill="#FFD23F"/><path d="M37 23 h36 M37 43 h36" stroke="#13294B" stroke-width="3"/>
     <ellipse cx="55" cy="14" rx="15" ry="4" fill="#BFD6FF" stroke="#13294B" stroke-width="2.5"/>
     <rect x="71" y="28" width="32" height="34" rx="6" fill="#2F6FEB" stroke="#13294B" stroke-width="3"/><path d="M71 41 h32" stroke="#13294B" stroke-width="3"/>
+  </svg>
+</section>
+
+<section class="slide s6" data-n="6" data-lit="4" data-new>
+  <h2 class="title" data-title>Logistics</h2>
+  <dl>
+    <div><dt>Venue</dt><dd>A classroom at <b>Bridgeland High School</b>. Drop-off at <b>2:55 PM</b>, then 55 minutes.</dd></div>
+    <div><dt>Vendors</dt><dd><span data-v="vendors"></span></dd></div>
+    <div><dt>Staffing</dt><dd><b><span data-v="leaders"></span> student leaders</b> teach. <b>Mr. Mosely</b> and a computer science teacher supervise.</dd></div>
+  </dl>
+  <h3 class="lay">Layout: <span data-v="pods"></span> pods of <span data-v="podSize"></span></h3>
+  <div class="room" id="room" data-pptx="shapes" data-name="Room plan" role="img" aria-label="A plan of the classroom: a screen at the front, pods of student seats, leaders between the pods, and the door."></div>
+  <p class="key"><i class="dot blue" data-pptx="shape"></i><span>Student</span><i class="dot yellow" data-pptx="shape"></i><span>Leader</span></p>
+</section>
+
+<section class="slide s7" data-n="7" data-lit="5" data-new>
+  <h2 class="title" data-title>Marketing and promotion</h2>
+  <div class="msg">
+    <h3>Messaging</h3>
+    <p><b>To students:</b> <span data-v="msgStudents"></span></p>
+    <p><b>To parents:</b> <span data-v="msgParents"></span></p>
+    <h3>Platforms</h3>
+    <p>A flyer sent to <span data-v="flyerSchools"></span>.<br>The SparkWrist website.<br>Partner clubs at our school.</p>
+  </div>
+  <h3 class="out">Measurable outreach</h3>
+  <div class="chart" id="chart-funnel" data-chart="funnel"></div>
+</section>
+
+<section class="slide s8" data-n="8" data-lit="6" data-new>
+  <h2 class="title" data-title>Legal and risk management</h2>
+  <dl>
+    <div><dt>Contracts</dt><dd><span data-v="contracts"></span></dd></div>
+    <div><dt>Insurance</dt><dd><span data-v="insurance"></span></dd></div>
+    <div><dt>Permits</dt><dd><span data-v="permits"></span></dd></div>
+  </dl>
+  <h3 class="plan">Safety plan</h3>
+  <ul class="checks">
+    <li><svg class="tick" viewBox="0 0 34 34" width="52" height="52" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#2F6FEB"/><path d="M9 17.5 l5.5 5.5 L25 11.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Mr. Mosely</b>, our FBLA adviser, and a computer science teacher supervise.</p></li>
+    <li><svg class="tick" viewBox="0 0 34 34" width="52" height="52" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#2F6FEB"/><path d="M9 17.5 l5.5 5.5 L25 11.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Every student has a <b>signed parent permission form</b>.</p></li>
+    <li><svg class="tick" viewBox="0 0 34 34" width="52" height="52" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#2F6FEB"/><path d="M9 17.5 l5.5 5.5 L25 11.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><p>At pick-up, students <b>wait inside</b>. A teacher walks each one to the parent's car.</p></li>
+    <li><svg class="tick" viewBox="0 0 34 34" width="52" height="52" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#2F6FEB"/><path d="M9 17.5 l5.5 5.5 L25 11.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Online, students use <b>made-up nicknames</b>. No real names or emails.</p></li>
+  </ul>
+  <svg class="lock" viewBox="-6 -6 212 242" width="330" height="377" role="img" aria-label="A shield with a padlock on it">
+    <path d="M100 8 L184 38 V108 C184 164 148 203 100 222 C52 203 16 164 16 108 V38 Z" fill="#2F6FEB" stroke="#13294B" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M74 118 V96 a26 26 0 0 1 52 0 V118" fill="none" stroke="#13294B" stroke-width="13" stroke-linecap="round"/>
+    <rect x="56" y="112" width="88" height="68" rx="13" fill="#FFD23F" stroke="#13294B" stroke-width="6"/>
+    <circle cx="100" cy="139" r="9" fill="#13294B"/><rect x="95.5" y="142" width="9" height="22" rx="4" fill="#13294B"/>
+  </svg>
+</section>
+
+<section class="slide s9" data-n="9" data-lit="7" data-new>
+  <h2 class="title" data-title>Workshop day</h2>
+  <p class="date"><span data-v="eventDate"></span></p>
+  <div class="frame f1" data-pptx="shape"><p>[Photo: students at their laptops]</p></div>
+  <div class="frame f2" data-pptx="shape"><p>[Photo: a student shows a project]</p></div>
+  <div class="frame f3" data-pptx="shape"><p>[Photo: the food we collected]</p></div>
+  <svg class="line" data-pptx="shapes" data-name="Timeline" viewBox="0 0 1680 190" width="1680" height="190" role="img" aria-label="The afternoon: drop-off at 2:55 PM, warm-up, teach, code lab, project, then pick-up right after. 55 minutes in all.">
+    <line x1="30" y1="66" x2="1650" y2="66" stroke="#13294B" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="30" cy="66" r="26" fill="#FFD23F" stroke="#13294B" stroke-width="7"/><text class="t-a" x="0" y="26" text-anchor="start">2:55 PM</text><text class="t-b" x="0" y="136" text-anchor="start">Drop-off</text><circle cx="354" cy="66" r="17" fill="#FFFFFF" stroke="#13294B" stroke-width="7"/><text class="t-a" x="354" y="140" text-anchor="middle">Warm-up</text><circle cx="678" cy="66" r="17" fill="#FFFFFF" stroke="#13294B" stroke-width="7"/><text class="t-a" x="678" y="140" text-anchor="middle">Teach</text><circle cx="1002" cy="66" r="17" fill="#FFFFFF" stroke="#13294B" stroke-width="7"/><text class="t-a" x="1002" y="140" text-anchor="middle">Code lab</text><circle cx="1326" cy="66" r="17" fill="#FFFFFF" stroke="#13294B" stroke-width="7"/><text class="t-a" x="1326" y="140" text-anchor="middle">Project</text><circle cx="1650" cy="66" r="26" fill="#FFD23F" stroke="#13294B" stroke-width="7"/><text class="t-a" x="1680" y="26" text-anchor="end">Pick-up</text><text class="t-b" x="1680" y="136" text-anchor="end">right after</text>
+  </svg>
+  <p class="walk">55 minutes. Then students wait inside, and a teacher walks each one to the car.</p>
+</section>
+
+<section class="slide s10" data-n="10" data-lit="7">
+  <h2 class="ask" data-title>Did everything go as planned?</h2>
+  <p class="no">Not even close.</p>
+  <ol class="fixes">
+    <li><p><span data-v="challenge1"></span></p><svg class="arr" viewBox="0 0 60 40" width="72" height="48" aria-hidden="true"><path d="M6 20 h44 m-14 -14 l14 14 l-14 14" fill="none" stroke="#13294B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><p><span data-v="fix1"></span></p></li>
+    <li><p><span data-v="challenge2"></span></p><svg class="arr" viewBox="0 0 60 40" width="72" height="48" aria-hidden="true"><path d="M6 20 h44 m-14 -14 l14 14 l-14 14" fill="none" stroke="#13294B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><p><span data-v="fix2"></span></p></li>
+    <li><p><span data-v="challenge3"></span></p><svg class="arr" viewBox="0 0 60 40" width="72" height="48" aria-hidden="true"><path d="M6 20 h44 m-14 -14 l14 14 l-14 14" fill="none" stroke="#13294B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><p><span data-v="fix3"></span></p></li>
+  </ol>
+  <svg class="bug" viewBox="0 0 240 260" width="300" height="325" role="img" aria-label="A bug, like the ones we fix in code">
+    <path d="M92 60 L74 26 M148 60 L166 26" stroke="#13294B" stroke-width="10" stroke-linecap="round"/>
+    <path d="M70 118 H22 M170 118 H218 M70 164 L30 190 M170 164 L210 190 M74 82 L36 58 M166 82 L204 58" stroke="#13294B" stroke-width="10" stroke-linecap="round"/>
+    <rect x="66" y="52" width="108" height="176" rx="54" fill="#FF6B57" stroke="#13294B" stroke-width="8"/>
+    <path d="M120 100 V226 M68 100 H172" stroke="#13294B" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="100" cy="78" r="7" fill="#13294B"/><circle cx="140" cy="78" r="7" fill="#13294B"/>
+  </svg>
+</section>
+
+<section class="slide s11" data-n="11" data-lit="8" data-new>
+  <h2 class="title" data-title>Results</h2>
+  <h3 class="att">Attendance at each workshop</h3>
+  <div class="chart" id="chart-attendance" data-chart="attendance"></div>
+  <dl>
+    <div><dt>Satisfaction</dt><dd><b class="n"><span data-v="surveyScore"></span></b><span>out of 5, from <span data-v="surveyCount"></span> parent surveys.</span></dd></div>
+    <div><dt>Budget</dt><dd><b class="n"><span data-v="under"></span></b><span><span data-v="underWord"></span> budget.</span></dd></div>
+    <div><dt>Donation total</dt><dd><b class="n"><span data-v="foodItems"></span></b><span>food items for <span data-v="foodBank"></span>.</span></dd></div>
+  </dl>
+</section>
+
+<section class="slide s12" data-n="12" data-lit="8">
+  <h2 class="title" data-title>Feedback and lessons</h2>
+  <svg class="quo" viewBox="0 0 150 110" width="218" height="160" aria-hidden="true">
+    <path d="M10 104 V62 C10 30 28 10 62 6 V30 C46 34 40 44 40 58 H62 V104 Z M88 104 V62 C88 30 106 10 140 6 V30 C124 34 118 44 118 58 H140 V104 Z" fill="#FFD23F" stroke="#13294B" stroke-width="6" stroke-linejoin="round"/>
+  </svg>
+  <div class="said"><p class="quote"><span data-v="quote"></span></p><p class="who"><span data-v="quoteBy"></span></p></div>
+  <dl>
+    <div><dt>What worked</dt><dd><span data-v="worked"></span></dd></div>
+    <div><dt>What didn't</dt><dd><span data-v="didnt"></span></dd></div>
+    <div><dt>Lesson learned</dt><dd><span data-v="lesson"></span></dd></div>
+    <div><dt>Next time</dt><dd><span data-v="nextTime"></span></dd></div>
+  </dl>
+</section>
+
+<section class="slide blue s13" data-n="13" data-lit="8" data-layout="closing">
+  <svg class="sea" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true"><rect x="1716" y="236" width="88" height="28" rx="14" fill="#4C8DFF"/><rect x="1640" y="292" width="62" height="28" rx="14" fill="#4C8DFF"/><rect x="1150" y="262" width="62" height="28" rx="14" fill="#4C8DFF"/><rect x="860" y="610" width="62" height="28" rx="14" fill="#4C8DFF"/><rect x="930" y="800" width="62" height="28" rx="14" fill="#4C8DFF"/><rect x="1790" y="420" width="62" height="28" rx="14" fill="#4C8DFF"/></svg>
+  <h2 class="impact" data-title><span class="num"><span data-v="foodItems"></span></span> food items</h2>
+  <p class="for">for families in our community, through <span data-v="foodBank"></span>.</p>
+  <p class="thanks">Thank you.</p>
+  <p class="open">We are open to questions.</p>
+  <p class="sources">Source: DQ Institute with the World Economic Forum, 2018 DQ Impact Report.</p>
+  <svg class="scene" viewBox="0 0 400 300" width="800" height="600" role="img" aria-label="Sparky the robot waving, next to a box of donated food, on an island">
+    <path d="M20,122 Q20,96 46,96 L124,96 Q150,96 150,70 L150,86 Q150,60 176,60 L354,60 Q380,60 380,86 L380,200 Q380,226 354,226 L46,226 Q20,226 20,200 Z" transform="translate(0 40)" fill="#4C8DFF" stroke="#4C8DFF" stroke-width="26" stroke-linejoin="round"/>
+      <path d="M20,122 Q20,96 46,96 L124,96 Q150,96 150,70 L150,86 Q150,60 176,60 L354,60 Q380,60 380,86 L380,200 Q380,226 354,226 L46,226 Q20,226 20,200 Z" transform="translate(0 40)" fill="#A9C2EE" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M20,122 Q20,96 46,96 L124,96 Q150,96 150,70 L150,86 Q150,60 176,60 L354,60 Q380,60 380,86 L380,200 Q380,226 354,226 L46,226 Q20,226 20,200 Z" fill="#FFFFFF" stroke="#13294B" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M344 92 v-56" stroke="#13294B" stroke-width="4" stroke-linecap="round"/>
+    <rect x="345" y="36" width="34" height="24" rx="4" fill="#FFD23F" stroke="#13294B" stroke-width="3"/>
+    <path d="M354 48 l5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(176 64) scale(1.62)"><rect x="8" y="10" width="36" height="46" rx="7" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
+    <rect x="9.5" y="23" width="33" height="20" fill="#FFD23F"/><path d="M8 23 h36 M8 43 h36" stroke="#13294B" stroke-width="3"/>
+    <ellipse cx="26" cy="14" rx="15" ry="4" fill="#BFD6FF" stroke="#13294B" stroke-width="2.5"/><rect x="46" y="4" width="36" height="46" rx="7" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
+    <rect x="47.5" y="17" width="33" height="20" fill="#FFD23F"/><path d="M46 17 h36 M46 37 h36" stroke="#13294B" stroke-width="3"/>
+    <ellipse cx="64" cy="8" rx="15" ry="4" fill="#BFD6FF" stroke="#13294B" stroke-width="2.5"/>
+    <rect x="30" y="24" width="24" height="30" rx="5" fill="#2F6FEB" stroke="#13294B" stroke-width="3"/>
+    <rect x="0" y="40" width="92" height="50" rx="7" fill="#FFD23F" stroke="#13294B" stroke-width="3"/>
+    <path d="M0 54 h92" stroke="#13294B" stroke-width="3"/></g>
+    <svg x="34" y="86" class="sparky-bot waves" viewBox="0 0 200 226" width="124" height="140" aria-hidden="true" focusable="false">
+      <g class="bot-arm-l"><path d="M54 170 Q30 174 30 194" fill="none" stroke="#13294B" stroke-width="7" stroke-linecap="round"/><circle cx="30" cy="197" r="9" fill="#2F6FEB" stroke="#13294B" stroke-width="5"/></g>
+      <g class="bot-arm-r"><path d="M146 168 Q172 164 174 140" fill="none" stroke="#13294B" stroke-width="7" stroke-linecap="round"/><circle cx="174" cy="135" r="10" fill="#2F6FEB" stroke="#13294B" stroke-width="5"/></g>
+      <rect x="66" y="205" width="26" height="14" rx="7" fill="#13294B"/><rect x="108" y="205" width="26" height="14" rx="7" fill="#13294B"/>
+      <rect x="88" y="136" width="24" height="14" fill="#13294B"/>
+      <rect x="52" y="147" width="96" height="62" rx="20" fill="#FFFFFF" stroke="#13294B" stroke-width="6"/>
+      <path d="M105 158 L88 182 H99 L95 199 L113 174 H102 Z" fill="#FFD23F" stroke="#13294B" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M100 36 V20" stroke="#13294B" stroke-width="6" stroke-linecap="round"/>
+      <circle class="bot-spark" cx="100" cy="14" r="9" fill="#FFD23F" stroke="#13294B" stroke-width="5"/>
+      <rect x="17" y="70" width="18" height="36" rx="7" fill="#FFD23F" stroke="#13294B" stroke-width="5"/>
+      <rect x="165" y="70" width="18" height="36" rx="7" fill="#FFD23F" stroke="#13294B" stroke-width="5"/>
+      <rect x="30" y="34" width="140" height="106" rx="32" fill="#2F6FEB" stroke="#13294B" stroke-width="6"/>
+      <rect x="46" y="52" width="108" height="64" rx="22" fill="#13294B"/>
+      <g class="bot-eyes"><circle cx="78" cy="80" r="11" fill="#FFD23F"/><circle cx="122" cy="80" r="11" fill="#FFD23F"/><circle cx="82" cy="76" r="3.5" fill="#FFFFFF"/><circle cx="126" cy="76" r="3.5" fill="#FFFFFF"/></g>
+      <path d="M87 98 Q100 108 113 98" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="56" cy="124" r="4" fill="#FFFFFF" fill-opacity=".5"/><circle cx="144" cy="124" r="4" fill="#FFFFFF" fill-opacity=".5"/>
+    </svg>
   </svg>
 </section>
 
@@ -250,19 +638,20 @@ var FACTS = {
   var num = function (v) { var n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? 0 : n; };
   var isSample = function (v) { return /\[/.test(String(v)); };
   var anySample = function (list) { return list.some(isSample); };
-  // Write a worked-out number the same way its sources are written: with $ and with [brackets] while it is a sample.
-  function show(n, sample, money) {
-    var t = (money ? "$" : "") + String(Math.round(Math.abs(n) * 100) / 100);
+  // Write a worked-out number the same way its sources are written: with $ or % and with [brackets] while it is a sample.
+  function show(n, sample, unit) {
+    var t = String(Math.round(Math.abs(n) * 100) / 100);
+    t = unit === "$" ? "$" + t : unit === "%" ? t + "%" : t;
     return sample ? "[" + t + "]" : t;
   }
   var spentN = FACTS.expenses.reduce(function (s, e) { return s + num(e[1]); }, 0);
   var expSample = anySample(FACTS.expenses.map(function (e) { return e[1]; }));
   var underN = num(FACTS.budget) - spentN, leftN = num(FACTS.donations) - spentN;
   var VALUES = Object.assign({}, FACTS, {
-    spent: show(spentN, expSample, true),
-    under: show(underN, expSample || isSample(FACTS.budget), true),
+    spent: show(spentN, expSample, "$"),
+    under: show(underN, expSample || isSample(FACTS.budget), "$"),
     underWord: underN >= 0 ? "under" : "over",
-    left: show(leftN, expSample || isSample(FACTS.donations), true)
+    left: show(leftN, expSample || isSample(FACTS.donations), "$")
   });
   // A sentence about the donations that stays true whichever way the numbers fall.
   VALUES.donationNote = leftN >= 0 ? "It covered every cost, with " + VALUES.left + " left over." : "It did not cover every cost. We were " + VALUES.left + " short.";
@@ -286,7 +675,7 @@ var FACTS = {
     s.appendChild(band);
   });
 
-  /* ---------- charts ---------- */
+  /* ---------- charts and diagrams, all drawn from FACTS ---------- */
   function svg(w, h, inner) { return '<svg viewBox="0 0 ' + w + " " + h + '" width="' + w + '" height="' + h + '" role="img">' + inner + "</svg>"; }
 
   /* Budget: one bar as long as the planned budget. The filled part is what we spent, split by what it
@@ -356,9 +745,81 @@ var FACTS = {
     }
   }
 
-  function drawCharts() { budgetChart(); }
-  drawCharts();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCharts); // measure again once the fonts are in
+  /* Marketing funnel: one bar for each step, widest first, with the share that moved on to the next step. */
+  function funnelChart() {
+    var el = $("#chart-funnel");
+    if (!el) return;
+    var W = 860, H = 132, gap = 92;
+    var rows = FACTS.funnel.map(function (r) { return { name: r[0], text: r[1], v: num(r[1]) }; });
+    var max = Math.max.apply(null, rows.map(function (r) { return r.v; })) || 1;
+    var fills = [C.blue, C.navy, C.yellow], inks = [C.white, C.white, C.navy];
+    var moved = ["", "of flyers were scanned", "of scans became sign-ups"];
+    var s = "<title>" + rows.map(function (r) { return r.text + " " + r.name; }).join(", then ") + "</title>", y = 3;
+    rows.forEach(function (r, i) {
+      var w = Math.max(110, r.v / max * (W - 6)), f = fills[i % 3], inside = w > W * 0.6;
+      if (i) {
+        var pct = show(rows[i - 1].v ? r.v / rows[i - 1].v * 100 : 0, isSample(r.text) || isSample(rows[i - 1].text), "%");
+        pct = pct.replace(/(\d+)\.\d+/, function (m, a) { return String(Math.round(parseFloat(m))); });
+        s += '<path d="M34 ' + (y - gap + 16) + " v" + (gap - 34) + ' m-11 -11 l11 11 l11 -11" fill="none" stroke="' + C.navy + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+        s += '<text class="plain" x="70" y="' + (y - gap / 2 + 12) + '"><tspan style="font-weight:700">' + esc(pct) + "</tspan> " + esc(moved[i] || "moved on") + "</text>";
+      }
+      s += '<rect x="3" y="' + y + '" width="' + w + '" height="' + H + '" rx="22" fill="' + f + '" stroke="' + C.navy + '" stroke-width="6"/>';
+      s += '<text x="' + (inside ? 36 : w + 30) + '" y="' + (y + H / 2 + 19) + '"' + (inside ? ' style="fill:' + inks[i % 3] + '" data-bg="' + f + '"' : "") + '><tspan class="amt">' + esc(r.text) + '</tspan><tspan class="lbl" dx="18">' + esc(r.name) + "</tspan></text>";
+      y += H + gap;
+    });
+    el.innerHTML = svg(W, y - gap + 3, s);
+  }
+
+  /* Attendance: one column for each workshop. */
+  function attendanceChart() {
+    var el = $("#chart-attendance");
+    if (!el) return;
+    var W = 980, base = 480, tall = 370;
+    var vals = FACTS.attendance.map(function (t) { return { text: t, v: num(t) }; });
+    var max = Math.max.apply(null, vals.map(function (a) { return a.v; })) || 1;
+    var step = (W - 20) / vals.length, bw = Math.min(118, step * 0.64);
+    var s = "<title>Attendance: " + vals.map(function (a, i) { return "workshop " + (i + 1) + " " + a.text; }).join(", ") + "</title>";
+    vals.forEach(function (a, i) {
+      var h = Math.max(8, a.v / max * tall), x = 10 + step * i + (step - bw) / 2;
+      s += '<rect x="' + x + '" y="' + (base - h) + '" width="' + bw + '" height="' + (h + 20) + '" rx="16" fill="' + C.blue + '" stroke="' + C.navy + '" stroke-width="6"/>';
+      s += '<text class="amt" x="' + (x + bw / 2) + '" y="' + (base - h - 18) + '" text-anchor="middle">' + esc(a.text) + "</text>";
+      s += '<text class="plain" x="' + (x + bw / 2) + '" y="' + (base + 56) + '" text-anchor="middle">Week ' + (i + 1) + "</text>";
+    });
+    // a white strip hides the rounded bottoms, then the ground line sits on top
+    s += '<rect x="0" y="' + base + '" width="' + W + '" height="24" fill="' + C.white + '"/><path d="M4 ' + base + " H" + (W - 4) + '" stroke="' + C.navy + '" stroke-width="7" stroke-linecap="round"/>';
+    el.innerHTML = svg(W, base + 76, s);
+  }
+
+  /* The room: a screen at the front, pods of seats, leaders between them, and the door. */
+  function roomDiagram() {
+    var el = $("#room");
+    if (!el) return;
+    var W = 880, H = 570, pods = Math.max(1, Math.min(12, Math.round(num(FACTS.pods)) || 1)), size = Math.max(1, Math.min(8, Math.round(num(FACTS.podSize)) || 1));
+    var cols = pods <= 3 ? pods : Math.ceil(pods / 2), rows = Math.ceil(pods / cols);
+    var x0 = 40, y0 = 132, cw = (W - 80) / cols, ch = (H - 132 - 96) / rows;
+    var tw = Math.min(170, cw - 70), th = Math.max(40, Math.min(70, ch - 104));
+    var seat = function (x, y, fill) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="19" fill="' + fill + '" stroke="' + C.navy + '" stroke-width="5"/>'; };
+    var s = '<rect x="3" y="3" width="' + (W - 6) + '" height="' + (H - 6) + '" rx="34" fill="' + C.sky + '" stroke="' + C.navy + '" stroke-width="6"/>';
+    s += '<rect x="' + (W / 2 - 170) + '" y="26" width="340" height="28" rx="10" fill="' + C.navy + '"/><text x="' + W / 2 + '" y="94" text-anchor="middle">Screen</text>';
+    s += '<rect x="64" y="' + (H - 19) + '" width="150" height="24" rx="9" fill="' + C.yellow + '" stroke="' + C.navy + '" stroke-width="5"/><text x="139" y="' + (H - 34) + '" text-anchor="middle">Door</text>';
+    for (var i = 0; i < pods; i++) {
+      var cx = x0 + cw * (i % cols + 0.5), cy = y0 + ch * (Math.floor(i / cols) + 0.5), up = Math.ceil(size / 2), down = size - up, j;
+      for (j = 0; j < up; j++) s += seat(cx - tw / 2 + tw * (j + 0.5) / up, cy - th / 2 - 27, C.blue);
+      for (j = 0; j < down; j++) s += seat(cx - tw / 2 + tw * (j + 0.5) / down, cy + th / 2 + 27, C.blue);
+      s += '<rect x="' + (cx - tw / 2).toFixed(1) + '" y="' + (cy - th / 2).toFixed(1) + '" width="' + tw.toFixed(1) + '" height="' + th.toFixed(1) + '" rx="16" fill="' + C.white + '" stroke="' + C.navy + '" stroke-width="6"/>';
+    }
+    // three leaders: one at the screen, two in the aisles
+    s += seat(W / 2 + 222, 40, C.yellow);
+    var mid = y0 + ch * rows / 2;
+    if (cols >= 3) { s += seat(x0 + cw, mid, C.yellow) + seat(x0 + cw * (cols - 1), mid, C.yellow); }
+    else if (cols === 2) { s += seat(x0 + cw, mid, C.yellow) + seat(W - 44, mid, C.yellow); }
+    else { s += seat(44, mid, C.yellow) + seat(W - 44, mid, C.yellow); }
+    el.innerHTML = svg(W, H, s);
+  }
+
+  function drawAll() { budgetChart(); funnelChart(); attendanceChart(); roomDiagram(); }
+  drawAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll); // measure again once the fonts are in
 
   /* ---------- moving between slides: arrow keys, space, click ---------- */
   var slides = all(".slide"), cur = 0;
