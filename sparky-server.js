@@ -209,10 +209,12 @@ async function streamGroq(msgs, res, HEADERS) {
     const r = await fetch(`${GROQ_URL}/chat/completions`, {
       method: "POST", signal: ctl.signal,
       headers: { Authorization: `Bearer ${GROQ_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: groqModel, stream: true, temperature: 0.4, max_tokens: 260, messages: [{ role: "system", content: SYSTEM }, ...msgs] })
+      // Models that think before answering get told to think briefly, and enough room to finish the answer.
+      body: JSON.stringify(Object.assign({ model: groqModel, stream: true, temperature: 0.4, max_tokens: 900, messages: [{ role: "system", content: SYSTEM }, ...msgs] },
+        /gpt-oss/i.test(groqModel) ? { reasoning_effort: "low" } : {}))
     });
     if (r.status === 429) return send(res, 200, { offline: true, busy: true }, HEADERS);
-    if (!r.ok || !r.body) throw new Error("groq " + r.status);
+    if (!r.ok || !r.body) throw new Error("groq " + r.status + " " + (await r.text().catch(() => "")).slice(0, 300));
     const dec = new TextDecoder();
     let buf = "";
     for await (const chunk of r.body) {
