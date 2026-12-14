@@ -65,7 +65,7 @@ http.createServer((req, res) => {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { "Content-Type": "text/plain", ...HEADERS }); return res.end("Not found"); }
     const ext = path.extname(file).toLowerCase();
-    const cache = ext === ".html" ? "no-cache" : top === "py" ? "public, max-age=86400" : "public, max-age=600";
+    const cache = ext === ".html" || top === "js" || top === "css" ? "no-cache" : top === "py" ? "public, max-age=86400" : "public, max-age=600";
     const head = { "Content-Type": TYPES[ext] || "application/octet-stream", "Cache-Control": cache, ...(rel === path.join("py", "runner.html") ? RUNNER_HEADERS : HEADERS) };
     const text = /^(text\/|application\/(json|manifest)|image\/svg)/.test(head["Content-Type"]);
     if (text && /\bgzip\b/.test(req.headers["accept-encoding"] || "")) {
