@@ -78,7 +78,7 @@
           <h2 class="h-small">What's next</h2>
           <ul class="mats">
             <li>Bring ${ph(S.foodItems)} non-perishable food items for each student. Everything goes to ${ph(S.foodBank)}.</li>
-            <li>Fill out the permission slip: ${isPh(S.formLink) ? ph(S.formLink) : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">permission slip</a>`}</li>
+            <li>Fill out the permission slip: ${isPh(S.formLink) ? "the link is coming soon" : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">permission slip</a>`}</li>
             <li>First workshop: ${ph(S.session.when)} at ${ph(S.session.where)}</li>
             <li>At Week 1 your student makes a workshop account (nickname only) and gets their wristband.</li>
           </ul>

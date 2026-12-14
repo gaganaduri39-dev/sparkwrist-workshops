@@ -150,10 +150,10 @@
   const num = (n) => Number(n).toLocaleString("en-US");
   $("#food-progress").innerHTML = `
     <h3>Items collected</h3>
-    <p class="fp-label"><strong>${ph(F.collected != null ? num(F.collected) : F.collectedLabel)}</strong> of ${ph(F.goal != null ? num(F.goal) : F.goalLabel)} items goal</p>
-    <div class="fp-bar" role="progressbar" aria-label="Food items collected" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="fp-fill"></div></div>
+    ${F.collected != null && F.goal != null ? `<p class="fp-label"><strong>${num(F.collected)}</strong> of ${num(F.goal)} items goal</p>
+    <div class="fp-bar" role="progressbar" aria-label="Food items collected" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="fp-fill"></div></div>` : `<p class="fp-label"><strong>Counting starts at the first workshop.</strong></p>`}
     <p class="small">We count what comes in and update this after each workshop.</p>`;
-  $(".fp-fill").style.width = pct + "%";
+  if ($(".fp-fill")) $(".fp-fill").style.width = pct + "%";
   $("#food-bring").innerHTML = F.bring.map((t) => `<li>${ph(t)}</li>`).join("");
   $("#food-dont").innerHTML = `<strong>Please don't bring:</strong> ${ph(F.dontBring.charAt(0).toLowerCase() + F.dontBring.slice(1))}`;
 
@@ -167,7 +167,7 @@
     slip.removeAttribute("href");
     slip.setAttribute("role", "link");
     slip.setAttribute("aria-disabled", "true");
-    slip.insertAdjacentHTML("afterend", `<p class="small slip-note">Link coming soon: ${ph(S.formLink)}</p>`);
+    slip.insertAdjacentHTML("afterend", `<p class="small slip-note">Link coming soon.</p>`);
   } else {
     slip.href = S.formLink;
     slip.target = "_blank";

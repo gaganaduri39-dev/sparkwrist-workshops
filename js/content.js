@@ -103,10 +103,10 @@ window.SPARK = {
   },
 
   session: {
-    when: "[Day and time]",
-    where: "[Location]",
-    minutes: "[00]",
-    ratio: "1 adult : [00] students"
+    when: "After school. Drop-off is at 2:55 PM.",
+    where: "A classroom at Bridgeland High School",
+    minutes: "55",
+    ratio: "Mr. Mosely, our FBLA adviser, and a computer science teacher"
   },
 
   /* XP and levels on the learning site. XP is worked out from what a student has finished:
@@ -226,7 +226,7 @@ window.SPARK = {
 
   steps: [
     { title: "Bring food", text: "Each student brings {items} non-perishable food items on the first day." },
-    { title: "Get your wristband", text: "The wristband gets them into all 6 weeks. It says: {phrase}." },
+    { title: "Get your wristband", text: "The wristband gets them into all 6 weeks." },
     { title: "Learn to code", text: "Students log in here every week, write Python, and build tools that keep people safe online." }
   ],
 
@@ -246,31 +246,31 @@ window.SPARK = {
 
   parents: {
     safety: [
-      "There's always adult supervision: 1 adult for every [00] students.",
+      "There's always adult supervision: Mr. Mosely, our FBLA adviser, and a computer science teacher.",
+      "At pick-up, students wait inside and a teacher walks each one out to the parent's car. No one waits outside.",
       "Students stay in the room the whole session and are only picked up by a parent or someone listed on the permission slip.",
       "Student accounts use a made-up nickname and a class code from the workshop room. We never ask for a real name, email or birthday. Only the workshop leaders can see a student's code and progress."
     ],
-    bring: ["{items} food items on the first day", "Their wristband, every week after that", "A water bottle", "A laptop or Chromebook if you have one ([we'll have loaners])"],
+    bring: ["{items} food items on the first day", "Their wristband, every week after that", "A water bottle", "A laptop or Chromebook if you have one"],
     contact: "Questions? Email us at [email]."
   },
 
   team: [
-    { name: "Gagan Aduri", role: "[Role]" },
-    { name: "Krishay Kondapalli", role: "[Role]" },
-    { name: "Woody Liu", role: "[Role]" }
+    { name: "Gagan Aduri", role: "Workshop leader" },
+    { name: "Krishay Kondapalli", role: "Workshop leader" },
+    { name: "Woody Liu", role: "Workshop leader" }
   ],
 
   faq: [
     { q: "What coding language do students learn?", a: "Python. It's a real, typed language used by engineers and security teams, and it's the most common first typed language in schools. Students write it right on this site." },
     { q: "Do students need any coding experience?", a: "No. Week 1 starts from zero. Students who already code get stretch goals on every project." },
-    { q: "Do they need a laptop?", a: "It helps, but it's not required. Any laptop or Chromebook with a web browser works. [We'll have some loaner laptops.]" },
+    { q: "Do they need a laptop?", a: "It helps, but it's not required. Any laptop or Chromebook with a web browser works." },
     { q: "Do they need to install anything or make another account?", a: "No. Python runs inside this site. The only account is their workshop account, which uses a made-up nickname." },
     { q: "Does it cost anything?", a: "No. The workshops are free. Each student brings {items} non-perishable food items and gets a wristband for all 6 weeks." },
     { q: "Where does the food go?", a: "Everything we collect is donated to {bank} to help families in our community." },
-    { q: "What if we forget the food on day one?", a: "[Bring it next week, you can still join]." },
     { q: "What if my student misses a week?", a: "That's fine. They can log in at home and do that week's lesson, code lab and project on their own." },
-    { q: "Is it safe?", a: "Yes. There's always adult supervision (1 adult : [00] students). Student accounts never use real names, and only workshop leaders can see their work." },
-    { q: "How long is each session?", a: "[00] minutes, [Day and time], at [Location]." }
+    { q: "Is it safe?", a: "Yes. There's always adult supervision (Mr. Mosely, our FBLA adviser, and a computer science teacher). Student accounts never use real names, and only workshop leaders can see their work." },
+    { q: "How long is each session?", a: "55 minutes, after school, in a classroom at Bridgeland High School. Drop-off is at 2:55 PM." }
   ],
 
   /* The six weeks. Each one has:
