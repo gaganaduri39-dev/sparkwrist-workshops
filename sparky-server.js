@@ -4,9 +4,10 @@
  *
  * Which brain Sparky uses (first match wins):
  *   1. Claude, when ANTHROPIC_API_KEY is set (Railway variable). Replies come back as JSON.
- *   2. Our own Ollama service on Railway, when OLLAMA_BASE_URL is set (private network; model in OLLAMA_MODEL).
+ *   2. Groq, when GROQ_API_KEY is set (Railway variable; model in GROQ_MODEL). Fast, hosted, streamed.
+ *   3. Our own Ollama service on Railway, when OLLAMA_BASE_URL is set (private network; model in OLLAMA_MODEL).
  *      Replies are streamed as plain text so kids see words right away.
- *   3. Neither (or the AI is busy or slow): answers { offline: true } and the browser uses Sparky's built-in help topics.
+ *   4. None of these (or the AI is busy or slow): answers { offline: true } and the browser uses Sparky's built-in help topics.
  */
 const fs = require("fs");
 const os = require("os");
@@ -20,7 +21,10 @@ if (process.env.ANTHROPIC_API_KEY) {
   client = new Anthropic();
 }
 const MODEL = process.env.SPARKY_MODEL || "claude-opus-5-5";
-const OLLAMA = !client && process.env.OLLAMA_BASE_URL ? process.env.OLLAMA_BASE_URL.replace(/\/$/, "") : "";
+const GROQ_KEY = !client && process.env.GROQ_API_KEY ? process.env.GROQ_API_KEY.trim() : "";
+const GROQ_URL = "https://api.groq.com/openai/v1";
+let groqModel = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+const OLLAMA = !client && !GROQ_KEY && process.env.OLLAMA_BASE_URL ? process.env.OLLAMA_BASE_URL.replace(/\/$/, "") : "";
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "llama3.2:3b";
 
 /* How many CPU threads the model may use. Ollama sees every core on the host machine (96!), but a
@@ -102,6 +106,29 @@ async function prepareOllama(tries = 0) {
 }
 prepareOllama();
 
+// Check the Groq key works and pick a model it can use (the list of models changes over time).
+async function prepareGroq(tries = 0) {
+  if (!GROQ_KEY) return;
+  try {
+    const r = await fetch(`${GROQ_URL}/models`, { headers: { Authorization: `Bearer ${GROQ_KEY}` } });
+    if (r.status === 401) return console.error("Sparky: Groq says the API key is not valid.");
+    if (!r.ok) throw new Error("models " + r.status);
+    const ids = ((await r.json()).data || []).filter((m) => m.active !== false).map((m) => m.id);
+    if (!ids.includes(groqModel)) {
+      const pick = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"].find((m) => ids.includes(m)) || ids.find((m) => /llama/i.test(m) && !/guard|whisper|tts/i.test(m));
+      if (!pick) return console.error("Sparky: Groq has no chat model this key can use.");
+      console.log(`Sparky: Groq does not offer ${groqModel}, using ${pick}.`);
+      groqModel = pick;
+    }
+    state.ready = true;
+    console.log(`Sparky: ready on Groq with ${groqModel}.`);
+  } catch (e) {
+    if (tries < 10) setTimeout(() => prepareGroq(tries + 1), 15000);
+    else console.error("Sparky: Groq not reachable:", e.message);
+  }
+}
+prepareGroq();
+
 const hits = new Map(); // ip -> [timestamps]
 function limited(ip) {
   const now = Date.now();
@@ -166,12 +193,60 @@ async function streamOllama(msgs, res, HEADERS) {
   }
 }
 
+/* Stream a reply from Groq to the browser, word by word. */
+async function streamGroq(msgs, res, HEADERS) {
+  const ctl = new AbortController();
+  const started = Date.now();
+  let wrote = false;
+  const first = setTimeout(() => { if (!wrote) ctl.abort(); }, 10000);
+  const total = setTimeout(() => ctl.abort(), 40000);
+  res.on("close", () => { if (!res.writableEnded) ctl.abort(); });
+  try {
+    const r = await fetch(`${GROQ_URL}/chat/completions`, {
+      method: "POST", signal: ctl.signal,
+      headers: { Authorization: `Bearer ${GROQ_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: groqModel, stream: true, temperature: 0.4, max_tokens: 260, messages: [{ role: "system", content: SYSTEM }, ...msgs] })
+    });
+    if (r.status === 429) return send(res, 200, { offline: true, busy: true }, HEADERS);
+    if (!r.ok || !r.body) throw new Error("groq " + r.status);
+    const dec = new TextDecoder();
+    let buf = "";
+    for await (const chunk of r.body) {
+      buf += dec.decode(chunk, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, nl).trim();
+        buf = buf.slice(nl + 1);
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (data === "[DONE]") continue;
+        let piece = "";
+        try { const d = JSON.parse(data); piece = (d.choices && d.choices[0] && d.choices[0].delta && d.choices[0].delta.content) || ""; } catch { continue; }
+        if (!piece) continue;
+        if (!wrote) {
+          wrote = true;
+          res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no", ...HEADERS });
+        }
+        res.write(piece);
+      }
+    }
+    // Timings only. We never log what kids type.
+    console.log(`Sparky: answered in ${((Date.now() - started) / 1000).toFixed(1)}s on Groq`);
+    if (wrote) res.end(); else send(res, 200, { offline: true }, HEADERS);
+  } catch (e) {
+    console.error("Sparky Groq error:", e.name === "AbortError" ? "too slow, used a built-in answer" : e.message);
+    if (wrote) res.end(); else send(res, 200, { offline: true }, HEADERS);
+  } finally {
+    clearTimeout(first); clearTimeout(total);
+  }
+}
+
 function handle(req, res, HEADERS) {
   if (req.method === "GET") {
-    return send(res, 200, client ? { brain: "claude", ready: true } : OLLAMA ? { brain: "ollama", model: OLLAMA_MODEL, threads: THREADS, ready: state.ready, tokensPerSecond: state.speed } : { brain: "built-in answers", ready: true }, HEADERS);
+    return send(res, 200, client ? { brain: "claude", ready: true } : GROQ_KEY ? { brain: "groq", model: groqModel, ready: state.ready } : OLLAMA ? { brain: "ollama", model: OLLAMA_MODEL, threads: THREADS, ready: state.ready, tokensPerSecond: state.speed } : { brain: "built-in answers", ready: true }, HEADERS);
   }
   if (req.method !== "POST") return send(res, 405, { error: "POST only" }, HEADERS);
-  if (!client && !(OLLAMA && state.ready)) return send(res, 200, { offline: true }, HEADERS);
+  if (!client && !((OLLAMA || GROQ_KEY) && state.ready)) return send(res, 200, { offline: true }, HEADERS);
   const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
   if (limited(ip)) return send(res, 429, { error: "Sparky needs a quick break. Try again in a minute." }, HEADERS);
 
@@ -189,6 +264,7 @@ function handle(req, res, HEADERS) {
     const week = Number.isInteger(data.week) && data.week >= 1 && data.week <= 6 ? data.week : null;
     if (week) msgs[msgs.length - 1].content = `[The student is on Week ${week}: ${S.weeks[week - 1].title}]\n${msgs[msgs.length - 1].content}`;
 
+    if (GROQ_KEY) return streamGroq(msgs, res, HEADERS);
     if (!client) return streamOllama(msgs, res, HEADERS);
     try {
       const r = await client.beta.messages.create({
