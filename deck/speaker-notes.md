@@ -42,7 +42,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 > Here is the problem. 37% of middle schools report cyberbullying at least once a week. That is higher than elementary schools or high schools. The number comes from the National Center for Education Statistics, for the 2021-22 school year.
 >
-> Our answer has three steps. One: a student brings [3] food items and gets a wristband, good for all 6 workshops. Two: they learn real Python and how to stay safe online. Three: the food helps families. It all goes to MESA Outreach.
+> Our answer has three steps. One: a student brings 3 food items and gets a wristband, good for all 6 workshops. Two: they learn real Python and how to stay safe online. Three: the food helps families. It all goes to MESA Outreach.
 
 ## 3. Event overview (30 seconds)
 
@@ -52,7 +52,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 > Our purpose is to teach middle schoolers real Python and online safety, and to collect food for MESA Outreach.
 >
-> We set two goals: [60] wristbands earned and 6 workshops run.
+> We set two goals: 60 wristbands earned and 6 workshops run.
 >
 > Our target audience is 6th to 8th graders who are new to coding.
 >
@@ -64,11 +64,11 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 **Say:**
 
-> We planned in three phases over [8] weeks.
+> We planned in three phases over 8 weeks.
 >
-> Plan, in [weeks 1 to 3]: [Name] led [the schedule and the room]. Build, in [weeks 4 to 6]: [Name] led [the lessons and the website]. Launch, in [weeks 7 and 8]: [Name] led [the flyers and sign-ups].
+> Plan, in weeks 1 to 3: the schedule and the room. Build, in weeks 4 to 6: the lessons and the website. Launch, in weeks 7 and 8: the flyers and sign-ups. Say who led each one.
 >
-> We held [8] weekly planning meetings. [In one sentence: what you checked at each meeting.]
+> We held 8 weekly planning meetings. [In one sentence: what you checked at each meeting.]
 
 ## 5. Budget (35 seconds)
 
@@ -76,11 +76,11 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 **Say:**
 
-> Our budget was [$70] and we spent [$52], so we finished [$18] under budget. The money went to [wristbands], [flyers and printing] and [snacks].
+> Our budget was $70 and we spent $52, so we finished $18 under budget. The money went to wristbands, flyers and printing, and snacks.
 >
-> Donations: [partner clubs / sponsors] gave [$60] in cash, which covered every cost. In-kind support: a classroom at Bridgeland High School [at no cost], and [loaner laptops]. Revenue: zero dollars. A wristband is earned with food. It is never sold.
+> Donations: Partner clubs and sponsors gave $60 in cash, which covered every cost. In-kind support: a classroom at Bridgeland High School. Revenue: zero dollars. A wristband is earned with food. It is never sold.
 >
-> All [410] food items go to MESA Outreach, and cash is [held by Mr. Mosely through the school's finances].
+> All 410 food items go to MESA Outreach, and cash is held by Mr. Mosely through the school's finances.
 
 **Editing tip (do not read out):** To change the chart: right-click it and choose Edit Data, then type your real amounts. The brackets around the amounts are part of the label format. To remove them, click an amount on the chart, open Format Data Labels, then Number, and choose Currency with 0 decimal places. Then fix the amounts in the sentences on this slide to match.
 
@@ -92,11 +92,11 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 > Our venue is a classroom at Bridgeland High School. Drop-off is at 2:55 PM, and each workshop is 55 minutes.
 >
-> Our vendors were [wristband supplier] and [print shop].
+> Our vendors were a wristband supplier and a print shop.
 >
-> For staffing, [3] student leaders teach, and Mr. Mosely and a computer science teacher supervise.
+> For staffing, 3 student leaders teach, and Mr. Mosely and a computer science teacher supervise.
 >
-> This is the room layout: [6] pods of [4] students, with the screen at the front and a leader near every pod.
+> This is the room layout: 6 pods of 4 students, with the screen at the front and a leader near every pod.
 
 **Editing tip (do not read out):** The room plan is a group of shapes. To match your real room, right-click it, choose Group, then Ungroup, and copy or delete tables and seats.
 
@@ -106,11 +106,11 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 **Say:**
 
-> We tailored our message to each audience. To students: [Crack codes and build your own security tools.] To parents: [Free, supervised, and your child learns to stay safe online.]
+> We tailored our message to each audience. To students: Crack codes and build your own security tools. To parents: Free, supervised, and your child learns to stay safe online.
 >
-> We used a variety of platforms: a flyer sent to [middle schools], the SparkWrist website, and partner clubs at our school.
+> We used a variety of platforms: a flyer sent to middle schools, the SparkWrist website, and partner clubs at our school.
 >
-> Our outreach is measurable. [300] flyers went out. [85] people scanned the QR code, which is [28%]. [64] signed up, which is [75%] of the scans.
+> Our outreach is measurable. 300 flyers went out. 85 people scanned the QR code, which is 28%. 64 signed up, which is 75% of the scans.
 
 **Editing tip (do not read out):** To change the chart: right-click it and choose Edit Data, then type your real numbers. The brackets around the numbers are part of the label format. To remove them, click a number on the chart, open Format Data Labels, then Number, and choose General. Then work out the two percentages again and fix them in the text beside the chart.
 
@@ -120,7 +120,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 **Say:**
 
-> Contracts: [what we signed, and with whom]. Insurance: [how the event is covered]. Permits: [how the room was booked and approved].
+> Contracts: a signed parent permission form for every student. Insurance: the event is held at school, with school staff supervising. Permits: the room was arranged with Mr. Mosely, our FBLA adviser.
 >
 > Our safety plan has four parts. Mr. Mosely, our FBLA adviser, and a computer science teacher supervise. Every student has a signed parent permission form. At pick-up, students wait inside and a teacher walks each one to the parent's car, so no child waits outside. And online, students use made-up nicknames, never real names or emails.
 
@@ -130,7 +130,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 **Say:**
 
-> This is workshop day, [month day, year]. [Point at each photo and say what is happening in it.]
+> This is workshop day. [Point at each photo and say what is happening in it.]
 >
 > Drop-off is at 2:55 PM. We start with a warm-up, then we teach, then students write code in the code lab, then they build their project. That is 55 minutes.
 >
@@ -156,11 +156,11 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 **Say:**
 
-> Here are our results. Attendance went from [14] students at the first workshop to [28] at the last one.
+> Here are our results. Attendance went from 14 students at the first workshop to 28 at the last one.
 >
-> Parents rated us [4.8] out of 5, from [22] surveys. We finished [$18] under budget. And students brought in [410] food items for MESA Outreach.
+> Parents rated us 4.8 out of 5, from 22 surveys. We finished $18 under budget. And students brought in 410 food items for MESA Outreach.
 >
-> Our goals were [60] wristbands and 6 workshops. [Say whether you met each goal, with the real numbers.]
+> Our goals were 60 wristbands and 6 workshops. [Say whether you met each goal, with the real numbers.]
 
 **Editing tip (do not read out):** To change the chart: right-click it and choose Edit Data, then type your real attendance. The brackets around the numbers are part of the label format. To remove them, click a number on the chart, open Format Data Labels, then Number, and choose General.
 
@@ -182,7 +182,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 **Say:**
 
-> Here is our impact: [410] food items for families in our community, through MESA Outreach.
+> Here is our impact: 410 food items for families in our community, through MESA Outreach.
 >
 > [Add one sentence on what the students can do now that they could not do before.]
 >

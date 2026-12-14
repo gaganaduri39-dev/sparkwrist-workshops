@@ -176,10 +176,10 @@ const s5 = `<section class="slide s5" data-n="5" data-lit="3" data-new>
   <div class="chart" id="chart-budget" data-chart="budget"></div>
   <div class="cols">
     <div><h3>Donations</h3><p>${v('donations')} in cash from ${v('donors')}. ${v('donationNote')}</p></div>
-    <div><h3>In-kind support</h3><p>A classroom at Bridgeland High School [at no cost], and [loaner laptops].</p></div>
+    <div><h3>In-kind support</h3><p>A classroom at Bridgeland High School.</p></div>
     <div><h3>Revenue</h3><p>$0. A wristband is earned with food. It is never sold.</p></div>
   </div>
-  <p class="food">All ${v('foodItems')} food items go to ${v('foodBank')}. Cash is [held by Mr. Mosely through the school's finances].</p>
+  <p class="food">All ${v('foodItems')} food items go to ${v('foodBank')}. Cash is held by Mr. Mosely through the school's finances.</p>
   ${cans}
 </section>`;
 
@@ -239,9 +239,9 @@ const stops = [['2:55 PM', 'Drop-off'], ['', 'Warm-up'], ['', 'Teach'], ['', 'Co
 const s9 = `<section class="slide s9" data-n="9" data-lit="7" data-new>
   <h2 class="title" data-title>Workshop day</h2>
   <p class="date">${v('eventDate')}</p>
-  <div class="frame f1" data-pptx="shape"><p>[Photo: students at their laptops]</p></div>
-  <div class="frame f2" data-pptx="shape"><p>[Photo: a student shows a project]</p></div>
-  <div class="frame f3" data-pptx="shape"><p>[Photo: the food we collected]</p></div>
+  <div class="frame f1" data-pptx="shape"><p>Photo: students at their laptops</p></div>
+  <div class="frame f2" data-pptx="shape"><p>Photo: a student shows a project</p></div>
+  <div class="frame f3" data-pptx="shape"><p>Photo: the food we collected</p></div>
   <svg class="line" data-pptx="shapes" data-name="Timeline" viewBox="0 0 1680 190" width="1680" height="190" role="img" aria-label="The afternoon: drop-off at 2:55 PM, warm-up, teach, code lab, project, then pick-up right after. 55 minutes in all.">
     <line x1="30" y1="66" x2="1650" y2="66" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
     ${stops.map(([a, b], i) => { const x = 30 + i * 324, end = i === 0 || i === stops.length - 1, anchor = i === 0 ? 'start' : i === stops.length - 1 ? 'end' : 'middle', tx = i === 0 ? 0 : i === stops.length - 1 ? 1680 : x;

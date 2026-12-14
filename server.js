@@ -18,7 +18,7 @@ const TYPES = {
   ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2"
 };
 // Only these top-level paths are public; server code, git data, etc. are never served.
-const PUBLIC = new Set(["index.html", "app.html", "order.html", "css", "js", "assets", "py"]);
+const PUBLIC = new Set(["index.html", "learn.html", "food.html", "parents.html", "app.html", "order.html", "css", "js", "assets", "py"]);
 
 const HEADERS = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",

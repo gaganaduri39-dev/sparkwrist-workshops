@@ -206,83 +206,83 @@ dt, .slide h3 { font-size: 52px; color: var(--blue); white-space: nowrap; }
    EDIT YOUR NUMBERS AND WORDS HERE.
 
    Every number on the slides and in the charts comes from this list.
-   Anything in [brackets] is a sample or a prompt, not a real fact.
-   Replace it with the real one, without the brackets, for example
+   Some of these are still samples (budget, outreach, attendance, survey).
+   Replace each with the real one, for example
        budget: "$70"
    and every slide and chart that uses it updates by itself.
    Totals and percentages are worked out for you.
    ================================================================== */
 var FACTS = {
   // The food drive
-  itemsEach: "[3]",                          // food items each student brings
-  foodItems: "[410]",                        // food items collected in total
+  itemsEach: "3",                          // food items each student brings
+  foodItems: "410",                        // food items collected in total
   foodBank: "MESA Outreach",     // where the food goes
 
   // Goals
-  wristbandGoal: "[60]",
+  wristbandGoal: "60",
   workshopGoal: "6",
 
   // Planning
-  planWeeks: "[8]",
-  meetings: "[8]",
-  planWhen: "[Weeks 1 to 3]",
-  planLead: "[Name] led [the schedule and the room].",
-  buildWhen: "[Weeks 4 to 6]",
-  buildLead: "[Name] led [the lessons and the website].",
-  launchWhen: "[Weeks 7 and 8]",
-  launchLead: "[Name] led [the flyers and sign-ups].",
+  planWeeks: "8",
+  meetings: "8",
+  planWhen: "Weeks 1 to 3",
+  planLead: "The schedule and the room.",
+  buildWhen: "Weeks 4 to 6",
+  buildLead: "The lessons and the website.",
+  launchWhen: "Weeks 7 and 8",
+  launchLead: "The flyers and sign-ups.",
 
   // Budget
-  budget: "[$70]",                           // what we planned to spend
-  donations: "[$60]",                        // cash donated to cover our costs
-  donors: "[partner clubs / sponsors]",
+  budget: "$70",                           // what we planned to spend
+  donations: "$60",                        // cash donated to cover our costs
+  donors: "partner clubs and sponsors",
   expenses: [                                // what we spent it on: name, amount
-    ["[Wristbands]", "[$28]"],
-    ["[Flyers and printing]", "[$14]"],
-    ["[Snacks]", "[$10]"]
+    ["Wristbands", "$28"],
+    ["Flyers and printing", "$14"],
+    ["Snacks", "$10"]
   ],
 
   // Logistics
-  vendors: "[Wristband supplier] and [print shop].",
-  leaders: "[3]",                            // student leaders who teach (the yellow dots on the room plan)
-  pods: "[6]",                               // tables in the room
-  podSize: "[4]",                            // seats at each table
+  vendors: "A wristband supplier and a print shop.",
+  leaders: "3",                            // student leaders who teach (the yellow dots on the room plan)
+  pods: "6",                               // tables in the room
+  podSize: "4",                            // seats at each table
 
   // Marketing
-  msgStudents: "[Crack codes and build your own security tools.]",
-  msgParents: "[Free, supervised, and your child learns to stay safe online.]",
-  flyerSchools: "[middle schools]",
+  msgStudents: "Crack codes and build your own security tools.",
+  msgParents: "Free, supervised, and your child learns to stay safe online.",
+  flyerSchools: "middle schools",
   funnel: [                                  // biggest first: name, number
-    ["flyers sent", "[300]"],
-    ["QR code scans", "[85]"],
-    ["sign-ups", "[64]"]
+    ["flyers sent", "300"],
+    ["QR code scans", "85"],
+    ["sign-ups", "64"]
   ],
 
   // Legal and risk
-  contracts: "[What we signed, and with whom.]",
-  insurance: "[How the event is covered.]",
-  permits: "[How the room was booked and approved.]",
+  contracts: "A signed parent permission form for every student.",
+  insurance: "Held at school, with school staff supervising.",
+  permits: "Room arranged with Mr. Mosely, our FBLA adviser.",
 
   // Workshop day
-  eventDate: "[Month day, year]",
+  eventDate: "",
 
   // Challenges: what went wrong, and what we did
-  challenge1: "[Challenge 1]", fix1: "[What we did about it]",
-  challenge2: "[Challenge 2]", fix2: "[What we did about it]",
-  challenge3: "[Challenge 3]", fix3: "[What we did about it]",
+  challenge1: "Challenge 1", fix1: "What we did about it",
+  challenge2: "Challenge 2", fix2: "What we did about it",
+  challenge3: "Challenge 3", fix3: "What we did about it",
 
   // Results
-  attendance: ["[14]", "[18]", "[21]", "[24]", "[26]", "[28]"],   // one number for each workshop, in order
-  surveyScore: "[4.8]",
-  surveyCount: "[22]",
+  attendance: ["14", "18", "21", "24", "26", "28"],   // one number for each workshop, in order
+  surveyScore: "4.8",
+  surveyCount: "22",
 
   // Feedback and lessons
-  quote: "[A real quote from a parent goes here, in their own words.]",
-  quoteBy: "[Parent of a 7th grader]",
-  worked: "[What worked]",
-  didnt: "[What didn't work]",
-  lesson: "[The lesson we learned]",
-  nextTime: "[What we will change next time]"
+  quote: "A real quote from a parent goes here, in their own words.",
+  quoteBy: "A parent",
+  worked: "What worked",
+  didnt: "What didn't work",
+  lesson: "The lesson we learned",
+  nextTime: "What we will change next time"
 };
 </script>
 
@@ -465,10 +465,10 @@ var FACTS = {
   <div class="chart" id="chart-budget" data-chart="budget"></div>
   <div class="cols">
     <div><h3>Donations</h3><p><span data-v="donations"></span> in cash from <span data-v="donors"></span>. <span data-v="donationNote"></span></p></div>
-    <div><h3>In-kind support</h3><p>A classroom at Bridgeland High School [at no cost], and [loaner laptops].</p></div>
+    <div><h3>In-kind support</h3><p>A classroom at Bridgeland High School.</p></div>
     <div><h3>Revenue</h3><p>$0. A wristband is earned with food. It is never sold.</p></div>
   </div>
-  <p class="food">All <span data-v="foodItems"></span> food items go to <span data-v="foodBank"></span>. Cash is [held by Mr. Mosely through the school's finances].</p>
+  <p class="food">All <span data-v="foodItems"></span> food items go to <span data-v="foodBank"></span>. Cash is held by Mr. Mosely through the school's finances.</p>
   <svg class="cans" viewBox="0 0 106 66" width="220" height="137" role="img" aria-label="Two food cans and a carton">
     <rect x="3" y="16" width="36" height="46" rx="7" fill="#FFFFFF" stroke="#13294B" stroke-width="3"/>
     <rect x="4.5" y="29" width="33" height="20" fill="#FFD23F"/><path d="M3 29 h36 M3 49 h36" stroke="#13294B" stroke-width="3"/>
@@ -529,9 +529,9 @@ var FACTS = {
 <section class="slide s9" data-n="9" data-lit="7" data-new>
   <h2 class="title" data-title>Workshop day</h2>
   <p class="date"><span data-v="eventDate"></span></p>
-  <div class="frame f1" data-pptx="shape"><p>[Photo: students at their laptops]</p></div>
-  <div class="frame f2" data-pptx="shape"><p>[Photo: a student shows a project]</p></div>
-  <div class="frame f3" data-pptx="shape"><p>[Photo: the food we collected]</p></div>
+  <div class="frame f1" data-pptx="shape"><p>Photo: students at their laptops</p></div>
+  <div class="frame f2" data-pptx="shape"><p>Photo: a student shows a project</p></div>
+  <div class="frame f3" data-pptx="shape"><p>Photo: the food we collected</p></div>
   <svg class="line" data-pptx="shapes" data-name="Timeline" viewBox="0 0 1680 190" width="1680" height="190" role="img" aria-label="The afternoon: drop-off at 2:55 PM, warm-up, teach, code lab, project, then pick-up right after. 55 minutes in all.">
     <line x1="30" y1="66" x2="1650" y2="66" stroke="#13294B" stroke-width="8" stroke-linecap="round"/>
     <circle cx="30" cy="66" r="26" fill="#FFD23F" stroke="#13294B" stroke-width="7"/><text class="t-a" x="0" y="26" text-anchor="start">2:55 PM</text><text class="t-b" x="0" y="136" text-anchor="start">Drop-off</text><circle cx="354" cy="66" r="17" fill="#FFFFFF" stroke="#13294B" stroke-width="7"/><text class="t-a" x="354" y="140" text-anchor="middle">Warm-up</text><circle cx="678" cy="66" r="17" fill="#FFFFFF" stroke="#13294B" stroke-width="7"/><text class="t-a" x="678" y="140" text-anchor="middle">Teach</text><circle cx="1002" cy="66" r="17" fill="#FFFFFF" stroke="#13294B" stroke-width="7"/><text class="t-a" x="1002" y="140" text-anchor="middle">Code lab</text><circle cx="1326" cy="66" r="17" fill="#FFFFFF" stroke="#13294B" stroke-width="7"/><text class="t-a" x="1326" y="140" text-anchor="middle">Project</text><circle cx="1650" cy="66" r="26" fill="#FFD23F" stroke="#13294B" stroke-width="7"/><text class="t-a" x="1680" y="26" text-anchor="end">Pick-up</text><text class="t-b" x="1680" y="136" text-anchor="end">right after</text>

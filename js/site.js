@@ -2,7 +2,8 @@
 (() => {
   const S = window.SPARK;
   const { esc, ph, icon, thisWeek, weekDate, isPh, fill } = UI;
-  const $ = (s) => document.querySelector(s);
+  // Each page has only some of the sections. A section that is not on this page gets a stand-in that is never shown.
+  const $ = (s) => document.querySelector(s) || document.createElement("div");
   const all = (s) => document.querySelectorAll(s);
   const get = (path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), S);
   document.documentElement.classList.add("js");
@@ -163,7 +164,8 @@
   $("#session-list").innerHTML = ses.map(([ic, k, v]) => `<div>${icon(ic, 22)}<dt>${k}</dt><dd>${ph(v)}</dd></div>`).join("");
   $("#bring").innerHTML = S.parents.bring.map((t) => `<li>${ph(fill(t))}</li>`).join("");
   const slip = $("#slip-link");
-  if (isPh(S.formLink)) {
+  if (!slip.parentNode) { /* the permission slip button is not on this page */ }
+  else if (isPh(S.formLink)) {
     slip.removeAttribute("href");
     slip.setAttribute("role", "link");
     slip.setAttribute("aria-disabled", "true");

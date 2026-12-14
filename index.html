@@ -22,10 +22,10 @@
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="#teach">What we teach</a></li>
-          <li><a href="#path">The 6 weeks</a></li>
-          <li><a href="#parents">Parents</a></li>
-          <li><a href="#faq">Questions</a></li>
+          <li><a href="learn.html">What we teach</a></li>
+          <li><a href="food.html">Food drive</a></li>
+          <li><a href="parents.html">Parents</a></li>
+          <li><a href="parents.html#faq">Questions</a></li>
         </ul>
         <a class="nav-login" href="app.html" data-account-link>Log in</a>
         <a class="btn btn-outline btn-sm" href="order.html">Sign up</a>
@@ -58,50 +58,6 @@
       </div>
     </section>
 
-    <!-- What we teach -->
-    <section class="section band-navy" id="teach" aria-labelledby="teach-title">
-      <div class="container">
-        <h2 id="teach-title" class="center" data-text="teach.title"></h2>
-        <p class="lead center" data-text="teach.lead"></p>
-        <div class="learn-grid" id="learn-grid"></div>
-        <div class="learn-finish" id="learn-finish"></div>
-        <p class="learn-note" data-text="teach.note"></p>
-      </div>
-    </section>
-
-    <!-- The six weeks -->
-    <section class="section band-sky" id="path" aria-labelledby="path-title">
-      <div class="container">
-        <h2 id="path-title" class="center" data-text="home.pathTitle"></h2>
-        <p class="lead center" data-text="home.pathLead"></p>
-        <div class="week-tabs" role="tablist" aria-label="The six weeks" id="week-tabs"></div>
-        <div class="week-panel" id="week-panel" role="tabpanel" tabindex="0"></div>
-        <p class="this-week" id="this-week"></p>
-      </div>
-    </section>
-
-    <!-- The learning site -->
-    <section class="section" id="app" aria-labelledby="app-title">
-      <div class="container">
-        <h2 id="app-title" class="center" data-text="home.appTitle"></h2>
-        <p class="lead center" data-text="home.appLead"></p>
-        <div class="shots">
-          <div class="shot-tabs" role="tablist" aria-label="Screens from the learning site" id="shot-tabs"></div>
-          <figure class="shot-frame" id="shot-panel" role="tabpanel">
-            <img id="shot-img" src="assets/app-dashboard.jpg" width="1860" height="1674" alt="" loading="lazy">
-          </figure>
-          <p class="shot-cap" id="shot-cap"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Meet Sparky -->
-    <section class="section band-yellow" id="sparky" aria-labelledby="sparky-title">
-      <div class="container">
-        <div class="row" id="meet-sparky"></div>
-      </div>
-    </section>
-
     <!-- How it works -->
     <section class="section" id="how" aria-labelledby="how-title">
       <div class="container">
@@ -110,47 +66,18 @@
       </div>
     </section>
 
-    <!-- Where the food goes -->
-    <section class="section band-blue food" id="food" aria-labelledby="food-title">
-      <div class="container">
-        <h2 id="food-title" class="center" data-text="food.title"></h2>
-        <p class="lead center" data-text="food.line"></p>
-        <ol class="flow" id="food-flow"></ol>
-        <div class="food-grid">
-          <div class="food-block" id="food-progress"></div>
-          <div class="food-block">
-            <h3>What to bring</h3>
-            <ul class="bring cols" id="food-bring"></ul>
-            <p class="dont" id="food-dont"></p>
-          </div>
+    <!-- Where to go next -->
+    <section class="section band-sky" id="more" aria-labelledby="more-title">
+      <div class="container center">
+        <h2 id="more-title">Find out more</h2>
+        <div class="hero-actions more-links">
+          <a class="btn" href="learn.html">What we teach</a>
+          <a class="btn" href="food.html">The food drive</a>
+          <a class="btn" href="parents.html">For parents</a>
         </div>
       </div>
     </section>
 
-    <!-- Parents -->
-    <section class="section" id="parents" aria-labelledby="parents-title">
-      <div class="container">
-        <h2 id="parents-title" class="center">For parents</h2>
-        <div class="parents-grid">
-          <div>
-            <h3>Safety and supervision</h3>
-            <ul class="safety" id="safety"></ul>
-            <a class="btn" id="slip-link" href="#">Fill out the permission slip</a>
-            <p class="parents-contact" id="parents-contact"></p>
-          </div>
-          <div>
-            <div class="side-block">
-              <h3>When and where</h3>
-              <dl class="when" id="session-list"></dl>
-            </div>
-            <div class="side-block">
-              <h3>What students bring</h3>
-              <ul class="bring" id="bring"></ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- Team -->
     <section class="section band-sky" id="team" aria-labelledby="team-title">
@@ -158,15 +85,6 @@
         <h2 id="team-title" class="center">Who runs it</h2>
         <p class="team-note" data-text="home.note"></p>
         <ul class="team" id="team-list"></ul>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="section" id="faq" aria-labelledby="faq-title">
-      <div class="container">
-        <h2 id="faq-title" class="center">Questions parents ask</h2>
-        <div class="faq" id="faq-list"></div>
-        <p class="faq-contact" id="faq-contact"></p>
       </div>
     </section>
 
@@ -188,15 +106,15 @@
       <nav class="footer-col" aria-label="Workshops">
         <h3>Workshops</h3>
         <a href="app.html">Workshop log in</a>
-        <a href="index.html#teach">What we teach</a>
-        <a href="index.html#path">The 6 weeks</a>
+        <a href="learn.html">What we teach</a>
+        <a href="learn.html#path">The 6 weeks</a>
         <a href="order.html">Sign up</a>
       </nav>
       <nav class="footer-col" aria-label="Families">
         <h3>Families</h3>
-        <a href="index.html#parents">Parents</a>
-        <a href="index.html#faq">Questions</a>
-        <a href="index.html#food">Where the food goes</a>
+        <a href="parents.html">Parents</a>
+        <a href="parents.html#faq">Questions</a>
+        <a href="food.html">Where the food goes</a>
       </nav>
       <div class="footer-col">
         <h3>Contact</h3>

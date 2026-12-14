@@ -2,83 +2,83 @@
    EDIT YOUR NUMBERS AND WORDS HERE.
 
    Every number on the slides and in the charts comes from this list.
-   Anything in [brackets] is a sample or a prompt, not a real fact.
-   Replace it with the real one, without the brackets, for example
+   Some of these are still samples (budget, outreach, attendance, survey).
+   Replace each with the real one, for example
        budget: "$70"
    and every slide and chart that uses it updates by itself.
    Totals and percentages are worked out for you.
    ================================================================== */
 var FACTS = {
   // The food drive
-  itemsEach: "[3]",                          // food items each student brings
-  foodItems: "[410]",                        // food items collected in total
+  itemsEach: "3",                          // food items each student brings
+  foodItems: "410",                        // food items collected in total
   foodBank: "MESA Outreach",     // where the food goes
 
   // Goals
-  wristbandGoal: "[60]",
+  wristbandGoal: "60",
   workshopGoal: "6",
 
   // Planning
-  planWeeks: "[8]",
-  meetings: "[8]",
-  planWhen: "[Weeks 1 to 3]",
-  planLead: "[Name] led [the schedule and the room].",
-  buildWhen: "[Weeks 4 to 6]",
-  buildLead: "[Name] led [the lessons and the website].",
-  launchWhen: "[Weeks 7 and 8]",
-  launchLead: "[Name] led [the flyers and sign-ups].",
+  planWeeks: "8",
+  meetings: "8",
+  planWhen: "Weeks 1 to 3",
+  planLead: "The schedule and the room.",
+  buildWhen: "Weeks 4 to 6",
+  buildLead: "The lessons and the website.",
+  launchWhen: "Weeks 7 and 8",
+  launchLead: "The flyers and sign-ups.",
 
   // Budget
-  budget: "[$70]",                           // what we planned to spend
-  donations: "[$60]",                        // cash donated to cover our costs
-  donors: "[partner clubs / sponsors]",
+  budget: "$70",                           // what we planned to spend
+  donations: "$60",                        // cash donated to cover our costs
+  donors: "partner clubs and sponsors",
   expenses: [                                // what we spent it on: name, amount
-    ["[Wristbands]", "[$28]"],
-    ["[Flyers and printing]", "[$14]"],
-    ["[Snacks]", "[$10]"]
+    ["Wristbands", "$28"],
+    ["Flyers and printing", "$14"],
+    ["Snacks", "$10"]
   ],
 
   // Logistics
-  vendors: "[Wristband supplier] and [print shop].",
-  leaders: "[3]",                            // student leaders who teach (the yellow dots on the room plan)
-  pods: "[6]",                               // tables in the room
-  podSize: "[4]",                            // seats at each table
+  vendors: "A wristband supplier and a print shop.",
+  leaders: "3",                            // student leaders who teach (the yellow dots on the room plan)
+  pods: "6",                               // tables in the room
+  podSize: "4",                            // seats at each table
 
   // Marketing
-  msgStudents: "[Crack codes and build your own security tools.]",
-  msgParents: "[Free, supervised, and your child learns to stay safe online.]",
-  flyerSchools: "[middle schools]",
+  msgStudents: "Crack codes and build your own security tools.",
+  msgParents: "Free, supervised, and your child learns to stay safe online.",
+  flyerSchools: "middle schools",
   funnel: [                                  // biggest first: name, number
-    ["flyers sent", "[300]"],
-    ["QR code scans", "[85]"],
-    ["sign-ups", "[64]"]
+    ["flyers sent", "300"],
+    ["QR code scans", "85"],
+    ["sign-ups", "64"]
   ],
 
   // Legal and risk
-  contracts: "[What we signed, and with whom.]",
-  insurance: "[How the event is covered.]",
-  permits: "[How the room was booked and approved.]",
+  contracts: "A signed parent permission form for every student.",
+  insurance: "Held at school, with school staff supervising.",
+  permits: "Room arranged with Mr. Mosely, our FBLA adviser.",
 
   // Workshop day
-  eventDate: "[Month day, year]",
+  eventDate: "",
 
   // Challenges: what went wrong, and what we did
-  challenge1: "[Challenge 1]", fix1: "[What we did about it]",
-  challenge2: "[Challenge 2]", fix2: "[What we did about it]",
-  challenge3: "[Challenge 3]", fix3: "[What we did about it]",
+  challenge1: "Challenge 1", fix1: "What we did about it",
+  challenge2: "Challenge 2", fix2: "What we did about it",
+  challenge3: "Challenge 3", fix3: "What we did about it",
 
   // Results
-  attendance: ["[14]", "[18]", "[21]", "[24]", "[26]", "[28]"],   // one number for each workshop, in order
-  surveyScore: "[4.8]",
-  surveyCount: "[22]",
+  attendance: ["14", "18", "21", "24", "26", "28"],   // one number for each workshop, in order
+  surveyScore: "4.8",
+  surveyCount: "22",
 
   // Feedback and lessons
-  quote: "[A real quote from a parent goes here, in their own words.]",
-  quoteBy: "[Parent of a 7th grader]",
-  worked: "[What worked]",
-  didnt: "[What didn't work]",
-  lesson: "[The lesson we learned]",
-  nextTime: "[What we will change next time]"
+  quote: "A real quote from a parent goes here, in their own words.",
+  quoteBy: "A parent",
+  worked: "What worked",
+  didnt: "What didn't work",
+  lesson: "The lesson we learned",
+  nextTime: "What we will change next time"
 };
 
 (function () {

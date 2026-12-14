@@ -945,3 +945,9 @@ pre.code { margin: 8px 0 18px; padding: 14px 16px; background: #0F2140; color: #
   .print-only-this .panel:not(.keep) { display: none; }
   .tracker, .week-skills { break-inside: avoid; }
 }
+
+/* ---------- Pages split from the old long homepage ---------- */
+.sub h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
+.band-navy h1, .band-blue h1 { color: var(--white); }
+.site-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.more-links { justify-content: center; margin-top: 24px; }
