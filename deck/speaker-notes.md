@@ -40,7 +40,7 @@ none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and
 
 **Say:**
 
-> Here is the problem. 56% of 8 to 12 year olds are exposed to at least one cyber risk online. That number comes from the DQ Institute and the World Economic Forum, who studied about 38,000 children in 29 countries.
+> Here is the problem. 37% of middle schools report cyberbullying at least once a week. That is higher than elementary schools or high schools. The number comes from the National Center for Education Statistics, for the 2021-22 school year.
 >
 > Our answer has three steps. One: a student brings [3] food items and gets a wristband, good for all 6 workshops. Two: they learn real Python and how to stay safe online. Three: the food helps families. It all goes to [food bank / pantry name].
 

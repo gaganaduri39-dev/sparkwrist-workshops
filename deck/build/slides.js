@@ -101,9 +101,9 @@ const s1 = `<section class="slide blue s1" data-n="1" data-lit="0" data-nologo d
 
 /* ---------- 2. The problem and our answer: one number, then SparkWrist in three steps ---------- */
 const s2 = `<section class="slide s2" data-n="2" data-lit="0">
-  <h2 class="big" data-title>56%</h2>
-  <p class="claim">of 8 to 12 year olds are exposed to at least one cyber risk online.</p>
-  <p class="source">Source: DQ Institute with the World Economic Forum, 2018 DQ Impact Report (about 38,000 children in 29 countries).</p>
+  <h2 class="big" data-title>37%</h2>
+  <p class="claim">of middle schools report cyberbullying at least once a week.</p>
+  <p class="source">Source: National Center for Education Statistics, School Survey on Crime and Safety, 2021-22 (U.S. public schools).</p>
   <h3 class="answer">Our answer, in three steps</h3>
   <ol class="steps">
     <li>
@@ -305,7 +305,7 @@ const s13 = `<section class="slide blue s13" data-n="13" data-lit="8" data-layou
   <p class="for">for families in our community, through ${v('foodBank')}.</p>
   <p class="thanks">Thank you.</p>
   <p class="open">We are open to questions.</p>
-  <p class="sources">Source: DQ Institute with the World Economic Forum, 2018 DQ Impact Report.</p>
+  <p class="sources">Source: National Center for Education Statistics, School Survey on Crime and Safety, 2021-22.</p>
   <svg class="scene" viewBox="0 0 400 300" width="800" height="600" role="img" aria-label="Sparky the robot waving, next to a box of donated food, on an island">
     ${UI.land([[20, 96], [150, 96], [150, 60], [380, 60], [380, 226], [20, 226]], { color: 1, depth: 40, r: 26, ring: 26 })}
     ${UI.flagProp(344, 92, 56, YEL, 'check')}
