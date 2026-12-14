@@ -23,7 +23,7 @@ window.SPARK = {
   pitch: "Bring {items} food items, get a wristband, and join our free 6-week coding and cybersecurity workshops for 6th to 8th graders. Every can goes to {bank}.",
 
   school: "Bridgeland High School",
-  email: "[email]",
+  email: "gaganaduri835@gmail.com",
   formLink: "[form link]",       // permission slip form
 
   // The class code (students) and leader code are NOT in this file, because this file is public.

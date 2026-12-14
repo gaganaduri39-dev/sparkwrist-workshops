@@ -173,7 +173,7 @@
     slip.target = "_blank";
     slip.rel = "noopener";
   }
-  $("#parents-contact").innerHTML = ph(S.parents.contact).replace(ph(S.email), mail());
+  $("#parents-contact").innerHTML = ph(S.parents.contact).replace(ph("[email]"), mail());
 
   // Team
   $("#team-list").innerHTML = S.team.map((p) => {
