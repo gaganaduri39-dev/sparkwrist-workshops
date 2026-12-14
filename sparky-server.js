@@ -115,7 +115,11 @@ async function prepareGroq(tries = 0) {
     if (!r.ok) throw new Error("models " + r.status);
     const ids = ((await r.json()).data || []).filter((m) => m.active !== false).map((m) => m.id);
     if (!ids.includes(groqModel)) {
-      const pick = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"].find((m) => ids.includes(m)) || ids.find((m) => /llama/i.test(m) && !/guard|whisper|tts/i.test(m));
+      // Not a chat model: speech, safety filters, embeddings and the like.
+      const chat = ids.filter((m) => !/whisper|tts|speech|guard|embed|safeguard|playai|orpheus|compound|allam|prompt/i.test(m));
+      console.log("Sparky: Groq models for this key:", ids.join(", ") || "(none)");
+      const pick = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"].find((m) => ids.includes(m))
+        || chat.find((m) => /instant|8b|mini|small|fast/i.test(m)) || chat.find((m) => /llama|gpt-oss|qwen|gemma|mixtral|kimi/i.test(m)) || chat[0];
       if (!pick) return console.error("Sparky: Groq has no chat model this key can use.");
       console.log(`Sparky: Groq does not offer ${groqModel}, using ${pick}.`);
       groqModel = pick;
