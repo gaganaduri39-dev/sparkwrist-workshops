@@ -24,7 +24,8 @@
   --rule-strong: rgb(19 41 75 / 0.45);
   --line: 2.5px solid var(--navy);   /* the outline used on anything that needs an edge */
 
-  --display: "Baloo 2", "Trebuchet MS", sans-serif;            /* headings: rounded and friendly, to match the artwork */
+  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif; /* headings: a tight, slightly quirky grotesque */
+  --logo: "Baloo 2", "Trebuchet MS", sans-serif;                /* the wordmark keeps its own rounded letters */
   --body: "Atkinson Hyperlegible Next", system-ui, sans-serif;  /* reading: made by the Braille Institute so letters are easy to tell apart */
   --mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;  /* code: 0 and O, 1 and l look different */
 
@@ -41,7 +42,7 @@ body { margin: 0; background: var(--white); color: var(--navy); font: 400 1.125r
 img, svg { display: block; max-width: 100%; }
 a { color: var(--blue-dark); text-underline-offset: 3px; text-decoration-thickness: 2px; }
 a:hover { color: var(--navy); }
-h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; margin: 0; line-height: 1.1; letter-spacing: 0; color: var(--navy); }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; margin: 0; line-height: 1.08; letter-spacing: -0.02em; color: var(--navy); }
 h2 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
 h3 { font-size: 1.5rem; letter-spacing: 0; }
 p { margin: 0; }
@@ -68,7 +69,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .logo { display: inline-flex; align-items: center; text-decoration: none; color: var(--navy); line-height: 1; }
 .logo:hover { color: var(--navy); }
 .logo img { height: 34px; width: auto; }
-.logo-word { font: 800 1.875rem/1 var(--display); letter-spacing: 0; white-space: nowrap; }
+.logo-word { font: 800 1.875rem/1 var(--logo); letter-spacing: 0; white-space: nowrap; }
 .logo-i { position: relative; display: inline-block; }
 .logo-dot { position: absolute; left: 50%; top: 0.03em; width: 0.36em; height: 0.17em; background: var(--coral); border-radius: var(--pill); transform: translateX(-46%) rotate(-16deg); }
 .logo-light, .logo-light:hover { color: var(--white); }
