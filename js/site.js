@@ -75,11 +75,12 @@
   }
 
   // Hero: the islands, and a different welcome if someone is logged in on this laptop
-  $("#hero-art").innerHTML = UI.scene("left") + UI.scene("right");
+  $("#hero-art").innerHTML = `<svg class="wave-shape" viewBox="0 0 1440 300" preserveAspectRatio="none" focusable="false"><path d="M0 46 C240 0 420 84 720 56 C1020 28 1200 0 1440 38 V300 H0 Z" fill="#2F6FEB"/></svg>
+    <div class="isles">${S.weeks.map((w) => `<div class="isle">${UI.island(w.n, w.n === 1 ? "here" : "")}<span>${esc(w.title)}</span></div>`).join("")}</div>`;
   $("#hero-mini").innerHTML = UI.island(1, "here");
   if (me) {
-    $("#hero-actions").innerHTML = `<a class="btn btn-white" href="app.html">${me.role === "leader" ? "Open the leader hub" : "Go to my map"}</a>
-      <a class="btn btn-yellow" href="order.html">Sign up</a>`;
+    $("#hero-actions").innerHTML = `<a class="btn btn-blue btn-wide" href="app.html">${me.role === "leader" ? "Open the leader hub" : "Go to my map"}</a>
+      <a class="btn btn-ghost" href="order.html">Sign up</a>`;
     $("#hero-note").innerHTML = `Hi, ${esc(me.name)}! You're logged in on this laptop. <button type="button" class="btn-text" id="home-out">Log out</button>`;
     $("#home-out").addEventListener("click", () => { Auth.signOut().then(() => location.reload()); });
   }
