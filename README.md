@@ -2,9 +2,9 @@
 
 The website and learning site for **SparkWrist Workshops**, our FBLA Event Planning project at **Bridgeland High School**. High schoolers teach **Python and cybersecurity** to 6th to 8th graders in free weekly workshops for 6 weeks. Each student brings food items for a food drive and gets a wristband for all six weeks.
 
-> Spark lives with hope, and code with care five dollars gives a child a share!
+> Bring a can. Learn to code.
 
-(The slogan still mentions five dollars. The team needs to pick a new one; change `slogan` in `js/content.js`.)
+(To change the slogan, edit `slogan` in `js/content.js`.)
 
 ## What's in it
 

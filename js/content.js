@@ -10,9 +10,8 @@ window.SPARK = {
   // Set to "assets/logo.svg" to use an image logo instead of the built-in wordmark.
   logoImage: "",
 
-  // Use word for word for now. NOTE: it still mentions five dollars, but the workshops are free
-  // (kids bring food). The team needs to pick a new slogan.
-  slogan: "Spark lives with hope, and code with care five dollars gives a child a share!",
+  // The slogan: shown in the yellow band and at the bottom of every page.
+  slogan: "Bring a can. Learn to code.",
 
   /* How it works now: the workshops are free. Each student brings food items and gets a wristband for all 6 weeks.
      Fill these in when the team decides. They are used all over the site. */
