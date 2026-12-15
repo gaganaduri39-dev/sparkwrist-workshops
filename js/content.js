@@ -223,11 +223,16 @@ window.SPARK = {
     note: "New to coding? That's expected. Week 1 starts from zero, and Python is the language most schools use for a first typed language."
   },
 
+  // How it works: the six stops on the path, in order. "ic" names a drawing in js/site.js.
   steps: [
-    { title: "Bring food", text: "Each student brings {items} non-perishable food items on the first day." },
-    { title: "Get your wristband", text: "The wristband gets them into all 6 weeks." },
-    { title: "Learn to code", text: "Students log in here every week, write Python, and build tools that keep people safe online." }
+    { ic: "can", title: "Bring {items} food items", text: "Non-perishable, on the first day." },
+    { ic: "band", title: "Get your wristband", text: "It gets them into all 6 weeks." },
+    { ic: "people", title: "Make an account", text: "A made-up nickname. No email." },
+    { ic: "laptop", title: "Write Python every week", text: "Right on this site, in the browser." },
+    { ic: "check", title: "Turn in six projects", text: "Leaders grade each one." },
+    { ic: "star", title: "Showcase Day", text: "Present to parents, take home a certificate." }
   ],
+  howLead: "Free for every student. A few cans of food is the ticket in.",
 
   /* Where the food goes. */
   food: {

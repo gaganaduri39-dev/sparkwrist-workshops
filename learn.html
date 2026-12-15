@@ -6,12 +6,12 @@
   <title>What we teach · SparkWrist Workshops</title>
   <meta name="description" content="Bring food items, get a wristband, and join our free 6-week Python and cybersecurity workshops for 6th to 8th graders. An FBLA Event Planning project by Bridgeland High School students. Every can helps families in our community.">
   <meta name="theme-color" content="#2F6FEB">
-  <link rel="icon" href="assets/favicon.svg?v=10" type="image/svg+xml">
-  <link rel="alternate icon" href="assets/favicon.ico?v=10" sizes="any">
+  <link rel="icon" href="assets/favicon.svg?v=12" type="image/svg+xml">
+  <link rel="alternate icon" href="assets/favicon.ico?v=12" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Baloo+2:wght@800&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body class="home sub">
   <a class="skip" href="#main">Skip to content</a>
@@ -43,22 +43,28 @@
     </section>
 
     <!-- What we teach -->
-    <section class="section band-navy" id="teach">
+    <section class="section" id="teach">
       <div class="container">
-        <div class="learn-grid" id="learn-grid"></div>
-        <div class="learn-finish" id="learn-finish"></div>
-        <p class="learn-note" data-text="teach.note"></p>
+        <div class="tracks" id="learn-grid"></div>
       </div>
     </section>
 
-    <!-- The six weeks -->
+    <!-- The six weeks, as a path you can click through -->
     <section class="section band-sky" id="path" aria-labelledby="path-title">
       <div class="container">
-        <h2 id="path-title" class="center" data-text="home.pathTitle"></h2>
-        <p class="lead center" data-text="home.pathLead"></p>
-        <div class="week-tabs" role="tablist" aria-label="The six weeks" id="week-tabs"></div>
+        <div class="split">
+          <div class="split-text">
+            <h2 id="path-title" data-text="home.pathTitle"></h2>
+            <p class="lead" data-text="home.pathLead"></p>
+            <p class="this-week" id="this-week"></p>
+          </div>
+          <div class="road">
+            <div class="road-path" role="tablist" aria-label="The six weeks" id="week-tabs"></div>
+          </div>
+        </div>
         <div class="week-panel" id="week-panel" role="tabpanel" tabindex="0"></div>
-        <p class="this-week" id="this-week"></p>
+        <div class="learn-finish" id="learn-finish"></div>
+        <p class="learn-note" data-text="teach.note"></p>
       </div>
     </section>
 
@@ -123,10 +129,10 @@
     </div>
   </footer>
 
-  <script src="js/content.js?v=10"></script>
-  <script src="js/ui.js?v=10"></script>
-  <script src="js/auth.js?v=10"></script>
-  <script src="js/site.js?v=10"></script>
-  <script src="js/sparky.js?v=10"></script>
+  <script src="js/content.js?v=12"></script>
+  <script src="js/ui.js?v=12"></script>
+  <script src="js/auth.js?v=12"></script>
+  <script src="js/site.js?v=12"></script>
+  <script src="js/sparky.js?v=12"></script>
 </body>
 </html>

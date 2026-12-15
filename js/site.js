@@ -104,14 +104,16 @@
         <span class="tiles tiles-y">${"KHOOR".split("").map((c) => `<span>${c}</span>`).join("")}</span></div>`
   };
   const T = S.teach;
-  $("#learn-grid").innerHTML = T.tracks.map((t) => `
-    <article class="track">
-      <p class="when-tag">${esc(t.when)}</p>
-      <h3>${esc(t.title)}</h3>
-      <p>${ph(t.text)}</p>
-      ${demos[t.demo] || ""}
-      <ul class="learn-list">${t.points.map(([a, b]) => `<li><strong>${esc(a)}:</strong> ${esc(b)}</li>`).join("")}</ul>
-      <p class="learn-make"><strong>Students make:</strong> ${ph(t.make)}</p>
+  $("#learn-grid").innerHTML = T.tracks.map((t, i) => `
+    <article class="split track${i % 2 ? " flip" : ""}">
+      <div class="split-text">
+        <p class="when-tag">${esc(t.when)}</p>
+        <h2>${esc(t.title)}</h2>
+        <p>${ph(t.text)}</p>
+        <ul class="chips" aria-label="What students learn">${t.points.map(([a2, b]) => `<li title="${esc(b)}">${esc(a2)}</li>`).join("")}</ul>
+        <p class="learn-make"><strong>Students make:</strong> ${ph(t.make)}</p>
+      </div>
+      <div class="road road-demo">${demos[t.demo] || ""}</div>
     </article>`).join("");
   $("#learn-finish").innerHTML = `<p class="when-tag">${esc(T.finish.when)}</p>
     <div><h3>${esc(T.finish.title)}</h3><p>${ph(T.finish.text)}</p></div>`;
@@ -119,8 +121,9 @@
   // The six weeks: pick a badge, see that week
   const tw = thisWeek();
   const weekTabs = $("#week-tabs"), weekPanel = $("#week-panel");
-  weekTabs.innerHTML = S.weeks.map((w, i) => `<button type="button" class="week-tab" role="tab" id="week-tab-${w.n}" aria-controls="week-panel" data-i="${i}">
-      <span class="week-dot">${icon(w.icon, 48)}</span><strong>Week ${w.n}</strong><span class="wt-name">${esc(w.title)}</span></button>`).join("");
+  weekTabs.innerHTML = S.weeks.map((w, i) => `<div class="road-node" role="presentation">
+      <button type="button" class="road-tile" role="tab" id="week-tab-${w.n}" aria-controls="week-panel" data-i="${i}"><span class="road-num">${w.n}</span>${icon(w.icon, 40)}</button>
+      <span class="road-label">${esc(w.title)}</span></div>`).join("");
   const markWeek = tabs(weekTabs, (i, focus) => showWeek(i, focus));
   function showWeek(i, focus) {
     const w = S.weeks[i];
@@ -167,7 +170,11 @@
     </div>`;
 
   // How it works: three big numbers
-  $("#steps").innerHTML = S.steps.map((s, i) => `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(s.title)}</h3><p>${ph(fill(s.text))}</p></li>`).join("");
+  const draw = { can: '<rect x="6" y="3.5" width="12" height="17" rx="2.5"/><path d="M6 8.5h12M6 15.5h12"/>', band: '<ellipse cx="12" cy="9.5" rx="9" ry="4.5"/><path d="M3 9.5v5c0 2.5 4 4.5 9 4.5s9-2 9-4.5v-5"/>' };
+  const stepIcon = (n) => draw[n] ? icon("check", 40).replace(/(<svg[^>]*>)[\s\S]*(<\/svg>)/, "$1" + draw[n] + "$2") : icon(n, 40);
+  $("#steps").innerHTML = `<ol class="road-path">${S.steps.map((st, i) => `<li class="road-node">
+      <span class="road-tile"><span class="road-num">${i + 1}</span>${stepIcon(st.ic)}</span>
+      <span class="road-label"><strong>${ph(fill(st.title))}</strong>${esc(st.text)}</span></li>`).join("")}</ol>`;
 
   // Where the food goes
   const F = S.food;

@@ -1008,3 +1008,54 @@ pre.code { margin: 8px 0 18px; padding: 14px 16px; background: #0F2140; color: #
 .wave-bot svg { width: 100%; height: auto; display: block; }
 .cta-sea + * , .site-footer { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .tick-run, .wave-bot { animation: none; } }
+
+/* ---------- Words on one side, a dark card on the other ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 88px); align-items: center; max-width: var(--wide); margin-inline: auto; }
+.split-text .lead { margin: 14px 0 0; max-width: 26em; }
+.split-text .btn { margin-top: 26px; }
+.split.flip > .split-text { order: 2; }
+.tracks { display: grid; gap: clamp(56px, 8vw, 104px); }
+.track h2 { margin: 14px 0 12px; }
+.track .learn-make { border-top: 2px dashed rgba(19, 41, 75, .35); }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; padding: 0; }
+.chips li { padding: 6px 14px; border-radius: 999px; background: var(--sky); border: 2px solid var(--navy); font-weight: 700; font-size: 1rem; }
+
+/* The dark card, and the path of stops drawn inside it */
+.road { background: var(--navy); color: var(--white); border-radius: 26px; padding: clamp(22px, 3vw, 36px); box-shadow: 0 8px 0 #0B1A33; }
+.road-demo .demo { margin-top: 0; }
+.road-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 0; }
+.road-node { position: relative; display: grid; justify-items: center; align-content: start; gap: 12px; text-align: center; padding: 0 8px; }
+/* the second row runs back the other way, so the path snakes */
+.road-node:nth-child(4) { grid-column: 3; grid-row: 2; }
+.road-node:nth-child(5) { grid-column: 2; grid-row: 2; }
+.road-node:nth-child(6) { grid-column: 1; grid-row: 2; }
+.road-tile { position: relative; z-index: 1; width: 84px; height: 84px; display: grid; place-items: center; border-radius: 20px; background: var(--white); color: var(--navy); border: 0; box-shadow: 0 5px 0 #BFD6FF; cursor: default; }
+button.road-tile { cursor: pointer; transition: transform .1s ease, box-shadow .1s ease; font: inherit; }
+button.road-tile:hover { transform: translateY(-3px); }
+button.road-tile[aria-selected="true"] { background: var(--yellow); box-shadow: 0 5px 0 #D9A300; }
+.road-num { position: absolute; top: -10px; right: -10px; min-width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--blue); color: var(--white); border: 3px solid var(--navy); font: 800 .875rem/1 var(--display); }
+.road-label { font-size: 1rem; line-height: 1.35; color: #D5E2FA; }
+.road-label strong { display: block; color: var(--white); font: 800 1.0625rem/1.25 var(--display); margin-bottom: 2px; }
+/* dotted links between stops */
+.road-node::after { content: ""; position: absolute; top: 42px; left: calc(50% + 50px); width: calc(100% - 100px); border-top: 4px dotted #4C8DFF; }
+/* the turn from the first row to the second goes round the outside, clear of the words */
+.road-node:nth-child(3)::after { top: 42px; left: calc(50% + 50px); width: 26px; height: calc(100% + 34px); border: 4px dotted #4C8DFF; border-left: 0; border-radius: 0 18px 18px 0; }
+.road-node:nth-child(4)::after, .road-node:nth-child(5)::after { left: auto; right: calc(50% + 50px); }
+.road-node:nth-child(6)::after { display: none; }
+#path .split { margin-bottom: 36px; }
+#path .this-week { text-align: left; margin: 18px 0 0; max-width: 26em; }
+#path .week-panel { margin-top: 0; }
+#path .learn-finish { color: var(--white); }
+#path .learn-finish h3 { color: var(--white); }
+
+@media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; }
+  .split.flip > .split-text { order: 0; }
+}
+@media (max-width: 520px) {
+  /* on a phone the path runs straight down */
+  .road-path { grid-template-columns: 1fr; gap: 22px; }
+  .road-node, .road-node:nth-child(n) { grid-column: 1; grid-row: auto; grid-template-columns: 84px 1fr; justify-items: start; align-items: center; text-align: left; gap: 16px; padding: 0; }
+  .road-node::after, .road-node:nth-child(n)::after { display: block; top: 88px; left: 40px; right: auto; width: 0; height: 22px; border-top: 0; border-left: 4px dotted #4C8DFF; translate: 0 0; }
+  .road-node:last-child::after { display: none; }
+}
