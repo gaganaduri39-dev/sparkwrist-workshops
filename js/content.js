@@ -24,7 +24,7 @@ window.SPARK = {
 
   school: "Bridgeland High School",
   email: "gaganaduri835@gmail.com",
-  formLink: "[form link]",       // permission slip form
+  formLink: "https://docs.google.com/forms/d/1lolNH5h-trfcTCoqVz2n1O2Wsu75f9EmmeFj5FKlsZE/viewform", // permission slip form
 
   // The class code (students) and leader code are NOT in this file, because this file is public.
   // They live on the server. Leaders see them in the leader hub under Class.

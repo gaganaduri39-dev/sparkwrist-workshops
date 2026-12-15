@@ -968,3 +968,10 @@ pre.code { margin: 8px 0 18px; padding: 14px 16px; background: #0F2140; color: #
 .isle-r { right: clamp(8px, 4vw, 90px); animation-delay: -3.5s; }
 @media (max-width: 1100px) { .isle-float { display: none; } }
 @media (prefers-reduced-motion: reduce) { .sea-anim i, .isle-float { animation: none; } }
+
+/* Food drive page: the two panels sit on white, right under the heading. */
+.sub .food .food-grid { margin-top: 0; }
+.sub .food .food-block h3 { color: var(--navy); font-size: 1.375rem; margin-bottom: 12px; }
+/* Islands only where there is room beside the words. */
+@media (max-width: 1320px) { .isle-float { display: none; } }
+.page-head .lead { max-width: 30em; }

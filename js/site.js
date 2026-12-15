@@ -38,7 +38,7 @@
     sea.className = "sea-anim";
     sea.setAttribute("aria-hidden", "true");
     // [how far down (%), width (px), seconds to cross, head start (0 to 1)]
-    [[10, 88, 46, .05], [22, 54, 62, .55], [34, 70, 54, .3], [50, 96, 70, .8], [62, 48, 50, .15], [74, 80, 58, .65], [86, 60, 66, .4], [16, 44, 74, .9], [44, 62, 48, .7], [92, 90, 56, .22]]
+    [[7, 88, 46, .05], [15, 54, 62, .55], [9, 70, 54, .8], [17, 46, 70, .3], [86, 96, 50, .15], [93, 60, 58, .65], [84, 48, 66, .4], [91, 80, 74, .9]]
       .forEach(([y, w, t, d]) => { const i = document.createElement("i"); i.style.top = y + "%"; i.style.width = w + "px"; i.style.left = Math.round(d * 100) + "%"; i.style.animationDuration = t + "s"; i.style.animationDelay = -(t * d).toFixed(1) + "s"; sea.appendChild(i); });
     const pick = { learn: [1, 5], food: [2, 6], parents: [4, 3] }[(location.pathname.split("/").pop() || "").replace(".html", "")] || [1, 2];
     sea.insertAdjacentHTML("beforeend", `<div class="isle-float isle-l">${UI.island(pick[0], "here")}</div><div class="isle-float isle-r">${UI.island(pick[1], "done")}</div>`);
