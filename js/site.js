@@ -31,6 +31,20 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { set(false); btn.focus(); } });
   }
 
+  // A moving sea behind each page heading: waves drift across, and an island floats on each side.
+  const head = document.querySelector(".page-head");
+  if (head) {
+    const sea = document.createElement("div");
+    sea.className = "sea-anim";
+    sea.setAttribute("aria-hidden", "true");
+    // [how far down (%), width (px), seconds to cross, head start (0 to 1)]
+    [[10, 88, 46, .05], [22, 54, 62, .55], [34, 70, 54, .3], [50, 96, 70, .8], [62, 48, 50, .15], [74, 80, 58, .65], [86, 60, 66, .4], [16, 44, 74, .9], [44, 62, 48, .7], [92, 90, 56, .22]]
+      .forEach(([y, w, t, d]) => { const i = document.createElement("i"); i.style.top = y + "%"; i.style.width = w + "px"; i.style.left = Math.round(d * 100) + "%"; i.style.animationDuration = t + "s"; i.style.animationDelay = -(t * d).toFixed(1) + "s"; sea.appendChild(i); });
+    const pick = { learn: [1, 5], food: [2, 6], parents: [4, 3] }[(location.pathname.split("/").pop() || "").replace(".html", "")] || [1, 2];
+    sea.insertAdjacentHTML("beforeend", `<div class="isle-float isle-l">${UI.island(pick[0], "here")}</div><div class="isle-float isle-r">${UI.island(pick[1], "done")}</div>`);
+    head.prepend(sea);
+  }
+
   if (!document.body.classList.contains("home")) return;
 
   /* ---- Homepage ---- */

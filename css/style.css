@@ -955,3 +955,16 @@ pre.code { margin: 8px 0 18px; padding: 14px 16px; background: #0F2140; color: #
 .page-head h1 { color: var(--white); }
 .page-head .lead { margin-top: 14px; }
 .sub .page-head + .section { padding-top: clamp(48px, 6vw, 80px); }
+
+/* The moving sea behind a page heading. Waves drift left to right and never stop; islands bob. */
+.page-head { position: relative; overflow: hidden; }
+.page-head .container { position: relative; z-index: 1; }
+.sea-anim { position: absolute; inset: 0; pointer-events: none; }
+.sea-anim i { position: absolute; height: 18px; border-radius: 9px; background: #4C8DFF; animation: drift linear infinite; }
+@keyframes drift { from { left: -120px; } to { left: 100%; } }
+.isle-float { position: absolute; top: 50%; width: clamp(150px, 17vw, 250px); margin-top: clamp(-90px, -6vw, -54px); animation: bob 7s ease-in-out infinite; }
+.isle-float .island { width: 100%; height: auto; display: block; }
+.isle-l { left: clamp(8px, 4vw, 90px); }
+.isle-r { right: clamp(8px, 4vw, 90px); animation-delay: -3.5s; }
+@media (max-width: 1100px) { .isle-float { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sea-anim i, .isle-float { animation: none; } }
