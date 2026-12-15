@@ -45,6 +45,17 @@
     head.prepend(sea);
   }
 
+  // A strip of what students learn and build, scrolling by under the homepage hero.
+  const ticker = document.querySelector("#ticker");
+  if (ticker) {
+    const names = Object.values(S.skills).map((k) => k.name);
+    const chip = (t) => `<span class="tick-chip">${icon("check", 18)}${esc(t)}</span>`;
+    ticker.innerHTML = `<div class="tick-run">${names.map(chip).join("")}${names.map(chip).join("")}</div>`;
+  }
+  // The closing band: a wave, with Sparky standing on it.
+  const wave = document.querySelector("#cta-wave");
+  if (wave) wave.innerHTML = `<svg class="wave-shape" viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false"><path d="M0 60 C240 0 420 130 720 96 C1020 62 1200 0 1440 50 V160 H0 Z" fill="#2F6FEB"/></svg><div class="wave-bot">${UI.sparky(150)}</div>`;
+
   if (!document.body.classList.contains("home")) return;
 
   /* ---- Homepage ---- */

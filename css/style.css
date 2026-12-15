@@ -976,3 +976,35 @@ pre.code { margin: 8px 0 18px; padding: 14px 16px; background: #0F2140; color: #
 /* Islands only where there is room beside the words. */
 @media (max-width: 1320px) { .isle-float { display: none; } }
 .page-head .lead { max-width: 30em; }
+
+/* ---------- Buttons you can press: a solid edge underneath that sinks when clicked ---------- */
+.btn { box-shadow: 0 4px 0 var(--navy); transition: transform .08s ease, box-shadow .08s ease, background .12s ease; }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--navy); }
+.btn:disabled, .btn[aria-disabled="true"] { box-shadow: none; }
+.btn-white { box-shadow: 0 4px 0 #BFD6FF; }
+.btn-outline { box-shadow: none; }
+
+/* ---------- The scrolling strip under the homepage hero ---------- */
+.ticker { overflow: hidden; background: var(--navy); padding: 14px 0; }
+.tick-run { display: flex; gap: 14px; width: max-content; animation: tick 60s linear infinite; }
+.tick-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px; background: var(--white); color: var(--navy); font: 700 1rem/1.2 var(--display); white-space: nowrap; }
+.tick-chip svg { color: var(--blue); flex: none; }
+@keyframes tick { to { transform: translateX(-50%); } }
+.ticker:hover .tick-run { animation-play-state: paused; }
+
+/* ---------- Questions: one bordered row each ---------- */
+.faq { border-top: 0; display: grid; gap: 12px; }
+.faq-item { border: 3px solid var(--navy); border-radius: 14px; background: var(--white); }
+.faq-item summary { padding: 18px 22px; }
+.faq-a { padding: 0 22px 20px; }
+.faq-item[open] { background: var(--sky); }
+
+/* ---------- The closing band: the slogan above a wave, with Sparky on it ---------- */
+.cta-sea { position: relative; background: var(--white); padding-bottom: 0; overflow: hidden; }
+.cta-sea .container { position: relative; z-index: 1; }
+.cta-wave { position: relative; height: clamp(150px, 16vw, 210px); margin-top: 36px; }
+.wave-shape { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; }
+.wave-bot { position: absolute; left: 50%; bottom: 18%; width: clamp(96px, 10vw, 150px); translate: -50% 0; animation: bob 5s ease-in-out infinite; }
+.wave-bot svg { width: 100%; height: auto; display: block; }
+.cta-sea + * , .site-footer { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .tick-run, .wave-bot { animation: none; } }
