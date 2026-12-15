@@ -11,7 +11,7 @@ const UI = (() => {
 
   const logo = () => S.logoImage
     ? `<img src="${esc(S.logoImage)}" alt="SparkWrist Workshops">`
-    : `<svg class="logo-mark" viewBox="38 36 104 107" aria-hidden="true" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg><span class="logo-word" aria-hidden="true">spark wr<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span>`;
+    : `<span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span>`;
 
   /* Flat icons, 24px grid, 2px stroke, round joins. */
   const PATHS = {

@@ -1121,3 +1121,6 @@ button.road-tile[aria-selected="true"] { background: var(--yellow); box-shadow: 
 .logo { gap: 8px; }
 .logo-mark { width: 34px; height: 35px; flex: none; display: block; }
 @media (max-width: 520px) { .logo-mark { width: 32px; height: 32px; } }
+
+/* The spark stands in for the "w" of the wordmark. */
+.logo-w { display: inline-block; height: .74em; width: auto; aspect-ratio: 101 / 104; vertical-align: baseline; margin: 0 .06em 0 .02em; translate: 0 .02em; }
