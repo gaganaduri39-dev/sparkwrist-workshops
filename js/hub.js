@@ -203,6 +203,10 @@ const Hub = (() => {
     });
   }
 
+  // A student's first-try score in the Week 5 practice inbox, or null if they have not sorted it yet.
+  const inboxWeek = (S.weeks.find((w) => w.activity && w.activity.pre === "realfake") || {}).n;
+  const inboxOf = (k) => { const a = ((k.progress || {})[inboxWeek] || {}).actData; return a && a.inbox && a.inbox.total ? a.inbox : null; };
+
   /* ---------- Class list ---------- */
   async function klass(u, wkArg) {
     A().render(`<h1 class="page-title">Class</h1><p class="page-sub">Everyone signed up for the workshops, their progress, attendance and project scores.</p>${tabs("class")}<div id="c"><p class="muted">Loading...</p></div>`, "Class");
@@ -224,14 +228,15 @@ const Hub = (() => {
       <nav class="week-pills" aria-label="Attendance week">${S.weeks.map((w) => `<a href="#/hub/class/week/${w.n}" ${w.n === n ? 'aria-current="page"' : ""}>Week ${w.n}</a>`).join("")}</nav>
       <section class="panel" aria-labelledby="kd">
         <h2 id="kd" class="h-small">Students (${kids.length}) · <span id="hc">${present.size}</span> here for Week ${n}</h2>
-        <p class="small muted">Tick "Here" to take attendance for Week ${n}. Dots show finished weeks. Scores are project grades. Click a nickname for details.</p>
+        <p class="small muted">Tick "Here" to take attendance for Week ${n}. Dots show finished weeks. Scores are project grades. Inbox is how many Week ${inboxWeek} practice emails they got right on the first try. Click a nickname for details.</p>
         ${kids.length ? `<div class="table-wrap"><table>
-          <thead><tr><th class="c">Here</th><th>Nickname</th><th>Grade</th><th>Band</th>${S.weeks.map((w) => `<th class="c">W${w.n}</th>`).join("")}<th class="c">Skills</th><th></th></tr></thead>
+          <thead><tr><th class="c">Here</th><th>Nickname</th><th>Grade</th><th>Band</th>${S.weeks.map((w) => `<th class="c">W${w.n}</th>`).join("")}<th class="c">Skills</th><th class="c">Inbox</th><th></th></tr></thead>
           <tbody>${kids.map((k) => `<tr>
             <td class="c"><input type="checkbox" class="here" data-name="${esc(k.name)}" aria-label="${esc(k.name)} is here for Week ${n}" ${present.has(keyOf(k.name)) ? "checked" : ""}></td>
             <td><a href="#/hub/kid/${encodeURIComponent(k.name)}">${esc(k.name)}</a></td><td>${esc(k.grade)}</td><td>${esc(k.band || "–")}</td>
             ${S.weeks.map((w) => { const sub = (k.subs || {})[w.n]; return `<td class="c"><span class="punch ${A().punched(k, w.n) ? "on" : ""}"></span><span class="sr">${A().punched(k, w.n) ? "week done" : "not yet"}</span>${sub ? `<a class="cell-score ${sub.status}" href="#/hub/grade/${encodeURIComponent(k.name)}/${w.n}">${sub.status === "graded" ? `${sub.score}/${sub.max}` : sub.status === "returned" ? "back" : "new"}</a>` : ""}</td>`; }).join("")}
             <td class="c">${A().masteredCount(k)}/${Object.keys(S.skills).length}</td>
+            <td class="c">${inboxOf(k) ? `${inboxOf(k).first}/${inboxOf(k).total}` : "–"}</td>
             <td class="row-acts"><button type="button" class="btn-text" data-reset="${esc(k.name)}">Reset password</button></td>
           </tr>`).join("")}</tbody></table></div>` : `<p class="muted">No students yet. They make an account at the start of Week 1 with the class code above.</p>`}
       </section>
@@ -275,6 +280,7 @@ const Hub = (() => {
         <h2 class="h-small">Weeks and projects</h2>
         <div class="table-wrap"><table><thead><tr><th>Week</th><th class="c">Here</th>${STEPS.map(([key]) => `<th class="c">${tabName(null, key)}</th>`).join("")}<th>Project grade</th></tr></thead>
         <tbody>${S.weeks.map((w) => { const p = prog(k, w.n), sub = (k.subs || {})[w.n]; return `<tr><td>${w.n}. ${esc(w.title)}</td><td class="c">${((d.log[w.n] || {}).here || []).includes(keyOf(k.name)) ? "Yes" : "–"}</td>${STEPS.map(([key]) => `<td class="c"><span class="punch ${stepDone(p, key) ? "on" : ""}"></span><span class="sr">${stepDone(p, key) ? "done" : "not yet"}</span></td>`).join("")}<td>${sub ? `<a href="#/hub/grade/${encodeURIComponent(k.name)}/${w.n}">${subChip(sub)}</a>` : subChip(null)}</td></tr>`; }).join("")}</tbody></table></div>
+        <p class="small inbox-score"><strong>Week ${inboxWeek} practice inbox:</strong> ${inboxOf(k) ? `${inboxOf(k).first} of ${inboxOf(k).total} emails right on the first try.` : "not sorted yet."}</p>
       </div>
       <div class="panel keep">
         <h2 class="h-small">Skills</h2>

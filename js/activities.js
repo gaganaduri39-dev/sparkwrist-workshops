@@ -48,42 +48,72 @@ const Activities = (() => {
   function realfake(root, done) {
     const esc = UI.esc, N = MAIL.length;
     const st = MAIL.map(() => ({ solved: false, tries: 0 }));
-    let open = 0;
+    const plain = (t) => t.replace(/\{\{|\}\}/g, "");
     const body = (m) => m.body.map((p) => "<p>" + esc(p).replace(/\{\{/g, '<mark class="flag">').replace(/\}\}/g, "</mark>") + "</p>").join("");
+    const ic = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const I = {
+      mail: ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), search: ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+      pen: ic('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>'), inbox: ic('<path d="M3 13l3-8h12l3 8v6H3v-6z"/><path d="M3 13h5l1 3h6l1-3h5"/>'),
+      star: ic('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8L12 3.5z"/>'), send: ic('<path d="M4 12l16-8-6 16-3-7-7-1z"/>'),
+      file: ic('<path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4"/>'), warn: ic('<path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4M12 17.5v.5"/>'),
+      bin: ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), ok: ic('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>'),
+      reply: ic('<path d="M10 8L5 13l5 5M5 13h9a5 5 0 015 5"/>'), fwd: ic('<path d="M14 8l5 5-5 5M19 13h-9a5 5 0 00-5 5"/>')
+    };
+    const FIRST = "Links in this inbox never open. Point at one, or tap it, to see where it really goes.";
     root.innerHTML = `
       <div class="mail" role="group" aria-label="Practice inbox">
-        <div class="mail-bar"><span class="mail-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>SparkMail</strong><span class="mail-count">Sorted <b id="mc">0</b> of ${N}</span></div>
+        <div class="mail-top">
+          <span class="mail-brand">${I.mail}<strong>SparkMail</strong></span>
+          <span class="mail-search" aria-hidden="true">${I.search}<span>Search mail</span></span>
+          <span class="mail-count">Sorted <b id="mc">0</b> of ${N}</span>
+          <span class="mail-me" aria-hidden="true">S</span>
+        </div>
         <div class="mail-main">
+          <div class="mail-side" aria-hidden="true">
+            <span class="mail-compose">${I.pen}Compose</span>
+            <ul>
+              <li class="on">${I.inbox}<span>Inbox</span><b id="m-in">${N}</b></li>
+              <li>${I.star}<span>Starred</span></li>
+              <li>${I.send}<span>Sent</span></li>
+              <li>${I.file}<span>Drafts</span></li>
+              <li>${I.warn}<span>Spam</span><b id="m-spam"></b></li>
+              <li>${I.bin}<span>Trash</span></li>
+            </ul>
+          </div>
           <ul class="mail-list" aria-label="Inbox"></ul>
           <article class="mail-read" aria-live="polite"></article>
         </div>
-        <p class="mail-status" id="mail-status">Links in this inbox never open. Point at one, or tap it, to see where it really goes.</p>
+        <p class="mail-status" id="mail-status">${FIRST}</p>
       </div>`;
     const list = $(".mail-list", root), read = $(".mail-read", root), status = $("#mail-status", root);
     list.innerHTML = MAIL.map((m, i) => `<li><button type="button" class="mail-item" data-i="${i}">
         <span class="mail-from">${esc(m.name)}</span><span class="mail-time">${esc(m.time)}</span>
-        <span class="mail-subj">${esc(m.subject)}</span><span class="mail-tag"></span></button></li>`).join("");
+        <span class="mail-subj">${esc(m.subject)}</span>
+        <span class="mail-snip">${esc(plain(m.body[0]))}</span><span class="mail-tag"></span></button></li>`).join("");
     const items = [...list.querySelectorAll(".mail-item")];
     function show(i) {
-      open = i;
       const m = MAIL[i], s = st[i];
       items.forEach((b, j) => { b.setAttribute("aria-current", String(j === i)); });
       items[i].classList.add("seen");
-      status.textContent = "Links in this inbox never open. Point at one, or tap it, to see where it really goes.";
+      status.textContent = FIRST;
       status.className = "mail-status";
       read.className = "mail-read" + (s.solved ? " solved " + (m.fake ? "is-fake" : "is-real") : "");
       read.innerHTML = `
-        <h3 class="mail-h">${esc(m.subject)}</h3>
-        <p class="mail-meta"><span class="mail-avatar" aria-hidden="true">${esc(m.name[0].toUpperCase())}</span>
-          <span><strong>${esc(m.name)}</strong> <span class="mail-addr">&lt;${esc(m.addr)}&gt;</span><br><span class="mail-to">to me · ${esc(m.time)}</span></span></p>
-        <div class="mail-body">${body(m)}${m.link ? `<p><button type="button" class="mail-link" data-url="${esc(m.link.url)}">${esc(m.link.text)}</button></p>` : ""}</div>
         ${s.solved
-          ? `<div class="mail-verdict"><strong>${m.fake ? "Phishing. Good catch." : "Safe. This one is real."}</strong>${m.fake ? `<ul>${m.flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : `<p>${esc(m.why)}</p>`}</div>`
-          : `<div class="mail-acts"><button type="button" class="btn btn-sm mail-report" data-v="fake">Report phishing</button><button type="button" class="btn btn-ghost btn-sm" data-v="real">It's safe, keep it</button></div><p class="mail-hint" role="status"></p>`}`;
+          ? `<div class="mail-verdict">${m.fake ? I.warn : I.ok}<div><strong>${m.fake ? "Phishing. Good catch, you reported it." : "Safe. This one is real, and you kept it."}</strong>${m.fake ? `<ul>${m.flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : `<p>${esc(m.why)}</p>`}</div></div>`
+          : `<div class="mail-acts"><button type="button" class="mail-btn mail-report" data-v="fake">${I.warn}Report phishing</button><button type="button" class="mail-btn" data-v="real">${I.ok}Not phishing, keep it</button></div><p class="mail-hint" role="status"></p>`}
+        <h3 class="mail-h">${esc(m.subject)}<span class="mail-chip">Inbox</span></h3>
+        <div class="mail-meta"><span class="mail-avatar c${i % 6}" aria-hidden="true">${esc(m.name[0].toUpperCase())}</span>
+          <div><span class="mail-name">${esc(m.name)}</span> <span class="mail-addr">&lt;${esc(m.addr)}&gt;</span><br><span class="mail-to">to me</span></div>
+          <span class="mail-when">${esc(m.time)}</span></div>
+        <div class="mail-body">${body(m)}${m.link ? `<p><button type="button" class="mail-link" data-url="${esc(m.link.url)}">${esc(m.link.text)}</button></p>` : ""}</div>
+        <div class="mail-foot" aria-hidden="true"><span>${I.reply}Reply</span><span>${I.fwd}Forward</span></div>`;
       const link = $(".mail-link", read);
       if (link) {
-        const peek = () => { status.textContent = "This link really goes to: " + link.dataset.url; status.className = "mail-status on"; };
+        const peek = () => { status.textContent = link.dataset.url; status.className = "mail-status on"; };
+        const away = () => { status.textContent = FIRST; status.className = "mail-status"; };
         ["mouseenter", "focus", "click"].forEach((ev) => link.addEventListener(ev, peek));
+        ["mouseleave", "blur"].forEach((ev) => link.addEventListener(ev, away));
       }
       read.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => {
         s.tries++;
@@ -91,8 +121,10 @@ const Activities = (() => {
           s.solved = true;
           items[i].classList.add("sorted", m.fake ? "is-fake" : "is-real");
           $(".mail-tag", items[i]).textContent = m.fake ? "Reported" : "Kept";
-          const n = st.filter((x) => x.solved).length;
+          const n = st.filter((x) => x.solved).length, spam = st.filter((x, j) => x.solved && MAIL[j].fake).length;
           $("#mc", root).textContent = n;
+          $("#m-in", root).textContent = N - n || "";
+          $("#m-spam", root).textContent = spam || "";
           show(i);
           if (n === N) {
             const first = st.filter((x) => x.tries === 1).length;

@@ -337,12 +337,16 @@ R["GET /api/class/grades.csv"] = (req) => {
   leader(req);
   const head = ["Nickname", "Grade", "Band"];
   for (let n = 1; n <= WEEKS; n++) head.push(`W${n} here`, `W${n} status`, `W${n} score`, `W${n} feedback`);
+  head.push("Practice inbox (first try)");
+  // Any week's activity can carry an inbox score; today that is the Week 5 practice inbox.
+  const inbox = (u) => { const p = (u.state && u.state.progress) || {}; for (const n of Object.keys(p)) { const i = p[n] && p[n].actData && p[n].actData.inbox; if (i && i.total) return `${i.first}/${i.total}`; } return ""; };
   const rows = Object.values(db.users).filter((u) => u.role === "kid").sort((a, b) => a.name.localeCompare(b.name)).map((u) => {
     const r = [u.name, u.grade, u.band || ""];
     for (let n = 1; n <= WEEKS; n++) {
       const s = (u.subs || {})[n];
       r.push(((db.log[n] || {}).here || []).includes(u.key) ? "yes" : "", s ? s.status : "not turned in", s && s.score != null ? `${s.score}/${s.max}` : "", s ? s.comment || "" : "");
     }
+    r.push(inbox(u));
     return r;
   });
   return { csv: [head].concat(rows).map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n", file: "sparkwrist-grades.csv" };
