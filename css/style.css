@@ -1143,3 +1143,54 @@ button.road-tile[aria-selected="true"] { background: var(--yellow); box-shadow: 
 .team-super { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 40em; margin: 36px auto 0; text-align: left; font-size: 1.0625rem; }
 .team-super svg { flex: none; color: var(--blue); }
 @media (prefers-reduced-motion: reduce) { .badge { transition: none; } }
+
+/* ---------- Week 5 practice inbox: a pretend email app ---------- */
+.mail { border: 3px solid var(--navy); border-radius: 18px; overflow: hidden; background: var(--white); box-shadow: 0 6px 0 var(--navy); }
+.mail-bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--navy); color: var(--white); font-family: var(--display); }
+.mail-dots { display: inline-flex; gap: 6px; }
+.mail-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--coral); }
+.mail-dots i:nth-child(2) { background: var(--yellow); }
+.mail-dots i:nth-child(3) { background: #7FD6A0; }
+.mail-count { margin-left: auto; font: 600 1rem/1 var(--body); }
+.mail-main { display: grid; grid-template-columns: minmax(210px, 300px) minmax(0, 1fr); min-height: 440px; }
+.mail-list { list-style: none; margin: 0; padding: 0; border-right: 3px solid var(--navy); background: var(--sky); }
+.mail-item { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 14px; text-align: left; background: none; border: 0; border-bottom: 2px solid #C9D6EE; color: var(--navy); font: inherit; cursor: pointer; }
+.mail-item:hover { background: #DCE8FF; }
+.mail-item[aria-current="true"] { background: var(--white); box-shadow: inset 5px 0 0 var(--blue); }
+.mail-from { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-item.seen .mail-from { font-weight: 600; }
+.mail-time { font-size: .9375rem; color: #3D4F6E; white-space: nowrap; }
+.mail-subj { grid-column: 1 / -1; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-tag { grid-column: 1 / -1; justify-self: start; font-weight: 700; font-size: .9375rem; }
+.mail-tag:empty { display: none; }
+.mail-item.is-fake .mail-tag { color: var(--red, #9C1D10); }
+.mail-item.is-real .mail-tag { color: var(--green); }
+.mail-item.sorted .mail-from, .mail-item.sorted .mail-subj { opacity: .7; }
+.mail-read { padding: clamp(16px, 2.4vw, 28px); min-width: 0; }
+.mail-h { font-size: clamp(1.25rem, 1.1rem + .8vw, 1.625rem); }
+.mail-meta { display: flex; gap: 12px; align-items: center; margin: 14px 0 18px; padding-bottom: 14px; border-bottom: 2px dashed rgba(19, 41, 75, .35); }
+.mail-avatar { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--yellow); border: 2.5px solid var(--navy); font: 800 1.25rem/1 var(--display); }
+.mail-addr { font-family: var(--mono); font-size: .9375rem; overflow-wrap: anywhere; }
+.mail-to { font-size: .9375rem; color: #3D4F6E; }
+.mail-body p { margin: 0 0 12px; }
+.mail-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--blue-dark); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere; text-align: left; }
+.mail-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.mail-report { --bg: var(--coral); --fg: var(--navy); --bd: var(--navy); }
+.mail-report:hover { background: #FF8A7A; color: var(--navy); }
+.mail-hint { margin-top: 14px; font-weight: 600; }
+.mail-hint:empty { display: none; }
+.mail-verdict { margin-top: 18px; padding: 14px 16px; border-radius: 12px; border: 2.5px solid var(--navy); }
+.mail-read.is-fake .mail-verdict { background: var(--coral-soft, #FFE6E1); }
+.mail-read.is-real .mail-verdict { background: var(--green-soft, #DDF3E4); }
+.mail-verdict ul { margin: 8px 0 0; padding-left: 1.2em; }
+.mail-verdict p { margin: 6px 0 0; }
+/* red flags light up only after the student has decided */
+mark.flag { background: none; color: inherit; }
+.mail-read.solved mark.flag { background: var(--yellow); border-radius: 4px; padding: 0 3px; }
+.mail-read.solved.is-fake .mail-addr { background: var(--yellow); border-radius: 4px; padding: 0 3px; }
+.mail-status { margin: 0; padding: 9px 16px; border-top: 3px solid var(--navy); background: var(--sky); font-size: .9375rem; min-height: 2.6em; overflow-wrap: anywhere; }
+.mail-status.on { background: var(--yellow); font-family: var(--mono); font-weight: 600; }
+@media (max-width: 720px) {
+  .mail-main { grid-template-columns: 1fr; }
+  .mail-list { border-right: 0; border-bottom: 3px solid var(--navy); max-height: 250px; overflow-y: auto; }
+}

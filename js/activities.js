@@ -1,4 +1,4 @@
-/* In-browser activities: the code lab (Python challenges), the Week 5 Real or Fake game,
+/* In-browser activities: the code lab (Python challenges), the Week 5 practice inbox,
    and the Week 6 talk planner. Each calls done() once its goal is met. */
 const Activities = (() => {
   const $ = (s, r) => r.querySelector(s);
@@ -9,39 +9,106 @@ const Activities = (() => {
     n.className = "act-note " + kind;
     n.innerHTML = html;
   };
-  /* ---------- Week 5 warm-up game: real or fake ---------- */
-  const MSGS = [
-    { from: "Bridgeland Library", text: "Your book is due Friday. You can renew it at the front desk.", fake: false, why: "It doesn't ask for anything private and tells you to go in person. Real." },
-    { from: "GameHub Rewards <prizes@gamehub-g1fts.biz>", text: "YOU WON 10,000 FREE COINS!!! Type your password in the next 5 minutes to claim them.", fake: true, why: "A prize, a rush, a strange address, and it asks for your password. Fake." },
-    { from: "Mom", text: "Can you text me when practice is over?", fake: false, why: "A normal message from someone you know. Real." },
-    { from: "Account Security", text: "Unusual sign-in detected! Confirm your password at the link below within 10 minutes or your account will be closed.", fake: true, why: "A threat, a rush and a login link. Go to the real site yourself. Fake." },
-    { from: "Class website, from your teacher", text: "Don't forget the field trip form is due Monday.", fake: false, why: "It's on your class website and doesn't ask for private info. Real." },
-    { from: "new_friend_22", text: "Hey, I sent my login code to your number by mistake. Can you send it to me? Don't tell anyone, it's embarrassing.", fake: true, why: "Nobody real needs your login code. Asking you to keep it secret is another red flag. Fake." }
+  /* ---------- Week 5 practice inbox ----------
+     A pretend email inbox. Students open each email and decide: report it as phishing, or keep it.
+     Nothing here is real: the senders, sites and links are made up, and links never open.
+     Pointing at a link shows where it really goes, like the bar at the bottom of a browser.
+     In an email body, {{double curly brackets}} mark a red flag; it lights up after the student decides. */
+  const MAIL = [
+    { name: "Bridgeland Library", addr: "library@schoolmail.org", time: "8:02 AM", subject: "Your book is due Friday",
+      body: ["Hi! This is a reminder that your library book is due this Friday.", "You can renew it at the front desk before school or at lunch."],
+      fake: false, why: "A real school address, no link, no rush, and it sends you to a real place: the front desk." },
+    { name: "GameHub Rewards", addr: "prizes@gamehub-g1fts.biz", time: "8:15 AM", subject: "YOU WON 10,000 FREE COINS!!!",
+      body: ["Congratulations, lucky player!", "{{You have been picked to get 10,000 free coins.}} To claim them, {{type your password}} on the page below {{in the next 5 minutes}}."],
+      link: { text: "Claim my coins", url: "https://gamehub.com.claim-coins.net/login" },
+      fake: true, flags: ["A prize you never entered to win", "A rush: 5 minutes", "It asks for your password", "The address is gamehub-g1fts.biz, not gamehub.com", "The link really goes to claim-coins.net"] },
+    { name: "Coach", addr: "coach@schoolmail.org", time: "9:40 AM", subject: "Practice moved to 5:00 today",
+      body: ["Team, the gym is booked until 5, so practice starts at 5:00 today.", "Bring water. See you there."],
+      fake: false, why: "It comes from a school address, asks for nothing private, and has no link." },
+    { name: "GameHub Security", addr: "security@gamehub-acc0unt.net", time: "10:12 AM", subject: "Unusual sign-in. Confirm now.",
+      body: ["We saw a sign-in to your account from a new device.", "{{Confirm your password within 10 minutes or your account will be closed.}}"],
+      link: { text: "https://gamehub.com/login", url: "https://gamehub.com.login-check.net/" },
+      fake: true, flags: ["A threat and a rush: 10 minutes or your account is closed", "The address says acc0unt, with a zero", "The link looks like gamehub.com, but it really goes to login-check.net"] },
+    { name: "GameHub", addr: "news@gamehub.com", time: "11:30 AM", subject: "New levels land this weekend",
+      body: ["Three new levels unlock on Saturday. No need to do anything, they will show up in your game.", "Read what's new on our news page."],
+      link: { text: "See what's new", url: "https://gamehub.com/news" },
+      fake: false, why: "The address is the real gamehub.com, the link goes to gamehub.com, and it asks for nothing. A link by itself does not make an email fake." },
+    { name: "new_friend_22", addr: "newfriend22@quickmail.co", time: "12:05 PM", subject: "oops sent my code to you",
+      body: ["hey!! i typed your number by mistake and my {{login code}} got sent to your phone.", "can you {{send it to me}}? {{dont tell anyone}}, its embarrassing lol"],
+      fake: true, flags: ["It asks for a login code. That code is the key to your account, not theirs", "It asks you to keep a secret", "You don't know this person"] },
+    { name: "Class website", addr: "noreply@schoolmail.org", time: "1:20 PM", subject: "Field trip form due Monday",
+      body: ["Don't forget: the signed field trip form is due Monday.", "You can print another copy from the class page."],
+      link: { text: "Open the class page", url: "https://schoolmail.org/forms" },
+      fake: false, why: "A school address and a link that really goes to schoolmail.org. It doesn't ask you to type anything private." },
+    { name: "SchoolMail Help Desk", addr: "helpdesk@schoolmail-reset.org", time: "2:48 PM", subject: "Your mailbox is full",
+      body: ["{{Your mailbox is full and new email is being deleted.}}", "{{Sign in today}} to keep your account."],
+      link: { text: "Keep my email", url: "https://schoolmail.org.reset-now.net/" },
+      fake: true, flags: ["It scares you: email is being deleted", "A rush: sign in today", "The address is schoolmail-reset.org, not schoolmail.org", "The link really goes to reset-now.net"] }
   ];
   function realfake(root, done) {
-    let right = 0;
-    root.innerHTML = `<p class="act-level">Correct: <strong id="rc">0</strong> of ${MSGS.length}</p><div class="msgs"></div>`;
-    const box = $(".msgs", root);
-    MSGS.forEach((m) => {
-      const card = el("article", { className: "msg" });
-      card.innerHTML = `<p class="msg-from"></p><p class="msg-text"></p><div class="msg-btns"><button type="button" class="chip-btn" data-v="real">Real</button><button type="button" class="chip-btn" data-v="fake">Fake</button></div><p class="msg-why" aria-live="polite"></p>`;
-      $(".msg-from", card).textContent = m.from;
-      $(".msg-text", card).textContent = m.text;
-      card.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => {
-        if (card.classList.contains("solved")) return;
+    const esc = UI.esc, N = MAIL.length;
+    const st = MAIL.map(() => ({ solved: false, tries: 0 }));
+    let open = 0;
+    const body = (m) => m.body.map((p) => "<p>" + esc(p).replace(/\{\{/g, '<mark class="flag">').replace(/\}\}/g, "</mark>") + "</p>").join("");
+    root.innerHTML = `
+      <div class="mail" role="group" aria-label="Practice inbox">
+        <div class="mail-bar"><span class="mail-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>SparkMail</strong><span class="mail-count">Sorted <b id="mc">0</b> of ${N}</span></div>
+        <div class="mail-main">
+          <ul class="mail-list" aria-label="Inbox"></ul>
+          <article class="mail-read" aria-live="polite"></article>
+        </div>
+        <p class="mail-status" id="mail-status">Links in this inbox never open. Point at one, or tap it, to see where it really goes.</p>
+      </div>`;
+    const list = $(".mail-list", root), read = $(".mail-read", root), status = $("#mail-status", root);
+    list.innerHTML = MAIL.map((m, i) => `<li><button type="button" class="mail-item" data-i="${i}">
+        <span class="mail-from">${esc(m.name)}</span><span class="mail-time">${esc(m.time)}</span>
+        <span class="mail-subj">${esc(m.subject)}</span><span class="mail-tag"></span></button></li>`).join("");
+    const items = [...list.querySelectorAll(".mail-item")];
+    function show(i) {
+      open = i;
+      const m = MAIL[i], s = st[i];
+      items.forEach((b, j) => { b.setAttribute("aria-current", String(j === i)); });
+      items[i].classList.add("seen");
+      status.textContent = "Links in this inbox never open. Point at one, or tap it, to see where it really goes.";
+      status.className = "mail-status";
+      read.className = "mail-read" + (s.solved ? " solved " + (m.fake ? "is-fake" : "is-real") : "");
+      read.innerHTML = `
+        <h3 class="mail-h">${esc(m.subject)}</h3>
+        <p class="mail-meta"><span class="mail-avatar" aria-hidden="true">${esc(m.name[0].toUpperCase())}</span>
+          <span><strong>${esc(m.name)}</strong> <span class="mail-addr">&lt;${esc(m.addr)}&gt;</span><br><span class="mail-to">to me · ${esc(m.time)}</span></span></p>
+        <div class="mail-body">${body(m)}${m.link ? `<p><button type="button" class="mail-link" data-url="${esc(m.link.url)}">${esc(m.link.text)}</button></p>` : ""}</div>
+        ${s.solved
+          ? `<div class="mail-verdict"><strong>${m.fake ? "Phishing. Good catch." : "Safe. This one is real."}</strong>${m.fake ? `<ul>${m.flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : `<p>${esc(m.why)}</p>`}</div>`
+          : `<div class="mail-acts"><button type="button" class="btn btn-sm mail-report" data-v="fake">Report phishing</button><button type="button" class="btn btn-ghost btn-sm" data-v="real">It's safe, keep it</button></div><p class="mail-hint" role="status"></p>`}`;
+      const link = $(".mail-link", read);
+      if (link) {
+        const peek = () => { status.textContent = "This link really goes to: " + link.dataset.url; status.className = "mail-status on"; };
+        ["mouseenter", "focus", "click"].forEach((ev) => link.addEventListener(ev, peek));
+      }
+      read.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => {
+        s.tries++;
         if ((b.dataset.v === "fake") === m.fake) {
-          card.classList.add("solved");
-          $(".msg-why", card).textContent = m.why;
-          right++;
-          $("#rc", root).textContent = right;
-          if (right === MSGS.length) { note(root, "All 6 right. You can spot a phishing message."); done({}); }
+          s.solved = true;
+          items[i].classList.add("sorted", m.fake ? "is-fake" : "is-real");
+          $(".mail-tag", items[i]).textContent = m.fake ? "Reported" : "Kept";
+          const n = st.filter((x) => x.solved).length;
+          $("#mc", root).textContent = n;
+          show(i);
+          if (n === N) {
+            const first = st.filter((x) => x.tries === 1).length;
+            note(root, `Inbox sorted. You got <strong>${first} of ${N}</strong> right on your first try. ${first === N ? "Nothing gets past you." : "Read the red flags on the ones you missed."}`);
+            done({ first, total: N });
+          }
         } else {
-          card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-          $(".msg-why", card).textContent = "Look again. Check who it's from and what it wants you to do.";
+          read.classList.remove("shake"); void read.offsetWidth; read.classList.add("shake");
+          $(".mail-hint", read).textContent = m.fake
+            ? "Look again. Who is it really from, what does it want from you, and where does the link go?"
+            : "Look again. Does it ask for anything private? Is the address the real one?";
         }
       }));
-      box.append(card);
-    });
+    }
+    list.addEventListener("click", (e) => { const b = e.target.closest(".mail-item"); if (b) show(+b.dataset.i); });
+    show(0);
   }
 
   /* ---------- Code lab: short Python challenges that check themselves ----------
@@ -56,8 +123,9 @@ const Activities = (() => {
 
     function game() {
       root.innerHTML = `<div class="lab-pre"></div>`;
-      RUN[def.pre]($(".lab-pre", root), () => {
+      RUN[def.pre]($(".lab-pre", root), (res) => {
         st.game = true;
+        if (res && res.total) st.inbox = res;   // first-try score in the practice inbox
         if (draft) draft(st);
         const row = el("div", { className: "act-row" });
         row.innerHTML = `<button type="button" class="btn"><span>On to the code lab</span></button>`;

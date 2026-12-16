@@ -1189,9 +1189,9 @@ print("Score:", score, "out of 4")
       skills: ["lists", "phishing"],
       standards: ["2-NI-05 Explain how physical and digital security measures protect electronic information", "2-IC-23 Describe tradeoffs between allowing information to be public and keeping information private and secure", "2-AP-11 Create clearly named variables that represent different data types and perform operations on their values"],
       learn: "The red flags of a phishing message, how to read a web address, and how lists let a program handle many things at once.",
-      do: "Play Real or Fake, then code your own phishing quiz to test your friends and family.",
+      do: "Sort a practice email inbox, then code your own phishing quiz to test your friends and family.",
       takeHome: "A phishing quiz game you wrote, to try on your family.",
-      tabs: { activity: "Game and code lab" },
+      tabs: { activity: "Inbox and code lab" },
       lesson: [
         { h: "What phishing is", p: "Phishing is a fake message that tries to trick you into giving up a password, money or personal info, or into clicking a bad link. It's the most common way accounts get stolen, because tricking a person is easier than breaking a password." },
         { h: "The red flags", p: "Watch for: a rush (\"act in 5 minutes!\"), a threat or a prize, a request for your password or a login code, a sender address that's slightly off, and links that don't match the real site. One red flag is enough to stop." },
@@ -1231,11 +1231,11 @@ print("Score:", score, "out of 4")
           say: "And if you spot one? Don't click, don't reply. If it might be real, go to the site yourself by typing the address. Tell an adult. You're never in trouble for asking. And turn on two-step login: even if someone gets your password, they still can't get in."
         },
         {
-          title: "Play Real or Fake",
+          title: "Sort the practice inbox",
           kids: "Six messages. Decide which are real and which are fake.",
-          do: ["Open the Game and code lab task.", "Sort all six messages. Read why after each one."],
+          do: ["Open the Inbox and code lab task.", "Open each of the eight emails. Report the phishing, keep the real ones.", "Point at a link to see where it really goes."],
           go: "activity",
-          say: "Open the game. Six messages: real or fake? Read the reason after each one. Stop when you finish the game. We'll do the code part together next.",
+          say: "Open the practice inbox. Eight emails. For each one, decide: report it as phishing, or keep it. Before you decide, look at three things: the sender's address, what it wants from you, and where the link really goes. Point at a link to see. Stop when the inbox is sorted. We'll do the code part together next.",
           tip: "Give this 4 minutes, then bring everyone back for lists."
         },
         {
@@ -1247,7 +1247,7 @@ print(flags[0])
 for flag in flags:
     print("Watch out for", flag)`,
           do: ["Press Run.", "Add a fourth red flag to the list.", "Change flags[0] to flags[1]. Then try flags[9]. Read the error."],
-          say: "That game stored six messages. How? A list: one variable holding many values, in square brackets, separated by commas. len counts them. Square brackets with a number pick one out, and counting starts at zero. Ask for item 9 and you get an IndexError, because there is no item 9.",
+          say: "That inbox stored eight emails. How? A list: one variable holding many values, in square brackets, separated by commas. len counts them. Square brackets with a number pick one out, and counting starts at zero. Ask for item 9 and you get an IndexError, because there is no item 9.",
           tip: "\"Counting starts at 0\" needs saying twice."
         },
         {
@@ -1292,7 +1292,7 @@ for i in range(len(messages)):
         }
       ],
       activity: {
-        type: "pylab", pre: "realfake", title: "Real or Fake, then code lab", intro: "First sort the six messages. Then two short code challenges.",
+        type: "pylab", pre: "realfake", title: "Practice inbox, then code lab", intro: "First sort the eight emails in the practice inbox. Then two short code challenges.",
         challenges: [
           {
             title: "Red flag list",
@@ -1382,7 +1382,7 @@ for i in range(len(messages)):
         steps: [
           { min: 5, what: "Warm-up: stand up if it's fake" },
           { min: 10, what: "Teach steps 2 to 5: phishing, red flags, reading a web address, what to do" },
-          { min: 5, what: "Play Real or Fake" },
+          { min: 5, what: "Sort the practice inbox" },
           { min: 10, what: "Teach steps 7 and 8: lists, then two code lab challenges" },
           { min: 20, what: "Project: phishing quiz game. Swap and play. Turn in (or finish at home)." },
           { min: 5, what: "Quiz and wrap-up" }
