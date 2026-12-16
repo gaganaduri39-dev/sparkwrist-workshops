@@ -210,10 +210,16 @@
   $("#parents-contact").innerHTML = ph(S.parents.contact).replace(ph("[email]"), mail());
 
   // Team
+  // Each leader gets a name badge, like the ones worn at an event.
   $("#team-list").innerHTML = S.team.map((p) => {
     const ini = p.name.split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
-    return `<li class="member"><span class="member-avatar" aria-hidden="true">${esc(ini)}</span><span class="member-name">${esc(p.name)}</span><span class="member-role">${ph(p.role)}</span></li>`;
+    return `<li class="badge">
+      <span class="badge-slot" aria-hidden="true"></span>
+      <span class="badge-top"><span class="badge-ini" aria-hidden="true">${esc(ini)}</span></span>
+      <span class="badge-body"><span class="badge-name">${esc(p.name)}</span><span class="badge-role">${ph(p.role)}</span>
+      <span class="badge-school">${icon("pin", 18)}${esc(S.school)}</span></span></li>`;
   }).join("");
+  $("#team-super").innerHTML = `${icon("people", 22)}<span><strong>Supervised by</strong> ${esc(S.session.ratio)}.</span>`;
 
   // FAQ: native details/summary is keyboard-usable out of the box
   $("#faq-list").innerHTML = S.faq.map((f) => `

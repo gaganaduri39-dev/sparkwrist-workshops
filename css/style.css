@@ -1124,3 +1124,22 @@ button.road-tile[aria-selected="true"] { background: var(--yellow); box-shadow: 
 
 /* The spark stands in for the "w" of the wordmark. */
 .logo-w { display: inline-block; height: .74em; width: auto; aspect-ratio: 101 / 104; vertical-align: baseline; margin: 0 .06em 0 .02em; translate: 0 .02em; }
+
+/* ---------- Who runs it: one name badge for each leader ---------- */
+.badges { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px clamp(20px, 3.4vw, 40px); margin: 44px 0 0; padding: 0; }
+.badge { position: relative; width: min(250px, 100%); display: grid; background: var(--white); border: 3px solid var(--navy); border-radius: 20px; box-shadow: 0 7px 0 var(--navy); overflow: hidden; text-align: center; transition: transform .12s ease, box-shadow .12s ease; }
+.badge:hover { transform: translateY(-4px); box-shadow: 0 11px 0 var(--navy); }
+/* the slot a lanyard clips into */
+.badge-slot { position: absolute; z-index: 1; top: 12px; left: 50%; width: 56px; height: 12px; translate: -50% 0; border-radius: 999px; background: var(--sky); border: 3px solid var(--navy); }
+.badge-top { display: grid; place-items: center; padding: 46px 0 22px; background: var(--blue); border-bottom: 3px solid var(--navy); }
+.badge:nth-child(3n+2) .badge-top { background: var(--yellow); }
+.badge:nth-child(3n) .badge-top { background: var(--coral); }
+.badge-ini { width: 92px; height: 92px; display: grid; place-items: center; border-radius: 24px; background: var(--white); border: 3px solid var(--navy); font: 800 2.25rem/1 var(--display); letter-spacing: -0.02em; color: var(--navy); }
+.badge-body { display: grid; gap: 4px; padding: 18px 16px 20px; }
+.badge-name { font: 800 1.375rem/1.2 var(--display); letter-spacing: -0.01em; }
+.badge-role { justify-self: center; margin-top: 4px; padding: 3px 12px; border-radius: 999px; background: var(--navy); color: var(--white); font-weight: 700; font-size: 1rem; }
+.badge-school { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; font-size: 1rem; color: #3D4F6E; }
+.badge-school svg { flex: none; color: var(--blue); }
+.team-super { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 40em; margin: 36px auto 0; text-align: left; font-size: 1.0625rem; }
+.team-super svg { flex: none; color: var(--blue); }
+@media (prefers-reduced-motion: reduce) { .badge { transition: none; } }
