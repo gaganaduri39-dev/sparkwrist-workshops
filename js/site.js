@@ -48,11 +48,43 @@
   // One workshop, from drop-off to pick-up.
   const runEl = document.querySelector("#run");
   if (runEl) runEl.innerHTML = S.home.run.map(([t, what, text]) => `<li${t ? ' class="end"' : ""}><span class="run-time">${esc(t)}</span><strong>${esc(what)}</strong><span class="run-text">${esc(text)}</span></li>`).join("");
-  // Three of the six weeks, as course cards.
+  // Three of the six weeks, as course cards. The picture is a few real lines from that week and what they print.
   const courses = document.querySelector("#courses");
+  const cardArt = (f) => f.mail
+    ? `<span class="course-art snip-mail" role="img" aria-label="An email from ${esc(f.mail.from)}. Its link says ${esc(f.mail.says)} but really goes to ${esc(f.mail.goes.join(""))}.">
+        <span class="snip-from"><b aria-hidden="true">${esc(f.mail.from[0])}</b><span><strong>${esc(f.mail.from)}</strong>${esc(f.mail.subject)}</span></span>
+        <span class="snip-link">${esc(f.mail.says)}</span>
+        <span class="snip-goes">Really goes to <span>${esc(f.mail.goes[0])}<mark>${esc(f.mail.goes[1])}</mark></span></span></span>`
+    : `<span class="course-art snip" role="img" aria-label="Python code: ${esc(f.code)}. It prints: ${esc(f.out)}">
+        <span class="snip-file">${esc(f.file)}</span>
+        <code class="snip-code">${UI.py(f.code)}</code>
+        <code class="snip-out">${esc(f.out)}</code></span>`;
   if (courses) courses.innerHTML = S.home.featured.map((f) => { const w = S.weeks[f.n - 1]; return `<li><a class="course" href="learn.html#path">
-      <span class="course-art"><img src="${esc(f.img)}" alt="${esc(f.alt)}" loading="lazy" width="1184" height="560"></span>
+      ${cardArt(f)}
       <span class="course-body"><span class="course-week">Week ${w.n}</span><strong>${esc(w.title)}</strong><span>${esc(w.do)}</span></span></a></li>`; }).join("");
+  // Try it: the real editor, with a few programs to pick from. Python loads the first time someone presses Run.
+  const tryTabs = document.querySelector("#try-tabs");
+  if (tryTabs && typeof PyRun !== "undefined") {
+    const progs = S.home.tryIt.programs, box = document.querySelector("#try-editor"), tip = document.querySelector("#try-tip");
+    let ed = null;
+    tryTabs.innerHTML = progs.map((p, i) => `<button type="button" role="tab" id="try-tab-${i}" aria-controls="try-editor" data-i="${i}"><span class="try-week">Week ${p.week}</span><span class="try-name">${esc(p.name)}</span><span class="try-file">${esc(p.file)}</span></button>`).join("");
+    const show = (i, focus) => {
+      if (ed) ed.stop();
+      tryTabs.querySelectorAll("[role=tab]").forEach((b, j) => { b.setAttribute("aria-selected", String(j === i)); b.tabIndex = j === i ? 0 : -1; if (j === i && focus) b.focus(); });
+      box.setAttribute("aria-labelledby", "try-tab-" + i);
+      ed = PyRun.editor(box, { code: progs[i].code, starter: progs[i].code, file: progs[i].file, minRows: 8, maxRows: 15, label: progs[i].name + ", a Python program you can edit" });
+      tip.textContent = progs[i].tip;
+    };
+    tryTabs.addEventListener("click", (e) => { const b = e.target.closest("[role=tab]"); if (b) show(+b.dataset.i); });
+    tryTabs.addEventListener("keydown", (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const cur = [...tryTabs.querySelectorAll("[role=tab]")].findIndex((b) => b.getAttribute("aria-selected") === "true");
+      show((cur + d + progs.length) % progs.length, true);
+    });
+    show(0);
+  }
   // The closing band: a wave, with Sparky standing on it.
   const wave = document.querySelector("#cta-wave");
   if (wave) wave.innerHTML = `<svg class="wave-shape" viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false"><path d="M0 60 C240 0 420 130 720 96 C1020 62 1200 0 1440 50 V160 H0 Z" fill="#2F6FEB"/></svg><div class="wave-bot">${UI.sparky(150)}</div>`;
@@ -91,14 +123,13 @@
 
   // What we teach: the language, the topics, and what students make
   const demos = {
-    python: `<div class="demo pycode" role="img" aria-label="A few lines of Python that ask for a codename and print a welcome message.">
-        <pre><span class="c1">name</span> = <span class="c2">input</span>(<span class="c3">"Pick a codename: "</span>)
-<span class="c2">print</span>(<span class="c3">"Welcome, agent "</span> + <span class="c1">name</span>)</pre>
-        <span class="demo-cap">Real Python from Week 1.</span></div>`,
-    cipher: `<div class="demo cipher" role="img" aria-label="A Caesar cipher: the word HELLO, with every letter shifted 3 places, becomes KHOOR.">
-        <span class="tiles">${"HELLO".split("").map((c) => `<span>${c}</span>`).join("")}</span>
-        <span class="shift">shift 3 letters</span>
-        <span class="tiles tiles-y">${"KHOOR".split("").map((c) => `<span>${c}</span>`).join("")}</span></div>`
+    python: `<div id="learn-editor"></div>`,
+    cipher: `<div class="demo cipher">
+        <label class="cipher-field"><span>Type a word</span><input id="cipher-in" value="HELLO" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <span class="tiles" id="cipher-top" aria-hidden="true"></span>
+        <label class="cipher-key"><span>Shift every letter by <output id="cipher-n">3</output></span><input type="range" id="cipher-key" min="1" max="25" value="3"></label>
+        <span class="tiles tiles-y" id="cipher-bot" aria-hidden="true"></span>
+        <p class="sr" id="cipher-say" role="status"></p></div>`
   };
   const T = S.teach;
   $("#learn-grid").innerHTML = T.tracks.map((t, i) => `
@@ -110,8 +141,26 @@
         <ul class="chips" aria-label="What students learn">${t.points.map(([a2, b]) => `<li title="${esc(b)}">${esc(a2)}</li>`).join("")}</ul>
         <p class="learn-make"><strong>Students make:</strong> ${ph(t.make)}</p>
       </div>
-      <div class="road road-demo">${demos[t.demo] || ""}</div>
+      <div class="${t.demo === "python" ? "try-editor" : "road road-demo"}">${demos[t.demo] || ""}</div>
     </article>`).join("");
+  // The Python on the page runs: the same editor students use, with the Week 1 program in it.
+  const learnEd = document.querySelector("#learn-editor");
+  if (learnEd && typeof PyRun !== "undefined") { const p = S.home.tryIt.programs[0]; PyRun.editor(learnEd, { code: p.code, starter: p.code, file: p.file, minRows: 7, label: p.name + ", a Python program you can edit" }); }
+  // The cipher on the page works: type a word, drag the key, watch the letters move.
+  const cIn = document.querySelector("#cipher-in");
+  if (cIn) {
+    const key = $("#cipher-key"), tile = (t) => t.split("").map((c) => `<span>${esc(c)}</span>`).join("");
+    const draw = () => {
+      const word = cIn.value.toUpperCase().replace(/[^A-Z]/g, ""), k = +key.value;
+      if (cIn.value !== word) cIn.value = word;
+      const out = word.replace(/[A-Z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 65 + k) % 26 + 65));
+      $("#cipher-top").innerHTML = tile(word || " "); $("#cipher-bot").innerHTML = tile(out || " ");
+      $("#cipher-n").textContent = k;
+      $("#cipher-say").textContent = word ? `${word} shifted by ${k} is ${out}.` : "";
+    };
+    cIn.addEventListener("input", draw); key.addEventListener("input", draw);
+    draw();
+  }
   $("#learn-finish").innerHTML = `<p class="when-tag">${esc(T.finish.when)}</p>
     <div><h3>${esc(T.finish.title)}</h3><p>${ph(T.finish.text)}</p></div>`;
 

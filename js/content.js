@@ -163,11 +163,70 @@ window.SPARK = {
       ["", "Project", "Students write their own program."],
       ["3:50 PM", "Pick-up", "A teacher walks each student to the car."]
     ],
-    // The weeks shown as cards on the homepage, each with a real screenshot from the learning site.
+    // The editor on the homepage. Visitors press Run and type answers, with no account. Each program is one taught in that week.
+    tryIt: {
+      title: "Try it. This is real Python.",
+      lead: "This is the editor students use every week. Pick a program, press Run and type an answer. Then change a line and run it again.",
+      programs: [
+        { week: 1, name: "Codename", file: "codename.py", tip: "Change the 2 on line 5 to another number, then run it again.",
+          code: `# Ask, remember, answer.
+name = input("Pick a codename: ")
+lucky = int(input("Lucky number? "))
+
+print("Welcome, agent " + name + str(lucky * 2))
+print("Your codename has", len(name), "letters.")
+` },
+        { week: 2, name: "Vault lockout", file: "vault.py", tip: "The code is on line 2. Guess wrong three times to get locked out.",
+          code: `# Three tries to open the vault.
+secret = 7
+tries = 3
+
+while tries > 0:
+    guess = int(input("Guess the code (1 to 9): "))
+    if guess == secret:
+        print("Vault open!")
+        tries = 0
+    else:
+        tries = tries - 1
+        print("Wrong. Tries left:", tries)
+        if tries == 0:
+            print("Locked out!")
+` },
+        { week: 3, name: "Secret code", file: "cipher.py", tip: "Change the key on line 3, then send the result to a friend.",
+          code: `# Caesar cipher: shift every letter by the key.
+message = input("Message: ").upper()
+key = 3
+
+secret = ""
+for letter in message:
+    if letter.isalpha():
+        spot = (ord(letter) - 65 + key) % 26
+        secret += chr(spot + 65)
+    else:
+        secret += letter
+
+print("Secret:", secret)
+` },
+        { week: 4, name: "Password math", file: "passwords.py", tip: "Change 8 to 9 on line 2. One more letter makes it 26 times harder to guess.",
+          code: `# Why a long password beats a short one.
+short = 26 ** 8
+long = 26 ** 16
+
+print("8 lowercase letters:", short, "possible passwords")
+print("16 lowercase letters:", long, "possible passwords")
+print("The long one is", long // short, "times harder to guess")
+` }
+      ]
+    },
+    // The weeks shown as cards on the homepage. Each card shows a few lines from that week and what they print,
+    // or (mail) one email from the Week 5 practice inbox.
     featured: [
-      { n: 1, img: "assets/shot-python.jpg", alt: "The code editor running a codename program. The output reads: Welcome, agent Fox7." },
-      { n: 3, img: "assets/shot-cipher.jpg", alt: "The code editor running a Caesar cipher. MEET AT NOON comes out as PHHW DW QRRQ." },
-      { n: 5, img: "assets/shot-inbox.jpg", alt: "The practice inbox with a fake sign-in warning open. The bar at the bottom shows where its link really goes." }
+      { n: 1, file: "codename.py", code: `name = input("Pick a codename: ")
+print("Welcome, agent " + name)`, out: "Pick a codename: Fox\nWelcome, agent Fox" },
+      { n: 3, file: "cipher.py", code: `spot = alphabet.find(letter)
+new_spot = (spot + key) % 26
+secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
+      { n: 5, mail: { from: "GameHub Security", subject: "Unusual sign-in. Confirm now.", says: "https://gamehub.com/login", goes: ["gamehub.com.", "login-check.net"] } }
     ],
     aboutShot: { img: "assets/shot-map.jpg", alt: "A student's home screen: their level and XP, and a map with one island for each week." },
 

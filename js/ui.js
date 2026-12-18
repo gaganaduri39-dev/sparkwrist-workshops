@@ -99,8 +99,8 @@ const UI = (() => {
         <rect x="22" y="18" width="186" height="114" rx="12" fill="#FFFFFF" fill-opacity=".08" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="2.5"/>
         <circle cx="38" cy="34" r="4" fill="#FF6B57"/><circle cx="52" cy="34" r="4" fill="#FFD23F"/><circle cx="66" cy="34" r="4" fill="#FFFFFF" fill-opacity=".6"/>
         <path d="M22 46 h186" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="2"/>
-        <text x="36" y="70" font-family="Atkinson Hyperlegible Mono, ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="13" fill="#FFFFFF">name = <tspan fill="#FFD23F">input</tspan>()</text>
-        <text x="36" y="92" font-family="Atkinson Hyperlegible Mono, ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="13" fill="#FFFFFF"><tspan fill="#FFD23F">print</tspan>("Hi " + name)</text>
+        <text x="36" y="70" font-family="JetBrains Mono, ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="13" fill="#FFFFFF">name = <tspan fill="#FFD23F">input</tspan>()</text>
+        <text x="36" y="92" font-family="JetBrains Mono, ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="13" fill="#FFFFFF"><tspan fill="#FFD23F">print</tspan>("Hi " + name)</text>
         <rect x="36" y="104" width="9" height="16" rx="2" fill="#FFD23F"/>
         <path d="M214 75 h22 m-7 -7 7 7 -7 7" fill="none" stroke="#FFD23F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
         <rect x="244" y="54" width="62" height="42" rx="10" fill="#FFD23F"/><text x="275" y="81" text-anchor="middle" ${F} font-size="16" fill="#13294B">Hi Fox</text>`,
@@ -189,7 +189,7 @@ const UI = (() => {
     ${mark === "check" ? `<path d="M${x + 10} ${y - h + 12} l5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${x + 20} ${y - h + 4} l-8 10 h6 l-2 7 8 -10 h-6 z" fill="#FFD23F" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`}`;
   const signProp = (x, y, text) => `<rect x="${x + 22}" y="${y + 26}" width="8" height="26" fill="#A9C2EE" stroke="${INK}" stroke-width="3"/>
     <rect x="${x}" y="${y}" width="52" height="32" rx="6" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>
-    <text x="${x + 26}" y="${y + 22}" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="15" fill="${INK}">${text}</text>`;
+    <text x="${x + 26}" y="${y + 22}" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="15" fill="${INK}">${text}</text>`;
   const laptopProp = (x, y) => `<rect x="${x}" y="${y}" width="150" height="96" rx="12" fill="${INK}" stroke="${INK}" stroke-width="3"/>
     <rect x="${x + 10}" y="${y + 10}" width="130" height="76" rx="6" fill="#2F6FEB"/>
     <rect x="${x + 22}" y="${y + 22}" width="62" height="14" rx="5" fill="#FFD23F"/><rect x="${x + 34}" y="${y + 42}" width="82" height="14" rx="5" fill="#FFFFFF"/><rect x="${x + 34}" y="${y + 62}" width="50" height="14" rx="5" fill="#FFFFFF"/>
@@ -259,5 +259,13 @@ const UI = (() => {
     return isNaN(d) ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   };
 
-  return { esc, ph, isPh, fill, logo, icon, shield, sparky, art, scene, island, thisWeek, weekDate };
+  /* Colour a few lines of Python for showing on a page: comments, text in quotes, numbers,
+     Python's own words (if, for, def) and its built-in commands (print, input). */
+  const PY_WORDS = /^(?:and|def|elif|else|False|for|if|in|not|or|return|True|while)$/;
+  const PY_BUILT = /^(?:input|int|len|print|range|str)$/;
+  const py = (code) => code.replace(/(#.*$)|("[^"\n]*"|'[^'\n]*')|\b(\d+)\b|\b([A-Za-z_]\w*)\b|[&<>]/gm, (m, com, txt, num, word) =>
+    com ? `<i class="py-c">${esc(com)}</i>` : txt ? `<i class="py-s">${esc(txt)}</i>` : num ? `<i class="py-n">${num}</i>`
+      : !word ? esc(m) : PY_WORDS.test(word) ? `<i class="py-k">${word}</i>` : PY_BUILT.test(word) ? `<i class="py-b">${word}</i>` : m);
+
+  return { esc, ph, isPh, fill, logo, icon, shield, sparky, art, scene, island, thisWeek, weekDate, py };
 })();

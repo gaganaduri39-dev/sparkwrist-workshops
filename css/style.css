@@ -24,10 +24,10 @@
   --rule-strong: rgb(19 41 75 / 0.45);
   --line: 2.5px solid var(--navy);   /* the outline used on anything that needs an edge */
 
-  --display: "Montserrat", "Trebuchet MS", sans-serif;          /* headings: a plain, sturdy geometric */
+  --display: "Mona Sans", "Helvetica Neue", Arial, sans-serif;  /* headings: GitHub's open typeface, set a little wide */
   --logo: "Baloo 2", "Trebuchet MS", sans-serif;                /* the wordmark keeps its own rounded letters */
-  --body: "Open Sans", system-ui, sans-serif;                   /* reading: quiet and familiar */
-  --mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;  /* code: 0 and O, 1 and l look different */
+  --body: "Mona Sans", "Helvetica Neue", Arial, sans-serif;     /* reading: the same family at its normal width */
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;  /* code: the typeface from PyCharm; 0 and O, 1 and l look different */
 
   --gutter: clamp(16px, 5vw, 48px);
   --r: 10px;
@@ -1363,3 +1363,57 @@ mark.flag { background: none; color: inherit; }
   .run-time { position: static; }
   .run-time:empty { display: none; }
 }
+
+
+/* ==================================================================================
+   Third pass: type, and code you can run.
+   Mona Sans for words (headings a little wider and heavier), JetBrains Mono for code.
+   The homepage gets the real editor, and the week cards show real lines of code.
+   ================================================================================== */
+h1, h2, h3, h4 { font-stretch: 112%; letter-spacing: -0.02em; }
+i[class^="py-"] { font-style: normal; }
+.py-c { color: #8FA3C8; } .py-s { color: #FFD866; } .py-n, .py-k { color: #FF9C8C; } .py-b { color: #9CC2FF; }
+
+/* Try it: programs on the left, the editor on the right */
+.try { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; max-width: 1160px; margin-inline: auto; }
+.try-text .lead { margin: 14px 0 0; }
+.try-tabs { display: grid; gap: 8px; margin-top: 26px; }
+.try-tabs button { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid #C9D6EE; border-radius: 10px; background: var(--white); color: var(--navy); font: 400 1.0625rem/1.2 var(--body); text-align: left; cursor: pointer; }
+.try-tabs button:hover { border-color: var(--blue); }
+.try-tabs button[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.try-week { padding: 3px 9px; border-radius: 6px; background: var(--yellow); color: var(--navy); font-weight: 700; font-size: .875rem; white-space: nowrap; }
+.try-name { font-weight: 700; }
+.try-file { font: 500 .875rem/1 var(--mono); opacity: .7; }
+.try-editor .py { margin: 0; border: 1px solid #B9C8E6; border-radius: 14px; box-shadow: 0 2px 4px rgb(19 41 75 / .08), 0 18px 44px rgb(19 41 75 / .18); }
+.try-tip { margin: 14px 4px 0; font-size: 1.0625rem; color: #3D4F6E; }
+.try-tip strong { color: var(--navy); }
+@media (max-width: 900px) { .try { grid-template-columns: 1fr; } .try-tabs { grid-template-columns: 1fr 1fr; } .try-file { display: none; } }
+@media (max-width: 480px) { .try-tabs { grid-template-columns: 1fr; } }
+
+/* week cards: a few lines of that week's code and what they print */
+.course-art.snip, .course-art.snip-mail { aspect-ratio: auto; height: 204px; }
+.course-art.snip { display: grid; grid-template-rows: auto 1fr auto; background: #0F2140; color: #F2F6FF; }
+.snip-file { padding: 12px 16px 0; font: 500 .8125rem/1 var(--mono); color: rgb(242 246 255 / .55); }
+.snip-code, .snip-out { display: block; font: 500 .8125rem/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-code { align-self: center; padding: 8px 16px 12px; }
+.snip-out { padding: 9px 16px; background: var(--sky); color: var(--navy); }
+.course-art.snip-mail { display: grid; align-content: center; gap: 12px; padding: 16px 18px; background: #F6F8FC; color: #1F1F1F; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.snip-from { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.snip-from b { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #D93025; color: #FFFFFF; font-weight: 600; }
+.snip-from span { display: grid; min-width: 0; font-size: .875rem; line-height: 1.35; color: #5F6368; }
+.snip-from strong { font-size: .9375rem; font-weight: 600; color: #1F1F1F; }
+.snip-link { font-size: .9375rem; color: #0B57D0; text-decoration: underline; overflow-wrap: anywhere; }
+.snip-goes { padding: 7px 10px; border: 1px solid #DADCE0; border-radius: 6px; background: #FFFFFF; font-size: .8125rem; line-height: 1.45; color: #3C4043; }
+.snip-goes span { display: block; font-family: var(--mono); overflow-wrap: anywhere; }
+.snip-goes mark { background: #FCE8E6; color: #B3261E; font-weight: 700; }
+
+/* the cipher on the What we teach page: type a word, drag the key */
+.cipher { justify-items: stretch; gap: 12px; }
+.cipher-field, .cipher-key { display: grid; gap: 6px; font-weight: 700; font-size: 1rem; }
+.cipher-field input { width: 100%; max-width: 220px; padding: 8px 12px; border: 2px solid var(--navy); border-radius: 9px; background: var(--white); color: var(--navy); font: 700 1.25rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.cipher-field input:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+.cipher-key input { width: 100%; accent-color: var(--blue); }
+.cipher-key output { display: inline-block; min-width: 1.4em; text-align: center; padding: 0 6px; border-radius: 6px; background: var(--yellow); }
+.cipher .tiles { min-height: 48px; }
+.cipher .tiles span { flex: 0 1 44px; min-width: 0; font-family: var(--mono); }
+.try-editor .py-lines, .try-editor .py-code, .try-editor .py-console { font-size: .9375rem; }
