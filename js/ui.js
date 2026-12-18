@@ -1,4 +1,4 @@
-/* Shared bits used by every page: escaping, placeholders, logo, icons, the shield, Sparky and week artwork. */
+/* Shared bits used by every page: escaping, placeholders, logo, icons, Sparky and week artwork. */
 const UI = (() => {
   const S = window.SPARK;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -39,33 +39,9 @@ const UI = (() => {
   let uid = 0;
   const icon = (name, size = 24, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name] || ""}</svg>`;
 
-  /* The SparkWrist shield (redrawn from the OpenShield lightning-bolt mark).
-     Six pieces, one per week. Finished weeks light up; all six turns the bolt yellow. */
+  /* The outline of a shield and a lightning bolt, used as small props in the hero and week pictures. */
   const SHIELD = "M100 8 L184 38 V108 C184 164 148 203 100 222 C52 203 16 164 16 108 V38 Z";
   const BOLT = "M112 52 L70 124 H98 L88 178 L132 104 H104 Z";
-  function shield({ done = [true, true, true, true, true, true], fresh = [], label = "" } = {}) {
-    const id = "sh" + uid++;
-    const cells = [[0, 0], [100, 0], [0, 80], [100, 80], [0, 150], [100, 150]];
-    const hs = [80, 80, 70, 70, 80, 80];
-    const fills = ["#2F6FEB", "#245FD6", "#245FD6", "#2F6FEB", "#2F6FEB", "#245FD6"];
-    const all = done.length === 6 && done.every(Boolean);
-    let pieces = "", nums = "";
-    cells.forEach(([x, y], i) => {
-      pieces += `<rect x="${x}" y="${y}" width="100" height="${hs[i]}" fill="${done[i] ? fills[i] : "#EAF0FC"}" class="${fresh[i] ? "new-piece" : ""}"/>`;
-      const [tx, ty] = [[58, 52], [142, 52], [56, 122], [144, 122], [76, 184], [124, 184]][i];
-      if (!done[i]) nums += `<text x="${tx}" y="${ty + 7}" text-anchor="middle" font-family="Baloo 2, Trebuchet MS, sans-serif" font-size="20" font-weight="700" fill="#13294B" fill-opacity=".55">${i + 1}</text>`;
-    });
-    const n = done.filter(Boolean).length;
-    return `<svg class="shield-art" viewBox="0 0 200 230" role="img" aria-label="${esc(label || `Shield: ${n} of 6 pieces`)}" focusable="false">
-      <defs><clipPath id="${id}"><path d="${SHIELD}"/></clipPath></defs>
-      <g clip-path="url(#${id})">${pieces}
-        <path d="M100 0 V230 M0 80 H200 M0 150 H200" stroke="#13294B" stroke-opacity=".18" stroke-width="2" stroke-dasharray="4 5"/>
-      </g>
-      ${nums}
-      <path d="${BOLT}" fill="${all ? "#FFD23F" : "none"}" stroke="#13294B" stroke-width="${all ? 6 : 3}" stroke-linejoin="round" ${all ? "" : 'stroke-opacity=".35" stroke-dasharray="6 5"'}/>
-      <path d="${SHIELD}" fill="none" stroke="#13294B" stroke-width="6" stroke-linejoin="round"/>
-    </svg>`;
-  }
 
   /* Sparky, the workshop helper robot. size = width in px. "face" crops to just the head (for avatars). */
   function sparky(size = 120, { face = false, wave = true, dark = false, label = "" } = {}) {
@@ -267,5 +243,5 @@ const UI = (() => {
     com ? `<i class="py-c">${esc(com)}</i>` : txt ? `<i class="py-s">${esc(txt)}</i>` : num ? `<i class="py-n">${num}</i>`
       : !word ? esc(m) : PY_WORDS.test(word) ? `<i class="py-k">${word}</i>` : PY_BUILT.test(word) ? `<i class="py-b">${word}</i>` : m);
 
-  return { esc, ph, isPh, fill, logo, icon, shield, sparky, art, scene, island, thisWeek, weekDate, py };
+  return { esc, ph, isPh, fill, logo, icon, sparky, art, scene, island, thisWeek, weekDate, py };
 })();

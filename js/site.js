@@ -263,15 +263,11 @@
   $("#parents-contact").innerHTML = ph(S.parents.contact).replace(ph("[email]"), mail());
 
   // Team
-  // Each leader gets a name badge, like the ones worn at an event.
-  $("#team-list").innerHTML = S.team.map((p) => {
-    const ini = p.name.split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
-    return `<li class="badge">
-      <span class="badge-slot" aria-hidden="true"></span>
-      <span class="badge-top">${p.photo ? `<img class="badge-photo" src="${esc(p.photo)}" alt="" loading="lazy">` : `<span class="badge-ini" aria-hidden="true">${esc(ini)}</span>`}</span>
-      <span class="badge-body"><span class="badge-name">${esc(p.name)}</span><span class="badge-role">${ph(p.role)}</span>
-      <span class="badge-school">${icon("pin", 18)}${esc(S.school)}</span></span></li>`;
-  }).join("");
+  // Each leader: a round picture (their photo if there is one, otherwise their robot), then name and role.
+  $("#team-list").innerHTML = S.team.map((p) => `<li class="crew">
+      <span class="crew-pic${p.photo ? " has-photo" : ""}"><img src="${esc(p.photo || p.avatar)}" alt="" width="104" height="104" loading="lazy"></span>
+      <span class="crew-name">${esc(p.name)}</span>
+      <span class="crew-role">${ph(p.role)}</span></li>`).join("");
   $("#team-super").innerHTML = `${icon("people", 22)}<span><strong>Supervised by</strong> ${esc(S.session.ratio)}.</span>`;
 
   // FAQ: native details/summary is keyboard-usable out of the box

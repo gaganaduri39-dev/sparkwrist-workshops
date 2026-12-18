@@ -2,7 +2,7 @@
    The form shows a confirmation and keeps a copy on this device. */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, shield, isPh, fill } = UI;
+  const { esc, ph, icon, isPh, fill } = UI;
   const root = document.getElementById("order-view");
 
   root.innerHTML = `
@@ -28,7 +28,7 @@
       </div>
       <aside class="order-side panel" aria-labelledby="sum">
         <h2 id="sum" class="h-small">Your sign-up</h2>
-        <div class="order-art">${shield({ label: "The SparkWrist shield" })}<p>One wristband gets your student into all 6 weeks: Python, secret codes, strong passwords and online safety.</p></div>
+        <p class="order-note">One wristband gets your student into all 6 weeks: Python, secret codes, strong passwords and online safety.</p>
         <div class="total-row"><span id="sum-qty">1 student attending</span><strong>Free</strong></div>
         <p><strong>Bring your food items on the first day to get your wristband.</strong></p>
         <p class="small">Each student brings ${ph(S.foodItems)} non-perishable food items. Everything goes to ${ph(S.foodBank)}.</p>
@@ -74,7 +74,7 @@
           <h1 class="page-title" tabindex="-1">You're in, ${esc(signup.parent.split(" ")[0])}!</h1>
           <p class="page-sub">${kids(q)} signed up: ${esc(signup.kid)} (${esc(signup.grade)}).</p>
           <p class="form-ok"><strong>Bring your food items on the first day to get your wristband.</strong></p>
-          <div class="order-art">${shield({ label: "The SparkWrist shield" })}<p>Every week ${q > 1 ? "your students finish" : esc(signup.kid) + " finishes"} lights up a piece of their shield on the learning site.</p></div>
+          <p class="order-note">Each week ${q > 1 ? "your students finish" : esc(signup.kid) + " finishes"} is ticked off on the learning site, and all six unlock a certificate.</p>
           <h2 class="h-small">What's next</h2>
           <ul class="mats">
             <li>Bring ${ph(S.foodItems)} non-perishable food items for each student. Everything goes to ${ph(S.foodBank)}.</li>

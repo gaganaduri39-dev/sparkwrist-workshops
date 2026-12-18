@@ -3,7 +3,7 @@
    Hash routes: #/login  #/signup  #/signup/leader  #/week/3/quiz  #/play  #/certificate  #/account  #/hub/... */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, shield, sparky, art, island, thisWeek, weekDate } = UI;
+  const { esc, ph, icon, sparky, art, island, thisWeek, weekDate } = UI;
   const view = document.getElementById("view");
   const STEPS = [["lesson", "Step by step"], ["activity", "Code lab"], ["drill", "Drill"], ["quiz", "Quiz"], ["takehome", "Project"]];
   // A week can rename a task in content.js with tabs: { activity: "Plan your talk" }.
@@ -49,7 +49,7 @@
   const punches = (u) => S.weeks.map((w) => punched(u, w.n));
   const save = (n, patch) => gain(() => Auth.update((u) => { u.progress = u.progress || {}; u.progress[n] = Object.assign({}, u.progress[n], patch); }));
 
-  /* XP and levels. Nothing extra is stored: XP is counted from finished tasks, learned skills and shield pieces. */
+  /* XP and levels. Nothing extra is stored: XP is counted from finished tasks, learned skills and finished weeks. */
   function level(u) {
     const tasks = S.weeks.reduce((t, w) => t + STEPS.filter(([k]) => stepDone(prog(u, w.n), k)).length, 0);
     const xp = tasks * S.xp.task + masteredCount(u) * S.xp.skill + punches(u).filter(Boolean).length * S.xp.piece;
@@ -207,7 +207,7 @@
     const pun = punches(u), n = pun.filter(Boolean).length;
     const tw = thisWeek();
     const next = S.weeks.find((w) => !pun[w.n - 1]);
-    // Animate shield pieces and stamps that are new since the kid last saw this page.
+    // Animate finished weeks and stamps that are new since the kid last saw this page.
     const seenP = u.seenPunches || [], seenS = u.seenStamps || [];
     const fresh = pun.map((x, i) => x && !seenP[i]);
     const newStamps = Object.keys(S.skills).filter((k) => skill(u, k).status === "mastered" && !seenS.includes(k));
@@ -223,7 +223,7 @@
           <h1 id="wl" class="page-title">${started ? "Welcome back" : "Welcome"}, ${esc(u.name)}</h1>
           <p class="welcome-level"><strong>Level ${L.n} · ${esc(L.name)}</strong> · ${L.xp} XP</p>
           <div class="xpbar" aria-hidden="true"><span data-w="${L.pct}"></span></div>
-          <p class="small">${L.next ? `${L.next - L.xp} more XP to reach ${esc(L.nextName)}. Tasks, skills and shield pieces all earn XP.` : "You reached the top level!"}</p>
+          <p class="small">${L.next ? `${L.next - L.xp} more XP to reach ${esc(L.nextName)}. Tasks, skills and finished weeks all earn XP.` : "You reached the top level!"}</p>
           ${next ? `<a class="btn" href="#/week/${next.n}/${nt[0]}">${started ? "Keep going" : "Start"}: Week ${next.n} ${nt[1].toLowerCase()}</a>` : '<a class="btn" href="#/certificate">Open my certificate</a>'}
         </div>
         <div class="welcome-bot"><p class="bubble">${esc(tip)}</p>${sparky(150)}</div>
@@ -231,11 +231,13 @@
       <div class="sec-head"><h2 id="mp">My map</h2><p>Finish a week's code lab, drill and quiz to plant your flag.</p></div>
       ${map(u)}
       <div class="dash-two">
-        <section class="shield-block my-band" aria-labelledby="mb">
-          <h2 id="mb">My shield</h2>
-          <div class="mb-art">${shield({ done: pun, fresh, label: `Your shield: ${n} of 6 pieces lit up` })}</div>
-          <p class="mb-count"><strong>${n} of 6</strong> pieces lit up</p>
-          <p class="small">${n === 6 ? "The bolt is powered up. Amazing work!" : "Light up all six to power the bolt."}</p>
+        <section class="weeks-block" aria-labelledby="mb">
+          <h2 id="mb">My six weeks</h2>
+          <p class="mb-count"><strong>${n} of 6</strong> weeks finished</p>
+          <div class="xpbar" aria-hidden="true"><span data-w="${Math.round((n / 6) * 100)}"></span></div>
+          <ol class="wk-list">${S.weeks.map((w, i) => `<li class="${pun[i] ? "is-done" : next && next.n === w.n ? "is-next" : ""}${fresh[i] ? " is-new" : ""}"><a href="#/week/${w.n}">
+            <span class="wk-tick" aria-hidden="true">${pun[i] ? icon("check", 18) : w.n}</span><span class="wk-t"><span class="wk-n">Week ${w.n}${pun[i] ? " · finished" : next && next.n === w.n ? " · up next" : ""}</span>${esc(w.title)}</span></a></li>`).join("")}</ol>
+          <p class="small">${n === 6 ? "All six finished. Your certificate is ready." : "Finish all six to unlock your certificate."}</p>
         </section>
         <section class="tracker" aria-labelledby="tr">
           <div class="tracker-head">
@@ -344,7 +346,7 @@
           <h1 class="page-title">${esc(W.title)}</h1>
           <p class="week-learn">${esc(W.learn)}</p>
           <div class="xpbar on-blue" aria-hidden="true"><span data-w="${pc}"></span></div>
-          <p class="small">${dc} of ${STEPS.length} tasks done · about ${minutes(W)} minutes${punched(u, n) ? " · shield piece earned" : ""}</p>
+          <p class="small">${dc} of ${STEPS.length} tasks done · about ${minutes(W)} minutes${punched(u, n) ? " · week finished" : ""}</p>
         </div>
         <div class="art-block">${art(n)}</div>
       </header>
@@ -486,7 +488,7 @@
       const msg = document.createElement("div");
       msg.className = "form-ok";
       msg.setAttribute("role", "status");
-      msg.innerHTML = `<strong>Week ${n} done!</strong> A new piece of your shield lit up. <a href="#/">See it</a>`;
+      msg.innerHTML = `<strong>Week ${n} done!</strong> It's ticked off on your six weeks. <a href="#/">See it</a>`;
       const body = view.querySelector(".task-body");
       if (body) body.prepend(msg);
     }
@@ -517,7 +519,7 @@
       save(n, { quiz: best });
       if (score >= 2) {
         res.className = "act-note good";
-        res.textContent = `${score} of 3 right. You passed!` + (prog(Auth.current(), n).activity ? "" : " Finish the code lab too to light up this week's shield piece.");
+        res.textContent = `${score} of 3 right. You passed!` + (prog(Auth.current(), n).activity ? "" : " Finish the code lab too to finish this week.");
         const nx = view.querySelector("[data-next]");
         if (nx) nx.classList.remove("btn-ghost");
       } else {

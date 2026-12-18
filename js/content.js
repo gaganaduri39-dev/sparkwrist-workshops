@@ -109,7 +109,7 @@ window.SPARK = {
   },
 
   /* XP and levels on the learning site. XP is worked out from what a student has finished:
-     each task done, each skill learned, and each shield piece. Change names or numbers here. */
+     each task done, each skill learned, and each finished week (piece). Change names or numbers here. */
   xp: { task: 40, skill: 50, piece: 100 },
   levels: [
     { at: 0, name: "Rookie" },
@@ -146,7 +146,7 @@ window.SPARK = {
       { k: ["zoom", "too big", "too small", "can't see", "cant see"], a: "Press Ctrl and + to make things bigger, Ctrl and - to make them smaller, and Ctrl and 0 to reset. On a Mac use Cmd." },
       { k: ["where", "find my lesson", "what do i do", "lost", "next"], a: "Log in, then look at your map. The big button shows exactly where you left off. Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project." },
       { k: ["quiz", "answer", "answers"], a: "I can't give quiz answers, but I can help you think! Go back to the Step by step lesson for that week, then try the drill. You need 2 out of 3 on the quiz." },
-      { k: ["certificate", "shield", "stamp"], a: "Each week you finish lights up one piece of your shield. Finish all 6 to unlock your certificate." }
+      { k: ["certificate", "progress", "six weeks", "stamp"], a: "Finish a week's code lab, drill and quiz and that week is ticked off on your map. Finish all 6 to unlock your certificate." }
     ]
   },
 
@@ -232,16 +232,16 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     reel: { video: "assets/site-reel.mp4", webm: "assets/site-reel.webm", poster: "assets/site-reel.jpg", caption: "A real recording of the learning site: a student's map, a Week 3 program being typed and run, and the Week 5 practice inbox.",
       alt: "Screen recording of the learning site. A student opens their map, types a Caesar cipher program and runs it, then reports a fake email in the practice inbox." },
 
-    // "What is it?" Three short rows, each with a picture. art is a week number (1 to 6) or "shield".
+    // "What is it?" Three short points under the recording.
     aboutTitle: "What is SparkWrist Workshops?",
     about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 6th to 8th graders Python and cybersecurity, one free workshop a week for six weeks. This site is where students log in, write their code and turn in their projects.",
     rows: [
-      { art: 1, title: "Write real Python", text: "Students type real Python, the language used by engineers and security teams. It runs right in the browser, so there's nothing to install. No experience needed." },
-      { art: 4, title: "Build security tools", text: "Every project is a security tool: a cipher machine, a password strength checker, and a phishing quiz they write themselves." },
-      { art: "shield", title: "Turn in projects, get feedback", text: "Each week ends with a project. Leaders grade it and write feedback. Finish all six weeks to earn a certificate." }
+      { title: "Write real Python", text: "Students type real Python, the language used by engineers and security teams. It runs right in the browser, so there's nothing to install. No experience needed." },
+      { title: "Build security tools", text: "Every project is a security tool: a cipher machine, a password strength checker, and a phishing quiz they write themselves." },
+      { title: "Turn in projects, get feedback", text: "Each week ends with a project. Leaders grade it and write feedback. Finish all six weeks to earn a certificate." }
     ],
 
-    pathTitle: "Six weeks, six shield pieces",
+    pathTitle: "The six weeks, one at a time",
     pathLead: "Pick a week to see what students learn, what they build, and what they take home.",
 
     // The learning site. The pictures are real screenshots of it (assets/).
@@ -338,9 +338,11 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
   },
 
   team: [
-    { name: "Gagan Aduri", role: "Workshop leader" },
-    { name: "Krishay Kondapalli", role: "Workshop leader" },
-    { name: "Woody Liu", role: "Workshop leader" }
+    // avatar: a robot from DiceBear's "Bottts" set, drawn by Pablo Stanley (free for personal and commercial use).
+    // To use a real photo, add photo: "assets/your-file.jpg" to that person and it replaces the robot.
+    { name: "Gagan Aduri", role: "Workshop leader", avatar: "assets/team-gagan.svg" },
+    { name: "Krishay Kondapalli", role: "Workshop leader", avatar: "assets/team-krishay.svg" },
+    { name: "Woody Liu", role: "Workshop leader", avatar: "assets/team-woody.svg" }
   ],
 
   faq: [
