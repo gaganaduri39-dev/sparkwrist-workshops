@@ -45,13 +45,14 @@
     head.prepend(sea);
   }
 
-  // A strip of what students learn and build, scrolling by under the homepage hero.
-  const ticker = document.querySelector("#ticker");
-  if (ticker) {
-    const names = Object.values(S.skills).map((k) => k.name);
-    const chip = (t) => `<span class="tick-chip">${icon("check", 18)}${esc(t)}</span>`;
-    ticker.innerHTML = `<div class="tick-run">${names.map(chip).join("")}${names.map(chip).join("")}</div>`;
-  }
+  // The workshops in four numbers.
+  const figs = document.querySelector("#figures");
+  if (figs) figs.innerHTML = S.home.figures.map(([n, t]) => `<li><strong>${esc(n)}</strong><span>${esc(fill(t))}</span></li>`).join("");
+  // Three of the six weeks, as course cards.
+  const courses = document.querySelector("#courses");
+  if (courses) courses.innerHTML = S.home.featured.map((n) => { const w = S.weeks[n - 1]; return `<li><a class="course" href="learn.html#path">
+      <span class="course-art">${UI.art(w.n)}</span>
+      <span class="course-body"><span class="course-week">Week ${w.n}</span><strong>${esc(w.title)}</strong><span>${esc(w.do)}</span></span></a></li>`; }).join("");
   // The closing band: a wave, with Sparky standing on it.
   const wave = document.querySelector("#cta-wave");
   if (wave) wave.innerHTML = `<svg class="wave-shape" viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false"><path d="M0 60 C240 0 420 130 720 96 C1020 62 1200 0 1440 50 V160 H0 Z" fill="#2F6FEB"/></svg><div class="wave-bot">${UI.sparky(150)}</div>`;
@@ -85,12 +86,8 @@
   }
 
   // What is it: picture on one side, a few words on the other
-  const artBlock = (a) => a === "shield"
-    ? `<div class="art-block is-yellow">${UI.shield({ done: [true, true, true, false, false, false], label: "A shield with three of six pieces lit up" })}</div>`
-    : `<div class="art-block">${UI.art(a)}</div>`;
-  $("#rows").innerHTML = S.home.rows.map((r) => `
-    <div class="row"><div class="row-art">${artBlock(r.art)}</div>
-      <div><h3>${esc(r.title)}</h3><p>${ph(r.text)}</p></div></div>`).join("");
+  $("#about-art").innerHTML = `<div class="art-block">${UI.art(1)}</div><div class="art-block is-yellow">${UI.shield({ done: [true, true, true, false, false, false], label: "A shield with three of six pieces lit up" })}</div>`;
+  $("#rows").innerHTML = S.home.rows.map((r) => `<div><dt>${esc(r.title)}</dt><dd>${ph(r.text)}</dd></div>`).join("");
 
   // What we teach: the language, the topics, and what students make
   const demos = {

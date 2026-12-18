@@ -11,10 +11,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Baloo+2:wght@800&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="stylesheet" href="css/style.css?v=23">
 </head>
 <body class="home">
   <a class="skip" href="#main">Skip to content</a>
+
+  <div class="topbar">
+    <div class="container">
+      <p>Sign-ups are open. Free for 6th to 8th graders, after school at Bridgeland High School.</p>
+      <a href="order.html">Sign up</a>
+    </div>
+  </div>
 
   <header class="site-header">
     <div class="container header-row">
@@ -49,15 +56,35 @@
       </div>
     </section>
 
-    <!-- What students learn, scrolling by -->
-    <div class="ticker" id="ticker" aria-hidden="true"></div>
+    <!-- The workshops in four numbers -->
+    <section class="figures" aria-label="The workshops in numbers">
+      <ul class="container" id="figures"></ul>
+    </section>
 
-    <!-- What is it? -->
-    <section class="section" id="about" aria-labelledby="about-title">
+    <!-- The six weeks, as course cards -->
+    <section class="section" id="weeks" aria-labelledby="weeks-title">
       <div class="container">
-        <h2 id="about-title" class="center" data-text="home.aboutTitle"></h2>
-        <p class="lead center" data-text="home.about"></p>
-        <div class="rows" id="rows"></div>
+        <div class="sec-head">
+          <div>
+            <h2 id="weeks-title">Six weeks, six projects</h2>
+            <p>Each week has a lesson, a code lab and a project students write themselves and turn in.</p>
+          </div>
+          <a class="sec-link" href="learn.html#path">See all six weeks</a>
+        </div>
+        <ul class="courses" id="courses"></ul>
+      </div>
+    </section>
+
+    <!-- What is it? A picture, three plain points, one button -->
+    <section class="section band-sky" id="about" aria-labelledby="about-title">
+      <div class="container about">
+        <div class="about-art" id="about-art" aria-hidden="true"></div>
+        <div>
+          <h2 id="about-title" data-text="home.aboutTitle"></h2>
+          <p class="about-lead" data-text="home.about"></p>
+          <dl class="points" id="rows"></dl>
+          <a class="btn btn-blue" href="learn.html">What we teach</a>
+        </div>
       </div>
     </section>
 
@@ -73,18 +100,6 @@
       </div>
     </section>
 
-    <!-- One row that leads to the full six weeks -->
-    <section class="section section-tight" id="more" aria-labelledby="more-title">
-      <div class="container">
-        <div class="catalog">
-          <div>
-            <h2 id="more-title">See all six weeks</h2>
-            <p>Every week in one place: what students learn, what they build, and what they take home.</p>
-          </div>
-          <a class="btn btn-blue" href="learn.html">What we teach</a>
-        </div>
-      </div>
-    </section>
 
 
     <!-- Team -->
@@ -94,6 +109,27 @@
         <p class="team-note" data-text="home.note"></p>
         <ul class="badges" id="team-list"></ul>
         <p class="team-super" id="team-super"></p>
+      </div>
+    </section>
+
+    <!-- Where to go, by who you are -->
+    <section class="section" id="start" aria-labelledby="start-title">
+      <div class="container">
+        <h2 id="start-title">Where to start</h2>
+        <div class="linklists">
+          <nav aria-labelledby="ll-s"><h3 id="ll-s">Students</h3>
+            <a href="app.html">Log in to the learning site</a>
+            <a href="app.html#/signup">Make your account</a>
+            <a href="learn.html#path">See this week's lesson</a></nav>
+          <nav aria-labelledby="ll-p"><h3 id="ll-p">Parents</h3>
+            <a href="order.html">Sign your student up</a>
+            <a href="parents.html">Safety, time and place</a>
+            <a href="parents.html#faq">Questions parents ask</a></nav>
+          <nav aria-labelledby="ll-f"><h3 id="ll-f">Food drive</h3>
+            <a href="food.html">What to bring</a>
+            <a href="food.html">Where the food goes</a>
+            <a href="food.html#how">How the wristband works</a></nav>
+        </div>
       </div>
     </section>
 
@@ -136,10 +172,10 @@
     </div>
   </footer>
 
-  <script src="js/content.js?v=22"></script>
-  <script src="js/ui.js?v=22"></script>
-  <script src="js/auth.js?v=22"></script>
-  <script src="js/site.js?v=22"></script>
-  <script src="js/sparky.js?v=22"></script>
+  <script src="js/content.js?v=23"></script>
+  <script src="js/ui.js?v=23"></script>
+  <script src="js/auth.js?v=23"></script>
+  <script src="js/site.js?v=23"></script>
+  <script src="js/sparky.js?v=23"></script>
 </body>
 </html>

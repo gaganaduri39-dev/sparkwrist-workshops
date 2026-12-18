@@ -154,6 +154,15 @@ window.SPARK = {
     title: "Bring food. Get a wristband. Learn to code.",
     note: "Run by Gagan, Krishay and Woody at Bridgeland High School, with help from clubs at our school.",
 
+    // The four numbers under the homepage hero. Facts only.
+    figures: [
+      ["6", "weekly workshops"],
+      ["6", "projects, graded by leaders"],
+      ["55 min", "each, after school"],
+      ["$0", "free with {items} food items"]
+    ],
+    featured: [1, 3, 5],   // which weeks show as cards on the homepage
+
     // "What is it?" Three short rows, each with a picture. art is a week number (1 to 6) or "shield".
     aboutTitle: "What is SparkWrist Workshops?",
     about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 6th to 8th graders Python and cybersecurity, one free workshop a week for six weeks. This site is where students log in, write their code and turn in their projects.",
