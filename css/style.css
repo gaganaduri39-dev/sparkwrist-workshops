@@ -1420,3 +1420,17 @@ i[class^="py-"] { font-style: normal; }
 .wk-n { font-weight: 400; font-size: .875rem; color: #3D4F6E; }
 .order-note { margin: 16px 0 8px; font-size: 1rem; }
 @media (prefers-reduced-motion: reduce) { .wk-list .is-new .wk-tick { animation: none; } }
+
+/* No tags. A week number or a label is plain words, not a coloured pill. */
+.course-week { padding: 0; border-radius: 0; background: none; color: var(--blue-dark); font-size: 1rem; }
+.try-week { padding: 0; border-radius: 0; background: none; color: #3D4F6E; font-weight: 600; }
+.try-tabs button[aria-selected="true"] .try-week { color: #C9DAFB; }
+.teach-step { padding: 0; border-radius: 0; background: none; }
+.cipher-key output { min-width: 0; padding: 0; background: none; }
+.topics { list-style: none; display: grid; gap: 10px; margin: 22px 0 0; padding: 0; }
+.topics li { display: grid; gap: 1px; padding-left: 18px; position: relative; }
+.topics li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+.topics strong { font-weight: 700; }
+.topics span { color: #3D4F6E; font-size: 1.0625rem; }
+.learn-finish { grid-template-columns: 1fr; }
+.track h2 { margin-top: 0; }

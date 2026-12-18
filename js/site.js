@@ -142,10 +142,9 @@
   $("#learn-grid").innerHTML = T.tracks.map((t, i) => `
     <article class="split track${i % 2 ? " flip" : ""}">
       <div class="split-text">
-        <p class="when-tag">${esc(t.when)}</p>
         <h2>${esc(t.title)}</h2>
         <p>${ph(t.text)}</p>
-        <ul class="chips" aria-label="What students learn">${t.points.map(([a2, b]) => `<li title="${esc(b)}">${esc(a2)}</li>`).join("")}</ul>
+        <ul class="topics" aria-label="What students learn">${t.points.map(([a2, b]) => `<li><strong>${esc(a2)}</strong><span>${esc(b)}</span></li>`).join("")}</ul>
         <p class="learn-make"><strong>Students make:</strong> ${ph(t.make)}</p>
       </div>
       <div class="${t.demo === "python" ? "try-editor" : "road road-demo"}">${demos[t.demo] || ""}</div>
@@ -168,8 +167,7 @@
     cIn.addEventListener("input", draw); key.addEventListener("input", draw);
     draw();
   }
-  $("#learn-finish").innerHTML = `<p class="when-tag">${esc(T.finish.when)}</p>
-    <div><h3>${esc(T.finish.title)}</h3><p>${ph(T.finish.text)}</p></div>`;
+  $("#learn-finish").innerHTML = `<div><h3>${esc(T.finish.when)}: ${esc(T.finish.title)}</h3><p>${ph(T.finish.text)}</p></div>`;
 
   // The six weeks: pick a badge, see that week
   const tw = thisWeek();
