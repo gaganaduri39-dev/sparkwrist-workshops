@@ -1,8 +1,10 @@
 /* Slide 13: IMPACT AND THANK YOU. Day sky again (the day statement slide).
- * Two big lines and the cans, nothing else. [192] CANS across the top with one sentence under it; THANK YOU lower and
- * further right, running over the first cans of the heap, with the questions line under it. Hero: a messy heap of cans
+ * Two big lines and the cans, nothing else. 192 CANS across the top with one sentence under it; THANK YOU lower and
+ * a little indented, ending just short of the heap, with the questions line under it. Hero: a messy heap of cans
  * on the right of the desk, some standing, some lying, with the box they came in; one can has rolled off onto the floor.
- * The sources are a small line in the bottom-left corner. The sun is cut off by the top-right corner. */
+ * The sources are a four-line note (40 px) in the bottom-left corner, broken by hand so it stays clear of the heap,
+ * the lone can and the wristband.
+ * The sun is cut off by the top-right corner. */
 const L = require('../lib.js');
 const D = require('../draw.js');
 const { C, F } = L;
@@ -46,23 +48,28 @@ const items = [
   { art: D.sunArt(420, { seed: 13001 }), x: 1640, y: -170, w: 420, h: 420, name: 'Sun, cut off by the corner' },
 
   // the one giant line
-  { text: [{ text: '[192] ', color: C.blue }, { text: 'CANS', color: C.navy }], x: 36, y: 0, w: 1860, h: 330, size: 290, font: F.title, name: 'Title: [192] cans' },
-  { text: 'of food, collected for MESA Outreach.', x: 52, y: 352, w: 1500, h: 80, size: 62, bold: true, color: C.navy, name: 'The sentence' },
+  { text: [{ text: '192 ', color: C.blue }, { text: 'CANS', color: C.navy }], x: 36, y: 0, w: 1860, h: 350, size: 310, font: F.title, name: 'Title: 192 cans' },
+  { text: 'of food, collected for MESA Outreach.', x: 52, y: 362, w: 1500, h: 80, size: 62, bold: true, color: C.navy, name: 'The sentence' },
 
   { art: D.desk(), x: D.DESK.x, y: D.DESK.y, w: D.DESK.w, h: D.DESK.h, name: 'Desk (ground)' },
   { rect: true, x: 0, y: 1033, w: 205, h: 50, fill: C.sky, name: 'Floor' },
   { art: D.svg(220, 120, lyingCan(10, 8, 200, 96, { label: D.BLUE, seed: 13050, lidLeft: true, fs: 'zigzag', ang: 60 })), x: 14, y: 958, w: 176, h: 96, name: 'A can that rolled onto the floor' },
   { art: D.canBoxArt(13010), x: 1500, y: 600, w: 420, h: 352, name: 'Box the cans came in' },
   { art: canHeap(13100), x: 1000, y: 448, w: 900, h: 560, name: 'Heap of cans' },
-  { art: D.canOne({ label: D.CORAL, mark: 'lines', seed: 13020, fs: 'zigzag', ang: 40 }), x: 900, y: 866, w: 92, h: 123, name: 'A can on its own' },
-  { art: D.wristbandArt(13030), x: 470, y: 914, w: 180, h: 106, name: 'Wristband' },
+  { art: D.canOne({ label: D.CORAL, mark: 'lines', seed: 13020, fs: 'zigzag', ang: 40 }), x: 920, y: 866, w: 92, h: 123, name: 'A can on its own' },
+  { art: D.wristbandArt(13030), x: 730, y: 914, w: 180, h: 106, name: 'Wristband' },
 
-  // the second big line, running over the first cans, and the questions line
-  { text: 'THANK YOU,', x: 150, y: 540, w: 1400, h: 190, size: 162, font: F.title, color: C.navy, name: 'Thank you' },
-  { text: 'WE ARE OPEN TO QUESTIONS', x: 162, y: 722, w: 1000, h: 70, size: 54, font: F.head, color: C.coral, name: 'Open to questions' },
+  // the second big line, ending just short of the heap, and the questions line
+  { text: 'THANK YOU', x: 84, y: 458, w: 1100, h: 190, size: 162, font: F.title, color: C.navy, name: 'Thank you' },
+  { text: 'WE ARE OPEN TO QUESTIONS', x: 98, y: 634, w: 1000, h: 70, size: 54, font: F.head, color: C.coral, name: 'Open to questions' },
 
-  // sources, small, in the corner
-  { text: [{ text: 'Sources: ', color: C.blueDark }, { text: '[source for the statistic on slide 2], [other sources]' }], x: 40, y: 826, w: 820, h: 100, size: 40, bold: true, color: C.navy, lineH: 1.0, name: 'Sources' }
+  // sources in the corner, broken by hand at commas (never mid-name) so the lines step clear of the heap, the lone can
+  // and the wristband
+  { text: [{ text: 'Sources: ', color: C.blueDark }, { text: 'National Center for Education Statistics,', breakLine: true },
+           { text: 'School Survey on Crime and Safety, 2021\u201322.', breakLine: true },
+           { text: 'Lessons: ', color: C.blueDark }, { text: 'CSTA K-12 Computer Science Standards,', breakLine: true },
+           { text: 'docs.python.org, CISA\u2019s Secure Our World.' }],
+    x: 44, y: 706, w: 1040, h: 200, size: 40, bold: true, color: C.navy, lineH: 0.96, name: 'Sources' }
 ];
 module.exports = {
   bg: C.sky,
@@ -71,6 +78,6 @@ module.exports = {
     title: 'Impact and thank you',
     seconds: 25,
     covers: 'Community impact, closing, sources',
-    say: 'In the end, Sprague Middle School students learned to code and stay safe online, and together they brought [192] cans of food, all of it going to MESA Outreach. Our sources are on this slide: [source for the statistic on slide 2] and [other sources]. Thank you. We are open to questions.'
+    say: 'In the end, Sprague Middle School students learned to code and stay safe online, and together they brought 192 cans of food, all of it going to MESA Outreach. Our statistic comes from the National Center for Education Statistics, and our lessons follow the CSTA computer science standards, the official Python tutorial and CISA\u2019s Secure Our World tips. Thank you. We are open to questions.'
   }
 };

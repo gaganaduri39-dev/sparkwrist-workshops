@@ -1,8 +1,9 @@
 /* Slide 10: CHALLENGES. Deep navy (the night statement slide).
  * KID_A, the girl from the cover, in her cover look (long dark hair, coral top, the raised arm with the wristband),
  * puts her hand up and asks the question in a hand-drawn bubble. The answer owns the right half: NOT EVEN / CLOSE.
- * Under it, smaller and lower, three [challenge] -> [what we did] lines joined by short drawn arrows of different
- * lengths. The moon is cut off by the top edge between the bubble and the answer. One crumpled paper on the desk. */
+ * Under it, smaller and lower, the three challenges in white, each with what we did about it in yellow. Only the first
+ * pair has a drawn arrow (it shows how to read the rest); the other two answers are simply tucked in under their
+ * challenge, and the gaps between the pairs differ. The moon is cut off by the top edge between the bubble and the answer. One crumpled paper on the desk. */
 const L = require('../lib.js');
 const D = require('../draw.js');
 const { C, F } = L;
@@ -23,20 +24,24 @@ function paperBall(seed, w = 160) {
   return D.svg(w, w, b);
 }
 
-// the three challenge lines: [challenge] -> [what we did]. Arrow lengths differ on purpose.
+// the three challenges, each with what we did about it: the challenge in white, the answer in yellow under it.
+// The first pair gets a real hooked arrow; the other two answers are tucked in under their challenge without one.
+// The gaps between the pairs and the indents differ a little on purpose.
 const ROWS = [
-  { n: 1, y: 640, arrow: 84, rise: -8 },
-  { n: 2, y: 718, arrow: 124, rise: 8 },
-  { n: 3, y: 796, arrow: 62, rise: -4 }
+  { n: 1, y: 486, x: 880, arrow: true, challenge: 'Teaching beginners to code', did: 'a Python editor that runs in the browser' },
+  { n: 2, y: 638, x: 892, indent: 46, challenge: 'Pick-up at a busy high school', did: 'a teacher walks each student to the car' },
+  { n: 3, y: 776, x: 880, indent: 38, challenge: 'Reaching parents at another school', did: 'flyers with a QR code to sign up' }
 ];
-const X0 = 884, CW = 290;
-function row({ n, y, arrow, rise }) {
-  const ax = X0 + CW + 4;
-  return [
-    { text: `[challenge ${n}]`, x: X0, y, w: CW + 20, h: 60, size: 44, bold: true, color: C.white, name: `Challenge ${n}` },
-    { art: D.arrowArt(arrow + 30, 46, [[8, 24], [arrow * 0.5, 24 + rise], [arrow + 14, 22]], { color: D.YEL, sw: 6, head: 16, seed: 10600 + n * 7 }), x: ax, y: y + 6, w: arrow + 30, h: 46, name: `Arrow ${n}` },
-    { text: '[what we did]', x: ax + arrow + 40, y, w: 360, h: 60, size: 44, bold: true, color: C.yellow, name: `What we did ${n}` }
-  ];
+function row({ n, y, x, arrow, indent, challenge, did }) {
+  const out = [{ text: challenge, x, y, w: 1000, h: 60, size: 42, bold: true, color: C.white, name: `Challenge ${n}` }];
+  if (arrow) {
+    const aw = 104, ah = 66;
+    out.push({ art: D.arrowArt(aw, ah, [[14, 4], [10, 36], [40, 58], [90, 54]], { color: D.YEL, sw: 7, head: 20, seed: 10607 }), x: x + 4, y: y + 48, w: aw, h: ah, name: 'Arrow' });
+    out.push({ text: did, x: x + aw + 14, y: y + 64, w: 900, h: 60, size: 42, bold: true, color: C.yellow, name: `What we did ${n}` });
+  } else {
+    out.push({ text: did, x: x + indent, y: y + 54, w: 960, h: 60, size: 42, bold: true, color: C.yellow, name: `What we did ${n}` });
+  }
+  return out;
 }
 
 // KID_A as on the cover. Her hair colour is passed as the same navy written in lower case, so the night theme keeps it
@@ -46,9 +51,9 @@ const kid = D.kidFront(Object.assign({}, D.KID_A, { hairColor: D.NAVY.toLowerCas
 
 const items = D.withTheme('nightdeep', () => [
   { art: D.moonArt({ seed: 10001 }), x: 560, y: -150, w: 290, h: 290, name: 'Moon, cut off by the top edge' },
-  { art: D.twinkleArt({ seed: 10002 }), x: 1770, y: 520, w: 60, h: 60, name: 'Star' },
+  { art: D.twinkleArt({ seed: 10002 }), x: 1800, y: 724, w: 54, h: 54, name: 'Star' },
   { art: D.twinkleArt({ seed: 10003, color: D.WHITE }), x: 690, y: 236, w: 36, h: 36, name: 'Star' },
-  { art: D.twinkleArt({ seed: 10005, color: D.SKYM }), x: 820, y: 560, w: 30, h: 30, name: 'Star' },
+  { art: D.twinkleArt({ seed: 10005, color: D.SKYM }), x: 786, y: 470, w: 30, h: 30, name: 'Star' },
 
   // the question, from KID_A
   { art: D.bubbleArt(640, 400, { tail: [318, 392], seed: 10010, sw: 9 }), x: 40, y: 26, w: 640, h: 400, name: 'Speech bubble' },
@@ -74,6 +79,6 @@ module.exports = {
     title: 'Challenges',
     seconds: 30,
     covers: 'Challenges faced and how we solved them',
-    say: 'Did everything go as planned? Not even close. Our first challenge was [challenge 1], so we [what we did]. Then [challenge 2]: we [what we did]. And [challenge 3]: we [what we did].'
+    say: 'Did everything go as planned? Not even close. First, we were teaching beginners to code, so we built a Python editor that runs right in the browser. Second, pick-up at a busy high school had to be safe, so a teacher walks each student out to the car. Third, we had to reach parents at another school, so we sent flyers with a QR code that goes straight to sign-up.'
   }
 };

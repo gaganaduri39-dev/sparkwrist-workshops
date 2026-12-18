@@ -35,8 +35,11 @@ function flagArt(seed = 4060) {
   b += D.mk('ellipse', [24, 250, 44, 14], { fill: D.NAVY, fs: 'solid', sw: 5, r: 0.8, seed: seed + 2 });
   return D.svg(130, 260, b);
 }
-// a string a name hangs off, from a stop's label down to the name (w x h)
-const stringArt = (h, seed) => D.svg(30, h, D.line([[14, 2], [10 + (seed % 3) * 3, h * 0.55], [16, h - 2]], { stroke: D.BLUE, sw: 5, r: 1, seed, single: true }));
+// a string a name hangs off, from a stop's label down to the name (w x h): a long, gently curved marker line,
+// bowed one way or the other (bend), with a small knot where it meets the name
+const stringArt = (w, h, bend, seed) => D.svg(w, h,
+  D.line([[w * 0.5, 4], [w * 0.5 + bend, h * 0.38], [w * 0.5 - bend * 0.6, h * 0.72], [w * 0.5 + bend * 0.2, h - 8]], { stroke: D.BLUE, sw: 6, r: 0.9, seed, single: true }) +
+  D.mk('circle', [w * 0.5 + bend * 0.2, h - 8, 11], { fill: D.BLUE, fs: 'solid', sw: 4, r: 0.7, seed: seed + 1, single: true }));
 
 // a potted plant (300 x 420)
 function plantArt(seed = 4050) {
@@ -66,23 +69,22 @@ const items = [
   stop('ring', 4013, 1150, 140),
   stop('bluedot', 4014, 1766, 330),
 
-  lab([date('[date]'), { text: 'Team roles set' }], 120, 196, 340, { h: 120 }),
-  lab([date('[date]'), { text: 'Room 2008 booked' }], 520, 238, 450, { h: 120 }),
-  lab([date('[date]'), { text: 'Permission Google Form out' }], 1010, 176, 380, { h: 160 }),
-  lab([date('[date]'), { text: 'Flyers to parents' }], 1380, 300, 340, { h: 120, align: 'right' }),
+  lab([date('Week 1'), { text: 'Team roles set' }], 120, 196, 340, { h: 120, name: 'Timeline: Week 1, team roles set' }),
+  lab([date('Weeks 2-3'), { text: 'Room 2008 booked,', breakLine: true }, { text: 'permission form' }], 520, 230, 450, { h: 160, name: 'Timeline: Weeks 2-3, Room 2008 booked, permission form' }),
+  lab([date('Weeks 4-6'), { text: 'Lessons and', breakLine: true }, { text: 'website' }], 1010, 176, 420, { h: 160, name: 'Timeline: Weeks 4-6, lessons and website' }),
+  lab([date('Weeks 7-8'), { text: 'Flyers to', breakLine: true }, { text: 'parents' }], 1380, 270, 340, { h: 160, align: 'right', name: 'Timeline: Weeks 7-8, flyers to parents' }),
 
-  // task assignments: each name hangs off a stop on its own string, at a different depth.
-  // (Students: move each name under the stop that person owned.)
-  { art: stringArt(56, 4021), x: 168, y: 310, w: 30, h: 56, name: 'String' },
-  { text: [{ text: 'Gagan: ', color: C.blueDark }, { text: '[task]' }], x: 120, y: 364, w: 520, h: 66, size: 48, bold: true, color: C.navy, name: 'Task: Gagan' },
-  { art: stringArt(150, 4022), x: 600, y: 348, w: 30, h: 150, name: 'String' },
-  { text: [{ text: 'Krishay: ', color: C.blueDark }, { text: '[task]' }], x: 560, y: 496, w: 560, h: 66, size: 48, bold: true, color: C.navy, name: 'Task: Krishay' },
-  { art: stringArt(84, 4023), x: 1086, y: 344, w: 30, h: 84, name: 'String' },
-  { text: [{ text: 'Woody: ', color: C.blueDark }, { text: '[task]' }], x: 1040, y: 426, w: 560, h: 66, size: 48, bold: true, color: C.navy, name: 'Task: Woody' },
+  // task assignments: each name hangs off the stop it belongs to, on a string of its own length.
+  { art: stringArt(44, 62, 9, 4022), x: 528, y: 386, w: 44, h: 62, name: 'String' },
+  { text: [{ text: 'Krishay: ', color: C.blueDark }, { text: 'room and', breakLine: true }, { text: 'permission forms' }], x: 520, y: 446, w: 470, h: 120, size: 46, bold: true, color: C.navy, lineH: 1.0, name: 'Task: Krishay' },
+  { art: stringArt(44, 78, -10, 4021), x: 1046, y: 336, w: 44, h: 78, name: 'String' },
+  { text: [{ text: 'Gagan: ', color: C.blueDark }, { text: 'website', breakLine: true }, { text: 'and lessons' }], x: 1040, y: 412, w: 420, h: 120, size: 46, bold: true, color: C.navy, lineH: 1.0, name: 'Task: Gagan' },
+  { art: stringArt(44, 104, 8, 4023), x: 1576, y: 424, w: 44, h: 104, name: 'String' },
+  { text: [{ text: 'Woody: ', color: C.blueDark }, { text: 'flyers', breakLine: true }, { text: 'and partner clubs' }], x: 1032, y: 532, w: 580, h: 120, size: 46, bold: true, color: C.navy, align: 'right', lineH: 1.0, name: 'Task: Woody' },
 
   // the title, low
   { text: [{ text: 'PLANNING', color: C.navy, breakLine: true }, { text: 'PROCESS', color: C.blue }], x: 46, y: 568, w: 1200, h: 320, size: 164, font: F.title, lineH: 0.86, name: 'Title' },
-  { text: '[8] WEEKS, [8] WEEKLY MEETINGS', x: 54, y: 884, w: 1200, h: 70, size: 50, font: F.head, color: C.coral, name: 'Weeks and meetings' },
+  { text: '8 WEEKS, 8 WEEKLY MEETINGS', x: 54, y: 884, w: 1200, h: 70, size: 50, font: F.head, color: C.coral, name: 'Weeks and meetings' },
 
   { art: D.desk(), x: D.DESK.x, y: D.DESK.y, w: D.DESK.w, h: D.DESK.h, name: 'Desk (ground)' },
   { rect: true, x: 0, y: 1047, w: 206, h: 40, fill: C.sky, name: 'Floor' },
@@ -92,7 +94,7 @@ const items = [
   { art: D.cansArt(4031), x: 1176, y: on(1250, 200), w: 170, h: 200, name: 'Cans' },
   { art: D.wristbandArt(4032), x: 1340, y: on(1450, 140, 2), w: 238, h: 140, name: 'Wristband' },
   { art: flagArt(), x: FLAG.x, y: flagY, w: FLAG.w, h: FLAG.h, name: 'Flag: Workshop 1' },
-  { text: [{ text: 'Workshop 1', breakLine: true }, { text: '[date]', color: C.coral }], x: 1290, y: flagY + 4, w: 320, h: 120, size: 46, font: F.head, color: C.navy, align: 'right', lineH: 1.0, name: 'Timeline: Workshop 1' },
+  { text: [{ text: 'Workshop 1', breakLine: true }, { text: 'Thursday, 2:55 PM', color: C.coral }], x: 1090, y: flagY - 42, w: 520, h: 120, size: 46, font: F.head, color: C.navy, align: 'right', lineH: 1.0, name: 'Timeline: Workshop 1' },
   { art: plantArt(), x: 1790, y: on(1860, 300), w: 214, h: 300, name: 'Plant, cut off by the edge' }
 ];
 
@@ -103,6 +105,6 @@ module.exports = {
     title: 'Planning process',
     seconds: 35,
     covers: 'Timeline, task assignments, planning meetings',
-    say: 'We planned for [8] weeks and held [8] weekly planning meetings. Our timeline: on [date] we set team roles, on [date] we booked Room 2008, on [date] the permission Google Form went out, and on [date] the flyers went to middle school parents. Workshop 1 was on [date]. Tasks were split three ways: Gagan handled [task], Krishay handled [task], and Woody handled [task].'
+    say: 'We planned for 8 weeks and met 8 times, once a week. In week 1 we set team roles, in weeks 2 and 3 we booked Room 2008 and set up the permission Google Form, in weeks 4 to 6 we built the lessons and the website, and in weeks 7 and 8 the flyers went to middle school parents. Workshop 1 was on a Thursday at 2:55 PM. Gagan led the website and lessons, Krishay the room and permission forms, and Woody the flyers and partner clubs.'
   }
 };

@@ -1,6 +1,6 @@
 /* Slide 6: LOGISTICS. Sunset (coral sky, big low yellow sun on the LEFT, half hidden behind the whiteboard).
  * The title is centred across the top with the venue tucked under it. The hero is a classroom whiteboard on a stand,
- * spilling off the left edge, with Room 2008 drawn on it in marker: [6] pods of [4], the teachers' desk, the door and
+ * spilling off the left edge, with Room 2008 drawn on it in marker: 6 pods of 4, the teachers' desk, the door and
  * the walk out. Staffing is the big type on the right; the vendor is a note with an arrow to the wristband on the desk.
  * (Pick-up and the safety plan are told on slide 8, not here.) */
 const L = require('../lib.js');
@@ -61,7 +61,7 @@ const items = D.withTheme('sunset', () => [
 
   { art: boardArt(), ...BOARD, name: 'Whiteboard: Room 2008 layout' },
   // words written on the board (real text)
-  { text: '[6] pods of [4]', ...B(124, 64), w: 500, h: 70, size: 50, font: F.head, color: C.coral, name: 'Board: pods' },
+  { text: '6 pods of 4', ...B(124, 64), w: 500, h: 70, size: 50, font: F.head, color: C.coral, name: 'Board: pods' },
   { text: 'teachers', ...B(330, 228), w: 200, h: 50, size: 38, font: F.head, color: C.navy, align: 'center', name: 'Board: teachers' },
   { text: 'door', ...B(806, 664), w: 130, h: 50, size: 38, font: F.head, color: C.navy, name: 'Board: door' },
 
@@ -71,7 +71,7 @@ const items = D.withTheme('sunset', () => [
     x: 960, y: 292, w: 920, h: 400, size: 70, font: F.title, color: C.navy, lineH: 1.02, align: 'right', name: 'Staffing' },
 
   // the vendor, as a note pointing at the wristband on the desk
-  { text: [{ text: 'Vendor: ', font: F.head }, { text: '[wristband supplier]' }], x: 1230, y: 672, w: 660, h: 66, size: 46, bold: true, color: C.navy, align: 'right', name: 'Vendor' },
+  { text: [{ text: 'Vendor: ', font: F.head }, { text: 'a custom wristband maker' }], x: 990, y: 672, w: 900, h: 66, size: 46, bold: true, color: C.navy, align: 'right', name: 'Vendor' },
 
   { art: D.desk(), x: D.DESK.x, y: D.DESK.y, w: D.DESK.w, h: D.DESK.h, name: 'Desk (ground)' },
   { rect: true, x: 0, y: 1047, w: 206, h: 40, fill: C.coral, name: 'Floor' },
@@ -88,6 +88,6 @@ module.exports = {
     title: 'Logistics',
     seconds: 35,
     covers: 'Venue, vendors, staffing, layout diagram',
-    say: 'Our venue is Room 2008 at Bridgeland High School, after school on Thursdays at 2:55 PM. Here is the layout: [6] pods of [4] students, with the teachers\' desk at the front and one door out. Our vendor is [wristband supplier], for the wristbands. For staffing, Mr. Rayvan Watson, our computer science teacher, and Mr. Thomas Mosely, our FBLA adviser, supervise every session.'
+    say: 'Our venue is Room 2008 at Bridgeland High School, after school on Thursdays at 2:55 PM. Here is our layout drawing of the room: 6 pods of 4 students. Our vendor is a custom wristband maker, for the wristbands. For staffing, Mr. Rayvan Watson, our computer science teacher, and Mr. Thomas Mosely, our FBLA adviser, supervise every session.'
   }
 };

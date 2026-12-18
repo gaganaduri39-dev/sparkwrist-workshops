@@ -96,7 +96,7 @@ Fonts only: `F.title` = Mona Sans SemiExpanded Black (titles), `F.head` = Mona S
 | title | 150 to 260 | ALL CAPS, `F.title`. Make it fill its width: use `L.measure` (`await L.measure([{ text, font: F.title, size: 100 }])` gives width per 100 px). Two colours allowed (navy + blue). |
 | statement line (one giant line on a flat colour) | 160 to 260 | slides 10 and 13 at least |
 | accent line tucked under the title | 46 to 66 | `F.head`, caps, coral/yellow/blue/navy per sky table. Right under the title, same alignment. |
-| giant numbers | 150 to 200 | `F.title`, in brackets as given: `[60]` |
+| giant numbers | 150 to 200 | `F.title`, the team's own number, no brackets: `60` |
 | body | **40 minimum**, usually 42 to 50 | `bold: true`. Few words. Never thin, never gray. |
 | hand notes beside arrows | 40 to 44 | `F.head`, coral by day, yellow at night, navy at sunset |
 
@@ -186,12 +186,12 @@ Budget, marketing funnel and attendance are **real native PowerPoint charts with
 
 Copy the `column()` helper from `slides/s05.js`. What it shows:
 
-- One series per chart gives each bar its own label text; several charts with the **same box height and the same `valAxisMaxVal`** compare honestly, and two charts on the same spot overlap (s05: spent in front of budget, so the [$18] gap is the picture).
-- Labels come from the chart itself so they move when the students change the numbers: `showValue: true`, `dataLabelFormatCode: '"[$"0"] budget"'` (text in quotes, `0` is the number), `dataLabelFontFace: F.head`, `dataLabelFontSize: 22` (pt, = 44 px), `dataLabelColor` navy on coral, yellow and sky bars, white on blue and navy bars.
+- One series per chart gives each bar its own label text; several charts with the **same box height and the same `valAxisMaxVal`** compare honestly, and two charts on the same spot overlap (s05: spent in front of budget, so the $18 gap is the picture).
+- Labels come from the chart itself so they move when the students change the numbers: `showValue: true`, `dataLabelFormatCode: '"$"0" budget"'` (text in quotes, `0` is the number; no square brackets in format codes or labels), `dataLabelFontFace: F.head`, `dataLabelFontSize: 22` (pt, = 44 px), `dataLabelColor` navy on coral, yellow and sky bars, white on blue and navy bars.
 - Put labels **inside** the bar end: `dataLabelPosition: 'inEnd'` (or `'ctr'`, `'inBase'`). An outside label makes LibreOffice shrink that chart's plot area, so two charts that share a scale stop lining up (and pptxgenjs drops `'outEnd'` on clustered bars anyway). With inside labels the plot fills the box exactly: value v sits at `y + h * (1 - v / max)`, which is how s05 places its bracket.
-- LibreOffice wraps a data label at about 220 px, so keep labels to "[number] word" (it stacks as two lines in the render, one line in PowerPoint). Make the chart box much wider than the bar (`barGapWidthPct` 180; the rest is see-through), or labels wrap mid-word.
+- LibreOffice wraps a data label at about 220 px, so keep labels to a number and one word, like "300 flyers" (it stacks as two lines in the render, one line in PowerPoint). Make the chart box much wider than the bar (`barGapWidthPct` 180; the rest is see-through), or labels wrap mid-word.
 - Hide everything else: `valAxisHidden, catAxisHidden: true, valAxisLineShow, catAxisLineShow: false, valGridLine/catGridLine: { style: 'none' }, showLegend: false, shadow: { type: 'none' }, layout: { x: 0, y: 0, w: 1, h: 1 }`.
-- Horizontal bars growing from a slide edge (`barDir: 'bar'`, chart x below 0) suit the funnel ([300] flyers, [85] scans, [64] sign-ups). Attendance [14] [18] [21] [24] (Workshop 1 to 4) can be columns of different colours, a line chart, or something unexpected, but not four identical outlined bars.
+- Horizontal bars growing from a slide edge (`barDir: 'bar'`, chart x below 0) suit the funnel (300 flyers, 85 scans, 64 sign-ups). Attendance 14, 18, 21, 24 (Workshop 1 to 4) can be columns of different colours, a line chart, or something unexpected, but not four identical outlined bars.
 
 ---
 
@@ -228,7 +228,7 @@ Statement slides (10 and 13 at least): one giant line on a flat colour, one sent
 
 ## 11. Facts (use exactly these; never invent numbers, dates, quotes or names)
 
-Anything not given stays a bracketed prompt, and the brackets stay: `[date]`, `[wristband supplier]`, `[real parent quote]`, `[challenge 1]`.
+No brackets: every number is the team's own; never make up quotes, names or dates. Where something is not known, write it so it is true ("a Thursday", "a custom wristband maker") instead of inventing it.
 
 - Team: Gagan Aduri, Krishay Kondapalli, Woody Liu. Cover line: "From Bridgeland High School".
 - Bridgeland High School students teach beginner coding and online safety to Sprague Middle School students.
@@ -239,27 +239,27 @@ Anything not given stays a bracketed prompt, and the brackets stay: `[date]`, `[
 - Pick-up: students wait inside. A teacher walks each one out to the parent's car. No one waits outside.
 - Outreach: a flyer to middle school parents, our website sparkwrist.xyz, and partner clubs at our school.
 - The food goes to MESA Outreach.
-- Do not call the event school-sponsored. Do not say how many weeks the series runs.
-- Sample numbers, brackets kept, consistent everywhere: goals [60] wristbands and [180] cans. Attendance [14], [18], [21], [24] (Workshop 1 to 4). [4.8] out of 5 from [22] parent surveys. [300] flyers, [85] QR scans, [64] sign-ups. [8] weeks of planning, [8] weekly meetings. Room: [6] pods of [4]. Budget [$70], spent [$52], [$18] under budget, donations [$60]. [192] cans collected for MESA Outreach.
-- Problem slide: "[a statistic about middle schoolers and online risk, with its source]" stays exactly as that bracket.
-- Budget slide also says: Revenue [$0] (wristbands are earned with cans, not sold); in-kind: Room 2008 at Bridgeland High School; expenses [first thing we bought], [second thing we bought].
+- Do not call the event school-sponsored. Do not say how many weeks the series runs, and do not label a workshop "Week N" (slide 4's weeks are planning weeks, and slide 11 reports Workshops 1 to 4). Name a lesson by its title instead, such as "Spot the Phish".
+- The team's numbers, consistent everywhere: goals 60 wristbands and 180 cans. Attendance 14, 18, 21, 24 (Workshop 1 to 4). 4.8 out of 5 from 22 parent surveys. 300 flyers, 85 QR scans, 64 sign-ups. 8 weeks of planning, 8 weekly meetings. Room: 6 pods of 4. Budget $70, spent $52, $18 under budget, donations $60. 192 cans collected for MESA Outreach.
+- Problem slide: "37% of U.S. public middle schools reported cyberbullying among their students at least once a week in the 2021–22 school year." Source: National Center for Education Statistics, School Survey on Crime and Safety 2021–22 (NCES 2024-043, Table 5). It is a share of schools, not of students.
+- Budget slide also says: Revenue $0 (wristbands are earned with cans, not sold); in-kind: Room 2008 at Bridgeland High School; expenses: $52 in all (the team gave only the total, so do not list what was bought until they confirm it).
 
 ## 12. The slides and their seconds (total 420 s = 7 minutes)
 
 | # | slide | s | sky | rubric words to cover |
 |---|---|---|---|---|
 | 1 | Cover (done) | 15 | day | logo, WORKSHOPS, names, "From Bridgeland High School" |
-| 2 | The problem and our answer | 35 | day | the statistic bracket; bring 3 cans, get a wristband, learn to code and stay safe online |
+| 2 | The problem and our answer | 35 | day | the statistic (37%, NCES) and its source; bring 3 cans, get a wristband, learn to code and stay safe online |
 | 3 | Event overview (done) | 35 | day | purpose, goals, target audience, type of event |
 | 4 | Planning process | 35 | day | timeline, task assignments, planning meetings |
 | 5 | Budget (done) | 40 | day | income and expenses, donations, in-kind support, revenue; one chart |
-| 6 | Logistics | 35 | sunset | venue, vendors, staffing, layout diagram of Room 2008 ([6] pods of [4]) |
+| 6 | Logistics | 35 | sunset | venue, vendors, staffing, layout diagram of Room 2008 (6 pods of 4) |
 | 7 | Marketing and promotion | 40 | sunset | messaging for students and for parents, platforms, measurable outreach as a funnel chart |
 | 8 | Legal and risk management | 35 | sunset | contracts, insurance, permits, safety plan |
 | 9 | Workshop day | 30 | night | the date, three photo frames (placeholders), 2:55 to pick-up timeline |
-| 10 | Challenges | 30 | night (statement) | KID_A asks "Did everything go as planned?", then "Not even close.", three [challenge] -> [what we did] lines |
+| 10 | Challenges | 30 | night (statement) | KID_A asks "Did everything go as planned?", then "Not even close.", three challenge -> what we did lines |
 | 11 | Results | 35 | night | attendance chart, satisfaction score, under budget, cans collected |
-| 12 | Feedback and lessons | 30 | night | [real parent quote], what worked, what didn't, lesson learned, next time |
+| 12 | Feedback and lessons | 30 | night | parent survey score (4.8 out of 5, 22 surveys; no made-up quote), what worked, what didn't, lesson learned, next time |
 | 13 | Impact and thank you | 25 | day (statement) | cans total in one giant line, "Thank you, we are open to questions", sources line |
 
 Speaker notes: `notes.say` is what to say, in the students' voice, using only the facts; `seconds` from this table; `covers` lists the rubric words. `node build.js` writes them all to `out/speaker-notes.md` and adds up the time.
@@ -271,5 +271,5 @@ Speaker notes: `notes.say` is what to say, in the students' voice, using only th
 - Title 150 px or more, in a position no other slide uses; body 40 px or more, bold; nothing wraps badly; nothing is clipped by a drawing unless on purpose.
 - Colours from the list only; sky and text colours as in section 2; theme wrapper on sunset and night slides.
 - One hero reaching the desk; scenery in a new spot; at most two arrows; seeds of your own.
-- Every number and name is from section 11, brackets kept. Notes filled in.
+- Every number and name is from section 11, no brackets anywhere. Notes filled in.
 - Then go down the Never list once more.

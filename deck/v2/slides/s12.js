@@ -1,8 +1,8 @@
 /* Slide 12: FEEDBACK AND LESSONS. Night (navy sky, white type, yellow highlights).
- * The title is centred across the top. Hero: a parent's message, a big speech bubble coming out of a phone that stands
- * on the desk at the right, with the [real parent quote] in it. The lesson learned is the big line under the bubble.
- * What worked and what didn't are scribbled in the left margin as a tick and a cross; next time sits on its own at the
- * top right with a little arrow. The moon comes up from behind the right end of the desk. */
+ * The title is centred across the top. Hero: what parents told us, a big speech bubble coming out of a phone that
+ * stands on the desk at the right, holding the survey result (4.8 out of 5, from 22 parent surveys). The lesson
+ * learned is the big line under the bubble. What worked and what didn't are scribbled in the left margin as a tick and
+ * a cross; next time sits on its own at the top right with a little arrow. */
 const L = require('../lib.js');
 const D = require('../draw.js');
 const { C, F } = L;
@@ -27,35 +27,37 @@ function phone(seed) {
 }
 
 // The bubble: a big lumpy oval whose tail runs down to the phone's screen.
-const BB = { x: 440, y: 292, w: 1090, h: 450 };
-const TAIL = [PH.x + 40 - BB.x, PH.y + 70 - BB.y];   // the tail tip, in the bubble's own px: the top of the phone's screen
+const BB = { x: 600, y: 280, w: 960, h: 490 };
+const TAIL = [PH.x + 30 - BB.x, PH.y + 70 - BB.y];   // the tail tip, in the bubble's own px: the top of the phone's screen
 
 const items = D.withTheme('night', () => [
   { art: D.twinkleArt({ seed: 12002 }), x: 140, y: 120, w: 60, h: 60, name: 'Star' },
   { art: D.twinkleArt({ seed: 12003, color: D.WHITE }), x: 1560, y: 120, w: 34, h: 34, name: 'Star' },
-  { art: D.twinkleArt({ seed: 12004, color: D.SKYM }), x: 1250, y: 770, w: 30, h: 30, name: 'Star' },
+  { art: D.twinkleArt({ seed: 12004, color: D.SKYM }), x: 520, y: 596, w: 30, h: 30, name: 'Star' },
 
   // the title, centred across the top
   { text: 'FEEDBACK', x: 60, y: -18, w: 1800, h: 230, size: 212, font: F.title, color: C.white, align: 'center', name: 'Title' },
   { text: '& LESSONS LEARNED', x: 360, y: 196, w: 1200, h: 80, size: 62, font: F.head, color: C.yellow, align: 'center', name: 'Title, second line' },
 
   // next time, on its own at the top right
-  { art: D.arrowArt(80, 56, [[6, 34], [36, 24], [66, 28]], { color: D.YEL, sw: 6, head: 16, seed: 12080 }), x: 1580, y: 314, w: 80, h: 56, name: 'Arrow mark' },
-  { text: [{ text: 'Next time:', color: C.yellow, font: F.head, breakLine: true }, { text: '[next time]' }], x: 1664, y: 300, w: 250, h: 110, size: 40, bold: true, color: C.white, lineH: 1.04, name: 'Next time' },
+  { art: D.arrowArt(80, 56, [[6, 34], [36, 24], [66, 28]], { color: D.YEL, sw: 6, head: 16, seed: 12080 }), x: 1530, y: 316, w: 80, h: 56, name: 'Arrow mark' },
+  { text: [{ text: 'Next time:', color: C.yellow, font: F.head, breakLine: true }, { text: 'text parents a', breakLine: true }, { text: 'reminder the', breakLine: true }, { text: 'day before' }],
+    x: 1614, y: 300, w: 300, h: 210, size: 40, bold: true, color: C.white, lineH: 1.02, name: 'Next time' },
 
-  // the parent's message: the hero
-  { art: D.bubbleArt(BB.w, BB.h, { tail: TAIL, seed: 12010, sw: 9 }), ...BB, name: 'Speech bubble (a parent)' },
-  { text: [{ text: '\u201C[real parent quote]\u201D', breakLine: true }, { text: '[who said it]', font: F.body, bold: true, size: 42, color: C.blueDark }],
-    x: BB.x + 76, y: BB.y + 70, w: 780, h: 240, size: 68, font: F.head, color: C.navy, lineH: 1.08, align: 'center', valign: 'middle', name: 'Parent quote' },
+  // what parents told us: the hero
+  { art: D.bubbleArt(BB.w, BB.h, { tail: TAIL, seed: 12010, sw: 9 }), ...BB, name: 'Speech bubble (parents)' },
+  { text: [{ text: '4.8', font: F.title, size: 170 }, { text: ' out of 5', font: F.head, size: 68, breakLine: true }, { text: 'from 22 parent surveys', font: F.body, bold: true, size: 46, color: C.blueDark }],
+    x: BB.x + 80, y: BB.y + 54, w: 600, h: 250, size: 68, color: C.navy, lineH: 1.0, align: 'center', valign: 'middle', name: 'Parent survey result' },
 
   // what worked and what didn't, in the left margin
-  { art: D.checkArt(D.YEL, 12030), x: 44, y: 356, w: 54, h: 54, name: 'Tick' },
-  { text: '[what worked]', x: 106, y: 352, w: 300, h: 60, size: 42, bold: true, color: C.white, name: 'What worked' },
-  { art: crossArt(12040), x: 48, y: 470, w: 48, h: 48, name: 'Cross' },
-  { text: '[what didn\u2019t]', x: 106, y: 462, w: 300, h: 60, size: 42, bold: true, color: C.white, name: 'What didn\u2019t' },
+  { art: D.checkArt(D.YEL, 12030), x: 44, y: 340, w: 54, h: 54, name: 'Tick' },
+  { text: [{ text: '3 cans for a wristband:', breakLine: true }, { text: '192 cans, past our goal' }], x: 106, y: 336, w: 520, h: 110, size: 42, bold: true, color: C.white, lineH: 1.0, name: 'What worked' },
+  { art: crossArt(12040), x: 48, y: 494, w: 48, h: 48, name: 'Cross' },
+  { text: [{ text: '64 signed up, but', breakLine: true }, { text: '24 came at most' }], x: 106, y: 484, w: 520, h: 110, size: 42, bold: true, color: C.white, lineH: 1.0, name: 'What didn\u2019t' },
 
   // the lesson learned: the big line
-  { text: [{ text: 'The lesson:', font: F.head, size: 46, color: C.yellow, breakLine: true }, { text: '[lesson learned]', font: F.title, size: 104 }], x: 60, y: 724, w: 1300, h: 200, color: C.white, lineH: 1.0, name: 'Lesson learned' },
+  { text: [{ text: 'The lesson:', font: F.head, size: 46, color: C.yellow, breakLine: true }, { text: 'Signing up isn\u2019t', font: F.title, size: 100, breakLine: true }, { text: 'showing up every week.', font: F.title, size: 100 }],
+    x: 60, y: 636, w: 1420, h: 300, color: C.white, lineH: 0.94, name: 'Lesson learned' },
 
   { art: D.desk(), x: D.DESK.x, y: D.DESK.y, w: D.DESK.w, h: D.DESK.h, name: 'Desk (ground)' },
   { rect: true, x: 0, y: 1033, w: 205, h: 50, fill: C.navy, name: 'Floor' },
@@ -70,6 +72,6 @@ module.exports = {
     title: 'Feedback and lessons',
     seconds: 30,
     covers: 'Participant and parent feedback, what worked, what didn\u2019t, lessons learned, improvements for next time',
-    say: 'One parent told us: "[real parent quote]". What worked was [what worked]. What didn\u2019t was [what didn\u2019t]. The biggest lesson we learned is [lesson learned], so next time we will [next time].'
+    say: 'Parents rated us 4.8 out of 5 across 22 surveys. What worked was the trade: 3 cans for a wristband, which brought in 192 cans, past our goal. What didn\u2019t: 64 students signed up, but the most we had at one workshop was 24. The lesson we learned is that signing up isn\u2019t showing up every week, so next time we will text parents a reminder the day before each workshop.'
   }
 };

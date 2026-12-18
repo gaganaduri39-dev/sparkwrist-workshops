@@ -1,6 +1,6 @@
 /* Slide 7: MARKETING AND PROMOTION. Sunset (coral sky, navy type).
  * The title is right-aligned across the top. Under it a real funnel: three native bar charts on one scale, each bar
- * centred on the same line so the funnel narrows as it falls: [300] flyers -> [85] QR scans -> [64] sign-ups, with a
+ * centred on the same line so the funnel narrows as it falls: 300 flyers -> 85 QR scans -> 64 sign-ups, with a
  * drawn arrow and a short note at each step, ending in a wristband on the desk.
  * Left: what we told students, over a big phone showing our website. Right: the flyer we sent to parents (the hero),
  * with its parent message and its QR code, and the sun coming up from behind it. */
@@ -17,7 +17,7 @@ const barW = (v) => BW * v / MAX;
 function fbar({ name, value, color, label, labelColor, cy, T, size = 22 }) {
   const BH = Math.round(T * 5.4), gap = Math.round((BH / T - 1) * 100);   // OOXML caps the gap at 500 %
   return {
-    chart: 'bar', name: `Chart: ${name}`, alt: `${name}: [${value}]`, x: Math.round(FX - barW(value) / 2), y: Math.round(cy - BH / 2), w: BW, h: BH,
+    chart: 'bar', name: `Chart: ${name}`, alt: `${name}: ${value}`, x: Math.round(FX - barW(value) / 2), y: Math.round(cy - BH / 2), w: BW, h: BH,
     data: [{ name, labels: [name], values: [value] }],
     opts: {
       barDir: 'bar', chartColors: [color], barGapWidthPct: gap, valAxisMinVal: 0, valAxisMaxVal: MAX,
@@ -93,9 +93,9 @@ const items = D.withTheme('sunset', () => [
   { text: [{ text: 'Also: ', font: F.head }, { text: 'partner clubs' }], x: 104, y: 268, w: 400, h: 110, size: 40, bold: true, color: C.navy, lineH: 1.0, name: 'Partner clubs' },
 
   // the funnel, narrowing as it falls
-  fbar({ name: 'Flyers', value: 300, color: C.navy, label: '"["0"] flyers"', labelColor: C.white, size: 24, ...B300 }),
-  fbar({ name: 'QR scans', value: 85, color: C.blueDark, label: '"["0"]"', labelColor: C.white, size: 24, ...B85 }),
-  fbar({ name: 'Sign-ups', value: 64, color: C.yellow, label: '"["0"]"', labelColor: C.navy, size: 24, ...B64 }),
+  fbar({ name: 'Flyers', value: 300, color: C.navy, label: '0" flyers"', labelColor: C.white, size: 24, ...B300 }),
+  fbar({ name: 'QR scans', value: 85, color: C.blueDark, label: '0', labelColor: C.white, size: 24, ...B85 }),
+  fbar({ name: 'Sign-ups', value: 64, color: C.yellow, label: '0', labelColor: C.navy, size: 24, ...B64 }),
 
   { text: [{ text: 'scanned the', breakLine: true }, { text: 'QR code' }], x: 512, y: 446, w: 270, h: 110, size: 40, font: F.head, color: C.navy, lineH: 1.0, align: 'right', name: 'Note: scanned' },
   { art: D.arrowArt(90, 170, [[30, 6], [12, 60], [28, 116], [66, 150]], { seed: 7051, head: 22, sw: 7 }), x: 794, y: 420, w: 90, h: 170, name: 'Arrow: flyers to scans' },
@@ -126,6 +126,6 @@ module.exports = {
     title: 'Marketing and promotion',
     seconds: 40,
     covers: 'Messaging tailored to students and to parents, a variety of platforms, measurable outreach (funnel chart)',
-    say: 'We used one message, told two ways. To students: bring 3 cans, get a wristband, and learn to code. To parents: two teachers supervise every session, and a teacher walks your child out to your car. We reached people three ways: a flyer to middle school parents, our website sparkwrist.xyz, and partner clubs. And we measured it, like a funnel: [300] flyers went out, [85] people scanned the QR code, and [64] students signed up.'
+    say: 'We used one message, told two ways. To students: bring 3 cans, get a wristband, and learn to code. To parents: two teachers supervise every session, and a teacher walks your child out to your car. We reached people three ways: a flyer to middle school parents, our website sparkwrist.xyz, and partner clubs. And we measured it, like a funnel: 300 flyers went out, 85 people scanned the QR code, and 64 students signed up.'
   }
 };

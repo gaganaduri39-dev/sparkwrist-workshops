@@ -1,7 +1,7 @@
 /* Slide 11: RESULTS. Night (navy sky, white type, yellow highlights).
  * Hero: attendance as a real native line chart climbing across the top toward the moon (cut off by the top-right
  * corner), every point labelled Workshop 1 to 4. The satisfaction score hangs off the last point with a drawn arrow.
- * Bottom left: the box of cans on the desk with [192] cans over it and the budget result beside it.
+ * Bottom left: the box of cans on the desk with 192 cans over it and the budget result beside it.
  * The title sits low on the right, right-aligned just above the desk, with its yellow line under it. A pile of parent
  * surveys lies on the desk under the title. */
 const L = require('../lib.js');
@@ -19,7 +19,7 @@ const PLOT = { top: 179, h: 388 };
 const pt = (i) => [Math.round(CH.x + CH.w * (2 * i + 1) / 8), Math.round(PLOT.top + PLOT.h * (1 - (VALUES[i] - MIN) / (MAX - MIN)))];
 
 const attendance = {
-  chart: 'line', name: 'Chart: attendance', alt: 'Attendance: Workshop 1 [14], Workshop 2 [18], Workshop 3 [21], Workshop 4 [24]',
+  chart: 'line', name: 'Chart: attendance', alt: 'Attendance: 14 students at Workshop 1, 18 at Workshop 2, 21 at Workshop 3, 24 at Workshop 4',
   ...CH,
   data: [{ name: 'Students', labels: ['Workshop 1', 'Workshop 2', 'Workshop 3', 'Workshop 4'], values: VALUES }],
   opts: {
@@ -27,7 +27,7 @@ const attendance = {
     lineDataSymbolLineColor: C.white, lineDataSymbolLineSize: 3,
     valAxisMinVal: MIN, valAxisMaxVal: MAX, valAxisHidden: true, catAxisHidden: true, valAxisLineShow: false, catAxisLineShow: false,
     valGridLine: { style: 'none' }, catGridLine: { style: 'none' }, showLegend: false, showTitle: false,
-    showValue: true, dataLabelPosition: 't', dataLabelFormatCode: '"["0"]"', dataLabelColor: C.white,
+    showValue: true, dataLabelPosition: 't', dataLabelFormatCode: '0', dataLabelColor: C.white,
     dataLabelFontFace: F.title, dataLabelFontSize: 30, shadow: { type: 'none' }, layout: { x: 0, y: 0, w: 1, h: 1 }
   }
 };
@@ -64,12 +64,12 @@ const items = D.withTheme('night', () => [
 
   // the satisfaction score, hanging off the last point
   { art: D.arrowArt(290, 150, [[14, 26], [140, 8], [236, 40], [262, 120]], { color: D.YEL, sw: 7, head: 24, seed: 11050 }), x: P[3][0] + 20, y: P[3][1] - 22, w: 290, h: 150, name: 'Arrow from the last point to the score' },
-  { text: '[4.8]', x: P[3][0] + 96, y: P[3][1] + 82, w: 520, h: 200, size: 186, font: F.title, color: C.yellow, name: 'Satisfaction score' },
-  { text: [{ text: 'out of 5,', font: F.head, size: 54, breakLine: true }, { text: 'from [22] parent surveys' }], x: P[3][0] + 108, y: P[3][1] + 280, w: 560, h: 130, size: 42, bold: true, color: C.white, lineH: 1.04, name: 'Satisfaction, words' },
+  { text: '4.8', x: P[3][0] + 98, y: P[3][1] + 82, w: 520, h: 200, size: 186, font: F.title, color: C.yellow, name: 'Satisfaction score' },
+  { text: [{ text: 'out of 5,', font: F.head, size: 54, breakLine: true }, { text: 'from 22 parent surveys' }], x: P[3][0] + 108, y: P[3][1] + 280, w: 560, h: 130, size: 42, bold: true, color: C.white, lineH: 1.04, name: 'Satisfaction, words' },
 
   // cans and budget, together
-  { text: [{ text: '[192] cans', color: C.yellow, font: F.title, size: 100, breakLine: true }, { text: 'for MESA Outreach (goal: [180])', color: C.white }], x: 60, y: 540, w: 900, h: 190, size: 42, bold: true, lineH: 1.0, name: 'Cans collected' },
-  { text: [{ text: '[$18]', color: C.yellow, font: F.title, size: 64, breakLine: true }, { text: 'under budget', color: C.white, font: F.head }], x: 560, y: 760, w: 360, h: 150, size: 42, lineH: 1.0, name: 'Under budget' },
+  { text: [{ text: '192 cans', color: C.yellow, font: F.title, size: 100, breakLine: true }, { text: 'for MESA Outreach (goal: 180)', color: C.white }], x: 60, y: 540, w: 900, h: 190, size: 42, bold: true, lineH: 1.0, name: 'Cans collected' },
+  { text: [{ text: '$18', color: C.yellow, font: F.title, size: 64, breakLine: true }, { text: 'under budget', color: C.white, font: F.head }], x: 560, y: 760, w: 360, h: 150, size: 42, lineH: 1.0, name: 'Under budget' },
 
   // the title, low on the right
   { text: 'RESULTS', x: 760, y: 600, w: 1136, h: 250, size: 214, font: F.title, color: C.white, align: 'right', name: 'Title' },
@@ -88,6 +88,6 @@ module.exports = {
     title: 'Results',
     seconds: 35,
     covers: 'Attendance, satisfaction, budget result, cans collected',
-    say: 'Attendance grew at every workshop: [14] students at Workshop 1, then [18], [21], and [24] at Workshop 4. Parents rated us [4.8] out of 5 across [22] surveys. We collected [192] cans of food for MESA Outreach, past our goal of [180], and we finished [$18] under budget.'
+    say: 'Attendance grew at every workshop: 14 students at Workshop 1, then 18, 21, and 24 at Workshop 4. Parents rated us 4.8 out of 5 across 22 surveys. We collected 192 cans of food for MESA Outreach, past our goal of 180, and we finished $18 under budget.'
   }
 };
