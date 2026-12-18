@@ -149,6 +149,7 @@ async function build({ out, name = 'deck', slides, title = 'SparkWrist Workshops
   });
   const file = path.join(out, name + '.pptx');
   await pres.writeFile({ fileName: file });
+  try { execFileSync('zip', ['-dq', file, '*/'], { stdio: 'ignore' }); } catch (e) { /* no folder entries */ }
 
   // 3. check the file, then render each slide to a picture with LibreOffice (the fonts are installed on this machine)
   let valid = '';

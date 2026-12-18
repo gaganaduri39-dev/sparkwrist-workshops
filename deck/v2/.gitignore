@@ -1,0 +1,7 @@
+# build scratch: only the final deck files in out/ are kept
+out/*
+!out/SparkWrist-FBLA.pptx
+!out/SparkWrist-FBLA.pdf
+!out/speaker-notes.md
+!out/contact.png
+samples-original.js
