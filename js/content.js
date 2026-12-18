@@ -228,7 +228,9 @@ new_spot = (spot + key) % 26
 secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
       { n: 5, mail: { from: "GameHub Security", subject: "Unusual sign-in. Confirm now.", says: "https://gamehub.com/login", goes: ["gamehub.com.", "login-check.net"] } }
     ],
-    aboutShot: { img: "assets/shot-map.jpg", alt: "A student's home screen: their level and XP, and a map with one island for each week." },
+    // A screen recording of the learning site in use (made with a test account), shown in the "What is it?" section.
+    reel: { video: "assets/site-reel.mp4", webm: "assets/site-reel.webm", poster: "assets/site-reel.jpg", caption: "A real recording of the learning site: a student's map, a Week 3 program being typed and run, and the Week 5 practice inbox.",
+      alt: "Screen recording of the learning site. A student opens their map, types a Caesar cipher program and runs it, then reports a fake email in the practice inbox." },
 
     // "What is it?" Three short rows, each with a picture. art is a week number (1 to 6) or "shield".
     aboutTitle: "What is SparkWrist Workshops?",

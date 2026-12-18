@@ -118,7 +118,14 @@
   }
 
   // What is it: picture on one side, a few words on the other
-  $("#about-art").innerHTML = `<figure class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>sparkwrist.xyz</span></div><img src="${esc(S.home.aboutShot.img)}" alt="${esc(S.home.aboutShot.alt)}" loading="lazy" width="1280" height="820"></figure>`;
+  const R = S.home.reel, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("#about-art").innerHTML = `<figure class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>sparkwrist.xyz</span></div>
+      <video id="reel" muted loop playsinline preload="none" poster="${esc(R.poster)}" width="1120" height="700" aria-label="${esc(R.alt)}"${still ? " controls" : ""}><source src="${esc(R.video)}" type="video/mp4"><source src="${esc(R.webm)}" type="video/webm"></video>
+      <figcaption>${esc(R.caption)}</figcaption></figure>`;
+  // The recording plays only while it is on screen, and not at all for people who asked for less motion.
+  const reel = document.querySelector("#reel");
+  if (reel && !still && "IntersectionObserver" in window) new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) reel.play().catch(() => { reel.controls = true; }); else reel.pause(); }), { threshold: 0.35 }).observe(reel);
+  else if (reel) reel.controls = true;
   $("#rows").innerHTML = S.home.rows.map((r) => `<div><dt>${esc(r.title)}</dt><dd>${ph(r.text)}</dd></div>`).join("");
 
   // What we teach: the language, the topics, and what students make
@@ -261,7 +268,7 @@
     const ini = p.name.split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
     return `<li class="badge">
       <span class="badge-slot" aria-hidden="true"></span>
-      <span class="badge-top"><span class="badge-ini" aria-hidden="true">${esc(ini)}</span></span>
+      <span class="badge-top">${p.photo ? `<img class="badge-photo" src="${esc(p.photo)}" alt="" loading="lazy">` : `<span class="badge-ini" aria-hidden="true">${esc(ini)}</span>`}</span>
       <span class="badge-body"><span class="badge-name">${esc(p.name)}</span><span class="badge-role">${ph(p.role)}</span>
       <span class="badge-school">${icon("pin", 18)}${esc(S.school)}</span></span></li>`;
   }).join("");

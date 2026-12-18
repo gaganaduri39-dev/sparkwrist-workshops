@@ -15,7 +15,7 @@ const PORT = process.env.PORT || 3000;
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml",
-  ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2"
+  ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm"
 };
 // Only these top-level paths are public; server code, git data, etc. are never served.
 const PUBLIC = new Set(["index.html", "learn.html", "food.html", "parents.html", "app.html", "order.html", "css", "js", "assets", "py"]);
@@ -75,7 +75,17 @@ http.createServer((req, res) => {
       res.writeHead(200, { ...head, "Content-Encoding": "gzip", Vary: "Accept-Encoding", "Content-Length": buf.length });
       return res.end(req.method === "HEAD" ? undefined : buf);
     }
-    res.writeHead(200, { ...head, "Content-Length": st.size });
+    // Video players (Safari above all) ask for a file in pieces, so answer byte ranges.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, st.size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), st.size - 1) : st.size - 1;
+      if (start > end || start >= st.size) { res.writeHead(416, { ...head, "Content-Range": `bytes */${st.size}` }); return res.end(); }
+      res.writeHead(206, { ...head, "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${st.size}`, "Content-Length": end - start + 1 });
+      if (req.method === "HEAD") return res.end();
+      return fs.createReadStream(file, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { ...head, "Accept-Ranges": "bytes", "Content-Length": st.size });
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(file).pipe(res);
   });

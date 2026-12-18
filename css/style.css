@@ -1417,3 +1417,13 @@ i[class^="py-"] { font-style: normal; }
 .cipher .tiles { min-height: 48px; }
 .cipher .tiles span { flex: 0 1 44px; min-width: 0; font-family: var(--mono); }
 .try-editor .py-lines, .try-editor .py-code, .try-editor .py-console { font-size: .9375rem; }
+
+/* the recording of the real site, full width, with three points under it */
+.reel { max-width: var(--wide); margin: 0 auto; }
+.reel video { display: block; width: 100%; height: auto; background: #FFFFFF; }
+.reel figcaption { padding: 10px 14px; border-top: 1px solid #D3DEF2; background: #F7F9FD; font-size: .9375rem; color: #3D4F6E; }
+.points-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 40px); max-width: var(--wide); margin: clamp(24px, 3vw, 36px) auto 0; }
+@media (max-width: 760px) { .points-row { grid-template-columns: 1fr; } }
+.badge-photo { width: 96px; height: 96px; border-radius: 16px; object-fit: cover; background: var(--white); }
+/* the week labels on the map sit on white or yellow, so their words are navy, even inside a blue band */
+.map a.isle:not(.btn), .map a.isle:not(.btn):hover { color: var(--navy); }
