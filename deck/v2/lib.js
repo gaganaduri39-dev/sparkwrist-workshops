@@ -7,6 +7,7 @@
  *                                                real, editable text
  *   { chart: 'bar' | 'line' | 'pie' | 'doughnut', data: [{ name, labels, values }], x, y, w, h, opts: {...pptxgenjs chart options} }
  *                                                a real chart with editable numbers
+ *   { img: '/path/to/picture.png', x, y, w, h }  a picture file as it is (a real screenshot, a photo). Give w and h in the picture's own proportions.
  *   { rect: true, x, y, w, h, fill, line, lineW } a plain rectangle (square corners)
  * build() writes the .pptx, checks it, and renders every slide to a PNG so it can be looked at.
  */
@@ -130,6 +131,7 @@ async function build({ out, name = 'deck', slides, title = 'SparkWrist Workshops
       const box = { x: inch(el.x), y: inch(el.y), w: inch(el.w), h: inch(el.h) };
       const objectName = el.name || `Slide ${si + 1} item ${i + 1}`;
       if (el._file) slide.addImage(Object.assign({ path: el._file, altText: el.alt || el.name || '' }, box));
+      else if (el.img) slide.addImage(Object.assign({ path: el.img, altText: el.alt || el.name || '' }, box));
       else if (el.text != null) {
         const run = (r) => ({ text: r.text, options: Object.assign({ fontFace: r.font || el.font || F.body, fontSize: pt(r.size || el.size || 40), color: r.color || el.color || C.white, bold: r.bold != null ? r.bold : !!el.bold },
           r.italic || el.italic ? { italic: true } : {}, r.underline ? { underline: { style: 'sng' } } : {}, r.breakLine ? { breakLine: true } : {}) });
