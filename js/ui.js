@@ -13,35 +13,23 @@ const UI = (() => {
     ? `<img src="${esc(S.logoImage)}" alt="SparkWrist Workshops">`
     : `<span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span>`;
 
-  /* Flat icons, 24px grid, 2px stroke, round joins. */
-  const PATHS = {
-    laptop: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/><path d="M10 9.5l-2 2 2 2M14 9.5l2 2-2 2"/>',
-    loop: '<path d="M17 3l3 3-3 3"/><path d="M4 12V10a4 4 0 0 1 4-4h12"/><path d="M7 21l-3-3 3-3"/><path d="M20 12v2a4 4 0 0 1-4 4H4"/>',
-    blocks: '<path d="M4 4h7v3a1.5 1.5 0 0 0 3 0V4h6v7h-3a1.5 1.5 0 0 0 0 3h3v6H4z"/>',
-    padlock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',
-    shield: '<path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
-    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
-    arrow: '<path d="M5 12h13m-5-6 6 6-6 6"/>',
-    back: '<path d="M19 12H6m5-6-6 6 6 6"/>',
-    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',
-    calendar: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-    print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
-    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    minus: '<path d="M5 12h14"/>',
-    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
-    flag: '<path d="M5 21V4"/><path d="M5 4h12l-3 4 3 4H5"/>',
-    bug: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8v12M9 5l1.5 3M15 5l-1.5 3M3 12h4M17 12h4M4 18l3-2M20 18l-3-2M4 7l3 2M20 7l-3 2"/>'
-  };
+  /* Icons come from Font Awesome Free (js/icons.js). size is the height in px; the width follows the icon's own shape. */
   let uid = 0;
-  const icon = (name, size = 24, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name] || ""}</svg>`;
+  const icon = (name, size = 24, cls = "") => {
+    const [w, h, d] = (window.FA || {})[name] || [512, 512, ""];
+    return `<svg class="ic ${cls}" viewBox="0 0 ${w} ${h}" width="${Math.round((size * w) / h)}" height="${size}" aria-hidden="true" focusable="false" fill="currentColor"><path d="${d}"/></svg>`;
+  };
 
   /* The outline of a shield and a lightning bolt, used as small props in the hero and week pictures. */
   const SHIELD = "M100 8 L184 38 V108 C184 164 148 203 100 222 C52 203 16 164 16 108 V38 Z";
   const BOLT = "M112 52 L70 124 H98 L88 178 L132 104 H104 Z";
+
+  // A Font Awesome icon fitted inside a 24 by 24 box, for the pictures that were drawn on a 24px grid.
+  const fa24 = (name) => {
+    const [w, h, d] = (window.FA || {})[name] || [512, 512, ""];
+    const k = 19 / Math.max(w, h);
+    return `<path transform="translate(${((24 - w * k) / 2).toFixed(2)} ${((24 - h * k) / 2).toFixed(2)}) scale(${k.toFixed(4)})" d="${d}"/>`;
+  };
 
   /* Sparky, the workshop helper robot. size = width in px. "face" crops to just the head (for avatars). */
   function sparky(size = 120, { face = false, wave = true, dark = false, label = "" } = {}) {
@@ -200,7 +188,7 @@ const UI = (() => {
       ${blocksProp(330, 300)}
       ${shieldProp(140, 196)}
       ${land([[40, 440], [200, 440], [200, 530], [40, 530]], { depth: 26, r: 20 })}
-      <g transform="translate(92 452) scale(2.3)" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${PATHS.padlock}</g>
+      <g transform="translate(92 452) scale(2.3)" fill="${INK}">${fa24("padlock")}</g>
     </svg>`;
   }
 
@@ -214,7 +202,7 @@ const UI = (() => {
     const W = S.weeks[n - 1], here = state === "here";
     return `<svg class="island" viewBox="0 0 220 160" aria-hidden="true" focusable="false">
       ${land(SHAPES[(n - 1) % 3], { color: n - 1, depth: 22, ring: 16 })}
-      <g transform="translate(${here ? 116 : 84} 40) scale(2.3)" fill="none" stroke="${INK}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${PATHS[W.icon] || ""}</g>
+      <g transform="translate(${here ? 116 : 84} 40) scale(2.3)" fill="${INK}">${fa24(W.icon)}</g>
       ${state === "done" ? flagProp(170, 62, 44) : ""}
       ${here ? bot(26, 28, 74) : ""}
     </svg>`;

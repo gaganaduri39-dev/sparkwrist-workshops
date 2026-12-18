@@ -4,81 +4,84 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Parents · SparkWrist Workshops</title>
-  <meta name="description" content="Bring food items, get a wristband, and join our free 6-week Python and cybersecurity workshops for 6th to 8th graders. An FBLA Event Planning project by Bridgeland High School students. Every can helps families in our community.">
+  <meta name="description" content="Safety, supervision, when and where, what to bring, and the questions parents ask about SparkWrist Workshops.">
   <meta name="theme-color" content="#2F6FEB">
   <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
   <link rel="alternate icon" href="assets/favicon.ico?v=3" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&family=Baloo+2:wght@800&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=30">
+  <!-- Layout and components: Bootstrap 5 (getbootstrap.com), built with this site's colours and fonts -->
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css?v=1">
+  <link rel="stylesheet" href="css/public.css?v=31">
 </head>
 <body class="home sub">
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip visually-hidden-focusable" href="#main">Skip to content</a>
 
-  <div class="topbar">
-    <div class="container">
-      <p>Sign-ups are open. Free for 6th to 8th graders, after school at Bridgeland High School.</p>
-      <a href="order.html">Sign up</a>
+  <div class="bg-dark text-white">
+    <div class="container d-flex flex-wrap justify-content-center align-items-center column-gap-3 py-2 small text-center">
+      <span>Sign-ups are open. Free for 6th to 8th graders, after school at Bridgeland High School.</span>
+      <a class="link-warning fw-bold text-nowrap" href="order.html">Sign up</a>
     </div>
   </div>
 
-  <header class="site-header">
-    <div class="container header-row">
-      <a class="logo logo-light" href="index.html" data-logo></a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-      <nav id="site-nav" class="site-nav" aria-label="Main">
-        <ul>
-          <li><a href="learn.html">What we teach</a></li>
-          <li><a href="food.html">Food drive</a></li>
-          <li><a href="parents.html" aria-current="page">Parents</a></li>
-          <li><a href="parents.html#faq">Questions</a></li>
+  <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top" aria-label="Main">
+    <div class="container">
+      <a class="navbar-brand logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="site-nav">
+        <ul class="navbar-nav ms-auto align-items-lg-center column-gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="learn.html">What we teach</a></li>
+          <li class="nav-item"><a class="nav-link" href="food.html">Food drive</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="parents.html">Parents</a></li>
+          <li class="nav-item"><a class="nav-link" href="parents.html#faq">Questions</a></li>
+          <li class="nav-item"><a class="nav-link" href="app.html" data-account-link>Log in</a></li>
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0"><a class="btn btn-primary" href="order.html">Sign up</a></li>
         </ul>
-        <a class="nav-login" href="app.html" data-account-link>Log in</a>
-        <a class="btn btn-blue btn-sm" href="order.html">Sign up</a>
-      </nav>
+      </div>
     </div>
-  </header>
+  </nav>
 
   <main id="main">
-    <!-- Page heading: carries on from the blue header -->
     <section class="page-head" aria-labelledby="parents-title">
       <div class="container">
-        <h1 id="parents-title" class="center">For parents</h1>
-        <p class="lead center">Safety, when and where, what to bring, and the questions parents ask.</p>
+        <h1 id="parents-title">For parents</h1>
+        <p class="lead mx-auto">Safety, when and where, what to bring, and the questions parents ask.</p>
       </div>
     </section>
 
     <!-- Parents -->
     <section class="section" id="parents">
       <div class="container">
-        <div class="parents-grid">
-          <div>
-            <h3>Safety and supervision</h3>
-            <ul class="safety" id="safety"></ul>
-            <a class="btn" id="slip-link" href="#">Fill out the permission slip</a>
-            <p class="parents-contact" id="parents-contact"></p>
+        <div class="row g-4 g-lg-5">
+          <div class="col-lg-7">
+            <h2 class="h3">Safety and supervision</h2>
+            <ul class="list-unstyled mt-4" id="safety"></ul>
+            <a class="btn btn-primary btn-lg mt-2" id="slip-link" href="#">Fill out the permission slip</a>
+            <p class="mt-3 mb-0" id="parents-contact"></p>
           </div>
-          <div>
-            <div class="side-block">
-              <h3>When and where</h3>
-              <dl class="when" id="session-list"></dl>
-            </div>
-            <div class="side-block">
-              <h3>What students bring</h3>
-              <ul class="bring" id="bring"></ul>
-            </div>
+          <div class="col-lg-5">
+            <div class="card bg-light border-0 mb-4"><div class="card-body p-4">
+              <h2 class="h4">When and where</h2>
+              <dl class="mb-0" id="session-list"></dl>
+            </div></div>
+            <div class="card bg-light border-0"><div class="card-body p-4">
+              <h2 class="h4">What students bring</h2>
+              <ul class="list-unstyled mb-0" id="bring"></ul>
+            </div></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section class="section" id="faq" aria-labelledby="faq-title">
+    <section class="section bg-light" id="faq" aria-labelledby="faq-title">
       <div class="container">
-        <h2 id="faq-title" class="center">Questions parents ask</h2>
-        <div class="faq" id="faq-list"></div>
-        <p class="faq-contact" id="faq-contact"></p>
+        <h2 id="faq-title" class="text-center mb-4">Questions parents ask</h2>
+        <div class="accordion mx-auto faq" id="faq-list"></div>
+        <p class="text-center mt-4 mb-0" id="faq-contact"></p>
       </div>
     </section>
 
@@ -86,45 +89,51 @@
     <section class="cta cta-sea" aria-labelledby="cta-title">
       <div class="container">
         <h2 id="cta-title" data-slogan-plain></h2>
-        <a class="btn btn-yellow" href="order.html">Sign up</a>
+        <a class="btn btn-warning btn-lg" href="order.html">Sign up</a>
       </div>
       <div class="cta-wave" id="cta-wave" aria-hidden="true"></div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="logo logo-light" href="index.html" data-logo></a>
-        <p>An FBLA Event Planning project at <span data-school></span>.</p>
+  <footer class="site-footer bg-light pt-5 pb-4">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"></a>
+          <p class="text-body-secondary mt-3 mb-0">An FBLA Event Planning project at <span data-school></span>.</p>
+        </div>
+        <nav class="col-6 col-lg-2 offset-lg-1" aria-label="Workshops">
+          <h2 class="h6">Workshops</h2>
+          <ul class="nav flex-column">
+            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="app.html">Workshop log in</a></li>
+            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="learn.html">What we teach</a></li>
+            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="learn.html#path">The 6 weeks</a></li>
+            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="order.html">Sign up</a></li>
+          </ul>
+        </nav>
+        <nav class="col-6 col-lg-2" aria-label="Families">
+          <h2 class="h6">Families</h2>
+          <ul class="nav flex-column">
+            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="parents.html">Parents</a></li>
+            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="parents.html#faq">Questions</a></li>
+            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="food.html">Where the food goes</a></li>
+          </ul>
+        </nav>
+        <div class="col-lg-3">
+          <h2 class="h6">Contact</h2>
+          <p class="mb-0 text-break" id="footer-contact"></p>
+        </div>
       </div>
-      <nav class="footer-col" aria-label="Workshops">
-        <h3>Workshops</h3>
-        <a href="app.html">Workshop log in</a>
-        <a href="learn.html">What we teach</a>
-        <a href="learn.html#path">The 6 weeks</a>
-        <a href="order.html">Sign up</a>
-      </nav>
-      <nav class="footer-col" aria-label="Families">
-        <h3>Families</h3>
-        <a href="parents.html">Parents</a>
-        <a href="parents.html#faq">Questions</a>
-        <a href="food.html">Where the food goes</a>
-      </nav>
-      <div class="footer-col">
-        <h3>Contact</h3>
-        <p id="footer-contact"></p>
-      </div>
-    </div>
-    <div class="container footer-bottom">
-      <p data-slogan-plain></p>
+      <p class="border-top mt-4 pt-3 mb-0 small text-body-secondary" data-slogan-plain></p>
     </div>
   </footer>
 
-  <script src="js/content.js?v=30"></script>
-  <script src="js/ui.js?v=30"></script>
-  <script src="js/auth.js?v=30"></script>
-  <script src="js/site.js?v=30"></script>
-  <script src="js/sparky.js?v=30"></script>
+  <script src="js/content.js?v=31"></script>
+  <script src="js/icons.js?v=31"></script>
+  <script src="js/ui.js?v=31"></script>
+  <script src="js/auth.js?v=31"></script>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js?v=1"></script>
+  <script src="js/site.js?v=31"></script>
+  <script src="js/sparky.js?v=31"></script>
 </body>
 </html>

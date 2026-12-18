@@ -1,0 +1,19 @@
+// SparkWrist's Bootstrap 5 build. Only variables are changed here; the components are Bootstrap's own.
+// Rebuild: npx sass@1.77.6 --quiet --no-source-map --style=compressed --load-path=node_modules vendor/bootstrap/theme.scss vendor/bootstrap/bootstrap.min.css
+$primary: #2F6FEB;
+$warning: #FFD23F;
+$dark: #13294B;
+$light: #EAF2FF;
+$body-color: #13294B;
+$link-color: #2459C4;
+$min-contrast-ratio: 3;
+$font-family-sans-serif: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+$font-size-base: 1.0625rem;
+$headings-font-weight: 800;
+$headings-line-height: 1.15;
+$border-radius: .5rem;
+$border-radius-lg: .75rem;
+$btn-font-weight: 700;
+$enable-smooth-scroll: false;
+@import "bootstrap/scss/bootstrap";

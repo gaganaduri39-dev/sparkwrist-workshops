@@ -154,15 +154,15 @@ window.SPARK = {
     title: "Bring food. Get a wristband. Learn to code.",
     note: "Run by Gagan, Krishay and Woody at Bridgeland High School, with help from clubs at our school.",
 
-    // One workshop from start to finish, shown under the homepage hero: [time, what, a few words].
-    run: [
-      ["2:55 PM", "Drop-off", "Food items come in on the first day."],
-      ["", "Warm-up", "A quick puzzle away from the screen."],
-      ["", "Teach", "Leaders show the idea on the projector."],
-      ["", "Code lab", "Short challenges that check themselves."],
-      ["", "Project", "Students write their own program."],
-      ["3:50 PM", "Pick-up", "A teacher walks each student to the car."]
+    // The strip that moves under the homepage hero: [icon, words]. Icon names are the ones in js/icons.js.
+    strip: [
+      ["python", "Python"], ["cube", "Variables"], ["keyboard", "Input and print"], ["branch", "If and else"], ["loop", "Loops"],
+      ["gears", "Functions"], ["list", "Lists"], ["bug", "Debugging"], ["secret", "Codenames"], ["key", "Brute force"],
+      ["padlock", "Caesar cipher"], ["shield", "Strong passwords"], ["fish", "Phishing"], ["phone", "Two-step login"], ["trophy", "Showcase Day"]
     ],
+    // The animation beside "How it works". From LottieFiles, used under the Lottie Simple License.
+    // "programing" by Radio Televisión Dominicana: https://lottiefiles.com/animations/programing-gktu2hCZMj
+    lottie: { file: "assets/lottie/programming.json" },
     // The editor on the homepage. Visitors press Run and type answers, with no account. Each program is one taught in that week.
     tryIt: {
       title: "Try it. This is real Python.",
@@ -236,9 +236,9 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     aboutTitle: "What is SparkWrist Workshops?",
     about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 6th to 8th graders Python and cybersecurity, one free workshop a week for six weeks. This site is where students log in, write their code and turn in their projects.",
     rows: [
-      { title: "Write real Python", text: "Students type real Python, the language used by engineers and security teams. It runs right in the browser, so there's nothing to install. No experience needed." },
-      { title: "Build security tools", text: "Every project is a security tool: a cipher machine, a password strength checker, and a phishing quiz they write themselves." },
-      { title: "Turn in projects, get feedback", text: "Each week ends with a project. Leaders grade it and write feedback. Finish all six weeks to earn a certificate." }
+      { ic: "laptop", title: "Write real Python", text: "Students type real Python, the language used by engineers and security teams. It runs right in the browser, so there's nothing to install. No experience needed." },
+      { ic: "padlock", title: "Build security tools", text: "Every project is a security tool: a cipher machine, a password strength checker, and a phishing quiz they write themselves." },
+      { ic: "clipboard", title: "Turn in projects, get feedback", text: "Each week ends with a project. Leaders grade it and write feedback. Finish all six weeks to earn a certificate." }
     ],
 
     pathTitle: "The six weeks, one at a time",
@@ -301,14 +301,14 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     note: "New to coding? That's expected. Week 1 starts from zero, and Python is the language most schools use for a first typed language."
   },
 
-  // How it works: the six stops on the path, in order. "ic" names a drawing in js/site.js.
+  // How it works: the six stops on the path, in order. "ic" names an icon in js/icons.js.
   steps: [
     { ic: "can", title: "Bring {items} food items", text: "Non-perishable, on the first day." },
     { ic: "band", title: "Get your wristband", text: "It gets them into all 6 weeks." },
     { ic: "people", title: "Make an account", text: "A made-up nickname. No email." },
     { ic: "laptop", title: "Write Python every week", text: "Right on this site, in the browser." },
     { ic: "check", title: "Turn in six projects", text: "Leaders grade each one." },
-    { ic: "star", title: "Showcase Day", text: "Present to parents, take home a certificate." }
+    { ic: "trophy", title: "Showcase Day", text: "Present to parents, take home a certificate." }
   ],
   howLead: "Free for every student. A few cans of food is the ticket in.",
 
