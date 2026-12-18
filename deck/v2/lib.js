@@ -1,0 +1,162 @@
+/* SparkWrist deck, second version: the shared kit.
+ *
+ * A slide is a flat list of things placed by hand on a 1920 x 1080 canvas, drawn in the order given:
+ *   { art: '<svg ...>', x, y, w, h, name }      a drawing we made (SVG). It may hang off the slide's edge.
+ *   { html: '<span ...>', x, y, w, h, name }    a snippet drawn by the browser (used for the logo). Becomes a picture.
+ *   { text: 'WORDS' | [{ text, color, bold, font, size, italic, breakLine }], x, y, w, h, size, font, color, align, ... }
+ *                                                real, editable text
+ *   { chart: 'bar' | 'line' | 'pie' | 'doughnut', data: [{ name, labels, values }], x, y, w, h, opts: {...pptxgenjs chart options} }
+ *                                                a real chart with editable numbers
+ *   { rect: true, x, y, w, h, fill, line, lineW } a plain rectangle (square corners)
+ * build() writes the .pptx, checks it, and renders every slide to a PNG so it can be looked at.
+ */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
+
+// pptxgenjs lives beside the first deck's build scripts; playwright is installed on the machine.
+const need = (name) => require(require.resolve(name, { paths: [__dirname, path.join(__dirname, '..', 'build'), process.env.NODE_PATH || '', '/opt/node22/lib/node_modules'].filter(Boolean) }));
+
+const W = 1920, H = 1080;
+const inch = (px) => px / 144;          // 1920 px across a 13.333 inch slide
+const pt = (px) => px / 2;              // so 100 px of type is 50 pt
+
+// The website's colours. No others.
+const C = {
+  blue: '2F6FEB', blueDark: '2459C4', navy: '13294B', navyDeep: '0F2140', yellow: 'FFD23F', yellowDark: 'D9A300',
+  coral: 'FF6B57', sky: 'EAF2FF', skyMid: 'BFD6FF', white: 'FFFFFF', green: '17703D'
+};
+// The website's type. TITLE is the heavy wide cut used for headings on the site.
+const F = { title: 'Mona Sans SemiExpanded Black', head: 'Mona Sans SemiExpanded ExtraBold', body: 'Mona Sans' };
+const INK = '#' + C.navy;
+
+/* ---------- drawings every slide shares ---------- */
+
+// The spark that stands in for the W in the logo.
+const SPARK_POINTS = '44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140';
+const spark = (fill = '#' + C.coral) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="39 37 101 104"><polygon points="${SPARK_POINTS}" fill="${fill}"/></svg>`;
+
+// The logo: slanted capitals, with the spark as the W. size = height of the capitals in px.
+const logoHtml = (size, color = '#FFFFFF') => `<span style="display:inline-flex;align-items:baseline;white-space:nowrap;font:italic 900 ${size}px/1 '${F.title}','Mona Sans';color:${color};letter-spacing:-0.01em">SPARK<svg viewBox="39 37 101 104" style="height:${Math.round(size * 0.74)}px;width:auto;margin:0 ${Math.round(size * 0.03)}px 0 ${Math.round(size * 0.06)}px;transform:skewX(-9deg)"><polygon points="${SPARK_POINTS}" fill="#${C.coral}"/></svg>RIST</span>`;
+
+// The ground: a wristband running along the bottom of every slide, with 8 marks. lit = how many are lit (0 to 8).
+// Draw it at x 0, y 976, w 1920, h 104 on every slide. It never changes apart from the lit marks.
+const BAND = { x: 0, y: 976, w: 1920, h: 104 };
+function band(lit = 0) {
+  let marks = '';
+  for (let i = 0; i < 8; i++) {
+    const cx = 120 + i * 240, on = i < lit;
+    marks += on
+      ? `<circle cx="${cx}" cy="56" r="31" fill="#${C.yellow}" stroke="#${C.navyDeep}" stroke-width="5"/><g transform="translate(${cx - 16} ${56 - 17}) scale(0.32)"><polygon transform="translate(-39 -37)" points="${SPARK_POINTS}" fill="${INK}"/></g>`
+      : `<circle cx="${cx}" cy="56" r="27" fill="#${C.navyDeep}" stroke="#3D5A8C" stroke-width="6"/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 104">
+    <rect x="-10" y="6" width="1940" height="110" fill="#${C.navy}"/>
+    <rect x="-10" y="0" width="1940" height="12" fill="#${C.navyDeep}"/>
+    <path d="M0 24 H1920 M0 92 H1920" stroke="#3D5A8C" stroke-width="4" stroke-dasharray="18 14" fill="none"/>
+    ${marks}</svg>`;
+}
+// How many marks are lit on each slide (slide 1 is index 0).
+const LIT = [0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 8, 8];
+
+// The website's own drawings (Sparky the robot and friends), loaded from the site's code so they match exactly.
+function siteUI() {
+  const root = path.resolve(__dirname, '..', '..');
+  const ctx = { window: {}, document: { querySelector: () => null }, console };
+  ctx.window.window = ctx.window;
+  vm.createContext(ctx);
+  for (const f of ['js/content.js', 'js/icons.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
+  vm.runInContext('var SPARK = window.SPARK;' + fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8') + ';window.__UI = UI;', ctx);
+  return ctx.window.__UI;
+}
+
+/* ---------- building ---------- */
+
+const SKILL = '/root/.claude/skills/synced/0aec5dea-4816-4343-937d-1559e9b72ce2_a8ae585c-f5fa-4dbe-8ce2-261d44a790da/pptx';
+
+async function withBrowser(fn) {
+  const { chromium } = need('playwright');
+  const b = await chromium.launch();
+  try { return await fn(b); } finally { await b.close(); }
+}
+
+// Width in px of a line of text at a size, in one of our fonts. Use it to make a title fill the slide.
+async function measure(items) {
+  return withBrowser(async (b) => {
+    const p = await b.newPage();
+    return p.evaluate(async (items) => {
+      await document.fonts.ready;
+      const c = document.createElement('canvas').getContext('2d');
+      return items.map(({ text, font, size, italic }) => { c.font = `${italic ? 'italic ' : ''}${size}px "${font}"`; return Math.round(c.measureText(text).width); });
+    }, items);
+  });
+}
+
+async function build({ out, name = 'deck', slides, title = 'SparkWrist Workshops' }) {
+  const PptxGenJS = need('pptxgenjs');
+  fs.mkdirSync(path.join(out, 'art'), { recursive: true });
+
+  // 1. every drawing becomes a PNG with a clear background, at twice its size on the slide
+  await withBrowser(async (b) => {
+    const ctx = await b.newContext({ deviceScaleFactor: 2 });
+    const p = await ctx.newPage();
+    for (const s of slides) for (const el of s.items) {
+      const src = el.art || el.html;
+      if (!src) continue;
+      const file = path.join(out, 'art', crypto.createHash('md5').update(src + el.w + 'x' + el.h).digest('hex').slice(0, 12) + '.png');
+      el._file = file;
+      if (fs.existsSync(file)) continue;
+      await p.setViewportSize({ width: Math.ceil(el.w), height: Math.ceil(el.h) });
+      const body = el.art
+        ? el.art.replace('<svg ', `<svg width="${el.w}" height="${el.h}" style="display:block" `)
+        : `<div style="width:${el.w}px;height:${el.h}px;display:flex;align-items:${el.valign || 'center'};justify-content:${el.align || 'center'}">${el.html}</div>`;
+      await p.setContent(`<html><body style="margin:0;background:transparent">${body}</body></html>`);
+      await p.evaluate(() => document.fonts.ready);
+      await p.screenshot({ path: file, omitBackground: true, clip: { x: 0, y: 0, width: Math.ceil(el.w), height: Math.ceil(el.h) } });
+    }
+  });
+
+  // 2. the PowerPoint file
+  const pres = new PptxGenJS();
+  pres.layout = 'LAYOUT_WIDE';
+  pres.title = title;
+  pres.theme = { headFontFace: F.title, bodyFontFace: F.body };
+  slides.forEach((s, si) => {
+    const slide = pres.addSlide();
+    slide.background = { color: s.bg || C.blue };
+    s.items.forEach((el, i) => {
+      const box = { x: inch(el.x), y: inch(el.y), w: inch(el.w), h: inch(el.h) };
+      const objectName = el.name || `Slide ${si + 1} item ${i + 1}`;
+      if (el._file) slide.addImage(Object.assign({ path: el._file, altText: el.alt || el.name || '' }, box));
+      else if (el.text != null) {
+        const run = (r) => ({ text: r.text, options: Object.assign({ fontFace: r.font || el.font || F.body, fontSize: pt(r.size || el.size || 40), color: r.color || el.color || C.white, bold: r.bold != null ? r.bold : !!el.bold },
+          r.italic || el.italic ? { italic: true } : {}, r.underline ? { underline: { style: 'sng' } } : {}, r.breakLine ? { breakLine: true } : {}) });
+        const runs = Array.isArray(el.text) ? el.text.map(run) : [run({ text: el.text })];
+        slide.addText(runs, Object.assign({ margin: 0, isTextBox: true, valign: el.valign || 'top', align: el.align || 'left', fit: 'none', objectName,
+          fontFace: el.font || F.body, fontSize: pt(el.size || 40), color: el.color || C.white }, el.lineH ? { lineSpacingMultiple: el.lineH } : {}, el.spacing != null ? { charSpacing: el.spacing } : {}, box));
+      } else if (el.chart) {
+        const type = { bar: pres.charts.BAR, line: pres.charts.LINE, pie: pres.charts.PIE, doughnut: pres.charts.DOUGHNUT, area: pres.charts.AREA }[el.chart];
+        slide.addChart(type, el.data, Object.assign({ objectName, altText: el.alt || objectName }, box, el.opts || {}));
+      } else if (el.rect) {
+        slide.addShape(pres.ShapeType.rect, Object.assign({ objectName }, box, el.fill ? { fill: { color: el.fill } } : { fill: { type: 'none' } }, el.line ? { line: { color: el.line, width: el.lineW || 3 } } : { line: { type: 'none' } }));
+      }
+    });
+    if (s.notes) slide.addNotes(s.notes);
+  });
+  const file = path.join(out, name + '.pptx');
+  await pres.writeFile({ fileName: file });
+
+  // 3. check the file, then render each slide to a picture with LibreOffice (the fonts are installed on this machine)
+  let valid = '';
+  try { valid = execFileSync('python3', [path.join(SKILL, 'scripts/office/validate.py'), file], { encoding: 'utf8' }).trim().split('\n').pop(); } catch (e) { valid = 'VALIDATION FAILED: ' + String(e.stdout || e.message).slice(-600); }
+  execFileSync('python3', [path.join(SKILL, 'scripts/office/soffice.py'), '--headless', '--convert-to', 'pdf', '--outdir', out, file], { stdio: 'ignore' });
+  for (const f of fs.readdirSync(out)) if (/^slide-\d+\.png$/.test(f)) fs.unlinkSync(path.join(out, f));
+  execFileSync('pdftoppm', ['-png', '-r', '96', path.join(out, name + '.pdf'), path.join(out, 'slide')]);
+  const pngs = fs.readdirSync(out).filter((f) => /^slide-\d+\.png$/.test(f)).sort().map((f) => path.join(out, f));
+  console.log(valid + '\n' + pngs.join('\n'));
+  return { file, pngs, valid };
+}
+
+module.exports = { W, H, C, F, INK, BAND, LIT, inch, pt, spark, SPARK_POINTS, logoHtml, band, siteUI, measure, build };
