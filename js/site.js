@@ -50,8 +50,8 @@
   if (figs) figs.innerHTML = S.home.figures.map(([n, t]) => `<li><strong>${esc(n)}</strong><span>${esc(fill(t))}</span></li>`).join("");
   // Three of the six weeks, as course cards.
   const courses = document.querySelector("#courses");
-  if (courses) courses.innerHTML = S.home.featured.map((n) => { const w = S.weeks[n - 1]; return `<li><a class="course" href="learn.html#path">
-      <span class="course-art">${UI.art(w.n)}</span>
+  if (courses) courses.innerHTML = S.home.featured.map((f) => { const w = S.weeks[f.n - 1]; return `<li><a class="course" href="learn.html#path">
+      <span class="course-art"><img src="${esc(f.img)}" alt="${esc(f.alt)}" loading="lazy" width="1184" height="560"></span>
       <span class="course-body"><span class="course-week">Week ${w.n}</span><strong>${esc(w.title)}</strong><span>${esc(w.do)}</span></span></a></li>`; }).join("");
   // The closing band: a wave, with Sparky standing on it.
   const wave = document.querySelector("#cta-wave");
@@ -86,7 +86,7 @@
   }
 
   // What is it: picture on one side, a few words on the other
-  $("#about-art").innerHTML = `<div class="art-block">${UI.art(1)}</div><div class="art-block is-yellow">${UI.shield({ done: [true, true, true, false, false, false], label: "A shield with three of six pieces lit up" })}</div>`;
+  $("#about-art").innerHTML = `<figure class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>sparkwrist.xyz</span></div><img src="${esc(S.home.aboutShot.img)}" alt="${esc(S.home.aboutShot.alt)}" loading="lazy" width="1280" height="820"></figure>`;
   $("#rows").innerHTML = S.home.rows.map((r) => `<div><dt>${esc(r.title)}</dt><dd>${ph(r.text)}</dd></div>`).join("");
 
   // What we teach: the language, the topics, and what students make

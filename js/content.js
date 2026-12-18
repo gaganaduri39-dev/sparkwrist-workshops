@@ -161,7 +161,13 @@ window.SPARK = {
       ["55 min", "each, after school"],
       ["$0", "free with {items} food items"]
     ],
-    featured: [1, 3, 5],   // which weeks show as cards on the homepage
+    // The weeks shown as cards on the homepage, each with a real screenshot from the learning site.
+    featured: [
+      { n: 1, img: "assets/shot-python.jpg", alt: "The code editor running a codename program. The output reads: Welcome, agent Fox7." },
+      { n: 3, img: "assets/shot-cipher.jpg", alt: "The code editor running a Caesar cipher. MEET AT NOON comes out as PHHW DW QRRQ." },
+      { n: 5, img: "assets/shot-inbox.jpg", alt: "The practice inbox with a fake sign-in warning open. The bar at the bottom shows where its link really goes." }
+    ],
+    aboutShot: { img: "assets/shot-map.jpg", alt: "A student's home screen: their level and XP, and a map with one island for each week." },
 
     // "What is it?" Three short rows, each with a picture. art is a week number (1 to 6) or "shield".
     aboutTitle: "What is SparkWrist Workshops?",
