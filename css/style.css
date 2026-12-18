@@ -1337,3 +1337,29 @@ mark.flag { background: none; color: inherit; }
 .about { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
 .about h2 { font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.375rem); }
 @media (max-width: 900px) { .about { grid-template-columns: 1fr; } }
+
+/* ---------- Under the hero: one workshop as a line of stops, from drop-off to pick-up ---------- */
+.runshow { background: var(--navy); color: var(--white); padding: clamp(28px, 4vw, 44px) 0 clamp(30px, 4vw, 48px); }
+.run-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin-bottom: clamp(18px, 2.6vw, 28px); }
+.run-head h2 { color: var(--white); font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem); }
+.run-head p { margin: 0; color: #D5E2FA; }
+.run { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.run li { position: relative; display: grid; align-content: start; gap: 3px; padding: 62px 14px 0 0; }
+/* the line, and a stop on it */
+.run li::before { content: ""; position: absolute; top: 37px; left: 0; right: 0; height: 4px; background: #4C8DFF; }
+.run li:last-child::before { right: auto; width: 20px; }
+.run li::after { content: ""; position: absolute; top: 29px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--white); border: 4px solid var(--navy); box-shadow: 0 0 0 3px #4C8DFF; box-sizing: border-box; }
+.run li.end::after { background: var(--yellow); box-shadow: 0 0 0 3px var(--yellow); }
+.run-time { position: absolute; top: 0; left: 0; font: 800 1.0625rem/1.2 var(--display); color: var(--yellow); white-space: nowrap; }
+.run strong { font: 800 1.1875rem/1.2 var(--display); }
+.run-text { font-size: 1rem; line-height: 1.4; color: #D5E2FA; }
+@media (max-width: 860px) {
+  /* on a narrow screen the line runs down the left */
+  .run { grid-template-columns: 1fr; gap: 0; }
+  .run li { padding: 0 0 20px 38px; }
+  .run li::before { top: 6px; bottom: -6px; left: 8px; right: auto; width: 4px; height: auto; }
+  .run li:last-child::before { display: none; }
+  .run li::after { top: 2px; }
+  .run-time { position: static; }
+  .run-time:empty { display: none; }
+}

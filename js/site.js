@@ -45,9 +45,9 @@
     head.prepend(sea);
   }
 
-  // The workshops in four numbers.
-  const figs = document.querySelector("#figures");
-  if (figs) figs.innerHTML = S.home.figures.map(([n, t]) => `<li><strong>${esc(n)}</strong><span>${esc(fill(t))}</span></li>`).join("");
+  // One workshop, from drop-off to pick-up.
+  const runEl = document.querySelector("#run");
+  if (runEl) runEl.innerHTML = S.home.run.map(([t, what, text]) => `<li${t ? ' class="end"' : ""}><span class="run-time">${esc(t)}</span><strong>${esc(what)}</strong><span class="run-text">${esc(text)}</span></li>`).join("");
   // Three of the six weeks, as course cards.
   const courses = document.querySelector("#courses");
   if (courses) courses.innerHTML = S.home.featured.map((f) => { const w = S.weeks[f.n - 1]; return `<li><a class="course" href="learn.html#path">

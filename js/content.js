@@ -154,12 +154,14 @@ window.SPARK = {
     title: "Bring food. Get a wristband. Learn to code.",
     note: "Run by Gagan, Krishay and Woody at Bridgeland High School, with help from clubs at our school.",
 
-    // The four numbers under the homepage hero. Facts only.
-    figures: [
-      ["6", "weekly workshops"],
-      ["6", "projects, graded by leaders"],
-      ["55 min", "each, after school"],
-      ["$0", "free with {items} food items"]
+    // One workshop from start to finish, shown under the homepage hero: [time, what, a few words].
+    run: [
+      ["2:55 PM", "Drop-off", "Food items come in on the first day."],
+      ["", "Warm-up", "A quick puzzle away from the screen."],
+      ["", "Teach", "Leaders show the idea on the projector."],
+      ["", "Code lab", "Short challenges that check themselves."],
+      ["", "Project", "Students write their own program."],
+      ["3:50 PM", "Pick-up", "A teacher walks each student to the car."]
     ],
     // The weeks shown as cards on the homepage, each with a real screenshot from the learning site.
     featured: [
