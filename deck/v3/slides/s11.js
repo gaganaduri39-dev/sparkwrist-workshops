@@ -22,19 +22,16 @@ const PLOT = { top: 329, h: 532 };
 const pt = (i) => [Math.round(CH.x + CH.w * (2 * i + 1) / 8), Math.round(PLOT.top + PLOT.h * (1 - (VALUES[i] - MIN) / (MAX - MIN)))];
 const P = [0, 1, 2, 3].map(pt);
 
-const attendance = {
-  chart: 'line', name: 'Chart: attendance', alt: 'Attendance: 14 students at Workshop 1, 18 at Workshop 2, 21 at Workshop 3, 24 at Workshop 4',
-  ...CH,
-  data: [{ name: 'Students', labels: ['Workshop 1', 'Workshop 2', 'Workshop 3', 'Workshop 4'], values: VALUES }],
-  opts: {
-    chartColors: [C.yellow], lineSize: 8, lineDataSymbol: 'circle', lineDataSymbolSize: 26,
-    lineDataSymbolLineColor: C.white, lineDataSymbolLineSize: 3,
-    valAxisMinVal: MIN, valAxisMaxVal: MAX, valAxisHidden: true, catAxisHidden: true, valAxisLineShow: false, catAxisLineShow: false,
-    valGridLine: { style: 'none' }, catGridLine: { style: 'none' }, showLegend: false, showTitle: false,
-    showValue: true, dataLabelPosition: 't', dataLabelFormatCode: '0', dataLabelColor: C.white,
-    dataLabelFontFace: F.title, dataLabelFontSize: 22, shadow: { type: 'none' }, layout: { x: 0, y: 0, w: 1, h: 1 }
-  }
-};
+// the attendance line: the line and dots as one crisp picture, the numbers as editable text boxes above each dot
+// (not a chart object, so it imports into Canva and PowerPoint without breaking)
+const LINE = (() => {
+  const pts = P.map(([x, y]) => [x - CH.x, y - CH.y]);
+  const path = pts.map(([x, y], k) => (k ? 'L' : 'M') + x + ' ' + y).join(' ');
+  const dots = pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17" fill="#${C.yellow}" stroke="#FFFFFF" stroke-width="5"/>`).join('');
+  return { art: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CH.w} ${CH.h}"><path d="${path}" fill="none" stroke="#${C.yellow}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`,
+    ...CH, name: 'Attendance line', alt: 'Attendance: 14 students at Workshop 1, 18 at Workshop 2, 21 at Workshop 3, 24 at Workshop 4' };
+})();
+const attendance = [LINE, ...P.map(([x, y], k) => ({ text: String(VALUES[k]), x: x - 80, y: y - 78, w: 160, h: 56, size: 44, font: F.title, color: C.white, align: 'center', name: `Workshop ${k + 1} attendance` }))];
 // each label sits under its point, a little to the right, where the line never runs
 const wsLabel = (i) => ({ text: `Workshop ${i + 1}`, x: P[i][0] - 22, y: P[i][1] + 42, w: 260, h: 44, size: 30, font: F.head, color: C.skyMid, name: `Workshop ${i + 1} label` });
 
@@ -51,7 +48,7 @@ const items = [
   { text: 'MORE STUDENTS AT EVERY WORKSHOP', x: 360, y: 178, w: 1200, h: 56, size: 42, font: F.head, color: C.yellow, align: 'center', name: 'Accent line' },
 
   // the hero: attendance climbing toward the moon
-  attendance,
+  ...attendance,
   ...[0, 1, 2, 3].map(wsLabel),
 
   // the parents' score, above the low end of the line

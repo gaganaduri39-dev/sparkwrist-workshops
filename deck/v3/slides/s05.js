@@ -15,19 +15,15 @@ const { C, F } = L;
 // The label sits INSIDE the bar end: an outside label makes LibreOffice shrink that chart's plot area. The box is much
 // wider than the bar (the rest is see-through) because LibreOffice wraps a data label to a share of the chart's width.
 const MAX = 80, Y0 = 470, H = 1080 - Y0, GAP = 180;
+// a chart number format ('"$"0" spent"', '0" flyers"', '0') applied to a value, as plain text
+const fmtNum = (code, v) => code.split('"').map((t, i) => (i % 2 ? t : t.replace('0', String(v)))).join('');
+// one column: a plain rectangle rising out of the bottom edge, with its label as a text box inside the top end.
+// (Plain shapes, not a chart object, so the slide imports into Canva and PowerPoint without breaking.)
 function column({ name, value, color, label, labelColor = C.navy, cx, barW }) {
-  const w = barW * (1 + GAP / 100);
-  return {
-    chart: 'bar', name: `Chart: ${name}`, alt: `${name}: $${value}`, x: Math.round(cx - w / 2), y: Y0, w: Math.round(w), h: H,
-    data: [{ name, labels: [name], values: [value] }],
-    opts: {
-      barDir: 'col', chartColors: [color], barGapWidthPct: GAP, valAxisMinVal: 0, valAxisMaxVal: MAX,
-      valAxisHidden: true, catAxisHidden: true, valAxisLineShow: false, catAxisLineShow: false,
-      valGridLine: { style: 'none' }, catGridLine: { style: 'none' }, showLegend: false, showTitle: false,
-      showValue: label != null, dataLabelPosition: 'inEnd', dataLabelFormatCode: label || '0', dataLabelColor: labelColor,
-      dataLabelFontFace: F.head, dataLabelFontSize: 13, shadow: { type: 'none' }, layout: { x: 0, y: 0, w: 1, h: 1 }
-    }
-  };
+  const y = top(value), x = Math.round(cx - barW / 2);
+  const out = [{ rect: true, x, y, w: Math.round(barW), h: 1080 - y, fill: color, name: `${name} column: $${value}` }];
+  if (label != null) out.push({ text: fmtNum(label, value), x, y: y + 14, w: Math.round(barW), h: 40, size: 28, font: F.head, color: labelColor, align: 'center', name: `${name} label` });
+  return out;
 }
 const top = (v) => Math.round(Y0 + H * (1 - v / MAX));   // where a value's bar top lands on the slide
 const OUT = { cx: 724, barW: 380 };                        // money out: budget, with spent in front of it
@@ -60,13 +56,13 @@ const items = [
 
   // money out: what we spent, standing in front of what we had
   { text: '$70 budget', x: BX - 40, y: T70 - 58, w: OUT.barW + 80, h: 50, size: 36, font: F.head, color: C.navy, align: 'center', name: 'Budget label' },
-  column({ name: 'Budget', value: 70, color: C.skyMid, label: null, ...OUT }),   // its label is the text above it
-  column({ name: 'Spent', value: 52, color: C.coral, label: '"$"0" spent"', ...OUT }),
+  ...column({ name: 'Budget', value: 70, color: C.skyMid, label: null, ...OUT }),   // its label is the text above it
+  ...column({ name: 'Spent', value: 52, color: C.coral, label: '"$"0" spent"', ...OUT }),
   K.bracket({ x: BX - 18, y: T70, len: T52 - T70, point: 'left', depth: 34, color: C.coral, sw: 7, name: 'Bracket on the $18 left over' }),
   { text: [{ text: '$18', breakLine: true, size: 120, font: F.title }, { text: 'left', size: 36, font: F.head }], x: 150, y: T70 - 22, w: BX - 108 - 150, h: 200, color: C.coral, align: 'right', lineH: 0.92, name: 'Left over' },
 
   // money in: donations, beside what we spent
-  column({ name: 'Donations', value: 60, color: C.navy, label: '"$"0" donated"', labelColor: C.white, ...DON }),
+  ...column({ name: 'Donations', value: 60, color: C.navy, label: '"$"0" donated"', labelColor: C.white, ...DON }),
   { text: [{ text: 'covered more', breakLine: true }, { text: 'than we spent,', breakLine: true }, { text: '$8 to spare' }], x: DR + 92, y: T60 + 10, w: 330, h: 140, size: 34, font: F.head, color: C.coral, lineH: 1.02, name: 'Note' },
   K.arrow([[DR + 80, T60 + 40], [DR + 44, T60 + 22], [DR + 14, T60 + 2]], { color: C.coral, sw: 7, head: 24, name: 'Arrow from the note to the donated column' }),
 

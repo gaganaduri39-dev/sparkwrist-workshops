@@ -16,19 +16,15 @@ const { C, F } = L;
  * see-through, because LibreOffice wraps a horizontal bar's label to about a quarter of the box height. */
 const MAX = 300, BW = 820, FX = 660;
 const barW = (v) => BW * v / MAX;
+// a chart number format ('"$"0" spent"', '0" flyers"', '0') applied to a value, as plain text
+const fmtNum = (code, v) => code.split('"').map((t, i) => (i % 2 ? t : t.replace('0', String(v)))).join('');
+// one funnel bar: a plain rectangle centred on FX, its label centred inside it (plain shapes import cleanly into Canva)
 function fbar({ name, value, color, label, labelColor, cy, T, size = 16 }) {
-  const BH = Math.round(T * 5.4), gap = Math.round((BH / T - 1) * 100);   // OOXML caps the gap at 500 %
-  return {
-    chart: 'bar', name: `Chart: ${name}`, alt: `${name}: ${value}`, x: Math.round(FX - barW(value) / 2), y: Math.round(cy - BH / 2), w: BW, h: BH,
-    data: [{ name, labels: [name], values: [value] }],
-    opts: {
-      barDir: 'bar', chartColors: [color], barGapWidthPct: gap, valAxisMinVal: 0, valAxisMaxVal: MAX,
-      valAxisHidden: true, catAxisHidden: true, valAxisLineShow: false, catAxisLineShow: false,
-      valGridLine: { style: 'none' }, catGridLine: { style: 'none' }, showLegend: false, showTitle: false,
-      showValue: true, dataLabelPosition: 'ctr', dataLabelFormatCode: label, dataLabelColor: labelColor,
-      dataLabelFontFace: F.head, dataLabelFontSize: size, shadow: { type: 'none' }, layout: { x: 0, y: 0, w: 1, h: 1 }
-    }
-  };
+  const x = Math.round(FX - barW(value) / 2), y = Math.round(cy - T / 2);
+  return [
+    { rect: true, x, y, w: Math.round(barW(value)), h: T, fill: color, name: `${name} bar: ${value}` },
+    { text: fmtNum(label, value), x, y, w: Math.round(barW(value)), h: T, size: size * 2, font: F.head, color: labelColor, align: 'center', valign: 'middle', name: `${name} label` }
+  ];
 }
 const B300 = { cy: 494, T: 106 }, B85 = { cy: 636, T: 94 }, B64 = { cy: 766, T: 86 };
 const right = (v) => Math.round(FX + barW(v) / 2);   // where a bar ends on the right
@@ -63,9 +59,9 @@ const items = [
     x: LX + 56, y: 288, w: 860, h: 96, size: 34, bold: true, color: C.navy, lineH: 1.1, name: 'Message to students' },
 
   // the funnel, narrowing as it falls
-  fbar({ name: 'Flyers', value: 300, color: C.navy, label: '0" flyers"', labelColor: C.white, ...B300 }),
-  fbar({ name: 'QR scans', value: 85, color: C.blueDark, label: '0', labelColor: C.white, ...B85 }),
-  fbar({ name: 'Sign-ups', value: 64, color: C.yellow, label: '0', labelColor: C.navy, ...B64 }),
+  ...fbar({ name: 'Flyers', value: 300, color: C.navy, label: '0" flyers"', labelColor: C.white, ...B300 }),
+  ...fbar({ name: 'QR scans', value: 85, color: C.blueDark, label: '0', labelColor: C.white, ...B85 }),
+  ...fbar({ name: 'Sign-ups', value: 64, color: C.yellow, label: '0', labelColor: C.navy, ...B64 }),
   { text: [{ text: 'scanned the', breakLine: true }, { text: 'QR code' }], x: right(85) + 34, y: B85.cy - 42, w: 300, h: 86, size: 34, font: F.head, color: C.navy, lineH: 1.02, name: 'Note: scanned' },
   K.arrow([[1252, 806], [1100, 786], [976, 700]], { color: C.white, sw: 7, head: 24, name: 'Arrow from the flyer\'s QR code to the scans' }),
   { text: 'signed up', x: right(64) + 34, y: B64.cy - 24, w: 300, h: 48, size: 34, font: F.head, color: C.navy, name: 'Note: signed up' },
