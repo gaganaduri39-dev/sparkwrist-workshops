@@ -1,0 +1,6 @@
+{
+  "name": "sparkwrist-deck-v2",
+  "private": true,
+  "description": "SparkWrist Workshops FBLA deck, second version (marker drawings)",
+  "dependencies": { "roughjs": "^4.6.6" }
+}

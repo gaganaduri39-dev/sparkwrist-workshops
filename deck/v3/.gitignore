@@ -1,0 +1,16 @@
+# build scratch: only the final deck files in out/ are kept
+out/*
+!out/SparkWrist-FBLA.pptx
+!out/SparkWrist-FBLA.pdf
+!out/speaker-notes.md
+!out/contact.png
+samples-original.js
+# only the site screenshots and crops the slides use are kept (the others show the leader hub and its class code)
+approval/
+node_modules
+covers.js
+media/site/*
+!media/site/app-week5.png
+media/crops/*
+!media/crops/s03-playground-code.png
+!media/crops/fix1-s09-phish.png
