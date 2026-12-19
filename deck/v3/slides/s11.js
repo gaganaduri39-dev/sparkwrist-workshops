@@ -57,12 +57,14 @@ const items = [
 
   // the cans, beside the site's food box going to a house, the box just cut off by the left edge
   K.artItem('v1-04', { x: -30, y: 850, h: 186, name: 'A box of food going to a house (site art)' }, { trim: 1, ink: INK, outline: 6 }),
-  { text: [{ text: '192', font: F.title, size: 150 }, { text: ' cans', font: F.head, size: 44, breakLine: true }, { text: 'for MESA Outreach (goal: 180)', color: C.white, size: 32, bold: true }],
-    x: 530, y: 790, w: 620, h: 240, color: C.yellow, lineH: 0.98, name: 'Cans collected' },
+  // each size in its own text box (Canva drops a size change inside one line)
+  { text: '192', x: 530, y: 809, w: 290, h: 150, size: 150, font: F.title, color: C.yellow, valign: 'bottom', name: 'Cans collected: number' },
+  { text: 'cans', x: 806, y: 876, w: 200, h: 60, size: 44, font: F.head, color: C.yellow, valign: 'bottom', name: 'Cans collected: word' },
+  { text: 'for MESA Outreach (goal: 180)', x: 530, y: 962, w: 640, h: 46, size: 32, bold: true, color: C.white, name: 'Cans collected: line' },
 
   // the budget, under the high end of the line
-  { text: [{ text: '$18', font: F.title, size: 130, color: C.yellow }, { text: '  under budget', font: F.head, size: 40, color: C.white }],
-    x: 1153, y: 690, w: 660, h: 160, lineH: 1.0, name: 'Under budget' }
+  { text: '$18', x: 1153, y: 714, w: 260, h: 130, size: 130, font: F.title, color: C.yellow, valign: 'bottom', name: 'Under budget: number' },
+  { text: 'under budget', x: 1408, y: 765, w: 420, h: 60, size: 40, font: F.head, color: C.white, valign: 'bottom', name: 'Under budget: words' }
 ];
 
 module.exports = {
