@@ -24,3 +24,26 @@ Every page uses these facts and nothing else. Do not add numbers, dates, quotes 
 - Never spell the adviser's name "Mosely" (the live site does in 3 places in `js/content.js`; the redesign fixes it).
 - Never say "2:55 PM" (the old drop-off time) or "bring food" without the number and "canned goods".
 - Never ask a student for a real name, email, school, age or photo.
+
+## Theme (owner, 19 Dec): blue, white and yellow
+
+The same theme as the current site and the FBLA deck.
+
+| Color | Hex | Where it is used |
+| --- | --- | --- |
+| Blue | #2F6FEB | The brand color: the logo wordmark, the blue band on the home page, buttons and links on white, progress fills |
+| White | #FFFFFF | Pages and work surfaces |
+| Yellow | #FFD23F | The accent: the main button on blue, a flat highlight behind one key phrase, the "you are here" mark, the Correct moment, the small Ask Sparky button. Text on yellow is navy. Never yellow text on white. |
+| Pale blue | #EAF2FF | Quiet bands and tints |
+| Navy | #13294B | Text, the code editor, the footer |
+| Coral | #FF6B57 | Only the W in the logo |
+
+Fonts: Mona Sans for all text. JetBrains Mono only inside code.
+
+## Motion (owner asked for professional animations)
+
+Short and purposeful: 100, 150, 200 or 300 ms; ease-out in, ease-in out; only opacity and transform; no bounce, no looping decoration; everything still when the device asks for reduced motion.
+
+## Banned patterns (owner feedback)
+
+No uppercase letter-spaced labels. No code font outside code. No strip of big numbers. No boxed food-drive ticket. No small label line above headings. No colored stripe on one edge of a box. No pill badges on plain text.
