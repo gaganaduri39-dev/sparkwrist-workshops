@@ -41,10 +41,9 @@ const items = [
 
   // what parents told us
   { ...BUB, x: BX, y: BY, name: 'Speech bubble (parents)' },
-  // each size in its own text box (Canva drops a size change inside one line), centred as one group in the bubble
-  { text: '4.8', x: 258, y: 371, w: 250, h: 150, size: 150, font: F.title, color: C.navy, valign: 'bottom', name: 'Parent survey: score' },
-  { text: 'out of 5', x: 506, y: 438, w: 200, h: 60, size: 44, font: F.head, color: C.navy, valign: 'bottom', name: 'Parent survey: out of 5' },
-  { text: 'from 22 parent surveys', x: 172, y: 528, w: 592, h: 44, size: 32, bold: true, color: C.blueDark, align: 'center', name: 'Parent survey: count' },
+  // one text box, one size per line (Canva keeps a size per line, not a size change inside a line)
+  { text: [{ text: '4.8', font: F.title, size: 108, breakLine: true }, { text: 'out of 5', font: F.head, size: 40, breakLine: true }, { text: 'from 22 parent surveys', font: F.body, bold: true, size: 30, color: C.blueDark }],
+    x: 172, y: 352, w: 592, h: 232, color: C.navy, lineH: 1.0, align: 'center', valign: 'middle', name: 'Parent survey result' },
 
   // what worked, what did not, next time
   K.check({ x: RX, y: 304, d: 44, color: C.yellow, name: 'Tick' }),
