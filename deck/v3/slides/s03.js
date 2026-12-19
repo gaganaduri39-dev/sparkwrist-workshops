@@ -56,6 +56,6 @@ module.exports = {
     title: 'Event overview',
     seconds: 35,
     covers: 'Purpose, goals, target audience, type of event',
-    say: 'Our purpose is to teach beginner coding and online safety. Bridgeland High School students teach Sprague Middle School students, who are our target audience. The type of event is a series of after-school workshops with a food drive: Thursdays at 2:55 PM in Room 2008, 55 minutes each. Our goals were 60 wristbands and 180 cans of food. This is a real screen from our Playground, where students write their first Python.'
+    say: 'Our purpose is to teach beginner coding and online safety. Bridgeland High School students teach Sprague Middle School students, who are our target audience. The type of event is a series of after-school workshops with a food drive: Mondays and Tuesdays at 2:55 PM in Room 2008, 55 minutes each. Our goals were 60 wristbands and 180 cans of food. This is a real screen from our Playground, where students write their first Python.'
   }
 };

@@ -32,7 +32,7 @@ const items = [
   // the paperwork
   ...line(326, 'Contracts: ', [{ text: 'signed parent permission', breakLine: true }, { text: 'for every student (Google Form)' }], 'Contracts'),
   ...line(496, 'Insurance: ', [{ text: 'held at school,', breakLine: true }, { text: 'two teachers supervising' }], 'Insurance'),
-  ...line(666, 'Permits: ', [{ text: 'Room 2008,', breakLine: true }, { text: 'Thursdays after school' }], 'Permits'),
+  ...line(666, 'Permits: ', [{ text: 'Room 2008,', breakLine: true }, { text: 'Mondays and Tuesdays after school' }], 'Permits'),
 
   // the safety plan, the loud line
   { text: [{ text: 'No one waits', breakLine: true }, { text: 'outside.' }], x: RX, y: 300, w: 900, h: 270, size: 128, font: F.title, color: C.navy, lineH: 0.92, name: 'Safety plan, the loud line' },
@@ -50,6 +50,6 @@ module.exports = {
     title: 'Legal and risk management',
     seconds: 35,
     covers: 'Contracts, insurance, permits, safety plan',
-    say: 'Contracts: every parent signed a permission form, which we collected with a Google Form. Insurance: the workshops are held at school, with two teachers supervising every session. Permits: we use Room 2008 at Bridgeland High School, after school on Thursdays. Our safety plan comes down to one rule: no one waits outside. Students wait inside, and at pick-up a teacher walks every student out to the parent\u2019s car.'
+    say: 'Contracts: every parent signed a permission form, which we collected with a Google Form. Insurance: the workshops are held at school, with two teachers supervising every session. Permits: we use Room 2008 at Bridgeland High School, after school on Mondays and Tuesdays. Our safety plan comes down to one rule: no one waits outside. Students wait inside, and at pick-up a teacher walks every student out to the parent\u2019s car.'
   }
 };

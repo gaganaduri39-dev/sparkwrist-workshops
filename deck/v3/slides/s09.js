@@ -74,7 +74,7 @@ const items = [
 
   // title, centred, and the day under it
   { text: 'WORKSHOP DAY', x: 160, y: 34, w: 1600, h: 150, size: 120, font: F.title, color: C.white, align: 'center', name: 'Title' },
-  { text: 'SPOT THE PHISH, A THURSDAY IN ROOM 2008', x: 260, y: 178, w: 1400, h: 56, size: 42, font: F.head, color: C.yellow, align: 'center', name: 'The day' },
+  { text: 'SPOT THE PHISH IN ROOM 2008', x: 260, y: 178, w: 1400, h: 56, size: 42, font: F.head, color: C.yellow, align: 'center', name: 'The day' },
 
   // the heart of the slide: three photos of the day
   ...photo({ x: PX[0], y: PB - SIDE.h, ...SIDE, art: 'v1-08', opts: { trim: 1 }, outline: 7, caption: 'The can drive', name: 'the can drive' }),
@@ -101,6 +101,6 @@ module.exports = {
     title: 'Workshop day',
     seconds: 30,
     covers: 'The date, pictures of the day, the timeline from 2:55 to pick-up',
-    say: 'Here is a workshop day: our Spot the Phish lesson, on a Thursday in Room 2008. At 2:55 PM students arrive with their wristbands on for a warm-up: real or fake? At 3:00 we teach how to spot a phishing message, at 3:15 they code with lists, and at 3:25 they build a phishing quiz game. At 3:50 it is pick-up: a teacher walks each student out to the parent\u2019s car.'
+    say: 'Here is a workshop day: our Spot the Phish lesson in Room 2008. At 2:55 PM students arrive with their wristbands on for a warm-up: real or fake? At 3:00 we teach how to spot a phishing message, at 3:15 they code with lists, and at 3:25 they build a phishing quiz game. At 3:50 it is pick-up: a teacher walks each student out to the parent\u2019s car.'
   }
 };

@@ -52,6 +52,6 @@ module.exports = {
     title: 'Logistics',
     seconds: 35,
     covers: 'Venue, vendors, staffing, layout diagram',
-    say: 'Our venue is Room 2008 at Bridgeland High School, after school on Thursdays at 2:55 PM. Here is our layout drawing of the room: 6 pods of 4 students. Our vendor is a custom wristband maker, for the wristbands. For staffing, Mr. Rayvan Watson, our computer science teacher, and Mr. Thomas Mosely, our FBLA adviser, supervise every session.'
+    say: 'Our venue is Room 2008 at Bridgeland High School, after school on Mondays and Tuesdays at 2:55 PM. Here is our layout drawing of the room: 6 pods of 4 students. Our vendor is a custom wristband maker, for the wristbands. For staffing, Mr. Rayvan Watson, our computer science teacher, and Mr. Thomas Mosely, our FBLA adviser, supervise every session.'
   }
 };
