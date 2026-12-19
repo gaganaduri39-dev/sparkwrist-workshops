@@ -38,7 +38,7 @@ const items = [
   K.star({ x: RX, y: 384, d: 40 }),
   { text: [{ text: 'Mr. Rayvan Watson', font: F.head, size: 40, breakLine: true }, { text: 'computer science teacher' }], x: RX + 58, y: 374, w: 560, h: 100, size: 32, bold: true, color: C.navy, lineH: 1.08, name: 'Staffing: Mr. Rayvan Watson' },
   K.star({ x: RX, y: 506, d: 40 }),
-  { text: [{ text: 'Mr. Thomas Mosely', font: F.head, size: 40, breakLine: true }, { text: 'FBLA adviser' }], x: RX + 58, y: 496, w: 560, h: 100, size: 32, bold: true, color: C.navy, lineH: 1.08, name: 'Staffing: Mr. Thomas Mosely' },
+  { text: [{ text: 'Mr. Thomas Mosley', font: F.head, size: 40, breakLine: true }, { text: 'FBLA adviser' }], x: RX + 58, y: 496, w: 560, h: 100, size: 32, bold: true, color: C.navy, lineH: 1.08, name: 'Staffing: Mr. Thomas Mosley' },
 
   // the vendor, beside the site's wristband
   { text: [{ text: 'Vendor: ', font: F.head, size: 36, breakLine: true }, { text: 'a custom wristband maker' }], x: RX, y: 736, w: 560, h: 100, size: 34, bold: true, color: C.navy, lineH: 1.12, name: 'Vendor' },
@@ -52,6 +52,6 @@ module.exports = {
     title: 'Logistics',
     seconds: 35,
     covers: 'Venue, vendors, staffing, layout diagram',
-    say: 'Our venue is Room 2008 at Bridgeland High School, after school on Mondays and Tuesdays at 2:55 PM. Here is our layout drawing of the room: 6 pods of 4 students. Our vendor is a custom wristband maker, for the wristbands. For staffing, Mr. Rayvan Watson, our computer science teacher, and Mr. Thomas Mosely, our FBLA adviser, supervise every session.'
+    say: 'Our venue is Room 2008 at Bridgeland High School, after school on Mondays and Tuesdays, from 3:10 to 4:05 PM. Here is our layout drawing of the room: 6 pods of 4 students. Our vendor is a custom wristband maker, for the wristbands. For staffing, Mr. Rayvan Watson, our computer science teacher, and Mr. Thomas Mosley, our FBLA adviser, supervise every session.'
   }
 };

@@ -52,7 +52,7 @@ const items = [
   label([date('Weeks 2-3'), { text: 'Room 2008', breakLine: true }, { text: 'booked,', breakLine: true }, { text: 'permission form' }], STOP.seg1, 344, 4, 'Timeline: Weeks 2-3, Room 2008 booked, permission form'),
   label([date('Weeks 4-6'), { text: 'Lessons and', breakLine: true }, { text: 'website' }], STOP.build, 260, 3, 'Timeline: Weeks 4-6, lessons and website'),
   label([date('Weeks 7-8'), { text: 'Flyers to', breakLine: true }, { text: 'parents' }], STOP.seg2, 240, 3, 'Timeline: Weeks 7-8, flyers to parents'),
-  label([{ text: 'Workshop 1', font: F.head, size: 40, breakLine: true }, { text: '2:55 PM, Room 2008', color: C.coral }], STOP.launch, 360, 2, 'Timeline: Workshop 1'),
+  label([{ text: 'Workshop 1', font: F.head, size: 40, breakLine: true }, { text: '3:10 PM, Room 2008', color: C.coral }], STOP.launch, 360, 2, 'Timeline: Workshop 1'),
 
   // who did what, under the island of their phase
   ...person([{ text: 'Krishay: ', color: C.blueDark }, { text: 'room and', breakLine: true }, { text: 'permission forms' }], ux(95), 330, 'Task: Krishay'),
@@ -70,6 +70,6 @@ module.exports = {
     title: 'Planning process',
     seconds: 35,
     covers: 'Timeline, task assignments, planning meetings',
-    say: 'We planned for 8 weeks and met 8 times, once a week. In week 1 we set team roles, in weeks 2 and 3 we booked Room 2008 and set up the permission Google Form, in weeks 4 to 6 we built the lessons and the website, and in weeks 7 and 8 the flyers went to middle school parents. Workshop 1 was at 2:55 PM in Room 2008. Gagan led the website and lessons, Krishay the room and permission forms, and Woody the flyers and partner clubs.'
+    say: 'We planned for 8 weeks and met 8 times, once a week. In week 1 we set team roles, in weeks 2 and 3 we booked Room 2008 and set up the permission Google Form, in weeks 4 to 6 we built the lessons and the website, and in weeks 7 and 8 the flyers went to middle school parents. Workshop 1 was at 3:10 PM in Room 2008. Gagan led the website and lessons, Krishay the room and permission forms, and Woody the flyers and partner clubs.'
   }
 };

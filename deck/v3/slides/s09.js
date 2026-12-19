@@ -5,7 +5,7 @@
  * The event is the star: three photo frames of the day across the middle (the can drive, coding in Room 2008, walked
  * to the car at pick-up). Each frame holds a stand-in picture made from the site's art, named "PHOTO: ..." so the team
  * can right-click it in PowerPoint, choose Change Picture and drop in their real photo at the same size.
- * Under them: the afternoon's run sheet as a white list (2:55 PM to pick-up at 3:50 PM), and one medium real screenshot
+ * Under them: the afternoon's run sheet as a white list (3:10 PM to pick-up at 4:05 PM), and one medium real screenshot
  * of the Spot the Phish lesson from our site (its header card and the warm-up step under it) with a plain white border
  * and a one-line caption (screenshot 2 of 2 in the deck). */
 const L = require('../lib.js');
@@ -52,7 +52,7 @@ const stop = (i, time, what) => [
 ];
 
 // the real Spot the Phish lesson page from our site, as a page: the lesson's blue header card (its rounded corner
-// showing) with its title and what it teaches, then the first step under it, "Warm-up: real or fake?", the 2:55 PM
+// showing) with its title and what it teaches, then the first step under it, "Warm-up: real or fake?", the 3:10 PM
 // warm-up on the run sheet. Cut out: the "Week 5 of 6" line, the progress bar and the step counter (no demo name)
 const SHOT = K.crop('app-week5', [232, 252, 1250, 1134], 'fix1-s09-phish', { cut: [[330, 388], [626, 806], [846, 1230]] });
 const S = { x: 922, y: 694, w: 712 };
@@ -81,12 +81,12 @@ const items = [
   ...photo({ x: PX[1], y: PB - MID.h, ...MID, art: 'learn-00', opts: { trim: 1 }, fit: 0.8, caption: 'Coding in Room 2008', name: 'coding in Room 2008' }),
   ...photo({ x: PX[2], y: PB - SIDE.h, ...SIDE, art: 'v1-11', opts: { trim: 1 }, caption: 'Walked to the car at pick-up', name: 'walked to the car at pick-up' }),
 
-  // the afternoon: 2:55 to pick-up
-  ...stop(0, '2:55 PM', 'wristbands on, warm-up: real or fake?'),
-  ...stop(1, '3:00 PM', 'online safety: spot the phish'),
-  ...stop(2, '3:15 PM', 'beginner coding: lists, code lab'),
-  ...stop(3, '3:25 PM', 'project: a phishing quiz game'),
-  ...stop(4, '3:50 PM', 'pick-up, walked to the car'),
+  // the afternoon: 3:10 to pick-up
+  ...stop(0, '3:10 PM', 'wristbands on, warm-up: real or fake?'),
+  ...stop(1, '3:15 PM', 'online safety: spot the phish'),
+  ...stop(2, '3:30 PM', 'beginner coding: lists, code lab'),
+  ...stop(3, '3:40 PM', 'project: a phishing quiz game'),
+  ...stop(4, '4:05 PM', 'pick-up, walked to the car'),
 
   // the real lesson page: a plain white border, then the screenshot, then the caption
   { rect: true, x: S.x - BD, y: S.y - BD, w: S.w + 2 * BD, h: S.h + 2 * BD, fill: C.white, name: 'Screenshot border' },
@@ -100,7 +100,7 @@ module.exports = {
   notes: {
     title: 'Workshop day',
     seconds: 30,
-    covers: 'The date, pictures of the day, the timeline from 2:55 to pick-up',
-    say: 'Here is a workshop day: our Spot the Phish lesson in Room 2008. At 2:55 PM students arrive with their wristbands on for a warm-up: real or fake? At 3:00 we teach how to spot a phishing message, at 3:15 they code with lists, and at 3:25 they build a phishing quiz game. At 3:50 it is pick-up: a teacher walks each student out to the parent\u2019s car.'
+    covers: 'The date, pictures of the day, the timeline from 3:10 to pick-up',
+    say: 'Here is a workshop day: our Spot the Phish lesson in Room 2008. At 3:10 PM students arrive with their wristbands on for a warm-up: real or fake? At 3:15 we teach how to spot a phishing message, at 3:30 they code with lists, and at 3:40 they build a phishing quiz game. At 4:05 it is pick-up: a teacher walks each student out to the parent\u2019s car.'
   }
 };

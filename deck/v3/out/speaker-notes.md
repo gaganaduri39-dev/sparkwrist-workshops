@@ -14,13 +14,13 @@ Here is the problem: 37% of U.S. public middle schools reported cyberbullying am
 
 ## Slide 3: Event overview (35 s)
 
-Our purpose is to teach beginner coding and online safety. Bridgeland High School students teach Sprague Middle School students, who are our target audience. The type of event is a series of after-school workshops with a food drive: Mondays and Tuesdays at 2:55 PM in Room 2008, 55 minutes each. Our goals were 60 wristbands and 180 cans of food. This is a real screen from our Playground, where students write their first Python.
+Our purpose is to teach beginner coding and online safety. Bridgeland High School students teach Sprague Middle School students, who are our target audience. The type of event is a series of after-school workshops with a food drive: Mondays and Tuesdays from 3:10 to 4:05 PM in Room 2008, 55 minutes each. Our goals were 60 wristbands and 180 cans of food. This is a real screen from our Playground, where students write their first Python.
 
 *Rubric: Purpose, goals, target audience, type of event*
 
 ## Slide 4: Planning process (35 s)
 
-We planned for 8 weeks and met 8 times, once a week. In week 1 we set team roles, in weeks 2 and 3 we booked Room 2008 and set up the permission Google Form, in weeks 4 to 6 we built the lessons and the website, and in weeks 7 and 8 the flyers went to middle school parents. Workshop 1 was at 2:55 PM in Room 2008. Gagan led the website and lessons, Krishay the room and permission forms, and Woody the flyers and partner clubs.
+We planned for 8 weeks and met 8 times, once a week. In week 1 we set team roles, in weeks 2 and 3 we booked Room 2008 and set up the permission Google Form, in weeks 4 to 6 we built the lessons and the website, and in weeks 7 and 8 the flyers went to middle school parents. Workshop 1 was at 3:10 PM in Room 2008. Gagan led the website and lessons, Krishay the room and permission forms, and Woody the flyers and partner clubs.
 
 *Rubric: Timeline, task assignments, planning meetings*
 
@@ -32,7 +32,7 @@ Our budget was $70 and we spent $52, so we finished $18 under budget. On the inc
 
 ## Slide 6: Logistics (35 s)
 
-Our venue is Room 2008 at Bridgeland High School, after school on Mondays and Tuesdays at 2:55 PM. Here is our layout drawing of the room: 6 pods of 4 students. Our vendor is a custom wristband maker, for the wristbands. For staffing, Mr. Rayvan Watson, our computer science teacher, and Mr. Thomas Mosely, our FBLA adviser, supervise every session.
+Our venue is Room 2008 at Bridgeland High School, after school on Mondays and Tuesdays, from 3:10 to 4:05 PM. Here is our layout drawing of the room: 6 pods of 4 students. Our vendor is a custom wristband maker, for the wristbands. For staffing, Mr. Rayvan Watson, our computer science teacher, and Mr. Thomas Mosley, our FBLA adviser, supervise every session.
 
 *Rubric: Venue, vendors, staffing, layout diagram*
 
@@ -50,9 +50,9 @@ Contracts: every parent signed a permission form, which we collected with a Goog
 
 ## Slide 9: Workshop day (30 s)
 
-Here is a workshop day: our Spot the Phish lesson in Room 2008. At 2:55 PM students arrive with their wristbands on for a warm-up: real or fake? At 3:00 we teach how to spot a phishing message, at 3:15 they code with lists, and at 3:25 they build a phishing quiz game. At 3:50 it is pick-up: a teacher walks each student out to the parent’s car.
+Here is a workshop day: our Spot the Phish lesson in Room 2008. At 3:10 PM students arrive with their wristbands on for a warm-up: real or fake? At 3:15 we teach how to spot a phishing message, at 3:30 they code with lists, and at 3:40 they build a phishing quiz game. At 4:05 it is pick-up: a teacher walks each student out to the parent’s car.
 
-*Rubric: The date, pictures of the day, the timeline from 2:55 to pick-up*
+*Rubric: The date, pictures of the day, the timeline from 3:10 to pick-up*
 
 ## Slide 10: Challenges (30 s)
 
