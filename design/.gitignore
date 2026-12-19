@@ -1,0 +1,13 @@
+# Research captures of other sites stay on this machine, out of the public repo.
+# Their screenshots, scraped text and brand data belong to those sites.
+# Our own notes about them (DESIGN.md, SUMMARY.md) are committed.
+research/**/*.png
+research/**/*.jpg
+research/**/*.jpeg
+research/**/*.webp
+research/**/*.gif
+research/**/*.svg
+research/**/page*.md
+research/**/branding*.json
+research/**/*.html
+research/**/raw/

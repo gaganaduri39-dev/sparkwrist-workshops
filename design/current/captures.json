@@ -1,0 +1,465 @@
+[
+ {
+  "slug": "home",
+  "url": "/index.html",
+  "files": [
+   "screenshot-390.png"
+  ],
+  "who": "public",
+  "source": "local Playwright (390); 1440 is the Firecrawl capture of the live page",
+  "folder": "design/current/home/"
+ },
+ {
+  "slug": "learn",
+  "url": "/learn.html",
+  "files": [
+   "screenshot-390.png"
+  ],
+  "who": "public",
+  "source": "local Playwright (390); 1440 is the Firecrawl capture of the live page",
+  "folder": "design/current/learn/"
+ },
+ {
+  "slug": "food",
+  "url": "/food.html",
+  "files": [
+   "screenshot-390.png"
+  ],
+  "who": "public",
+  "source": "local Playwright (390); 1440 is the Firecrawl capture of the live page",
+  "folder": "design/current/food/"
+ },
+ {
+  "slug": "parents",
+  "url": "/parents.html",
+  "files": [
+   "screenshot-390.png"
+  ],
+  "who": "public",
+  "source": "local Playwright (390); 1440 is the Firecrawl capture of the live page",
+  "folder": "design/current/parents/"
+ },
+ {
+  "slug": "order",
+  "url": "/order.html",
+  "files": [
+   "screenshot-390.png"
+  ],
+  "who": "public",
+  "source": "local Playwright (390); 1440 is the Firecrawl capture of the live page",
+  "folder": "design/current/order/"
+ },
+ {
+  "slug": "app-login",
+  "url": "/app.html#/login",
+  "files": [
+   "screenshot-390.png"
+  ],
+  "who": "public",
+  "source": "local Playwright (390); 1440 is the Firecrawl capture of the live page",
+  "folder": "design/current/app-login/"
+ },
+ {
+  "slug": "app-signup",
+  "url": "/app.html#/signup",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student (logged out)",
+  "source": "local Playwright",
+  "folder": "design/current/app-signup/"
+ },
+ {
+  "slug": "app-signup-leader",
+  "url": "/app.html#/signup/leader",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader (logged out)",
+  "source": "local Playwright",
+  "folder": "design/current/app-signup-leader/"
+ },
+ {
+  "slug": "order-submitted",
+  "url": "/order.html",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "parent",
+  "source": "local Playwright; made-up local sign-up 'Demo Parent'",
+  "folder": "design/current/order-submitted/"
+ },
+ {
+  "slug": "student-home-new",
+  "url": "/app.html#/",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "note": "Nova7 before any work this run",
+  "folder": "design/current/student-home-new/"
+ },
+ {
+  "slug": "student-path",
+  "url": "/app.html#/path",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "folder": "design/current/student-path/"
+ },
+ {
+  "slug": "week-1-lesson",
+  "url": "/app.html#/week/1/lesson/1",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Step by step (lesson), step 1",
+  "folder": "design/current/week-1-lesson/"
+ },
+ {
+  "slug": "week-1-lesson-code",
+  "url": "/app.html#/week/1/lesson/3",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Step by step, step 3, example code run",
+  "folder": "design/current/week-1-lesson-code/"
+ },
+ {
+  "slug": "week-1-codelab-error",
+  "url": "/app.html#/week/1/activity",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Code lab, challenge 1 with the buggy starter: Run shows the error box, Check shows failing checks",
+  "folder": "design/current/week-1-codelab-error/"
+ },
+ {
+  "slug": "week-1-codelab-pass",
+  "url": "/app.html#/week/1/activity",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Code lab, challenge 1 fixed: correct output and all checks passing",
+  "folder": "design/current/week-1-codelab-pass/"
+ },
+ {
+  "slug": "week-1-drill",
+  "url": "/app.html#/week/1/drill",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Drill, first question",
+  "folder": "design/current/week-1-drill/"
+ },
+ {
+  "slug": "week-1-drill-feedback",
+  "url": "/app.html#/week/1/drill",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Drill, after answering (feedback shown)",
+  "folder": "design/current/week-1-drill-feedback/"
+ },
+ {
+  "slug": "week-1-quiz",
+  "url": "/app.html#/week/1/quiz",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Quiz, unanswered",
+  "folder": "design/current/week-1-quiz/"
+ },
+ {
+  "slug": "week-1-quiz-result",
+  "url": "/app.html#/week/1/quiz",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Quiz, submitted with 2 of 3 right (one wrong answer shown)",
+  "folder": "design/current/week-1-quiz-result/"
+ },
+ {
+  "slug": "week-1-project",
+  "url": "/app.html#/week/1/takehome",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Project, not turned in yet (starter code)",
+  "folder": "design/current/week-1-project/"
+ },
+ {
+  "slug": "week-1-project-turned-in",
+  "url": "/app.html#/week/1/takehome",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Project after Check, Run and Turn in",
+  "folder": "design/current/week-1-project-turned-in/"
+ },
+ {
+  "slug": "week-5-inbox",
+  "url": "/app.html#/week/5/activity",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Week 5 code lab pre-game: practice phishing inbox, first email open",
+  "folder": "design/current/week-5-inbox/"
+ },
+ {
+  "slug": "week-6-plan-talk",
+  "url": "/app.html#/week/6/activity",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Week 6 activity: plan your Showcase Day talk (form)",
+  "folder": "design/current/week-6-plan-talk/"
+ },
+ {
+  "slug": "student-playground",
+  "url": "/app.html#/play",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "note": "Playground after pressing Run",
+  "folder": "design/current/student-playground/"
+ },
+ {
+  "slug": "leader-hub",
+  "url": "/app.html#/hub",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "Run sheets tab, default week",
+  "folder": "design/current/leader-hub/"
+ },
+ {
+  "slug": "leader-hub-week-3",
+  "url": "/app.html#/hub/week/3",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "Run sheet for Week 3 (answer key loads below)",
+  "folder": "design/current/leader-hub-week-3/"
+ },
+ {
+  "slug": "leader-hub-grade",
+  "url": "/app.html#/hub/grade",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "Grade projects queue",
+  "folder": "design/current/leader-hub-grade/"
+ },
+ {
+  "slug": "leader-grade-project",
+  "url": "/app.html#/hub/grade/Nova7/1",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "Grading Nova7's Week 1 project: code run, checks run, rubric ticked, feedback typed (before saving)",
+  "folder": "design/current/leader-grade-project/"
+ },
+ {
+  "slug": "leader-grade-saved",
+  "url": "/app.html#/hub/grade/Nova7/1",
+  "files": [
+   "screenshot-1440.png"
+  ],
+  "who": "leader",
+  "note": "Same view after Save grade",
+  "folder": "design/current/leader-grade-saved/"
+ },
+ {
+  "slug": "leader-hub-class",
+  "url": "/app.html#/hub/class",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "Class tab. Class code painted over with a solid box before saving.",
+  "folder": "design/current/leader-hub-class/"
+ },
+ {
+  "slug": "leader-hub-kid",
+  "url": "/app.html#/hub/kid/Nova7",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "One student's page (Nova7)",
+  "folder": "design/current/leader-hub-kid/"
+ },
+ {
+  "slug": "leader-hub-signups",
+  "url": "/app.html#/hub/signups",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "Parent sign-ups tab (one made-up local sign-up)",
+  "folder": "design/current/leader-hub-signups/"
+ },
+ {
+  "slug": "leader-teach",
+  "url": "/app.html#/teach/1/1",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "Teach mode, Week 1 step 1, view: Both",
+  "folder": "design/current/leader-teach/"
+ },
+ {
+  "slug": "leader-teach-projector",
+  "url": "/app.html#/teach/1/1",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "Teach mode, view: Projector (no script)",
+  "folder": "design/current/leader-teach-projector/"
+ },
+ {
+  "slug": "leader-teach-script",
+  "url": "/app.html#/teach/1/1",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "Teach mode, view: My script (phone)",
+  "folder": "design/current/leader-teach-script/"
+ },
+ {
+  "slug": "leader-path",
+  "url": "/app.html#/path",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "leader",
+  "note": "The 6 weeks (leader nav)",
+  "folder": "design/current/leader-path/"
+ },
+ {
+  "slug": "student-home",
+  "url": "/app.html#/",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "note": "Dashboard after the run's Week 1 work and a graded project",
+  "folder": "design/current/student-home/"
+ },
+ {
+  "slug": "student-sparky-open",
+  "url": "/app.html#/",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "note": "Ask Sparky panel open on the dashboard, after one quick question",
+  "folder": "design/current/student-sparky-open/"
+ },
+ {
+  "slug": "week-1",
+  "url": "/app.html#/week/1",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "note": "Week 1 page after the run's work (tasks ticked), lesson open by default",
+  "folder": "design/current/week-1/"
+ },
+ {
+  "slug": "week-1-project-graded",
+  "url": "/app.html#/week/1/takehome",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "task": "Project page showing the leader's grade and feedback",
+  "folder": "design/current/week-1-project-graded/"
+ },
+ {
+  "slug": "student-skills",
+  "url": "/app.html#/skills",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "folder": "design/current/student-skills/"
+ },
+ {
+  "slug": "student-certificate",
+  "url": "/app.html#/certificate",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "note": "Locked state: Nova7 has not finished all six weeks",
+  "folder": "design/current/student-certificate/"
+ },
+ {
+  "slug": "student-account",
+  "url": "/app.html#/account",
+  "files": [
+   "screenshot-1440.png",
+   "screenshot-390.png"
+  ],
+  "who": "student",
+  "folder": "design/current/student-account/"
+ }
+]
