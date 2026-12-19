@@ -99,14 +99,22 @@ async function build({ out, name = 'deck', slides, title = 'SparkWrist Workshops
   const PptxGenJS = need('pptxgenjs');
   fs.mkdirSync(path.join(out, 'art'), { recursive: true });
 
-  // 1. every drawing becomes a PNG with a clear background, at twice its size on the slide
+  // 1. every drawing becomes a PNG with a clear background, at twice its size on the slide.
+  //    A drawing that runs past the slide edge (a sun in a corner, a card cut off by the bottom) is saved
+  //    as only the part that shows, placed flush with the edge: the slide looks the same, and nothing
+  //    hangs off the page for Canva or PowerPoint to show outside it.
   await withBrowser(async (b) => {
     const ctx = await b.newContext({ deviceScaleFactor: 2 });
     const p = await ctx.newPage();
     for (const s of slides) for (const el of s.items) {
       const src = el.art || el.html;
       if (!src) continue;
-      const file = path.join(out, 'art', crypto.createHash('md5').update(src + el.w + 'x' + el.h).digest('hex').slice(0, 12) + '.png');
+      const cx = Math.max(0, -el.x), cy = Math.max(0, -el.y);
+      const cw = Math.min(el.w, W - el.x) - cx, ch = Math.min(el.h, H - el.y) - cy;
+      if (cw <= 0 || ch <= 0) { el._skip = true; continue; }                  // wholly off the slide
+      const crop = { x: cx, y: cy, width: cw, height: ch };
+      el._box = { x: el.x + cx, y: el.y + cy, w: cw, h: ch };
+      const file = path.join(out, 'art', crypto.createHash('md5').update(src + el.w + 'x' + el.h + JSON.stringify(crop)).digest('hex').slice(0, 12) + '.png');
       el._file = file;
       if (fs.existsSync(file)) continue;
       await p.setViewportSize({ width: Math.ceil(el.w), height: Math.ceil(el.h) });
@@ -115,7 +123,7 @@ async function build({ out, name = 'deck', slides, title = 'SparkWrist Workshops
         : `<div style="width:${el.w}px;height:${el.h}px;display:flex;align-items:${el.valign || 'center'};justify-content:${el.align || 'center'}">${el.html}</div>`;
       await p.setContent(`<html><body style="margin:0;background:transparent">${body}</body></html>`);
       await p.evaluate(() => document.fonts.ready);
-      await p.screenshot({ path: file, omitBackground: true, clip: { x: 0, y: 0, width: Math.ceil(el.w), height: Math.ceil(el.h) } });
+      await p.screenshot({ path: file, omitBackground: true, clip: crop });
     }
   });
 
@@ -128,7 +136,10 @@ async function build({ out, name = 'deck', slides, title = 'SparkWrist Workshops
     const slide = pres.addSlide();
     slide.background = { color: s.bg || C.blue };
     s.items.forEach((el, i) => {
-      const box = { x: inch(el.x), y: inch(el.y), w: inch(el.w), h: inch(el.h) };
+      if (el._skip) return;
+      const b = el._box || el;
+      const box = { x: inch(b.x), y: inch(b.y), w: inch(b.w), h: inch(b.h) };
+      if (!el._box && (b.x < 0 || b.y < 0 || b.x + b.w > W || b.y + b.h > H)) console.warn(`Slide ${si + 1}: "${el.name || i}" runs past the slide edge`);
       const objectName = el.name || `Slide ${si + 1} item ${i + 1}`;
       // pictures keep their item name in PowerPoint's Selection Pane (so 'PHOTO: ...' stand-ins can be found and swapped)
       if (el._file) slide.addImage(Object.assign({ path: el._file, altText: el.alt || el.name || '', objectName }, box));
