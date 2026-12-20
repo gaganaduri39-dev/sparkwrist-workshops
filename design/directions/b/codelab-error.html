@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if(/[?&]still=1(&|$)/.test(location.search))document.documentElement.classList.add("still")</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not yet: Count the letter · Code lab · Week 3 · SparkWrist</title>
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../system.css">
+<link rel="stylesheet" href="direction.css">
+</head>
+<body class="b-app b-lab">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="topbar">
+  <div class="wrap-wide topbar-inner">
+    <a class="logo" href="student-home.html"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr-only">SparkWrist Workshops, student home</span></a>
+    <nav class="nav-links nav-wide" aria-label="Student">
+      <a href="student-home.html">Home</a>
+      <a href="student-home.html#weeks">The 6 weeks</a>
+      <a href="../../../app.html#/play">Playground</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn btn-sm sparky-btn" aria-controls="sparky" aria-expanded="false"><svg class="sparky-face" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5.5V3" stroke="#13294B" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="2.5" r="1.5" fill="#FFD23F" stroke="#13294B"/><rect x="1" y="10" width="3" height="6" rx="1" fill="#FFD23F" stroke="#13294B"/><rect x="20" y="10" width="3" height="6" rx="1" fill="#FFD23F" stroke="#13294B"/><rect x="3.25" y="5.25" width="17.5" height="15.5" rx="4.5" fill="#2F6FEB" stroke="#13294B" stroke-width="1.5"/><rect x="6" y="8" width="12" height="8.5" rx="3" fill="#13294B"/><circle cx="9.5" cy="11.75" r="1.5" fill="#FFD23F"/><circle cx="14.5" cy="11.75" r="1.5" fill="#FFD23F"/><path d="M10.5 14.4q1.5 1 3 0" fill="none" stroke="#FFD23F" stroke-linecap="round"/></svg>Ask Sparky</button>
+      <span class="nav-user nav-wide"><span class="sr-only">Logged in as </span>Nova7</span>
+      <a class="btn btn-secondary btn-sm nav-wide" href="home.html">Log out</a>
+      <details class="nav-menu">
+        <summary class="btn btn-secondary btn-sm">Menu</summary>
+        <ul>
+          <li><a href="student-home.html">Home</a></li>
+          <li><a href="student-home.html#weeks">The 6 weeks</a></li>
+          <li><a href="../../../app.html#/play">Playground</a></li>
+          <li><a href="home.html">Log out <span class="nav-user">&nbsp;(Nova7)</span></a></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<div class="b-lab-grid">
+  <main id="main" class="b-lab-main">
+    <div class="b-sheet-col">
+
+      <!-- Where you are: the breadcrumb, then ONE line with the code lab's name and its three challenges -->
+      <header class="b-where">
+        <nav aria-label="Breadcrumb">
+          <ol class="crumbs">
+            <li><a href="student-home.html">Home</a></li>
+            <li><a href="../../../app.html#/week/3">Week 3: Secret Codes</a></li>
+            <li><span aria-current="page">Code lab</span></li>
+          </ol>
+        </nav>
+        <div class="b-lab-steps">
+          <p class="b-lab-name">Code lab: letters and loops</p>
+          <ol class="b-step-list" aria-label="The 3 challenges in this code lab">
+            <li><span class="status-dot status--done" aria-hidden="true"></span><a href="../../../app.html#/week/3/activity"><span class="b-step-n">1.</span> Spell it out <span class="sr-only">(done)</span></a></li>
+            <li aria-current="step"><span class="here-dot" aria-hidden="true"></span><span><span class="b-step-n">2.</span> Count the letter <span class="sr-only">(you are here)</span></span></li>
+            <li><span class="status-dot status--not-started" aria-hidden="true"></span><span><span class="b-step-n">3.</span> Shift one letter <span class="sr-only">(not started)</span></span></li>
+          </ol>
+        </div>
+      </header>
+
+      <!-- The challenge is the page title: its prompt, then one tight box with the steps and what right looks like -->
+      <section class="b-task" aria-labelledby="task-h">
+        <div class="b-title">
+          <h1 id="task-h">Count the letter</h1>
+          <p class="b-title-n"><span>Challenge 2 of 3</span> <span class="status status--not-yet">Not yet</span></p>
+        </div>
+        <p class="b-task-prompt">Count how many times the letter S is in the word. The answer should print as a number.</p>
+        <div class="b-steps-box">
+            <ol class="b-steps">
+              <li>Loop through <code>word</code>, one letter at a time.</li>
+              <li>Each time the letter is <code>"S"</code>, add 1 to <code>count</code>.</li>
+              <li>Press <strong>Run</strong> to try it, then <strong>Check my code</strong>.</li>
+            </ol>
+            <p class="b-expect">You should see <samp>4</samp> in the output.</p>
+        </div>
+      </section>
+
+      <!-- The editor, the full width of the column. The output is right under it, in the same frame. -->
+      <section class="b-editor" aria-labelledby="code-h">
+        <h2 id="code-h" class="sr-only">Your code</h2>
+        <div class="codebox">
+          <div class="editor-bar">
+            <span class="editor-file">main.py</span>
+            <button type="button" class="btn btn-secondary">Run <kbd>Ctrl+Enter</kbd></button>
+            <button type="button" class="btn btn-quiet" data-reset aria-expanded="false" aria-controls="reset-ask">Reset code</button>
+            <button type="button" class="btn btn-primary">Check my code</button>
+          </div>
+          <div class="b-reset-ask" id="reset-ask" hidden>
+            <p>Reset to the starter code? Your changes in this challenge will be erased.</p>
+            <button type="button" class="btn btn-secondary" data-reset-done>Reset code</button>
+            <button type="button" class="btn btn-quiet" data-reset-done>Keep my code</button>
+          </div>
+            <ol class="code" aria-label="Your code in main.py, 8 lines">
+              <li><code>word = &quot;MISSISSIPPI&quot;</code></li>
+              <li><code>count = 0</code></li>
+              <li><code># Loop through word. Each time the letter is &quot;S&quot;, add 1 to count.</code></li>
+              <li><code>for letter in word:</code></li>
+              <li class="is-error delay-200"><code style="--indent: 4">    if letter == S:</code><span class="sr-only"> (Python stopped on this line)</span></li>
+              <li><code style="--indent: 8">        count = count + 1</code></li>
+              <li><code> </code></li>
+              <li><code>print(count)</code></li>
+            </ol>
+          <div class="output" role="log" aria-label="Program output">
+            <p class="output-head"><span>Output</span><span class="b-out-note">Stopped on line 5</span></p>
+            <p class="output-empty">Your program stopped before it printed anything.</p>
+            <div class="error-help fade-up" role="status">
+              <p class="error-help-title">Something to fix on line 5.</p>
+              <p>Python doesn't know "S" on line 5. Check the spelling and capital letters. If it's a word to print, it needs quotes. If it's a variable, make it before you use it.</p>
+              <p class="b-raw">What Python said: <code>NameError: name 'S' is not defined on line 5</code></p>
+            </div>
+          </div>
+        </div>
+        <p class="editor-tip">Tab types 4 spaces. Ctrl + Enter runs your code. Press Esc, then Tab, to leave the editor.</p>
+      </section>
+
+      <!-- Checks: the one that did not pass comes first, opened -->
+      <section class="b-checks" aria-labelledby="checks-h">
+        <div class="checks-head">
+          <h2 id="checks-h">Checks</h2>
+          <p class="checks-count" role="status">1 of 2 passed</p>
+        </div>
+        <ul class="checks-list">
+          <li>
+            <details class="check is-failing delay-100" open>
+              <summary><span class="status status--not-yet">Not yet</span><span class="check-name">Prints 4</span></summary>
+              <dl class="check-detail">
+                <div><dt>We ran</dt><dd><span class="plain">Your code, as it is in the editor. This challenge doesn't type anything in.</span></dd></div>
+                <div><dt>Expected</dt><dd>4</dd></div>
+                <div><dt>Your program printed</dt><dd><span class="plain">Nothing. It stopped on line 5 with a NameError.</span></dd></div>
+              </dl>
+              <p class="b-check-try"><strong>What to try:</strong> read the note under your code, fix line 5, then press Check my code again.</p>
+            </details>
+          </li>
+          <li class="check"><div class="check-row"><span class="status status--passed">Passed</span><span class="check-name">Uses a for loop</span></div></li>
+        </ul>
+      </section>
+
+      <!-- Hints: shown one at a time; the button names the next one -->
+      <section class="b-hints" aria-labelledby="hints-h">
+        <h2 id="hints-h" class="b-sub-h">Hints</h2>
+        <p class="b-hints-lead">One at a time. Each one is a little more specific than the last.</p>
+        <div class="hint" tabindex="-1"><p><span class="hint-num">Hint 1 of 2.</span> A string is a row of letters. A for loop visits them one at a time. <code>for letter in message:</code> runs the indented lines once for every letter, and <code>letter</code> holds the current one.</p></div>
+        <div class="hint" tabindex="-1" hidden><p><span class="hint-num">Hint 2 of 2.</span> Inside the loop: <code>if letter == "S":</code> and then <code>count = count + 1</code>, indented twice.</p></div>
+        <div class="b-hint-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-hint-next>Show hint 2 of 2</button>
+          <button type="button" class="btn btn-sm sparky-btn" aria-controls="sparky" aria-expanded="false"><svg class="sparky-face" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5.5V3" stroke="#13294B" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="2.5" r="1.5" fill="#FFD23F" stroke="#13294B"/><rect x="1" y="10" width="3" height="6" rx="1" fill="#FFD23F" stroke="#13294B"/><rect x="20" y="10" width="3" height="6" rx="1" fill="#FFD23F" stroke="#13294B"/><rect x="3.25" y="5.25" width="17.5" height="15.5" rx="4.5" fill="#2F6FEB" stroke="#13294B" stroke-width="1.5"/><rect x="6" y="8" width="12" height="8.5" rx="3" fill="#13294B"/><circle cx="9.5" cy="11.75" r="1.5" fill="#FFD23F"/><circle cx="14.5" cy="11.75" r="1.5" fill="#FFD23F"/><path d="M10.5 14.4q1.5 1 3 0" fill="none" stroke="#FFD23F" stroke-linecap="round"/></svg>Ask Sparky</button>
+          <p id="hints-done" hidden>That's every hint. Still stuck? Ask Sparky, or raise your hand and a leader will come over.</p>
+        </div>
+      </section>
+
+      <!-- Back and Next: always the last thing in the column -->
+      <nav class="b-stepbar" aria-label="Challenges">
+        <div class="b-stepbar-back"><a class="btn btn-secondary" href="../../../app.html#/week/3/activity">Back: Spell it out</a></div>
+        <div class="b-stepbar-mid">
+          <p><strong>Challenge 2 of 3</strong></p>
+          <div class="progress-steps" aria-hidden="true"><span class="is-done"></span><span class="is-current"></span><span></span></div>
+        </div>
+        <div class="b-stepbar-next">
+          <button type="button" class="btn btn-secondary" aria-disabled="true" aria-describedby="next-why">Next: Shift one letter</button>
+          <p class="btn-reason" id="next-why">Pass both checks to go on.</p>
+        </div>
+      </nav>
+
+    </div>
+  </main>
+
+  <!-- Sparky: closed until asked for. A column beside the worksheet from 1200 px, a panel over the right edge
+       from 600 px, a bottom sheet on a phone. Hints, never answers. -->
+  <div class="b-sparky-col">
+    <aside id="sparky" class="sparky-panel b-sparky" role="dialog" aria-modal="false" aria-labelledby="sparky-title" hidden>
+      <div class="sparky-head">
+        <svg class="sparky-face" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5.5V3" stroke="#13294B" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="2.5" r="1.5" fill="#FFD23F" stroke="#13294B"/><rect x="1" y="10" width="3" height="6" rx="1" fill="#FFD23F" stroke="#13294B"/><rect x="20" y="10" width="3" height="6" rx="1" fill="#FFD23F" stroke="#13294B"/><rect x="3.25" y="5.25" width="17.5" height="15.5" rx="4.5" fill="#2F6FEB" stroke="#13294B" stroke-width="1.5"/><rect x="6" y="8" width="12" height="8.5" rx="3" fill="#13294B"/><circle cx="9.5" cy="11.75" r="1.5" fill="#FFD23F"/><circle cx="14.5" cy="11.75" r="1.5" fill="#FFD23F"/><path d="M10.5 14.4q1.5 1 3 0" fill="none" stroke="#FFD23F" stroke-linecap="round"/></svg>
+        <div>
+          <h2 id="sparky-title">Sparky</h2>
+          <p>Gives hints, not answers.</p>
+        </div>
+        <button type="button" class="btn btn-quiet btn-sm" data-sparky-close>Close</button>
+      </div>
+      <p class="sparky-privacy">Never type your real name, address, phone number, school or passwords here.</p>
+      <p class="b-sparky-sees">Sparky can see challenge 2 of 3, your code, and the error on line 5.</p>
+      <div class="sparky-log" role="log" aria-label="Messages">
+        <div class="sparky-msg sparky-msg--sparky">
+          <span class="sparky-who">Sparky</span>
+          <p>Python stopped on line 5 with a NameError. Want a hint? I'll point you to the spot, but I won't write the code for you.</p>
+          <button type="button" class="btn btn-secondary btn-sm" data-sparky-hint>Show me a hint</button>
+        </div>
+        <div class="sparky-msg sparky-msg--sparky" id="sparky-hint" tabindex="-1" hidden>
+          <span class="sparky-who">Sparky</span>
+          <p>Look at the S on line 5. Did you make a variable called S? If you meant the letter S, how does Python know a letter is text and not a name?</p>
+        </div>
+      </div>
+      <form class="sparky-form" data-sparky-form>
+        <label class="field-label" for="sparky-q">Your question</label>
+        <div class="sparky-form-row">
+          <input class="input" id="sparky-q" name="q" autocomplete="off">
+          <button type="submit" class="btn btn-secondary">Send</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  var body = document.body, panel = document.getElementById("sparky"), timer, opener;
+  function all(sel) { return [].slice.call(document.querySelectorAll(sel)); }
+  function quiet() { return document.documentElement.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function mark(open) { all("[aria-controls='sparky']").forEach(function (b) { b.setAttribute("aria-expanded", String(open)); }); }
+
+  /* Sparky: arrives from the right in 200 ms (on a phone it rises from below) and leaves in 150 ms.
+     Esc or Close returns focus at once, without waiting for the exit. */
+  function open(btn) {
+    clearTimeout(timer); opener = btn;
+    panel.classList.remove("panel-out"); panel.hidden = false; body.classList.add("b-sparky-open");
+    if (!quiet()) panel.classList.add("panel-in");
+    mark(true);
+    document.getElementById("sparky-q").focus();
+  }
+  function shut() { panel.hidden = true; panel.classList.remove("panel-out"); body.classList.remove("b-sparky-open"); }
+  function close() {
+    if (panel.hidden) return;
+    mark(false);
+    (opener && opener.offsetParent ? opener : document.querySelector("[aria-controls='sparky']")).focus();
+    panel.classList.remove("panel-in");
+    if (quiet()) { shut(); return; }
+    panel.classList.add("panel-out");
+    timer = setTimeout(shut, 150);
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[aria-controls='sparky'], [data-sparky-close], [data-sparky-hint], [data-hint-next], [data-reset], [data-reset-done], [aria-disabled='true']");
+    if (!t) return;
+    if (t.matches("[aria-controls='sparky']")) { if (panel.hidden || panel.classList.contains("panel-out")) open(t); else close(); }
+    else if (t.hasAttribute("data-sparky-close")) close();
+    else if (t.hasAttribute("data-sparky-hint")) { var m = document.getElementById("sparky-hint"); m.hidden = false; m.classList.add("fade-up"); t.hidden = true; m.focus(); }
+    else if (t.hasAttribute("data-hint-next")) {
+      /* A hint that has just been shown fades up 4px; its space opens at once */
+      var hints = all(".b-hints .hint"), next = hints.filter(function (h) { return h.hidden; })[0];
+      if (!next) return;
+      next.hidden = false; next.classList.add("fade-up"); next.focus();
+      var left = hints.filter(function (h) { return h.hidden; }).length;
+      if (left) t.textContent = "Show hint " + (hints.length - left + 1) + " of " + hints.length;
+      else { t.hidden = true; document.getElementById("hints-done").hidden = false; }
+    }
+    else if (t.hasAttribute("data-reset")) { var ask = document.getElementById("reset-ask"); ask.hidden = !ask.hidden; t.setAttribute("aria-expanded", String(!ask.hidden)); if (!ask.hidden) ask.querySelector("button").focus(); }
+    else if (t.hasAttribute("data-reset-done")) { document.getElementById("reset-ask").hidden = true; var r = document.querySelector("[data-reset]"); r.setAttribute("aria-expanded", "false"); r.focus(); }
+    else e.preventDefault();   /* a locked Next stays focusable so its reason is read, but goes nowhere */
+  });
+  panel.querySelector("[data-sparky-form]").addEventListener("submit", function (e) { e.preventDefault(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    all("details.nav-menu[open]").forEach(function (d) { d.open = false; d.querySelector("summary").focus(); });
+    close();
+  });
+})();
+</script>
+</body>
+</html>

@@ -11,3 +11,8 @@ research/**/page*.md
 research/**/branding*.json
 research/**/*.html
 research/**/raw/
+
+# Direction mockups: keep the pages, the comparison sheets and one video per direction in git.
+# Per-page screenshots and GIFs can be made again from the pages.
+directions/*/shots/
+directions/*/motion/*.gif

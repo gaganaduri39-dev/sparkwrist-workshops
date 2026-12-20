@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if(/[?&]still=1(&|$)/.test(location.search))document.documentElement.classList.add("still")</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn to code. Stay safe online. · SparkWrist</title>
+<meta name="description" content="Free Python and cybersecurity workshops for 6th to 8th graders. Every Monday and Tuesday, 3:10 to 4:05 PM, Room 2008, Bridgeland High School.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../system.css">
+<link rel="stylesheet" href="direction.css">
+</head>
+<body class="page-public">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<!-- Public top bar: white with a hairline. Desktop: logo, 3 links, quiet Student log in, Sign up. Phone: logo, Sign up, Menu. -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="logo" href="home.html"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr-only">SparkWrist Workshops</span></a>
+    <nav class="nav-links nav-wide" aria-label="Main">
+      <a href="#weeks">What we teach</a>
+      <a href="#food">Food drive</a>
+      <a href="#parents">For parents</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-quiet btn-sm nav-wide b-login" href="student-home.html">Student log in</a>
+      <a class="btn btn-primary btn-sm" href="../../../order.html">Sign up (free)</a>
+      <details class="nav-menu">
+        <summary class="btn btn-secondary btn-sm">Menu</summary>
+        <ul>
+          <li><a href="#weeks">What we teach</a></li>
+          <li><a href="#food">Food drive</a></li>
+          <li><a href="#parents">For parents</a></li>
+          <li><a href="student-home.html">Student log in</a></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 1. First screen, on white paper. Left: the promise (with the page's ONE highlighter mark), when and where
+       said big, ONE blue button with the food drive sentence, then who runs it. Right (under the copy on a
+       phone): the real Week 3 program, which runs once when the page loads. -->
+  <section class="b-hero" aria-labelledby="hero-h">
+    <div class="wrap b-hero-grid">
+      <div class="b-hero-copy">
+        <h1 id="hero-h" class="fade-up" style="--i: 0"><span class="b-h1-line">Learn to code.</span> <span class="b-h1-line"><span class="hl">Stay safe online.</span></span></h1>
+        <p class="b-lede fade-up" style="--i: 1">Free Python and cybersecurity workshops for 6th to 8th graders.</p>
+        <p class="b-when fade-up" style="--i: 2"><span>Every Monday and Tuesday, <span class="b-nowrap">3:10 to 4:05 PM.</span></span> <span>Room 2008, <span class="b-nowrap">Bridgeland High School.</span></span></p>
+        <div class="b-cta fade-up" style="--i: 3">
+          <a class="btn btn-primary btn-lg" href="../../../order.html">Sign up (free)</a>
+          <span class="btn-sub">Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</span>
+        </div>
+        <p class="b-who fade-up" style="--i: 4">Run by <strong>Gagan Aduri, Krishay Kondapalli and Woody Liu</strong> as an FBLA Event Planning project. Supervised by <strong>Mr. Thomas Mosley</strong> (FBLA adviser) and <strong>Mr. Rayvan Watson</strong> (computer science teacher).</p>
+      </div>
+
+      <figure class="b-hero-code" aria-labelledby="code-cap">
+        <div class="codebox" data-run>
+          <div class="editor-bar">
+            <span class="editor-file">cipher.py</span>
+            <button type="button" class="btn btn-quiet btn-sm" data-run-again>Run it again</button>
+          </div>
+          <ol class="code" aria-label="Code, 13 lines"><li><code># Caesar cipher: shift every letter by the key.</code></li><li><code>message = input(&quot;Message: &quot;).upper()</code></li><li><code>key = 3</code></li><li><code> </code></li><li><code>secret = &quot;&quot;</code></li><li><code>for letter in message:</code></li><li><code style="--indent: 4">    if letter.isalpha():</code></li><li><code style="--indent: 8">        spot = (ord(letter) - 65 + key) % 26</code></li><li><code style="--indent: 8">        secret += chr(spot + 65)</code></li><li><code style="--indent: 4">    else:</code></li><li><code style="--indent: 8">        secret += letter</code></li><li><code> </code></li><li><code>print(&quot;Secret:&quot;, secret)</code></li></ol>
+          <div class="output">
+            <p class="output-head"><span>Output</span></p>
+<pre class="output-text" aria-hidden="true">Message: <span class="typed">Meet at noon</span>
+<span class="run-result">Secret: PHHW DW QRRQ</span></pre>
+            <p class="sr-only">The program asks for a message. We typed "Meet at noon". It printed: Secret: PHHW DW QRRQ</p>
+          </div>
+        </div>
+        <figcaption id="code-cap">A real program from Week 3. It turns a message into a secret code by moving every letter 3 places.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2. The 6 weeks as six tabs. From 900 px they run down the left like the index tabs of a binder and the
+       open week's page is on the right; on a phone they are two rows of three above the page.
+       With scripts off the tab list stays hidden and the six weeks follow one another. -->
+  <section class="b-section b-weeks-section" id="weeks" aria-labelledby="weeks-h">
+    <div class="wrap">
+      <div class="b-head">
+        <h2 id="weeks-h">What we teach, week by week</h2>
+        <p>Each week pairs one Python skill with one security idea and ends with a project. Students write real Python in the browser, with nothing to install.</p>
+      </div>
+      <div class="b-weeks" data-weeks>
+        <div class="b-wtabs" role="tablist" aria-labelledby="weeks-h" hidden>
+          <button type="button" class="b-wtab" role="tab" id="wtab-1" aria-controls="week-1" aria-selected="true"><span class="b-wtab-n">Week 1</span><span class="b-wtab-t">Hello, Python</span></button>
+          <button type="button" class="b-wtab" role="tab" id="wtab-2" aria-controls="week-2" aria-selected="false" tabindex="-1"><span class="b-wtab-n">Week 2</span><span class="b-wtab-t">Crack the Vault</span></button>
+          <button type="button" class="b-wtab" role="tab" id="wtab-3" aria-controls="week-3" aria-selected="false" tabindex="-1"><span class="b-wtab-n">Week 3</span><span class="b-wtab-t">Secret Codes</span></button>
+          <button type="button" class="b-wtab" role="tab" id="wtab-4" aria-controls="week-4" aria-selected="false" tabindex="-1"><span class="b-wtab-n">Week 4</span><span class="b-wtab-t">Password Checker</span></button>
+          <button type="button" class="b-wtab" role="tab" id="wtab-5" aria-controls="week-5" aria-selected="false" tabindex="-1"><span class="b-wtab-n">Week 5</span><span class="b-wtab-t">Spot the Phish</span></button>
+          <button type="button" class="b-wtab" role="tab" id="wtab-6" aria-controls="week-6" aria-selected="false" tabindex="-1"><span class="b-wtab-n">Week 6</span><span class="b-wtab-t">Showcase Day</span></button>
+        </div>
+        <div class="b-wpanels tab-stack">
+          <div class="b-wpanel tab-panel" id="week-1" role="tabpanel" aria-labelledby="wtab-1" tabindex="0">
+            <h3><span class="b-wk">Week 1:</span> Hello, Python</h3>
+            <p class="b-wpanel-do">Students write their first lines of Python, then build a codename generator.</p>
+            <dl class="b-wfacts">
+              <div><dt>Python skill</dt><dd>Print, input and variables</dd></div>
+              <div><dt>Security idea</dt><dd>Private info: why you use a codename online</dd></div>
+              <div><dt>Project</dt><dd>Codename generator</dd></div>
+            </dl>
+            <div class="codebox b-wcode">
+              <div class="editor-bar"><span class="editor-file">codename.py</span><span class="b-bar-note">A Week 1 program</span></div>
+              <ol class="code" aria-label="Code, 6 lines"><li><code># Ask, remember, answer.</code></li><li><code>name = input(&quot;Pick a codename: &quot;)</code></li><li><code>lucky = int(input(&quot;Lucky number? &quot;))</code></li><li><code> </code></li><li><code>print(&quot;Welcome, agent &quot; + name + str(lucky * 2))</code></li><li><code>print(&quot;Your codename has&quot;, len(name), &quot;letters.&quot;)</code></li></ol>
+            </div>
+          </div>
+          <div class="b-wpanel tab-panel" id="week-2" role="tabpanel" aria-labelledby="wtab-2" tabindex="0">
+            <h3><span class="b-wk">Week 2:</span> Crack the Vault</h3>
+            <p class="b-wpanel-do">Students build a vault game where the player has 5 tries to guess the secret code before it locks.</p>
+            <dl class="b-wfacts">
+              <div><dt>Python skill</dt><dd>If, elif, else and while loops</dd></div>
+              <div><dt>Security idea</dt><dd>Brute force: why a 4-digit PIN is a weak lock</dd></div>
+              <div><dt>Project</dt><dd>Crack the vault</dd></div>
+            </dl>
+            <div class="codebox b-wcode">
+              <div class="editor-bar"><span class="editor-file">main.py</span><span class="b-bar-note">From the Week 2 lesson</span></div>
+              <ol class="code" aria-label="Code, 8 lines"><li><code>secret = 7</code></li><li><code>guess = int(input(&quot;Guess a number from 1 to 10: &quot;))</code></li><li><code>if guess == secret:</code></li><li><code style="--indent: 4">    print(&quot;Correct!&quot;)</code></li><li><code>elif guess &lt; secret:</code></li><li><code style="--indent: 4">    print(&quot;Too low&quot;)</code></li><li><code>else:</code></li><li><code style="--indent: 4">    print(&quot;Too high&quot;)</code></li></ol>
+            </div>
+          </div>
+          <div class="b-wpanel tab-panel" id="week-3" role="tabpanel" aria-labelledby="wtab-3" tabindex="0">
+            <h3><span class="b-wk">Week 3:</span> Secret Codes</h3>
+            <p class="b-wpanel-do">Students crack a coded message by hand, then write a program that encrypts and decrypts.</p>
+            <dl class="b-wfacts">
+              <div><dt>Python skill</dt><dd>Strings and for loops</dd></div>
+              <div><dt>Security idea</dt><dd>Encryption: scrambling a message with a key, then cracking it</dd></div>
+              <div><dt>Project</dt><dd>Caesar cipher machine</dd></div>
+            </dl>
+            <div class="codebox b-wcode">
+              <div class="editor-bar"><span class="editor-file">main.py</span><span class="b-bar-note">From the Week 3 lesson</span></div>
+              <ol class="code" aria-label="Code, 7 lines"><li><code>alphabet = &quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;</code></li><li><code>letter = &quot;Y&quot;</code></li><li><code>key = 3</code></li><li><code>spot = alphabet.find(letter)</code></li><li><code>new_spot = (spot + key) % 26</code></li><li><code>print(letter, &quot;is at spot&quot;, spot)</code></li><li><code>print(&quot;It becomes&quot;, alphabet[new_spot])</code></li></ol>
+            </div>
+          </div>
+          <div class="b-wpanel tab-panel" id="week-4" role="tabpanel" aria-labelledby="wtab-4" tabindex="0">
+            <h3><span class="b-wk">Week 4:</span> Password Checker</h3>
+            <p class="b-wpanel-do">Students write a program that scores any password and says how to make it stronger.</p>
+            <dl class="b-wfacts">
+              <div><dt>Python skill</dt><dd>Functions</dd></div>
+              <div><dt>Security idea</dt><dd>Strong passwords: why length beats symbols</dd></div>
+              <div><dt>Project</dt><dd>Password strength checker</dd></div>
+            </dl>
+            <div class="codebox b-wcode">
+              <div class="editor-bar"><span class="editor-file">passwords.py</span><span class="b-bar-note">A Week 4 program</span></div>
+              <ol class="code" aria-label="Code, 7 lines"><li><code># Why a long password beats a short one.</code></li><li><code>short = 26 ** 8</code></li><li><code>long = 26 ** 16</code></li><li><code> </code></li><li><code>print(&quot;8 lowercase letters:&quot;, short, &quot;possible passwords&quot;)</code></li><li><code>print(&quot;16 lowercase letters:&quot;, long, &quot;possible passwords&quot;)</code></li><li><code>print(&quot;The long one is&quot;, long // short, &quot;times harder to guess&quot;)</code></li></ol>
+            </div>
+          </div>
+          <div class="b-wpanel tab-panel" id="week-5" role="tabpanel" aria-labelledby="wtab-5" tabindex="0">
+            <h3><span class="b-wk">Week 5:</span> Spot the Phish</h3>
+            <p class="b-wpanel-do">Students sort a practice email inbox, then code their own phishing quiz to test friends and family.</p>
+            <dl class="b-wfacts">
+              <div><dt>Python skill</dt><dd>Lists</dd></div>
+              <div><dt>Security idea</dt><dd>Phishing: the red flags, and how to read a web address</dd></div>
+              <div><dt>Project</dt><dd>Phishing quiz game</dd></div>
+            </dl>
+            <div class="codebox b-wcode">
+              <div class="editor-bar"><span class="editor-file">main.py</span><span class="b-bar-note">From the Week 5 lesson</span></div>
+              <ol class="code" aria-label="Code, 5 lines"><li><code>flags = [&quot;a rush&quot;, &quot;a prize&quot;, &quot;asks for your password&quot;]</code></li><li><code>print(len(flags))</code></li><li><code>print(flags[0])</code></li><li><code>for flag in flags:</code></li><li><code style="--indent: 4">    print(&quot;Watch out for&quot;, flag)</code></li></ol>
+            </div>
+          </div>
+          <div class="b-wpanel tab-panel" id="week-6" role="tabpanel" aria-labelledby="wtab-6" tabindex="0">
+            <h3><span class="b-wk">Week 6:</span> Showcase Day</h3>
+            <p class="b-wpanel-do">Students build a menu that runs their tools, then present it to parents.</p>
+            <dl class="b-wfacts">
+              <div><dt>Python skill</dt><dd>Testing and debugging</dd></div>
+              <div><dt>Security idea</dt><dd>Input validation: check what the user typed before you use it</dd></div>
+              <div><dt>Project</dt><dd>Security toolkit, shown to parents</dd></div>
+            </dl>
+            <div class="codebox b-wcode">
+              <div class="editor-bar"><span class="editor-file">main.py</span><span class="b-bar-note">From the Week 6 lesson</span></div>
+              <ol class="code" aria-label="Code, 10 lines"><li><code>def say_hi():</code></li><li><code style="--indent: 4">    print(&quot;Hi!&quot;)</code></li><li><code> </code></li><li><code>choice = &quot;&quot;</code></li><li><code>while choice != &quot;q&quot;:</code></li><li><code style="--indent: 4">    print(&quot;1. Say hi   q. Quit&quot;)</code></li><li><code style="--indent: 4">    choice = input(&quot;Pick one: &quot;)</code></li><li><code style="--indent: 4">    if choice == &quot;1&quot;:</code></li><li><code style="--indent: 8">        say_hi()</code></li><li><code>print(&quot;Bye!&quot;)</code></li></ol>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="b-weeks-line">6 weeks, 6 projects, ending with Showcase Day.</p>
+    </div>
+  </section>
+
+  <!-- 3. For parents, on the quiet pale blue band: plain questions, plain answers. The nav's "Food drive" lands on the cost answer. -->
+  <section class="b-section band-sky" id="parents" aria-labelledby="parents-h">
+    <div class="wrap b-parents">
+      <div class="b-parents-head">
+        <h2 id="parents-h">For parents</h2>
+        <p>The answers parents ask for first.</p>
+      </div>
+      <div class="b-qa">
+        <div>
+          <h3>Who is in charge?</h3>
+          <p>Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher) supervise every workshop. Gagan Aduri, Krishay Kondapalli and Woody Liu run it, as an FBLA Event Planning project at Bridgeland High School.</p>
+        </div>
+        <div>
+          <h3>When are drop-off and pick-up?</h3>
+          <p>Every Monday and Tuesday. Drop-off is 3:10&nbsp;PM, five minutes after middle school lets out, and pick-up is 4:05&nbsp;PM. The workshop is in Room 2008, inside Bridgeland High School.</p>
+        </div>
+        <div id="food">
+          <h3>Does it cost anything?</h3>
+          <p>No, the workshops are free. Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</p>
+        </div>
+        <div>
+          <h3>What do you ask my child for?</h3>
+          <p>A made-up nickname, a password and the class code. We never ask students for a real name, email, school, age or photo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. The one action, once more: the flat blue band with the yellow button -->
+  <section class="b-close band-blue" aria-labelledby="close-h">
+    <div class="wrap b-closing">
+      <div>
+        <h2 id="close-h">Sign up for the 6 weeks</h2>
+        <p>Free for 6th to 8th graders. Every Monday and Tuesday, 3:10 to 4:05&nbsp;PM, Room 2008, Bridgeland High School.</p>
+      </div>
+      <div class="b-cta">
+        <a class="btn btn-primary btn-lg" href="../../../order.html">Sign up (free)</a>
+        <span class="btn-sub">Bring 3 canned goods to get a wristband.</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h2>Who</h2>
+        <p>SparkWrist Workshops is an FBLA Event Planning project at Bridgeland High School.</p>
+        <p>Run by Gagan Aduri, Krishay Kondapalli and Woody Liu. Supervised by Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher).</p>
+      </div>
+      <div>
+        <h2>When and where</h2>
+        <p>Every Monday and Tuesday, <span class="b-nowrap">3:10 to 4:05 PM</span></p>
+        <p>Room 2008, Bridgeland High School</p>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="#weeks">What we teach</a></li>
+          <li><a href="#food">Food drive</a></li>
+          <li><a href="#parents">For parents</a></li>
+          <li><a href="student-home.html">Student log in</a></li>
+          <li><a href="../../../order.html">Sign up (free)</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-legal">Free for 6th to 8th graders. Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</p>
+  </div>
+</footer>
+
+<script>
+// Esc closes the phone menu and returns focus to its button.
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll("details.nav-menu[open]").forEach(function (d) { d.open = false; d.querySelector("summary").focus(); });
+});
+
+function quiet() { return document.documentElement.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+
+// The hero editor runs the Week 3 cipher once: the message is typed, then the secret line appears.
+// The finished output is in the page from the start, so it is right with scripts or motion off.
+(function () {
+  var box = document.querySelector("[data-run]");
+  if (!box) return;
+  var typed = box.querySelector(".typed"), result = box.querySelector(".run-result"), again = box.querySelector("[data-run-again]");
+  var text = typed.textContent, timer;
+  if (quiet()) { again.hidden = true; return; }      // nothing to replay: the output is already there
+  function run() {
+    var i = 0;
+    clearTimeout(timer);
+    typed.textContent = "";
+    result.classList.remove("fade-in");
+    result.classList.add("is-waiting");               // the line keeps its place, so nothing jumps
+    box.classList.add("is-running");                  // shows the caret after the typed letters
+    (function type() {
+      typed.textContent = text.slice(0, ++i);
+      if (i < text.length) { timer = setTimeout(type, 100); return; }
+      timer = setTimeout(function () {
+        box.classList.remove("is-running");
+        result.classList.remove("is-waiting");
+        result.classList.add("fade-in");
+      }, 300);
+    })();
+  }
+  again.addEventListener("click", run);
+  timer = setTimeout(run, 300);                       // after the hero copy has arrived
+})();
+
+// Week tabs: arrow keys move between tabs, Home and End jump, Tab goes into the open week.
+(function () {
+  var root = document.querySelector("[data-weeks]");
+  if (!root) return;
+  var list = root.querySelector('[role="tablist"]'), tabs = [].slice.call(list.querySelectorAll('[role="tab"]')), timer;
+  function panel(tab) { return document.getElementById(tab.getAttribute("aria-controls")); }
+  function settle() { tabs.forEach(function (t) { var p = panel(t); p.classList.remove("is-leaving", "fade-in"); p.hidden = t.getAttribute("aria-selected") !== "true"; }); }
+  function open(tab, focus) {
+    var old = panel(tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0]), next = panel(tab);
+    tabs.forEach(function (t) { var on = t === tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    if (focus) tab.focus();
+    clearTimeout(timer); settle();
+    if (old === next || quiet()) return;
+    old.hidden = false;
+    old.classList.add("is-leaving");                  // the two cross-fade for 150 ms: opacity only
+    next.classList.add("fade-in");
+    timer = setTimeout(settle, 150);
+  }
+  list.hidden = false;
+  root.classList.add("is-tabbed");
+  settle();
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () { open(tab); });
+    tab.addEventListener("keydown", function (e) {
+      var to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      open(tabs[(to + tabs.length) % tabs.length], true);
+    });
+  });
+})();
+</script>
+</body>
+</html>

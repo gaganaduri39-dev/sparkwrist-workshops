@@ -1,0 +1,510 @@
+/* =====================================================================
+   Direction A, "Workbench"
+   The denser tool: a navy app bar, a split code lab (lesson left, editor
+   and output right), Sparky as a narrow third column, a student home
+   with a right sidebar, compact rows, 4 px corners and hairline rules.
+
+   Theme: blue, white and yellow (system.md, section 3).
+   - Blue is the brand: the flat hero band on the public home, the
+     "pick up where you stopped" block on the student home, every button
+     and link on white, the open week tab.
+   - White is the work surface. Pale blue is the quiet band and the tint.
+   - Yellow has its five jobs and no others: the main button on blue,
+     one highlight ("Stay safe online."), "you are here", the Correct
+     block, and Ask Sparky.
+   - Navy is text, the app bar, the editor and the footer. The app bar is
+     navy, not blue: the logo's coral W is 1.63:1 on blue and 5.18:1 on
+     navy, and the yellow current-page underline is 10.05:1 on navy.
+   - Coral is only inside the logo.
+
+   Loads after ../system.css. Per system.md section 6 this file changes
+   only the "Direction hooks" tokens and adds layout classes (prefix a-).
+   It adds no colour, no duration and no easing curve: every value below
+   is a system token, and all motion comes from the system's classes.
+
+   Banned here as everywhere (system.md, "Banned patterns"): no capitals
+   or letter spacing on small text, no mono outside real code, no number
+   strips, no food ticket, no line above a heading, no coloured stripe on
+   the edge of anything, no pill badges on static text.
+   ===================================================================== */
+
+:root {
+  /* Delta 2: corners */
+  --r-control: 4px;
+  --r-panel: 4px;
+  /* Delta 3: density (40 px rows) */
+  --cell-py: 8px;
+  --cell-px: 12px;
+  --stack: var(--s-4);
+  /* Delta 4: widths */
+  --w-app: 90rem;
+  --w-read: 40rem;
+  /* Delta 5: h2 to h4 stay at normal width so rows stay dense; the public h1 is the heaviest cut */
+  --stretch-heading: 100%;
+  --fw-display: var(--fw-black);
+  /* Step bars are a little taller here: the yellow "you are here" segment has to be found in a dense bar */
+  --progress-h: 8px;
+
+  /* Local layout sizes (not colours, not motion) */
+  --a-bottombar-h: 64px;
+  /* Page titles (every h1, the Continue title, "Correct.") are set as wide as the wordmark */
+  --a-stretch-display: 112.5%;
+}
+
+
+/* =====================================================================
+   1. Small shared pieces
+   ===================================================================== */
+.a-nw { white-space: nowrap; }
+.a-line { display: block; }
+.a-wide-only { display: none; }
+@media (min-width: 900px) {
+  .a-wide-only { display: inline; }
+  .btn.a-wide-only { display: inline-flex; }
+  .a-phone-only { display: none !important; }
+}
+
+/* Code never shows ligatures: a beginner has to see that == is two keys */
+.code, .code code, .output-text, code, .check-detail dd, .editor-input {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* Every page title is as wide as the wordmark */
+h1 { font-stretch: var(--a-stretch-display); }
+
+/* Sparky's head sits close to his name in the panel header */
+.sparky-head .sparky-face + div { margin-left: calc(var(--s-1) * -1); }
+
+
+/* =====================================================================
+   2. Public top bar and footer
+   ===================================================================== */
+.a-public .topbar .nav-actions .btn-quiet { font-size: var(--fs-16); }
+.nav-menu > ul .a-menu-note { padding-block: var(--s-3); color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-14); }
+
+.footer .logo { margin-bottom: var(--s-3); }
+.footer p + p { margin-top: var(--s-2); }
+.footer-grid > div:first-child p { max-width: 34rem; }
+
+
+/* =====================================================================
+   3. Public home
+   Under the white header, a flat blue band: the promise in white with
+   the one yellow highlight, what it is, when and where, the yellow
+   Sign up button, the canned-goods sentence and who supervises. The
+   real editor sits beside it as a window and runs the Week 3 cipher.
+   Then white and pale blue: the 6 weeks as tabs, drop-off and pick-up
+   with the people, the closing sign-up, and the navy footer.
+   ===================================================================== */
+/* Page sections under the hero share one rhythm */
+.a-sec { padding-block: var(--s-8); }
+@media (min-width: 900px) { .a-sec { padding-block: var(--s-10); } }
+/* Section headings are as heavy and as wide as the wordmark, so the page reads as one voice */
+.a-public h2 { font-weight: var(--fw-heavy); font-stretch: var(--a-stretch-display); }
+
+.a-hero { padding-block: var(--s-7) var(--s-8); }
+.a-hero-grid { display: grid; gap: var(--s-7); }
+.a-hero h1 { font-size: clamp(2.25rem, 0.9rem + 5.6vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; }
+/* The highlight hangs into the margin, so "Stay" lines up under "Learn" */
+.a-hero h1 .hl { margin-left: -0.16em; }
+.a-hero h1 .a-line + .a-line { margin-top: 0.1em; }
+.a-hero-line { margin-top: var(--s-5); font-size: var(--fs-20); line-height: var(--lh-20); max-width: 31rem; }
+/* When and where: the first fact, said big */
+.a-when { margin-top: var(--s-4); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+.a-hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); margin-top: var(--s-6); }
+.a-hero-more { display: inline-flex; align-items: center; min-height: var(--h-md); }
+.a-hero-cans { margin-top: var(--s-4); max-width: 31rem; }
+.a-hero-sup { margin-top: var(--s-2); max-width: 31rem; }
+@media (max-width: 599px) {
+  .a-hero-act .btn { width: 100%; }
+}
+@media (min-width: 1024px) {
+  .a-hero { padding-block: var(--s-9); }
+  .a-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--s-7); }
+  .a-hero h1 { font-size: clamp(2.75rem, 4.3vw, 3.875rem); line-height: 1.03; }
+  .a-hero-line { font-size: var(--fs-24); line-height: 2rem; font-weight: var(--fw-medium); }
+  .a-when { margin-top: var(--s-4); font-size: var(--fs-24); line-height: 2rem; }
+}
+
+/* The editor as a window on the blue band: a thin navy edge, no shadow, no glow */
+.a-shot { margin: 0; min-width: 0; }
+.a-hero .a-shot .codebox { border-color: var(--navy); }
+.a-shot figcaption { margin-top: var(--s-3); font-size: var(--fs-16); line-height: var(--lh-16); max-width: 34rem; }
+/* "Run it again" sits at the right end of the editor bar, where Run sits in the real editor.
+   The bar keeps the button's height when the button is hidden (reduced motion), so nothing below moves. */
+.a-shot .editor-bar { min-height: calc(var(--h-md) + var(--s-2) * 2 + var(--bw)); }
+.a-shot .editor-bar .btn { margin-left: auto; }
+
+/* ---------------------------------------------------------------------
+   What we teach: the 6 weeks as tabs.
+   One bordered block: a tab bar across the top (the open tab is filled
+   blue, the others are plain text buttons), and under it one panel, split:
+   the week's facts on the left, its real code on the right.
+
+   All six panels are in the page. Without scripts the tab bar is not shown
+   and the six weeks read one after another. With scripts (html.js) the
+   panels share one grid cell, so the block is as tall as its tallest week
+   and nothing below it moves when the tab changes; the panels cross-fade
+   with the system's .tab-panel classes (opacity only, 150 ms).
+   --------------------------------------------------------------------- */
+.a-weeks-intro { max-width: 44rem; margin-bottom: var(--s-6); }
+.a-weeks-intro p { margin-top: var(--s-3); }
+
+.a-wk { border: var(--bw) solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+.a-wk-tabs { display: none; }
+.js .a-wk-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));   /* phone: two rows of three */
+  gap: var(--s-2);
+  padding: var(--s-2);
+  background: var(--sky);
+  border-bottom: var(--bw) solid var(--line);
+  border-radius: calc(var(--r-panel) - 1px) calc(var(--r-panel) - 1px) 0 0;
+}
+@media (min-width: 600px) { .js .a-wk-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.a-wk-tab { min-height: 48px; padding: 0 var(--s-2); color: var(--navy); font-size: var(--fs-16); white-space: nowrap; }
+.a-wk-tab:hover { background: var(--white); color: var(--navy); }
+.a-wk-tab[aria-selected="true"],
+.a-wk-tab[aria-selected="true"]:hover { background: var(--blue); border-color: var(--blue); color: var(--white); font-weight: var(--fw-bold); }  /* white on blue, 16 px bold: 4.57:1 */
+
+.a-wk-panel { display: grid; grid-template-rows: auto 1fr; gap: var(--s-5); padding: var(--s-5) var(--s-4); }
+.a-wk-panel + .a-wk-panel { border-top: var(--bw) solid var(--line); }
+.a-wk-panel:focus-visible { outline-offset: -3px; }
+.js .a-wk-stack { display: grid; }
+.js .a-wk-panel { grid-area: 1 / 1; border-top: 0; background: var(--surface); border-radius: 0 0 calc(var(--r-panel) - 1px) calc(var(--r-panel) - 1px); }
+.js .a-wk-panel:not(.is-open):not(.is-leaving) { visibility: hidden; }
+
+.a-wk-text h3 { font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); font-stretch: var(--a-stretch-display); letter-spacing: -0.01em; }
+.js .a-wk-n { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }  /* the open tab already says "Week 1" */
+.a-wk-do { margin-top: var(--s-2); max-width: 32rem; }
+.a-wk-facts { margin-top: var(--s-5); border-top: var(--bw) solid var(--line); }
+.a-wk-facts > div { display: grid; gap: 0 var(--s-4); padding-block: var(--s-3); border-bottom: var(--bw) solid var(--line); }
+.a-wk-facts dt { font-size: var(--fs-14); line-height: var(--lh-16); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.a-wk-facts dd { margin: 0; font-size: var(--fs-18); line-height: var(--lh-18); }
+.a-wk-facts .a-wk-project { font-weight: var(--fw-bold); }
+.a-wk-code { display: flex; flex-direction: column; min-width: 0; align-self: start; }  /* the editor is as tall as its code, so a short sample leaves no empty navy block */
+.a-wk-code .code { flex: 1; }
+@media (min-width: 600px) {
+  .a-wk-panel { padding: var(--s-5); }
+  .a-wk-facts > div { grid-template-columns: 10.5rem minmax(0, 1fr); align-items: baseline; }
+}
+@media (min-width: 900px) {
+  .a-wk-panel { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); grid-template-rows: none; gap: var(--s-8); padding: var(--s-6); }
+  .a-wk-text h3 { font-size: var(--fs-36); line-height: var(--lh-36); letter-spacing: -0.015em; }
+}
+.a-wk-sum { margin-top: var(--s-5); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+
+/* For parents: the two times as the heading, plain reading text, the people in one white box */
+.a-parents-grid { display: grid; gap: var(--s-6); }
+.a-parents .prose { margin-top: var(--s-5); }
+.a-people ul { margin: 0; padding: 0; list-style: none; }
+.a-people h3 { font-size: var(--fs-16); line-height: var(--lh-16); color: var(--ink-2); padding-bottom: var(--s-2); border-bottom: var(--bw) solid var(--line-strong); }
+.a-people h3 + ul { margin-bottom: var(--s-5); }
+.a-people h3 + ul:last-child { margin-bottom: 0; }
+.a-people li { display: grid; gap: 0; padding: var(--s-3) 0; border-bottom: var(--bw) solid var(--line); }
+.a-people ul:last-child li:last-child { border-bottom: 0; padding-bottom: 0; }
+.a-people li strong { font-size: var(--fs-20); line-height: var(--lh-20); }
+.a-people li span { font-size: var(--fs-16); line-height: var(--lh-16); color: var(--ink-2); }
+@media (min-width: 900px) {
+  .a-parents-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-9); align-items: start; }
+  .a-parents h2 { font-size: 2.75rem; line-height: 1.08; letter-spacing: -0.015em; font-weight: var(--fw-heavy); font-stretch: var(--a-stretch-display); }
+}
+
+/* Closing sign-up: who it is for, when and where, the button, the canned-goods sentence */
+.a-close-grid { display: grid; gap: var(--s-5); }
+.a-close-when { margin-top: var(--s-3); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); max-width: 30rem; }
+.a-close-cans { margin-top: var(--s-4); max-width: 29rem; }
+.a-login-line { margin-top: var(--s-2); }
+@media (max-width: 599px) { .a-close-act .btn { width: 100%; } }
+@media (min-width: 900px) {
+  .a-close-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-9); align-items: center; }
+  .a-close-when { font-size: var(--fs-24); line-height: 2rem; max-width: 34rem; }
+}
+
+
+/* =====================================================================
+   4. App pages (student home)
+   ===================================================================== */
+.a-app-page { padding-block: var(--s-5) var(--s-9); }
+.a-crumbs-row { border-bottom: var(--bw) solid var(--line); }
+.a-crumbs-row .crumbs { padding-block: var(--s-3); }
+@media (max-width: 599px) {
+  .a-crumbs-row .crumbs .a-crumb-far { display: none; }   /* a phone keeps the nearest places; Home is in the menu */
+  .a-crumbs-row .crumbs .a-crumb-far + li::before { content: none; }
+}
+.topbar.on-dark .nav-user { color: var(--on-dark-2); }
+
+.a-home { display: grid; gap: var(--s-6); grid-template-areas: "welcome" "continue" "side" "weeks"; }
+@media (min-width: 900px) {
+  .a-home {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "welcome side" "continue side" "weeks side";
+    column-gap: var(--s-7);
+  }
+}
+@media (min-width: 1200px) { .a-home { grid-template-columns: minmax(0, 1fr) 22rem; column-gap: var(--s-8); } }
+.a-home-welcome { grid-area: welcome; }
+@media (min-width: 900px) { .a-home-welcome h1 { font-size: var(--fs-36); line-height: var(--lh-36); letter-spacing: -0.02em; } }
+.a-home-welcome p { margin-top: var(--s-1); color: var(--text-2); }
+.a-continue { grid-area: continue; }
+.a-weeks { grid-area: weeks; }
+.a-side { grid-area: side; align-self: start; }
+
+/* Continue: the one main action on the page, on the flat blue band (.band-blue).
+   The yellow button, where the student stopped, and their own code beside it as a window. */
+.a-continue {
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-4);
+  border-radius: var(--r-panel);
+}
+.a-continue h2 { font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); font-stretch: var(--a-stretch-display); }
+.a-continue-where { margin-top: var(--s-1); }
+.a-continue-task { margin-top: var(--s-3); max-width: 34rem; }
+.a-continue-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); margin-top: var(--s-5); }
+.a-continue-foot .progress { flex: 1 1 10rem; max-width: 15rem; }
+.a-continue-code { align-self: stretch; border-color: var(--navy); }
+.a-continue-code .code { padding-block: var(--s-2) var(--s-3); }
+@media (max-width: 599px) {
+  .a-continue-code { display: none; }        /* on a phone the button and the task come first */
+  .a-continue-foot .btn { width: 100%; }
+  .a-continue-foot .progress { max-width: none; }
+}
+@media (min-width: 600px) { .a-continue { padding: var(--s-5); } }
+@media (min-width: 1200px) { .a-continue { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-6); align-items: start; padding: var(--s-6); } }
+
+/* The 6 weeks table */
+.a-weeks-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-3); }
+.a-weeks-head h2 { font-size: var(--fs-20); line-height: var(--lh-20); }
+.a-weeks-head p { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); }
+.a-weeks .table td { vertical-align: middle; }
+.a-wk-num { display: inline-block; min-width: 4rem; color: var(--ink-2); font-weight: var(--fw-medium); }
+.a-weeks .here { margin-left: var(--s-3); }
+.a-proj { display: grid; gap: 2px; justify-items: start; }
+.a-proj-name { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--ink-2); }
+@media (max-width: 599px) {
+  .a-weeks .table-stack td { align-items: center; }
+  .a-weeks .table-stack td:first-child { display: block; }
+  .a-proj { justify-items: end; text-align: right; }
+  .a-weeks .here { display: flex; margin: var(--s-1) 0 0; }
+}
+
+/* Task squares: five, in task order. The words "1 of 5" carry the meaning. */
+.a-pips { display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
+.a-pips-row { display: inline-flex; gap: 3px; }
+.a-pip { width: 12px; height: 12px; border-radius: 2px; border: 1.5px solid var(--line-strong); background: var(--surface); }
+.a-pip.is-done { background: var(--blue); border-color: var(--blue); }
+.a-pip.is-current { border: 2px solid var(--blue); }
+/* Proportional figures on purpose: Mona Sans draws a slashed zero in tabular figures, which reads as code */
+.a-pips .a-count { font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-medium); color: var(--ink-2); }
+
+/* Sidebar: one quiet pale blue panel (.tint-blue), sections split by spacing and a hairline */
+.a-side { padding: var(--s-1) var(--s-5); border-radius: var(--r-panel); }
+.a-side-sec { display: grid; gap: var(--s-3); padding-block: var(--s-5); }
+.a-side-sec + .a-side-sec { border-top: var(--bw) solid var(--line-strong); }
+.a-side-sec h2 { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
+.a-side .progress-words { font-size: var(--fs-16); line-height: var(--lh-16); color: var(--ink); }
+.a-side :not(pre) > code { background: var(--surface); }
+.a-level { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s-3); font-weight: var(--fw-semibold); }
+.a-level-xp { color: var(--ink-2); font-weight: var(--fw-medium); }
+.a-next-when { font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+.a-feedback-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); }
+.a-feedback-from { margin-top: calc(var(--s-2) * -1); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--ink-2); }
+
+
+/* =====================================================================
+   5. Code lab
+   Desktop: instructions left, editor with output under it right, a
+   fixed bottom bar. Phone: "Lesson | Code" tabs, the step docked above
+   the editor, Check my code pinned to the bottom.
+   ===================================================================== */
+.a-lab-page { padding-bottom: var(--a-bottombar-h); }
+
+.a-lab {
+  display: grid;
+  gap: var(--s-4);
+  padding-block: var(--s-4) var(--s-6);
+  grid-template-areas: "head" "tabs" "panel";
+}
+.a-lab:has(> .a-lab-correct) { grid-template-areas: "correct" "head" "tabs" "panel"; }
+.a-lab-correct { grid-area: correct; }
+.a-lab-head { grid-area: head; display: grid; gap: var(--s-2); align-content: start; }
+.a-lab-tabs { grid-area: tabs; }
+.a-lab-panels { grid-area: panel; min-width: 0; }
+.a-lab-lesson { grid-area: lesson; display: grid; gap: var(--s-6); align-content: start; }
+.a-lab-code { grid-area: code; align-self: start; min-width: 0; }
+.a-lab .sparky-panel { grid-area: sparky; }
+
+.a-lab-head h1 { font-size: var(--fs-28); line-height: var(--lh-28); }
+.a-lab-head .a-lab-prompt { font-size: var(--fs-18); line-height: var(--lh-18); max-width: var(--w-read); }
+.a-docked-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); font-size: var(--fs-16); }
+.a-docked-status .btn-quiet { min-height: var(--h-md); padding: 0; }
+
+/* Correct: the one yellow moment (.correct), across the top of the lab. "Correct." at heading size,
+   one sentence, and the page's main action inside it. */
+.a-lab-correct { padding: var(--s-4); }
+.a-lab-correct .correct-mark { width: 40px; height: 40px; }
+.a-lab-correct .correct-text h2 { font-size: var(--fs-28); line-height: var(--lh-28); font-stretch: var(--a-stretch-display); letter-spacing: -0.01em; }
+.a-lab-correct .correct-text p { font-size: var(--fs-18); line-height: var(--lh-18); max-width: 40rem; }
+@media (max-width: 599px) {
+  /* phone: the mark sits beside "Correct.", the sentence and the button run full width under them */
+  .a-lab-correct { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2) var(--s-3); }
+  .a-lab-correct .correct-mark { width: 32px; height: 32px; }
+  .a-lab-correct .correct-text { display: contents; }
+  .a-lab-correct .correct-text p, .a-lab-correct .correct-action { grid-column: 1 / -1; }
+  .a-lab-correct .correct-action { margin-top: var(--s-2); }
+}
+@media (min-width: 900px) {
+  .a-lab-correct { padding: var(--s-5) var(--s-6); gap: var(--s-3) var(--s-5); }
+  .a-lab-correct .correct-mark { width: 48px; height: 48px; }
+  .a-lab-correct .correct-text h2 { font-size: var(--fs-36); line-height: var(--lh-36); letter-spacing: -0.02em; }
+  .a-lab-correct .correct-action { min-height: var(--h-lg); padding-inline: var(--s-6); font-size: var(--fs-18); }
+}
+
+/* Phone and tablet: tabs, one panel at a time. The step sits on a pale blue tint above the tabs. */
+@media (max-width: 899px) {
+  .a-lab-tabs { position: sticky; top: 0; z-index: 20; background: var(--surface); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+  .a-lab[data-tab="lesson"] .a-lab-code:not(.is-leaving),
+  .a-lab[data-tab="code"] .a-lab-lesson:not(.is-leaving) { display: none; }
+  .a-lab-head { padding: var(--s-3) var(--s-4); background: var(--sky); border-radius: var(--r-panel); --link: var(--blue-ink); }
+  .a-lab-head h1 { font-size: var(--fs-24); line-height: var(--lh-24); }
+  .a-lab-head .a-lab-prompt { font-size: var(--fs-16); line-height: var(--lh-16); }
+}
+@media (min-width: 900px) {
+  .a-lab {
+    grid-template-columns: minmax(20rem, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "head code" "lesson code";
+    column-gap: var(--s-7);
+    row-gap: var(--s-6);
+    padding-block: var(--s-6) var(--s-7);
+    min-height: calc(100vh - var(--bar-h) - 45px - var(--a-bottombar-h));
+  }
+  .a-lab:has(> .a-lab-correct) { grid-template-rows: auto auto 1fr; grid-template-areas: "correct correct" "head code" "lesson code"; }
+  .a-lab-tabs { display: none; }
+  .a-lab-panels { display: contents; }
+  .a-lab-code { position: sticky; top: var(--s-4); }
+  .a-lab-head h1 { font-size: var(--fs-36); line-height: var(--lh-36); letter-spacing: -0.02em; }
+}
+@media (min-width: 1200px) {
+  .a-lab.a-lab--sparky {
+    grid-template-columns: minmax(20rem, 4fr) minmax(0, 6fr) minmax(18rem, 20rem);
+    grid-template-areas: "head code sparky" "lesson code sparky";
+    column-gap: var(--s-6);
+  }
+  .a-lab.a-lab--sparky:has(> .a-lab-correct) { grid-template-areas: "correct correct correct" "head code sparky" "lesson code sparky"; }
+}
+
+/* Lesson column sections */
+.a-lab-sec > h2, .a-lab-sec .checks-head h2 { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
+.a-lab-sec > h2 { margin-bottom: var(--s-3); }
+.a-steps { counter-reset: st; display: grid; gap: var(--s-2); }
+.a-steps li { counter-increment: st; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: baseline; }
+.a-steps li::before { content: counter(st) "."; font-weight: var(--fw-bold); color: var(--ink-2); }
+.a-check-try { padding: 0 var(--s-3) var(--s-3); font-size: var(--fs-16); }
+.a-lab .check-detail > div { grid-template-columns: none; gap: 2px; }
+.a-lab .hints-list:not(:has(.hint:not([hidden]))) { margin-bottom: 0; }
+.a-goto-code { margin-top: var(--s-3); }
+
+/* Correct state: the steps and hints fold away under one quiet row */
+.a-again { border-block: var(--bw) solid var(--line); }
+.a-again > summary { display: flex; align-items: center; gap: var(--s-3); min-height: var(--h-md); padding: var(--s-2) 0; cursor: pointer; list-style: none; font-weight: var(--fw-semibold); color: var(--link); }
+.a-again > summary::-webkit-details-marker { display: none; }
+.a-again > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); rotate: 45deg; translate: 0 -2px; }
+.a-again[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.a-again-body { display: grid; gap: var(--s-5); padding-bottom: var(--s-4); }
+.a-lab--sparky .a-sparky-line { display: none; }
+@media (max-width: 1199px) { .a-lab--sparky .a-sparky-line { display: flex; } }
+.a-sparky-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); font-size: var(--fs-16); line-height: var(--lh-16); color: var(--text-2); }
+
+/* This code lab: the three challenges with a word for each. The current one carries the yellow "you are here" mark. */
+.a-labmap-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-1) var(--s-3); margin-bottom: var(--s-2); }
+.a-labmap-head h2 { font-size: var(--fs-16); line-height: var(--lh-16); }
+.a-labmap-list { border-top: var(--bw) solid var(--line); }
+.a-labmap-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-1) var(--s-3); min-height: var(--h-md); padding: var(--s-2) var(--s-3); border-bottom: var(--bw) solid var(--line); }
+.a-labmap-list li[aria-current] { background: var(--sky); }
+.a-labmap-list li[aria-current] strong { font-weight: var(--fw-bold); }
+.a-labmap-list .swap { justify-items: end; }
+
+/* Editor additions */
+.a-lab .codebox .code { min-height: 13rem; }
+@media (min-width: 900px) { .a-lab .codebox .code { min-height: 20rem; } }
+.a-lab .output { min-height: 8rem; }
+.a-out-state { font-weight: var(--fw-semibold); }
+.a-out-state--error { color: var(--code-error); }
+.a-out-state--pass { color: var(--code-pass); }
+.a-reset-ask {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--code-bar);
+  border-bottom: var(--bw) solid var(--code-rule);
+  color: var(--code-ink);
+  font-size: var(--fs-14);
+  --focus: var(--focus-on-dark);
+  --sec-bg: transparent;
+  --sec-bd: var(--on-dark-2);
+  --sec-ink: var(--white);
+  --sec-hover: var(--code-current);
+  --sec-press: var(--code-select);
+}
+.a-reset-ask p { flex: 1 1 14rem; }
+.a-reset-ask .btn { min-height: var(--h-sm); padding: 0 var(--s-3); font-size: var(--fs-14); }
+.a-reset-ask .btn-quiet { color: var(--on-dark-2); }
+.a-reset-ask .btn-quiet:hover { color: var(--white); }
+@media (pointer: coarse) { .a-reset-ask .btn { min-height: var(--h-md); } }
+
+/* Fixed bottom bar: Back and Next always in the same place */
+.a-bottombar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-top: var(--bw) solid var(--line);
+}
+.a-bottombar-inner { display: flex; align-items: center; gap: var(--s-2); min-height: var(--a-bottombar-h); padding-block: var(--s-2); }
+.a-bottombar-mid { display: none; }
+.a-bottombar .a-check-pin { flex: 1; }
+.a-bottombar .btn { white-space: nowrap; }
+.a-next-wrap { display: flex; align-items: center; gap: var(--s-3); }
+@media (max-width: 899px) { .a-next-wrap { margin-left: auto; } }   /* Back at the left edge, Next at the right edge */
+@media (max-width: 899px) {
+  .a-bottombar .btn { padding-inline: var(--s-3); }
+  /* "Pass both checks to go on." sits above the three buttons on a phone */
+  .a-bottombar-inner { flex-wrap: wrap; row-gap: var(--s-1); padding-top: var(--s-1); }
+  .a-next-reason { order: -1; flex-basis: 100%; text-align: right; }
+  .a-lab-page:has(.a-next-reason) { padding-bottom: calc(var(--a-bottombar-h) + var(--s-6)); }
+}
+@media (min-width: 900px) {
+  .a-bottombar-inner { gap: var(--s-4); }
+  .a-bottombar-mid { display: flex; align-items: center; gap: var(--s-3); margin-inline: auto; font-weight: var(--fw-bold); }
+  .a-bottombar-mid .progress-steps { width: 9rem; }
+  .a-next-reason { text-align: right; max-width: 12rem; }
+}
+
+/* Sparky: docked as a third column from 1200 px; floats below that; a bottom sheet on a phone */
+.a-lab .sparky-panel { border-radius: 0; }
+@media (min-width: 1200px) {
+  .a-lab.a-lab--sparky .sparky-panel {
+    position: sticky;
+    top: var(--s-4);
+    align-self: start;
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - var(--a-bottombar-h) - var(--s-6));
+    box-shadow: none;
+    z-index: auto;
+    border: var(--bw) solid var(--line);
+    border-radius: var(--r-panel);
+  }
+  .a-lab:not(.a-lab--sparky) .sparky-panel { display: none; }
+}
+@media (max-width: 1199px) {
+  .a-lab .sparky-panel:not(.is-open) { display: none; }
+  .a-lab .sparky-panel.is-open { bottom: var(--a-bottombar-h); }
+}
+@media (max-width: 599px) {
+  .a-lab .sparky-panel.is-open { bottom: 0; z-index: 60; border-radius: var(--r-panel) var(--r-panel) 0 0; }
+}
+.sparky-msg--sparky p + p { margin-top: var(--s-2); }

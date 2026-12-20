@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if(/[?&]still=1(&|$)/.test(location.search))document.documentElement.classList.add("still")</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Nova7 · SparkWrist</title>
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../system.css">
+<link rel="stylesheet" href="direction.css">
+</head>
+<body class="b-app">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<!-- Student app bar (Notebook: white with a hairline, same as public). Log out always visible on desktop, last in the phone menu. -->
+<header class="topbar">
+  <div class="wrap-app topbar-inner">
+    <a class="logo" href="student-home.html"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr-only">SparkWrist Workshops, student home</span></a>
+    <nav class="nav-links nav-wide" aria-label="Student">
+      <a href="student-home.html" aria-current="page">Home</a>
+      <a href="#weeks">The 6 weeks</a>
+      <a href="../../../app.html#/play">Playground</a>
+    </nav>
+    <div class="nav-actions">
+      <span class="nav-user nav-wide"><span class="sr-only">Logged in as </span>Nova7</span>
+      <a class="btn btn-secondary btn-sm nav-wide" href="home.html">Log out</a>
+      <details class="nav-menu">
+        <summary class="btn btn-secondary btn-sm">Menu</summary>
+        <ul>
+          <li><a href="student-home.html" aria-current="page">Home</a></li>
+          <li><a href="#weeks">The 6 weeks</a></li>
+          <li><a href="../../../app.html#/play">Playground</a></li>
+          <li><a href="home.html">Log out <span class="nav-user">&nbsp;(Nova7)</span></a></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap-app b-app-main">
+
+  <!-- 1. Where you left off: ONE main action, next to the code waiting for you -->
+  <section class="b-resume fade-up" style="--i: 0" aria-labelledby="welcome-h">
+    <div class="b-resume-text">
+      <h1 id="welcome-h">Welcome back, Nova7.</h1>
+      <p class="b-resume-where">You stopped at <strong>challenge 2 of 3</strong> in the <strong>Week 3 code lab</strong>.</p>
+      <p class="b-resume-what">Count the letter: count how many times the letter S is in MISSISSIPPI.</p>
+      <a class="btn btn-primary" href="codelab-blank.html">Continue Week 3</a>
+    </div>
+    <div class="codebox b-resume-code">
+      <div class="editor-bar">
+        <span class="editor-file">main.py</span>
+        <span class="b-bar-note">Your code so far</span>
+      </div>
+      <ol class="code" aria-label="Your code so far in main.py, 5 lines">
+        <li><code>word = "MISSISSIPPI"</code></li>
+        <li><code>count = 0</code></li>
+        <li><code># Loop through word. Each time the letter is "S", add 1 to count.</code></li>
+        <li><code> </code></li>
+        <li><code>print(count)</code></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 2. Where you are in the 6 weeks, in words first -->
+  <section class="b-progress" aria-labelledby="prog-h">
+    <h2 id="prog-h" class="sr-only">Your progress</h2>
+    <p class="b-progress-words"><strong>Week 3 of 6.</strong> 2 of 6 projects turned in and graded.</p>
+    <div class="progress-steps" aria-hidden="true">
+      <span class="is-done"></span><span class="is-done"></span><span class="is-current"></span><span></span><span></span><span></span>
+    </div>
+  </section>
+
+  <!-- 3. The 6 weeks as a table -->
+  <section id="weeks" aria-labelledby="weeks-h">
+    <div class="b-h2-row">
+      <h2 id="weeks-h">Your 6 weeks</h2>
+      <p>Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project.</p>
+    </div>
+    <table class="table b-table b-stack">
+      <caption class="sr-only">Your 6 weeks: status, tasks done and project grade for each week</caption>
+      <thead>
+        <tr>
+          <th scope="col">Week</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="num">Tasks done</th>
+          <th scope="col">Project</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="fade-up" style="--i: 1">
+          <th scope="row" class="b-rowhead"><span class="b-wk">Week 1</span> Hello, Python</th>
+          <td data-label="Status"><span class="status status--done">Done</span></td>
+          <td data-label="Tasks done" class="num">5 of 5</td>
+          <td data-label="Project"><span class="status status--graded">Graded 3 of 4</span></td>
+        </tr>
+        <tr class="fade-up" style="--i: 2">
+          <th scope="row" class="b-rowhead"><span class="b-wk">Week 2</span> Crack the Vault</th>
+          <td data-label="Status"><span class="status status--done">Done</span></td>
+          <td data-label="Tasks done" class="num">5 of 5</td>
+          <td data-label="Project"><span class="b-cell"><span class="status status--graded">Graded 3 of 4</span><a href="#fb-h">Read the feedback</a></span></td>
+        </tr>
+        <tr class="is-here fade-up" style="--i: 3">
+          <th scope="row" class="b-rowhead"><span class="b-wk">Week 3</span> <a href="codelab-blank.html">Secret Codes</a> <span class="here">You are here</span></th>
+          <td data-label="Status"><span class="status status--in-progress">In progress</span></td>
+          <td data-label="Tasks done" class="num">1 of 5</td>
+          <td data-label="Project"><span class="status status--not-started">Not started</span></td>
+        </tr>
+        <tr class="fade-up" style="--i: 4">
+          <th scope="row" class="b-rowhead"><span class="b-wk">Week 4</span> Password Checker</th>
+          <td data-label="Status"><span class="status status--not-started">Not started</span></td>
+          <td data-label="Tasks done" class="num">0 of 5</td>
+          <td data-label="Project"><span class="b-dash" aria-hidden="true">–</span><span class="sr-only">Not started</span></td>
+        </tr>
+        <tr class="fade-up" style="--i: 5">
+          <th scope="row" class="b-rowhead"><span class="b-wk">Week 5</span> Spot the Phish</th>
+          <td data-label="Status"><span class="status status--not-started">Not started</span></td>
+          <td data-label="Tasks done" class="num">0 of 5</td>
+          <td data-label="Project"><span class="b-dash" aria-hidden="true">–</span><span class="sr-only">Not started</span></td>
+        </tr>
+        <tr class="fade-up" style="--i: 6">
+          <th scope="row" class="b-rowhead"><span class="b-wk">Week 6</span> Showcase Day</th>
+          <td data-label="Status"><span class="status status--not-started">Not started</span></td>
+          <td data-label="Tasks done" class="num">0 of 5</td>
+          <td data-label="Project"><span class="b-dash" aria-hidden="true">–</span><span class="sr-only">Not started</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 4. Feedback and the next workshop -->
+  <div class="b-two">
+    <section class="b-block" aria-labelledby="fb-h">
+      <h2 id="fb-h" tabindex="-1">From your leader</h2>
+      <p class="b-meta">Week 2 project: Crack the vault <span class="status status--graded">Graded 3 of 4</span></p>
+      <div class="b-feedback">
+        <p><strong>Did well:</strong> your while line joins two checks with <code>and</code>, so the vault locks after 5 wrong tries.</p>
+        <p><strong>Try next:</strong> after each wrong guess, tell the player if it was too high or too low.</p>
+      </div>
+      <p><a href="../../../app.html#/week/2/takehome">Open your Week 2 project</a></p>
+    </section>
+    <section class="b-block" aria-labelledby="next-h">
+      <h2 id="next-h">Next workshop</h2>
+      <p class="b-next-when"><span>Every Monday and Tuesday, <span class="b-nowrap">3:10 to 4:05 PM.</span></span> <span>Room 2008, <span class="b-nowrap">Bridgeland High School.</span></span></p>
+      <div class="progress b-xp">
+        <p class="progress-words"><strong>Level 3: Coder.</strong> 840 XP, 60 more to reach Debugger.</p>
+        <div class="progress-track" aria-hidden="true"><span class="progress-fill" style="--value: 85%"></span></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="b-demo-note">Mockup with demo data: the student Nova7 at Week 3.</p>
+</main>
+
+<script>
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll("details.nav-menu[open]").forEach(function (d) { d.open = false; d.querySelector("summary").focus(); });
+  });
+</script>
+</body>
+</html>

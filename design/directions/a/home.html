@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if(/[?&]still=1(&|$)/.test(location.search))document.documentElement.classList.add("still")</script>
+<script>document.documentElement.classList.add("js")</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn to code. Stay safe online. | SparkWrist Workshops</title>
+<meta name="description" content="Free Python and cybersecurity workshops for 6th to 8th graders. Every Monday and Tuesday, 3:10 to 4:05 PM, Room 2008, Bridgeland High School.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 180 180%27%3E%3Crect width=%27180%27 height=%27180%27 fill=%27%2313294B%27/%3E%3Cpolygon points=%2744,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140%27 fill=%27%23FF6B57%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../system.css">
+<link rel="stylesheet" href="direction.css">
+</head>
+<body class="page-public a-public">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="logo" href="home.html"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr-only">SparkWrist Workshops</span></a>
+    <nav class="nav-wide" aria-label="Main">
+      <ul class="nav-links">
+          <li><a href="#weeks">What we teach</a></li>
+          <li><a href="#parents">For parents</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-quiet nav-wide" href="student-home.html">Student log in</a>
+      <a class="btn btn-secondary btn-sm" href="#sign-up">Sign up</a>
+      <details class="nav-menu">
+        <summary class="btn btn-secondary btn-sm">Menu</summary>
+        <ul>
+          <li><a href="#weeks">What we teach</a></li>
+          <li><a href="#parents">For parents</a></li>
+          <li><a href="student-home.html">Student log in</a></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+  <section class="a-hero band-blue" aria-labelledby="hero-h">
+    <div class="wrap a-hero-grid">
+      <div class="a-hero-text">
+        <h1 id="hero-h" class="fade-up" style="--i: 0"><span class="a-line">Learn to code.</span> <span class="a-line"><span class="hl">Stay safe online.</span></span></h1>
+        <p class="a-hero-line fade-up" style="--i: 1">Free Python and cybersecurity workshops for <span class="a-nw">6th to 8th graders.</span></p>
+        <p class="a-when fade-up" style="--i: 2"><span class="a-line"><span class="a-nw">Every Monday and Tuesday,</span> <span class="a-nw">3:10 to 4:05 PM.</span></span> <span class="a-line"><span class="a-nw">Room 2008,</span> <span class="a-nw">Bridgeland High School.</span></span></p>
+        <div class="a-hero-act fade-up" style="--i: 3">
+          <a class="btn btn-primary btn-lg" href="#sign-up">Sign up (free)</a>
+          <a class="a-hero-more" href="#weeks">See the 6 weeks</a>
+        </div>
+        <p class="a-hero-cans fade-up" style="--i: 4">Bring 3 canned goods to get a wristband. <span class="a-nw">Every can goes to</span> MESA Outreach.</p>
+        <p class="a-hero-sup fade-up" style="--i: 5">Supervised by Mr. Thomas Mosley and <span class="a-nw">Mr. Rayvan Watson.</span></p>
+      </div>
+
+      <figure class="a-shot">
+        <div class="codebox" data-run>
+          <div class="editor-bar">
+            <span class="editor-file">cipher.py</span>
+            <button type="button" class="btn btn-quiet btn-sm" data-run-again>Run it again</button>
+          </div>
+          <ol class="code" aria-label="Code, 13 lines"><li><code># Caesar cipher: shift every letter by the key.</code></li><li><code>message = input(&quot;Message: &quot;).upper()</code></li><li><code>key = 3</code></li><li><code> </code></li><li><code>secret = &quot;&quot;</code></li><li><code>for letter in message:</code></li><li><code style="--indent: 4">    if letter.isalpha():</code></li><li><code style="--indent: 8">        spot = (ord(letter) - 65 + key) % 26</code></li><li><code style="--indent: 8">        secret += chr(spot + 65)</code></li><li><code style="--indent: 4">    else:</code></li><li><code style="--indent: 8">        secret += letter</code></li><li><code> </code></li><li><code>print(&quot;Secret:&quot;, secret)</code></li></ol>
+          <div class="output output--dark">
+            <p class="output-head"><span>Output</span></p>
+<pre class="output-text" aria-hidden="true">Message: <span class="typed">Meet at noon</span>
+<span class="run-result">Secret: PHHW DW QRRQ</span></pre>
+            <p class="sr-only">The program asks for a message. We typed "Meet at noon". It printed: Secret: PHHW DW QRRQ</p>
+          </div>
+        </div>
+        <figcaption>The Week 3 cipher, in the editor students use every week.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="a-sec" id="weeks" aria-labelledby="weeks-h">
+    <div class="wrap">
+      <div class="a-weeks-intro">
+        <h2 id="weeks-h">What we teach</h2>
+        <p>Each week has one Python skill, one way to stay safe online, and a project that uses both.</p>
+      </div>
+      <div class="a-wk">
+        <div class="a-wk-tabs" role="tablist" aria-label="The 6 weeks">
+          <button type="button" class="btn a-wk-tab" role="tab" id="wk-tab-1" aria-controls="wk-1" aria-selected="true">Week 1</button>
+          <button type="button" class="btn a-wk-tab" role="tab" id="wk-tab-2" aria-controls="wk-2" aria-selected="false" tabindex="-1">Week 2</button>
+          <button type="button" class="btn a-wk-tab" role="tab" id="wk-tab-3" aria-controls="wk-3" aria-selected="false" tabindex="-1">Week 3</button>
+          <button type="button" class="btn a-wk-tab" role="tab" id="wk-tab-4" aria-controls="wk-4" aria-selected="false" tabindex="-1">Week 4</button>
+          <button type="button" class="btn a-wk-tab" role="tab" id="wk-tab-5" aria-controls="wk-5" aria-selected="false" tabindex="-1">Week 5</button>
+          <button type="button" class="btn a-wk-tab" role="tab" id="wk-tab-6" aria-controls="wk-6" aria-selected="false" tabindex="-1">Week 6</button>
+        </div>
+        <div class="a-wk-stack tab-stack">
+          <div class="a-wk-panel tab-panel is-open" id="wk-1" role="tabpanel" aria-labelledby="wk-tab-1" tabindex="0">
+            <div class="a-wk-text">
+              <h3><span class="a-wk-n">Week 1: </span>Hello, Python</h3>
+              <p class="a-wk-do">Students make a program talk, listen and remember.</p>
+              <dl class="a-wk-facts">
+                <div><dt>Python</dt><dd>Print, input and variables</dd></div>
+                <div><dt>Staying safe online</dt><dd>Private info: why you use a codename online</dd></div>
+                <div><dt>Project</dt><dd class="a-wk-project">Codename generator</dd></div>
+              </dl>
+            </div>
+            <div class="a-wk-code codebox" role="group" aria-label="Code from Week 1">
+              <div class="editor-bar"><span class="editor-file">codename.py</span></div>
+              <ol class="code" aria-label="Code, 6 lines"><li><code># Ask, remember, answer.</code></li><li><code>name = input(&quot;Pick a codename: &quot;)</code></li><li><code>lucky = int(input(&quot;Lucky number? &quot;))</code></li><li><code> </code></li><li><code>print(&quot;Welcome, agent &quot; + name + str(lucky * 2))</code></li><li><code>print(&quot;Your codename has&quot;, len(name), &quot;letters.&quot;)</code></li></ol>
+            </div>
+          </div>
+          <div class="a-wk-panel tab-panel" id="wk-2" role="tabpanel" aria-labelledby="wk-tab-2" tabindex="0">
+            <div class="a-wk-text">
+              <h3><span class="a-wk-n">Week 2: </span>Crack the Vault</h3>
+              <p class="a-wk-do">Students make a program decide, and repeat until a check is false.</p>
+              <dl class="a-wk-facts">
+                <div><dt>Python</dt><dd>If, elif, else and while loops</dd></div>
+                <div><dt>Staying safe online</dt><dd>Brute force: why a 4-digit PIN is a weak lock</dd></div>
+                <div><dt>Project</dt><dd class="a-wk-project">Crack the vault</dd></div>
+              </dl>
+            </div>
+            <div class="a-wk-code codebox" role="group" aria-label="Code from Week 2">
+              <div class="editor-bar"><span class="editor-file">main.py</span></div>
+              <ol class="code" aria-label="Code, 8 lines"><li><code>secret = 7</code></li><li><code>guess = int(input(&quot;Guess a number from 1 to 10: &quot;))</code></li><li><code>if guess == secret:</code></li><li><code style="--indent: 4">    print(&quot;Correct!&quot;)</code></li><li><code>elif guess &lt; secret:</code></li><li><code style="--indent: 4">    print(&quot;Too low&quot;)</code></li><li><code>else:</code></li><li><code style="--indent: 4">    print(&quot;Too high&quot;)</code></li></ol>
+            </div>
+          </div>
+          <div class="a-wk-panel tab-panel" id="wk-3" role="tabpanel" aria-labelledby="wk-tab-3" tabindex="0">
+            <div class="a-wk-text">
+              <h3><span class="a-wk-n">Week 3: </span>Secret Codes</h3>
+              <p class="a-wk-do">Students walk through text one letter at a time, scramble a message with a key, then crack it.</p>
+              <dl class="a-wk-facts">
+                <div><dt>Python</dt><dd>Strings and for loops</dd></div>
+                <div><dt>Staying safe online</dt><dd>Encryption: scrambling a message with a key</dd></div>
+                <div><dt>Project</dt><dd class="a-wk-project">Caesar cipher machine</dd></div>
+              </dl>
+            </div>
+            <div class="a-wk-code codebox" role="group" aria-label="Code from Week 3">
+              <div class="editor-bar"><span class="editor-file">main.py</span></div>
+              <ol class="code" aria-label="Code, 7 lines"><li><code>alphabet = &quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;</code></li><li><code>letter = &quot;Y&quot;</code></li><li><code>key = 3</code></li><li><code>spot = alphabet.find(letter)</code></li><li><code>new_spot = (spot + key) % 26</code></li><li><code>print(letter, &quot;is at spot&quot;, spot)</code></li><li><code>print(&quot;It becomes&quot;, alphabet[new_spot])</code></li></ol>
+            </div>
+          </div>
+          <div class="a-wk-panel tab-panel" id="wk-4" role="tabpanel" aria-labelledby="wk-tab-4" tabindex="0">
+            <div class="a-wk-text">
+              <h3><span class="a-wk-n">Week 4: </span>Password Checker</h3>
+              <p class="a-wk-do">Students write their own commands with def and return.</p>
+              <dl class="a-wk-facts">
+                <div><dt>Python</dt><dd>Functions</dd></div>
+                <div><dt>Staying safe online</dt><dd>Strong passwords: why length beats symbols</dd></div>
+                <div><dt>Project</dt><dd class="a-wk-project">Password strength checker</dd></div>
+              </dl>
+            </div>
+            <div class="a-wk-code codebox" role="group" aria-label="Code from Week 4">
+              <div class="editor-bar"><span class="editor-file">main.py</span></div>
+              <ol class="code" aria-label="Code, 6 lines"><li><code>def double(n):</code></li><li><code style="--indent: 4">    return n * 2</code></li><li><code> </code></li><li><code>answer = double(21)</code></li><li><code>print(answer)</code></li><li><code>print(double(5) + 1)</code></li></ol>
+            </div>
+          </div>
+          <div class="a-wk-panel tab-panel" id="wk-5" role="tabpanel" aria-labelledby="wk-tab-5" tabindex="0">
+            <div class="a-wk-text">
+              <h3><span class="a-wk-n">Week 5: </span>Spot the Phish</h3>
+              <p class="a-wk-do">Students sort a practice inbox, then keep the red flags in a list.</p>
+              <dl class="a-wk-facts">
+                <div><dt>Python</dt><dd>Lists</dd></div>
+                <div><dt>Staying safe online</dt><dd>Phishing: the red flags, and how to read a web address</dd></div>
+                <div><dt>Project</dt><dd class="a-wk-project">Phishing quiz game</dd></div>
+              </dl>
+            </div>
+            <div class="a-wk-code codebox" role="group" aria-label="Code from Week 5">
+              <div class="editor-bar"><span class="editor-file">main.py</span></div>
+              <ol class="code" aria-label="Code, 5 lines"><li><code>flags = [&quot;a rush&quot;, &quot;a prize&quot;, &quot;asks for your password&quot;]</code></li><li><code>print(len(flags))</code></li><li><code>print(flags[0])</code></li><li><code>for flag in flags:</code></li><li><code style="--indent: 4">    print(&quot;Watch out for&quot;, flag)</code></li></ol>
+            </div>
+          </div>
+          <div class="a-wk-panel tab-panel" id="wk-6" role="tabpanel" aria-labelledby="wk-tab-6" tabindex="0">
+            <div class="a-wk-text">
+              <h3><span class="a-wk-n">Week 6: </span>Showcase Day</h3>
+              <p class="a-wk-do">Students put their tools behind one menu, a security toolkit, and present it to parents.</p>
+              <dl class="a-wk-facts">
+                <div><dt>Python</dt><dd>Debugging, and explaining your code</dd></div>
+                <div><dt>Staying safe online</dt><dd>Input validation: check what the user typed before you use it</dd></div>
+                <div><dt>Project</dt><dd class="a-wk-project">Security toolkit</dd></div>
+              </dl>
+            </div>
+            <div class="a-wk-code codebox" role="group" aria-label="Code from Week 6">
+              <div class="editor-bar"><span class="editor-file">main.py</span></div>
+              <ol class="code" aria-label="Code, 10 lines"><li><code>def say_hi():</code></li><li><code style="--indent: 4">    print(&quot;Hi!&quot;)</code></li><li><code> </code></li><li><code>choice = &quot;&quot;</code></li><li><code>while choice != &quot;q&quot;:</code></li><li><code style="--indent: 4">    print(&quot;1. Say hi   q. Quit&quot;)</code></li><li><code style="--indent: 4">    choice = input(&quot;Pick one: &quot;)</code></li><li><code style="--indent: 4">    if choice == &quot;1&quot;:</code></li><li><code style="--indent: 8">        say_hi()</code></li><li><code>print(&quot;Bye!&quot;)</code></li></ol>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="a-wk-sum">6 weeks, 6 projects, ending with Showcase Day.</p>
+    </div>
+  </section>
+
+  <section class="a-sec a-parents band-sky" id="parents" aria-labelledby="parents-h">
+    <div class="wrap a-parents-grid">
+      <div class="a-parents-main">
+        <h2 id="parents-h"><span class="a-line">Drop-off at 3:10 PM.</span> <span class="a-line">Pick-up at 4:05 PM.</span></h2>
+        <div class="prose">
+          <p>Every Monday and Tuesday, in Room 2008 at Bridgeland High School. Each session is 55 minutes, and the workshops are free.</p>
+          <p>Students log in with a made-up nickname. The workshop site never asks for a real name, email, school, age or photo.</p>
+          <p>SparkWrist Workshops is an FBLA Event Planning project.</p>
+        </div>
+      </div>
+      <div class="a-people box">
+        <h3 id="sup-h">Supervised by</h3>
+        <ul aria-labelledby="sup-h">
+          <li><strong>Mr. Thomas Mosley</strong><span>FBLA adviser</span></li>
+          <li><strong>Mr. Rayvan Watson</strong><span>Computer science teacher</span></li>
+        </ul>
+        <h3 id="run-h">Run by</h3>
+        <ul aria-labelledby="run-h">
+          <li><strong>Gagan Aduri</strong></li>
+          <li><strong>Krishay Kondapalli</strong></li>
+          <li><strong>Woody Liu</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="a-sec a-close" id="sign-up" aria-labelledby="close-h">
+    <div class="wrap a-close-grid">
+      <div class="a-close-text">
+        <h2 id="close-h">Free for 6th to 8th graders</h2>
+        <p class="a-close-when"><span class="a-nw">Every Monday and Tuesday,</span> <span class="a-nw">3:10 to 4:05 PM.</span> <span class="a-nw">Room 2008,</span> <span class="a-nw">Bridgeland High School.</span></p>
+      </div>
+      <div class="a-close-act">
+        <a class="btn btn-primary btn-lg" href="../../../order.html">Sign up (free)</a>
+        <p class="a-close-cans">Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</p>
+        <p class="a-login-line">Already signed up? <a href="student-home.html">Student log in</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="home.html"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr-only">SparkWrist Workshops</span></a>
+        <p>SparkWrist Workshops is an FBLA Event Planning project.</p>
+        <p>Run by Gagan Aduri, Krishay Kondapalli and Woody Liu. Supervised by Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher).</p>
+      </div>
+      <div>
+        <h2>When and where</h2>
+        <p>Every Monday and Tuesday, <span class="a-nw">3:10 to 4:05 PM</span></p>
+        <p>Room 2008, Bridgeland High School</p>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="#weeks">What we teach</a></li>
+          <li><a href="#parents">For parents</a></li>
+          <li><a href="#sign-up">Sign up (free)</a></li>
+          <li><a href="student-home.html">Student log in</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-legal">Free for 6th to 8th graders. Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</p>
+  </div>
+</footer>
+<script>
+/* The hero editor runs the Week 3 cipher once: the message is typed, then the secret line appears. */
+(function () {
+  var box = document.querySelector("[data-run]");
+  if (!box) return;
+  var typed = box.querySelector(".typed"), result = box.querySelector(".run-result"), again = box.querySelector("[data-run-again]");
+  var text = typed.textContent, timer;
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var still = document.documentElement.classList.contains("still");
+  if (reduce) again.hidden = true;            // nothing to replay: the output is already there
+  function run() {
+    if (reduce || still) return;
+    var i = 0;
+    clearTimeout(timer);
+    typed.textContent = "";
+    result.classList.remove("fade-in");
+    result.classList.add("is-waiting");       // the line keeps its place, so nothing jumps
+    box.classList.add("is-running");          // shows the caret after the typed letters
+    (function type() {
+      typed.textContent = text.slice(0, ++i);
+      if (i < text.length) { timer = setTimeout(type, 100); return; }
+      timer = setTimeout(function () {
+        box.classList.remove("is-running");
+        result.classList.remove("is-waiting");
+        result.classList.add("fade-in");
+      }, 300);
+    })();
+  }
+  if (!reduce && !still) {                    // start with an empty output, so the finished one never flashes first
+    typed.textContent = "";
+    result.classList.add("is-waiting");
+  }
+  again.addEventListener("click", run);
+  timer = setTimeout(run, 300);               // after the hero copy has arrived
+})();
+
+/* Week tabs: arrow keys move between tabs, Home and End jump, Tab goes into the open panel. */
+(function () {
+  var list = document.querySelector(".a-wk-tabs");
+  if (!list) return;
+  var tabs = [].slice.call(list.querySelectorAll('[role="tab"]')), timer;
+  function quiet() { return document.documentElement.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function settle() { [].forEach.call(document.querySelectorAll(".a-wk-panel"), function (p) { p.classList.remove("is-leaving", "fade-in"); }); }
+  function open(tab, focus) {
+    var old = document.querySelector(".a-wk-panel.is-open"), next = document.getElementById(tab.getAttribute("aria-controls"));
+    tabs.forEach(function (t) { var on = t === tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    if (focus) tab.focus();
+    if (old === next) return;
+    clearTimeout(timer); settle();
+    old.classList.remove("is-open");
+    next.classList.add("is-open");
+    if (quiet()) return;
+    old.classList.add("is-leaving");           // the two cross-fade for 150 ms: opacity only
+    next.classList.add("fade-in");
+    timer = setTimeout(settle, 150);
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () { open(tab); });
+    tab.addEventListener("keydown", function (e) {
+      var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      open(tabs[(to + tabs.length) % tabs.length], true);
+    });
+  });
+})();
+</script>
+</body>
+</html>

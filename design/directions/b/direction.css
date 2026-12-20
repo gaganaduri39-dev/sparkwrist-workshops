@@ -1,0 +1,509 @@
+/* =====================================================================
+   Direction B, "Notebook"
+   A calm worksheet on white paper: a white app bar with a hairline, one
+   reading column, ruled rows, the code lab read top to bottom.
+
+   The theme is blue, white and yellow, used the notebook way:
+   - the page stays white (no coloured hero band);
+   - ONE yellow highlighter mark, behind "Stay safe online.";
+   - the six weeks are index tabs down the side of a page, the open one
+     filled blue;
+   - yellow marks "you are here" and the Correct moment;
+   - pale blue is the quiet "For parents" band, blue is the last band
+     with the yellow Sign up button, navy is the editor and the footer.
+
+   Loaded after ../system.css. Per system.md section 6 this file only
+   changes "Direction hooks" tokens in :root and adds b-* layout classes.
+   It adds no colour, no duration and no curve: every one below is a
+   system.css token.
+
+   Banned here as everywhere (system.md, "Banned patterns"): capitals and
+   letter spacing on small text, mono for anything but code, number
+   strips, a food "ticket", a line above a heading, edge stripes, pills.
+   ===================================================================== */
+
+:root {
+  /* Hooks (system.md section 6) */
+  --w-app: 70rem;                    /* 1120 px app pages, centred */
+  --w-read: 45rem;                   /* 720 px reading measure */
+  --stretch-heading: 110%;           /* slightly wider Mona Sans for h1-h3 */
+  --fw-display: var(--fw-black);     /* the public headline at 900: big and heavy */
+  --progress-h: 8px;                 /* progress is part of the story here, so the bar is a little taller */
+  /* Chrome (white bar), corners (6 / 8), density (12 / 16 / 24) and the
+     light output panel are the shared defaults, so they are not repeated. */
+}
+
+/* Code shows every character as typed: JetBrains Mono's ligatures would draw
+   == as one long bar and != as a crossed sign, which a beginner cannot copy. */
+code, samp, pre, .code, .output-text {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+.b-nowrap { white-space: nowrap; }
+.b-measure { max-width: var(--w-read); }
+
+/* A plain note in an editor bar ("From the Week 3 lesson"): Mona Sans, never mono */
+.b-bar-note { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--on-dark-2); }
+.b-code-region { display: block; }
+.b-code-region:focus-visible { outline: 3px solid var(--focus-on-dark); outline-offset: -3px; }
+
+
+/* =====================================================================
+   1. Public page
+   ===================================================================== */
+.b-section { padding-block: var(--s-9); }
+@media (min-width: 900px) { .b-section { padding-block: var(--s-11); } }
+
+/* ---------- Hero: white paper. The promise and the facts on the left, the real program on the right ---------- */
+.b-hero { padding-block: var(--s-6) var(--s-8); }
+@media (min-width: 900px) { .b-hero { padding-block: var(--s-9) var(--s-8); } }
+.b-hero + .b-section { padding-top: var(--s-8); }
+
+.b-hero-grid { display: grid; gap: var(--s-8); }
+@media (min-width: 960px) {
+  .b-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8); align-items: start; }
+}
+@media (min-width: 600px) and (max-width: 959px) { .b-hero-code { max-width: 40rem; } }
+
+/* One sentence per line. The second one carries the page's one highlighter mark (.hl). */
+.b-hero h1 .b-h1-line { display: block; }
+.b-hero h1 .hl { white-space: nowrap; margin-top: 0.08em; }
+@media (min-width: 1200px) { .b-hero h1 { font-size: 3.5rem; } }   /* 56 px beside the editor */
+
+.b-lede {                                   /* the one line under the headline */
+  margin-top: var(--s-5);
+  font-size: var(--fs-20);
+  line-height: var(--lh-20);
+  max-width: 30rem;
+}
+/* When and where: said big, in bold, right under the line. Facts, not small grey text. */
+.b-when {
+  margin-top: var(--s-5);
+  font-size: var(--fs-20);
+  line-height: var(--lh-20);
+  font-weight: var(--fw-bold);
+  font-stretch: var(--stretch-heading);
+  color: var(--text);
+}
+.b-when > span { display: block; }
+@media (min-width: 600px) { .b-when { font-size: var(--fs-24); line-height: var(--lh-24); } }
+
+.b-cta { margin-top: var(--s-6); }
+.b-cta .btn-sub { margin-top: var(--s-3); font-size: var(--fs-16); line-height: var(--lh-16); max-width: 30rem; color: var(--text); }
+.b-who {
+  margin-top: var(--s-6);
+  max-width: 33rem;
+  font-size: var(--fs-16);
+  line-height: var(--lh-16);
+  color: var(--text-2);
+}
+.b-who strong { color: var(--text); font-weight: var(--fw-semibold); }
+
+/* The real Week 3 program beside the copy. It runs once when the page loads. */
+.b-hero-code { margin: 0; min-width: 0; }
+.b-hero-code figcaption {
+  margin-top: var(--s-3);
+  font-size: var(--fs-16);
+  line-height: var(--lh-16);
+  color: var(--text-2);
+  max-width: 34rem;
+}
+.b-hero-code .output-text { min-height: calc(var(--lh-code) * 2); }
+
+/* ---------- Section heads ---------- */
+.b-head { max-width: var(--w-read); }
+.b-head h2 + p { margin-top: var(--s-3); }
+
+/* ---------- The 6 weeks: index tabs down the side of a page ----------
+   Phone: two rows of three above the page. From 600 px: one row of six.
+   From 900 px: the six tabs run down the left like the index tabs of a
+   binder, and the open one is filled blue and joined to the page.
+   With scripts off there are no tabs: the six weeks follow one another. */
+.b-weeks { margin-top: var(--s-6); }
+.b-wtabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-panel);
+}
+.b-wtab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-16);
+  line-height: var(--lh-16);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+}
+.b-wtab:hover { background: var(--sky); }
+.b-wtab-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.b-wtab-t { display: none; }
+/* The open tab: blue with white words (4.57:1, so 16 px and bold) */
+.b-wtab[aria-selected="true"], .b-wtab[aria-selected="true"]:hover { background: var(--blue); color: var(--white); font-weight: var(--fw-bold); }
+
+.b-wpanels { margin-top: var(--s-3); }
+.b-wpanel {
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  padding: var(--s-5) var(--s-4);
+}
+.b-wpanel + .b-wpanel { margin-top: var(--s-4); }     /* scripts off: one week after another */
+.b-wpanel:focus-visible { outline-offset: -3px; }
+.page-public .b-wpanel h3 { font-size: var(--fs-24); line-height: var(--lh-24); }
+.b-wk { font-variant-numeric: tabular-nums; }
+.b-wpanel-do { margin-top: var(--s-2); max-width: var(--w-read); }
+
+/* The week's three facts as ruled lines, like a filled-in worksheet */
+.b-wfacts { margin: var(--s-5) 0 0; border-top: var(--bw) solid var(--line); font-size: var(--fs-16); line-height: var(--lh-16); }
+.b-wfacts > div { display: grid; gap: 0 var(--s-4); padding: var(--s-3) 0; border-bottom: var(--bw) solid var(--line); }
+.b-wfacts dt { font-weight: var(--fw-bold); color: var(--text); }
+.b-wfacts dd { margin: 0; }
+@media (min-width: 600px) { .b-wfacts > div { grid-template-columns: 9rem minmax(0, 1fr); } }
+.b-wcode { margin-top: var(--s-5); }
+
+@media (min-width: 600px) {
+  .b-wtabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .b-wpanel { padding: var(--s-5); }
+}
+@media (min-width: 900px) {
+  .b-weeks.is-tabbed { display: grid; grid-template-columns: 16rem minmax(0, 1fr); align-items: start; }
+  .b-wtabs { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); padding: var(--s-5) 0 0; border: 0; border-radius: 0; }
+  .b-wtab {
+    justify-content: flex-start;
+    min-height: 56px;
+    padding: 0 var(--s-4);
+    border-radius: var(--r-panel) 0 0 var(--r-panel);   /* an index tab: round on the outside, square where it joins the page */
+  }
+  .b-wtab-t { display: inline; font-weight: var(--fw-regular); color: var(--text-2); }
+  .b-wtab[aria-selected="true"] .b-wtab-t { font-weight: var(--fw-semibold); color: var(--white); }
+  .b-wpanels { margin-top: 0; }
+  .b-wpanel { padding: var(--s-6); }
+  .is-tabbed .b-wpanel { min-height: 27.5rem; }         /* never shorter than the six tabs beside it */
+  /* All six panels share one grid cell, so the block is as tall as its tallest week and nothing below
+     it jumps when the tab changes. A panel that is not open keeps its place but cannot be seen,
+     read aloud or tabbed into. */
+  .is-tabbed .b-wpanels { display: grid; }
+  .is-tabbed .b-wpanel { grid-area: 1 / 1; margin-top: 0; }
+  .is-tabbed .b-wpanel[hidden] { display: block !important; visibility: hidden; }   /* beats the system's [hidden] rule on purpose */
+}
+
+.b-weeks-line { margin-top: var(--s-5); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); font-stretch: var(--stretch-heading); }
+
+/* The tab's own hover colour change, with the system's tokens (system.css covers a, .btn, .chip, .tab) */
+@media (prefers-reduced-motion: no-preference) {
+  .b-wtab { transition: color var(--motion-150) var(--ease-out), background-color var(--motion-150) var(--ease-out); }
+}
+
+/* ---------- For parents: a heading on the left, plain answers on the right, on the quiet pale blue band ---------- */
+.b-parents { display: grid; gap: var(--s-6); }
+@media (min-width: 900px) {
+  .b-parents { grid-template-columns: minmax(0, 18rem) minmax(0, var(--w-read)); gap: var(--s-9); justify-content: space-between; }
+  .b-parents-head { position: sticky; top: var(--s-6); align-self: start; }
+}
+.b-parents-head p { margin-top: var(--s-3); }
+.b-qa { display: grid; gap: var(--s-7); }
+.b-qa h3 { margin-bottom: var(--s-2); }
+.page-public .b-qa h3 { font-size: var(--fs-20); line-height: var(--lh-20); }
+.b-qa > div { scroll-margin-top: var(--s-6); }
+
+/* ---------- Closing: the same one action, said once more, on the blue band with the yellow button ---------- */
+.b-close { padding-block: var(--s-9); }
+.b-closing { display: grid; gap: var(--s-5); align-items: center; }
+@media (min-width: 900px) {
+  .b-closing { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-9); }
+  .b-closing .b-cta { margin-top: 0; }
+}
+.b-closing p { margin-top: var(--s-3); max-width: 36rem; }
+.b-close .b-cta .btn-sub { color: var(--text); }
+
+.footer p + p { margin-top: var(--s-2); }
+.b-login { font-weight: var(--fw-medium); }
+
+
+/* =====================================================================
+   2. Student home
+   ===================================================================== */
+.b-app-main { padding-block: var(--s-5) var(--s-9); }
+@media (min-width: 900px) { .b-app-main { padding-block: var(--s-8) var(--s-10); } }
+.b-app-main > * + * { margin-top: var(--s-8); }
+@media (min-width: 900px) { .b-app-main > * + * { margin-top: var(--s-9); } }
+
+/* Where you left off: one Continue, next to the code that is waiting */
+.b-resume { display: grid; gap: var(--s-6); }
+@media (min-width: 900px) {
+  .b-resume { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); align-items: center; gap: var(--s-9); }
+}
+.b-resume h1 { font-size: var(--fs-36); line-height: var(--lh-36); }
+@media (max-width: 599px) { .b-resume h1 { font-size: var(--fs-28); line-height: var(--lh-28); } }
+.b-resume-where { margin-top: var(--s-3); font-size: var(--fs-18); line-height: var(--lh-18); max-width: 34rem; }
+.b-resume-where strong { font-weight: var(--fw-bold); }
+.b-resume-what { margin-top: var(--s-1); color: var(--text-2); max-width: 34rem; }
+.b-resume-text .btn { margin-top: var(--s-5); }
+.b-resume-code .code { min-height: 0; }
+
+.b-progress { display: grid; gap: var(--s-3); max-width: 40rem; }
+.b-progress-words { font-size: var(--fs-18); line-height: var(--lh-18); }
+.b-progress-words strong { font-weight: var(--fw-bold); }
+
+.b-h2-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-4); }
+.b-h2-row p { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); }
+
+/* ---------- The 6 weeks table ---------- */
+.b-table th.b-rowhead {
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-16);
+  line-height: var(--lh-16);
+  font-weight: var(--fw-bold);
+  white-space: normal;
+  padding: var(--cell-py) var(--cell-px);
+  vertical-align: middle;
+}
+.b-table td { vertical-align: middle; }
+@media (min-width: 900px) { .b-table th.b-rowhead { white-space: nowrap; } }
+.b-table .b-wk {                             /* "Week 3": Mona Sans, sentence case, lined up like an index */
+  display: inline-block;
+  min-width: 4.5rem;
+  color: var(--text-2);
+  font-weight: var(--fw-medium);
+}
+/* "You are here": the system's pale blue row and its yellow mark; the week's name is bold and a link */
+.b-table tr.is-here th.b-rowhead { background: var(--sky); --link: var(--blue-ink); }
+.b-table tr.is-here .b-wk { color: var(--text); font-weight: var(--fw-bold); }
+.b-table tbody tr:hover th.b-rowhead { background: var(--surface-2); }
+.b-table tbody tr.is-here:hover th.b-rowhead { background: var(--sky); }
+.b-table .here { margin-left: var(--s-3); vertical-align: 1px; }
+.b-dash { color: var(--text-2); }
+.b-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
+
+@media (max-width: 599px) {
+  .b-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .b-stack, .b-stack tbody, .b-stack tr, .b-stack th, .b-stack td { display: block; width: 100%; }
+  .b-stack tr { padding: var(--s-3) 0 var(--s-4); border-bottom: var(--bw) solid var(--line); }
+  .b-stack tr:first-child { border-top: var(--bw) solid var(--line); }
+  .b-stack th.b-rowhead { padding: 0 0 var(--s-2); border: 0; }
+  .b-stack td {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: baseline;
+    justify-items: start;
+    padding: var(--s-1) 0;
+    border: 0;
+    text-align: left;
+  }
+  .b-stack td.num { text-align: left; }
+  .b-stack td::before { content: attr(data-label); font-size: var(--fs-14); line-height: var(--lh-16); font-weight: var(--fw-semibold); color: var(--ink-2); }
+  .b-stack tbody tr:hover td, .b-stack tbody tr:hover th.b-rowhead { background: transparent; }
+  /* the current week: the whole block is tinted, and reaches 12 px into the 16 px gutter so the words keep their edge */
+  .b-stack tr.is-here { background: var(--sky); padding-inline: var(--s-3); margin-inline: calc(var(--s-3) * -1); width: auto; border-radius: var(--r-control); border-bottom-color: transparent; }
+  .b-stack tr.is-here th.b-rowhead, .b-stack tr.is-here td, .b-stack tbody tr.is-here:hover td, .b-stack tbody tr.is-here:hover th.b-rowhead { background: transparent; }
+  .b-stack .here { display: flex; margin: var(--s-1) 0 0; }
+}
+
+.b-two { display: grid; gap: var(--s-8); }
+@media (min-width: 900px) {
+  .b-two { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s-10); }
+}
+.b-block h2 { font-size: var(--fs-20); line-height: var(--lh-20); margin-bottom: var(--s-3); }
+.b-block > * + * { margin-top: var(--s-3); }
+.b-feedback { display: grid; gap: var(--s-3); max-width: 38rem; }
+.b-feedback strong { font-weight: var(--fw-semibold); }
+.b-meta { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); }
+.b-meta .status { margin-left: var(--s-2); }
+.b-next-when { font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-bold); }
+.b-next-when > span { display: block; }
+.b-xp { margin-top: var(--s-6) !important; max-width: 22rem; }
+.b-demo-note { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); }
+
+
+/* =====================================================================
+   3. Code lab: one worksheet column, read top to bottom.
+   Sparky is closed until asked for. Phone: a bottom sheet. 600 to 1199:
+   a panel over the right edge. From 1200: a column beside the worksheet,
+   so nothing is covered.
+   ===================================================================== */
+.b-lab .topbar { position: sticky; top: 0; }   /* Log out and Ask Sparky stay in reach while scrolling */
+
+.b-lab-main { padding: var(--s-4) var(--gutter) var(--s-9); min-width: 0; }
+@media (min-width: 900px) { .b-lab-main { padding-top: var(--s-4); padding-inline: var(--s-7); } }
+.b-sheet-col { max-width: 54rem; margin-inline: auto; }
+.b-sheet-col > * + * { margin-top: var(--s-6); }
+@media (min-width: 900px) { .b-sheet-col > * + * { margin-top: var(--s-7); } }
+/* The title follows the "where" line closely, and the editor follows the instructions closely,
+   so the editor's toolbar and its first lines are on the first screen. */
+.b-sheet-col > .b-where + * { margin-top: 0; }
+.b-sheet-col > .b-editor { margin-top: var(--s-5); }
+
+@media (min-width: 1200px) {
+  body.b-sparky-open .b-lab-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--w-panel); align-items: stretch; }
+}
+
+/* ---------- Where you are: the breadcrumb, then ONE line with the code lab's name and its three challenges ---------- */
+.b-where { display: grid; gap: var(--s-2); padding-bottom: var(--s-3); border-bottom: var(--bw) solid var(--line); }
+.b-lab-steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-5); font-size: var(--fs-14); line-height: var(--lh-14); }
+.b-lab-name { font-weight: var(--fw-bold); color: var(--text); }
+ol.b-step-list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-5); margin: 0; padding: 0; list-style: none; }
+.b-step-list li { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--lh-16); color: var(--text-2); }
+/* Each challenge has its small mark in front: a green check (done), the yellow "you are here" dot, an empty ring (not started).
+   The words for each mark are in the page for screen readers. */
+.b-step-list [aria-current="step"] { color: var(--text); font-weight: var(--fw-bold); }
+.b-step-list .here-dot { margin-right: 0; vertical-align: 0; }
+.b-step-list .swap { vertical-align: 0; }
+.b-step-n { font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) { .b-step-list a { display: inline-flex; align-items: center; min-height: var(--h-md); } }
+
+/* The challenge is the page title; "Challenge 2 of 3" sits beside it */
+.b-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-4); margin-top: var(--s-4); }
+.b-title h1 { font-size: var(--fs-28); line-height: var(--lh-28); }
+.b-title-n { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.b-title-n .status { font-size: var(--fs-16); line-height: var(--lh-16); }   /* this challenge's own status, in words, beside its number */
+@media (min-width: 900px) { .b-title h1 { font-size: var(--fs-36); line-height: var(--lh-36); } }
+
+/* The challenge: its prompt, then one tight box with the steps and what right looks like */
+.b-task-prompt { margin-top: var(--s-2); font-size: var(--fs-18); line-height: var(--lh-18); max-width: var(--w-read); }
+.b-steps-box { margin-top: var(--s-4); border: var(--bw) solid var(--line); border-radius: var(--r-panel); overflow: hidden; }
+@media (min-width: 900px) {
+  .b-steps-box:not(.b-steps-fold), .b-steps-fold > .b-steps-in { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; }
+}
+ol.b-steps { display: grid; gap: var(--s-2); padding: var(--s-3) var(--s-4) var(--s-3) calc(var(--s-4) + 1.25em); margin: 0; list-style: decimal; }
+.b-steps li { padding-left: var(--s-1); }
+.b-steps li::marker { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.b-expect { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 0.35em; padding: var(--s-3) var(--s-4); background: var(--surface-2); border-top: var(--bw) solid var(--line); --link: var(--blue-ink); }
+@media (min-width: 900px) { .b-expect { border-top: 0; } }
+.b-expect samp { font-size: var(--fs-code); font-weight: var(--fw-bold); }
+/* After both checks pass, the steps fold away (one press opens them again) */
+.b-steps-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--h-md);
+  padding: var(--s-2) var(--s-4);
+  color: var(--link);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  list-style: none;
+}
+.b-steps-fold > summary::-webkit-details-marker { display: none; }
+.b-steps-fold > summary span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.b-steps-fold > summary:hover span { text-decoration-thickness: 2px; }
+.b-steps-fold > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; translate: 0 -2px; }
+.b-steps-fold[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.b-steps-fold[open] > summary { border-bottom: var(--bw) solid var(--line); }
+.b-steps-fold > summary:focus-visible { outline-offset: -3px; }
+
+.b-sub-h,
+.b-lab .checks-head h2 { font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+.b-sub-h { margin-bottom: var(--s-3); }
+
+/* Reset asks first, inline, inside the editor frame */
+.b-reset-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--code-bar);
+  border-bottom: var(--bw) solid var(--code-rule);
+  color: var(--code-ink);
+  font-size: var(--fs-14);
+  line-height: var(--lh-14);
+  --focus: var(--focus-on-dark);
+  --sec-bg: transparent;
+  --sec-bd: var(--on-dark-2);
+  --sec-ink: var(--white);
+  --sec-hover: var(--code-current);
+  --sec-press: var(--code-select);
+}
+.b-reset-ask p { flex: 1 1 14rem; }
+.b-reset-ask .btn { min-height: var(--h-sm); padding: 0 var(--s-3); font-size: var(--fs-14); }
+.b-reset-ask .btn-quiet { color: var(--on-dark-2); }
+.b-reset-ask .btn-quiet:hover { color: var(--white); }
+@media (pointer: coarse) { .b-reset-ask .btn { min-height: var(--h-md); } }
+@media (max-width: 599px) { .b-lab .editor-file { flex-basis: 100%; } }
+
+.b-code-region .code { min-height: calc(var(--lh-code) * 5 + var(--s-5)); }
+/* the caret on the empty line, in the mockup: a small white block, not a border */
+.b-cursor { display: inline-block; width: 2px; height: 1.2em; margin-left: -1px; vertical-align: text-bottom; background: var(--white); }
+
+.b-out-note { font-weight: var(--fw-semibold); color: var(--out-ink-2); }
+.error-help .b-raw { color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-16); }
+.error-help .b-raw code { background: none; border: 0; padding: 0; color: var(--ink); font-size: var(--fs-code); line-height: var(--lh-code); }
+
+/* The Correct moment: the system's yellow block, at heading size, with the one Next button inside it */
+.b-correct { margin-top: var(--s-4); padding: var(--s-5) var(--s-4); gap: var(--s-4); }
+.b-correct + .b-task-prompt { margin-top: var(--s-5); }
+.b-correct .correct-mark { width: 40px; height: 40px; }
+.b-correct .correct-text h2 { font-size: var(--fs-28); line-height: var(--lh-28); }
+.b-correct .correct-text p { margin-top: var(--s-1); max-width: 30rem; }
+@media (min-width: 600px) {
+  .b-correct { padding: var(--s-5) var(--s-6); gap: var(--s-4) var(--s-5); }
+  .b-correct .correct-mark { width: 48px; height: 48px; }
+  .b-correct .correct-text h2 { font-size: var(--fs-36); line-height: var(--lh-36); }
+  .b-correct .correct-text p { font-size: var(--fs-18); line-height: var(--lh-18); }
+}
+
+.b-check-try { padding: 0 var(--s-3) var(--s-3); font-size: var(--fs-16); line-height: var(--lh-16); }
+.b-check-try strong { font-weight: var(--fw-semibold); }
+
+/* Hints: revealed one at a time, the button names the next one */
+.b-hints-lead { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); margin: calc(var(--s-2) * -1) 0 var(--s-4); }
+.b-hints .hint { max-width: var(--w-read); }
+.b-hints .hint + .hint { margin-top: var(--s-3); }
+.b-hints .hint code { white-space: nowrap; }   /* a short piece of code stays in one piece; the longest is 22 characters, so it fits a phone */
+.b-hint-actions { margin-top: var(--s-4); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.b-hint-actions p { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); flex: 1 1 100%; }
+
+/* Step bar: Back, Challenge 2 of 3, Next. Always the last thing in the column */
+.b-stepbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "mid" "next" "back";
+  gap: var(--s-4) var(--s-3);
+  align-items: start;
+  padding-top: var(--s-5);
+  border-top: var(--bw) solid var(--line);
+}
+.b-stepbar-back { grid-area: back; }
+.b-stepbar-mid { grid-area: mid; display: grid; gap: var(--s-2); }
+.b-stepbar-next { grid-area: next; display: grid; gap: var(--s-2); }
+.b-stepbar .btn { width: 100%; padding-inline: var(--s-3); }
+.b-stepbar-mid p { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); }
+.b-stepbar-mid p strong { color: var(--text); font-weight: var(--fw-semibold); }
+/* Locked, not hidden: it stays readable (ink-2 on the grey fill is 5.91:1) and says why beside it */
+.b-stepbar .btn[aria-disabled="true"] { color: var(--ink-2); }
+@media (min-width: 600px) {
+  .b-stepbar { grid-template-columns: auto minmax(8rem, 12rem) auto; grid-template-areas: "back mid next"; justify-content: space-between; }
+  .b-stepbar .btn { width: auto; padding-inline: var(--s-5); }
+  .b-stepbar-next { justify-items: end; text-align: right; }
+  .b-stepbar-mid { text-align: center; padding-top: 2px; }
+}
+
+/* ---------- Sparky in this direction ---------- */
+.sparky-panel.b-sparky { --focus: var(--blue); }
+.b-sparky-sees { padding: var(--s-3) var(--s-4); border-bottom: var(--bw) solid var(--line); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--ink-2); }
+.sparky-msg .btn { margin-top: var(--s-3); }
+.b-sparky .sparky-head > div { flex: 1; min-width: 0; }
+
+@media (min-width: 1200px) {
+  /* a column of the page grid: no shadow, nothing covered */
+  .sparky-panel.b-sparky {
+    position: sticky;
+    top: var(--bar-h);
+    height: calc(100vh - var(--bar-h));
+    width: auto;
+    box-shadow: none;
+    z-index: auto;
+  }
+}
