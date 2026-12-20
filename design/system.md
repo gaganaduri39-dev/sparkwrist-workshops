@@ -367,7 +367,7 @@ All classes below exist in `system.css`. States for every interactive thing: **d
 | Invalid | 2 px red border, `aria-invalid="true"`, message under it in red 16 px / 600 with an alert shape |
 | Disabled | surface-3 fill, line border, ink-disabled text |
 
-- **Label above, always visible.** Placeholders only show a format ("maple-rocket-lamp"), never replace the label.
+- **Label above, always visible.** Placeholders only show a format ("three-short-words"), never replace the label.
 - **Mark the optional ones**, "(optional)" in ink-2, instead of starring required ones.
 - **Errors in plain words that say what to do**, under the field, linked with `aria-describedby`. Shown when the person leaves the field or presses the button, and cleared as soon as it is fixed. A form with three or more fields also lists its errors at the top in `.form-errors` and moves focus there.
 - **Show password.** `.input-with-button`: a quiet "Show" button inside the right edge of the box, `aria-pressed="false"`, `aria-controls` the input. Pressing it switches the input to text and the label to "Hide".
