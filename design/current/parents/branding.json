@@ -1,0 +1,182 @@
+{
+  "_capture": {
+    "source": "Firecrawl MCP (firecrawl_job_create scrape op, onlyMainContent false) for markdown/branding/links; firecrawl_scrape (formats screenshot, fullPage, viewport 1440x900, maxAge 0) for screenshot-1440.png",
+    "jobId": "job_486252136681080ab3945fa1",
+    "opId": "op_9d3d3872033ef949",
+    "contentScrapeId": "01a28bc1-f507-714b-bf02-d1a30a057ff4",
+    "screenshotScrapeId": "01a28bc2-8c41-735e-9708-87423c795549",
+    "url": "https://sparkwrist.xyz/parents.html",
+    "statusCode": 200,
+    "title": "Parents \u00b7 SparkWrist Workshops",
+    "description": "Safety, supervision, when and where, what to bring, and the questions parents ask about SparkWrist Workshops.",
+    "themeColor": "#2F6FEB",
+    "capturedOn": "2026-12-19",
+    "headings": [
+      "h1 For parents",
+      "h2 Safety and supervision",
+      "h2 When and where",
+      "h2 What students bring",
+      "h2 Questions parents ask",
+      "h3 What coding language do students learn?",
+      "h3 Do students need any coding experience?",
+      "h3 Do they need a laptop?",
+      "h3 Do they need to install anything or make another account?",
+      "h3 Does it cost anything?",
+      "h3 Where does the food go?",
+      "h3 What if my student misses a week?",
+      "h3 Is it safe?",
+      "h3 How long is each session?",
+      "h2 Bring a can. Learn to code.",
+      "h2 Workshops",
+      "h2 Families",
+      "h2 Contact",
+      "h2 Sparky"
+    ],
+    "linksFound": [
+      "https://sparkwrist.xyz/parents.html#main",
+      "https://sparkwrist.xyz/order.html",
+      "https://sparkwrist.xyz/index.html",
+      "https://sparkwrist.xyz/learn.html",
+      "https://sparkwrist.xyz/food.html",
+      "https://sparkwrist.xyz/parents.html",
+      "https://sparkwrist.xyz/parents.html#faq",
+      "https://sparkwrist.xyz/app.html",
+      "https://docs.google.com/forms/d/1lolNH5h-trfcTCoqVz2n1O2Wsu75f9EmmeFj5FKlsZE/viewform",
+      "mailto:gaganaduri835@gmail.com",
+      "https://sparkwrist.xyz/learn.html#path"
+    ]
+  },
+  "branding": {
+    "colorScheme": "light",
+    "fonts": [
+      {
+        "family": "Mona Sans",
+        "role": "body"
+      }
+    ],
+    "colors": {
+      "primary": "#FF6B57",
+      "secondary": "#EAF2FF",
+      "accent": "#FFD23F",
+      "background": "#FFFFFF",
+      "textPrimary": "#13294B",
+      "link": "#2459C4"
+    },
+    "typography": {
+      "fontFamilies": {
+        "primary": "Mona Sans",
+        "heading": "Mona Sans"
+      },
+      "fontStacks": {
+        "heading": [
+          "Mona Sans",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ],
+        "body": [
+          "Mona Sans",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ],
+        "paragraph": [
+          "Mona Sans",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ]
+      },
+      "fontSizes": {
+        "h1": "42.5px",
+        "h2": "29.75px",
+        "body": "20px",
+        "h3": "29.75px"
+      }
+    },
+    "spacing": {
+      "baseUnit": 4,
+      "borderRadius": "8px"
+    },
+    "components": {
+      "card": {
+        "background": "#EAF2FF",
+        "borderRadius": "8px",
+        "borderRadiusCorners": {
+          "topLeft": "8px",
+          "topRight": "8px",
+          "bottomRight": "8px",
+          "bottomLeft": "8px"
+        },
+        "textColor": "#13294B"
+      },
+      "buttonPrimary": {
+        "background": "#FFD23F",
+        "textColor": "#000000",
+        "borderColor": "#FFD23F",
+        "borderRadius": "12px",
+        "borderRadiusCorners": {
+          "topLeft": "12px",
+          "topRight": "12px",
+          "bottomRight": "12px",
+          "bottomLeft": "12px"
+        },
+        "shadow": "none"
+      },
+      "buttonSecondary": {
+        "background": "#2F6FEB",
+        "textColor": "#FFFFFF",
+        "borderColor": "#2F6FEB",
+        "borderRadius": "12px",
+        "borderRadiusCorners": {
+          "topLeft": "12px",
+          "topRight": "12px",
+          "bottomRight": "12px",
+          "bottomLeft": "12px"
+        },
+        "shadow": "none"
+      }
+    },
+    "images": {
+      "logo": "inline SVG data URI (443 chars; the coral W spark logo mark)",
+      "favicon": "https://sparkwrist.xyz/assets/favicon.svg?v=3",
+      "ogImage": null,
+      "logoHref": "index.html"
+    },
+    "shadows": {
+      "sm": "0px 0px 0px 1px rgb(255, 255, 255)",
+      "xl": "0px 2px 4px rgba(19, 41, 75, 0.08), 0px 18px 44px rgba(19, 41, 75, 0.18)"
+    },
+    "logos": [
+      {
+        "url": "inline SVG data URI (443 chars; the coral W spark logo mark)",
+        "type": "logo",
+        "theme": "light",
+        "width": 22,
+        "height": 22,
+        "href": "index.html"
+      },
+      {
+        "url": "https://sparkwrist.xyz/assets/favicon.svg?v=3",
+        "type": "icon",
+        "theme": "unknown"
+      }
+    ],
+    "personality": {
+      "tone": "playful",
+      "energy": "high",
+      "targetAudience": "students and educators"
+    },
+    "designSystem": {
+      "framework": "bootstrap",
+      "componentLibrary": ""
+    },
+    "confidence": {
+      "buttons": 0.54,
+      "colors": 0.8966666666666666,
+      "overall": 0.7183333333333333
+    },
+    "brandName": "SparkWrist Workshops",
+    "logo": "inline SVG data URI (443 chars; the coral W spark logo mark)"
+  }
+}

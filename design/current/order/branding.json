@@ -1,0 +1,179 @@
+{
+  "_capture": {
+    "source": "Firecrawl MCP (firecrawl_job_create scrape op, onlyMainContent false) for markdown/branding/links; firecrawl_scrape (formats screenshot, fullPage, viewport 1440x900, maxAge 0) for screenshot-1440.png",
+    "jobId": "job_486252136681080ab3945fa1",
+    "opId": "op_5308001c80aa2718",
+    "contentScrapeId": "01a28bc2-018f-71c9-ab12-036ecbc4dfe1",
+    "screenshotScrapeId": "01a28bc2-8c3e-76ec-9d18-91d92c82f203",
+    "url": "https://sparkwrist.xyz/order.html",
+    "statusCode": 200,
+    "title": "Sign up \u00b7 SparkWrist Workshops",
+    "description": "Sign your 6th to 8th grader up for the free SparkWrist coding and cybersecurity workshops.",
+    "themeColor": "#2F6FEB",
+    "capturedOn": "2026-12-19",
+    "headings": [
+      "h1 Sign up for the workshops",
+      "h2 Your sign-up",
+      "h2 Workshops",
+      "h2 Families",
+      "h2 Contact",
+      "h2 Sparky"
+    ],
+    "linksFound": [
+      "https://sparkwrist.xyz/order.html#main",
+      "https://sparkwrist.xyz/order.html",
+      "https://sparkwrist.xyz/index.html",
+      "https://sparkwrist.xyz/learn.html",
+      "https://sparkwrist.xyz/food.html",
+      "https://sparkwrist.xyz/parents.html",
+      "https://sparkwrist.xyz/parents.html#faq",
+      "https://sparkwrist.xyz/app.html",
+      "https://sparkwrist.xyz/learn.html#path",
+      "mailto:gaganaduri835@gmail.com"
+    ]
+  },
+  "branding": {
+    "colorScheme": "light",
+    "fonts": [
+      {
+        "family": "Mona Sans",
+        "role": "body"
+      }
+    ],
+    "colors": {
+      "primary": "#FF6B57",
+      "secondary": "#EAF2FF",
+      "accent": "#FFD23F",
+      "background": "#FFFFFF",
+      "textPrimary": "#13294B",
+      "link": "#2459C4"
+    },
+    "typography": {
+      "fontFamilies": {
+        "primary": "Mona Sans",
+        "heading": "Mona Sans"
+      },
+      "fontStacks": {
+        "heading": [
+          "Mona Sans",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ],
+        "body": [
+          "Mona Sans",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ],
+        "paragraph": [
+          "Mona Sans",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ]
+      },
+      "fontSizes": {
+        "h1": "34px",
+        "h2": "21.25px",
+        "body": "17px"
+      }
+    },
+    "spacing": {
+      "baseUnit": 4,
+      "borderRadius": "8px"
+    },
+    "components": {
+      "input": {
+        "background": "#FFFFFF",
+        "textColor": "#13294B",
+        "borderColor": "#DEE2E6",
+        "borderRadius": "12px",
+        "borderRadiusCorners": {
+          "topLeft": "12px",
+          "topRight": "12px",
+          "bottomRight": "12px",
+          "bottomLeft": "12px"
+        },
+        "shadow": "none"
+      },
+      "card": {
+        "background": "#EAF2FF",
+        "borderRadius": "8px",
+        "borderRadiusCorners": {
+          "topLeft": "8px",
+          "topRight": "8px",
+          "bottomRight": "8px",
+          "bottomLeft": "8px"
+        },
+        "textColor": "#13294B"
+      },
+      "buttonPrimary": {
+        "background": "#2F6FEB",
+        "textColor": "#FFFFFF",
+        "borderColor": "#2F6FEB",
+        "borderRadius": "12px",
+        "borderRadiusCorners": {
+          "topLeft": "12px",
+          "topRight": "12px",
+          "bottomRight": "12px",
+          "bottomLeft": "12px"
+        },
+        "shadow": "none"
+      },
+      "buttonSecondary": {
+        "background": "#FFFFFF",
+        "textColor": "#2459C4",
+        "borderRadius": "0px",
+        "borderRadiusCorners": {
+          "topLeft": "0px",
+          "topRight": "0px",
+          "bottomRight": "0px",
+          "bottomLeft": "0px"
+        },
+        "shadow": "none"
+      }
+    },
+    "images": {
+      "logo": "inline SVG data URI (443 chars; the coral W spark logo mark)",
+      "favicon": "https://sparkwrist.xyz/assets/favicon.svg?v=3",
+      "ogImage": null,
+      "logoHref": "index.html"
+    },
+    "shadows": {
+      "sm": "0px 0px 0px 1px rgb(255, 255, 255)",
+      "xl": "0px 2px 4px rgba(19, 41, 75, 0.08), 0px 18px 44px rgba(19, 41, 75, 0.18)"
+    },
+    "logos": [
+      {
+        "url": "inline SVG data URI (443 chars; the coral W spark logo mark)",
+        "type": "logo",
+        "theme": "light",
+        "width": 22,
+        "height": 22,
+        "href": "index.html"
+      },
+      {
+        "url": "https://sparkwrist.xyz/assets/favicon.svg?v=3",
+        "type": "icon",
+        "theme": "unknown"
+      }
+    ],
+    "personality": {
+      "tone": "playful",
+      "energy": "high",
+      "targetAudience": "general consumers"
+    },
+    "designSystem": {
+      "framework": "bootstrap",
+      "componentLibrary": ""
+    },
+    "confidence": {
+      "buttons": 1,
+      "colors": 0.8366666666666666,
+      "overall": 0.9183333333333332
+    },
+    "brandName": "SparkWrist Workshops",
+    "logo": "inline SVG data URI (443 chars; the coral W spark logo mark)"
+  }
+}
