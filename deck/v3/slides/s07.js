@@ -9,6 +9,7 @@
 const L = require('../lib.js');
 const K = require('../siteart.js');
 const { C, F } = L;
+const { flat } = require('../flat.js');
 
 /* The funnel. Every bar shares the same box width BW and max, so a value v draws a bar BW * v / MAX long from the
  * box's left edge. Each box is moved left by half its bar so every bar is centred on FX. Labels sit in the middle
@@ -58,13 +59,16 @@ const items = [
   { text: [{ text: 'To students:', font: F.head, breakLine: true }, { text: 'bring 3 cans, get a wristband, learn to code.' }],
     x: LX + 56, y: 288, w: 860, h: 96, size: 34, bold: true, color: C.navy, lineH: 1.1, name: 'Message to students' },
 
+  // Outreach funnel: one picture, so it cannot come apart in Canva or PowerPoint
+  flat('Outreach funnel', [
   // the funnel, narrowing as it falls
   ...fbar({ name: 'Flyers', value: 300, color: C.navy, label: '0" flyers"', labelColor: C.white, ...B300 }),
   ...fbar({ name: 'QR scans', value: 85, color: C.blueDark, label: '0', labelColor: C.white, ...B85 }),
   ...fbar({ name: 'Sign-ups', value: 64, color: C.yellow, label: '0', labelColor: C.navy, ...B64 }),
   { text: [{ text: 'scanned the', breakLine: true }, { text: 'QR code' }], x: right(85) + 34, y: B85.cy - 42, w: 300, h: 86, size: 34, font: F.head, color: C.navy, lineH: 1.02, name: 'Note: scanned' },
   K.arrow([[1252, 806], [1100, 786], [976, 700]], { color: C.white, sw: 7, head: 24, name: 'Arrow from the flyer\'s QR code to the scans' }),
-  { text: 'signed up', x: right(64) + 34, y: B64.cy - 24, w: 300, h: 48, size: 34, font: F.head, color: C.navy, name: 'Note: signed up' },
+  { text: 'signed up', x: right(64) + 34, y: B64.cy - 24, w: 300, h: 48, size: 34, font: F.head, color: C.navy, name: 'Note: signed up' }
+  ], 'Outreach funnel: 300 flyers went out, 85 people scanned the QR code, and 64 students signed up.'),
 
   // partner clubs, the third way we reached people, right under the funnel
   K.star({ x: FX - 200, y: B64.cy + 76, d: 38 }),

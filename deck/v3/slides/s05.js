@@ -9,6 +9,7 @@
 const L = require('../lib.js');
 const K = require('../siteart.js');
 const { C, F } = L;
+const { flat } = require('../flat.js');
 
 // one native column chart, drawn straight on the sky (no frame, grid, axis, legend). Every column shares MAX, and every
 // chart box runs from Y0 to the bottom edge, so the columns rise out of the slide's bottom edge and their heights compare.
@@ -54,6 +55,8 @@ const items = [
   { text: [{ text: 'Revenue: $0', breakLine: true, color: C.navy }, { text: 'Wristbands are earned with', breakLine: true, color: C.blueDark, size: 32 }, { text: 'cans, not sold.', color: C.blueDark, size: 32 }],
     x: 1326, y: ROW, w: 520, h: 130, size: 36, bold: true, lineH: 1.08, name: 'Revenue' },
 
+  // Budget graph: one picture, so it cannot come apart in Canva or PowerPoint
+  flat('Budget graph', [
   // money out: what we spent, standing in front of what we had
   { text: '$70 budget', x: BX - 40, y: T70 - 58, w: OUT.barW + 80, h: 50, size: 36, font: F.head, color: C.navy, align: 'center', name: 'Budget label' },
   ...column({ name: 'Budget', value: 70, color: C.skyMid, label: null, ...OUT }),   // its label is the text above it
@@ -64,7 +67,8 @@ const items = [
   // money in: donations, beside what we spent
   ...column({ name: 'Donations', value: 60, color: C.navy, label: '"$"0" donated"', labelColor: C.white, ...DON }),
   { text: [{ text: 'covered more', breakLine: true }, { text: 'than we spent,', breakLine: true }, { text: '$8 to spare' }], x: DR + 92, y: T60 + 10, w: 330, h: 140, size: 34, font: F.head, color: C.coral, lineH: 1.02, name: 'Note' },
-  K.arrow([[DR + 80, T60 + 40], [DR + 44, T60 + 22], [DR + 14, T60 + 2]], { color: C.coral, sw: 7, head: 24, name: 'Arrow from the note to the donated column' }),
+  K.arrow([[DR + 80, T60 + 40], [DR + 44, T60 + 22], [DR + 14, T60 + 2]], { color: C.coral, sw: 7, head: 24, name: 'Arrow from the note to the donated column' })
+  ], 'Budget graph: a $70 budget, of which $52 was spent, leaving $18. $60 was donated, which covered more than we spent, with $8 to spare.'),
 
   // the site's art: Sparky and the key card, cut off by the bottom-right corner
   K.artItem('food-00', { x: 1580, y: 808, h: 300, name: 'Sparky with the key card (site art)' }, { trim: 1 })

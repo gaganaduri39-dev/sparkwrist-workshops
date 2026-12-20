@@ -8,6 +8,7 @@
 const L = require('../lib.js');
 const K = require('../siteart.js');
 const { C, F } = L;
+const { flat } = require('../flat.js');
 
 const INK = '#BFD6FF';   // the art's navy outlines vanish on the night sky: light blue instead
 
@@ -47,9 +48,12 @@ const items = [
   { text: 'RESULTS', x: 160, y: 34, w: 1600, h: 150, size: 120, font: F.title, color: C.white, align: 'center', name: 'Title' },
   { text: 'MORE STUDENTS AT EVERY WORKSHOP', x: 360, y: 178, w: 1200, h: 56, size: 42, font: F.head, color: C.yellow, align: 'center', name: 'Accent line' },
 
+  // Attendance graph: one picture, so it cannot come apart in Canva or PowerPoint
+  flat('Attendance graph', [
   // the hero: attendance climbing toward the moon
   ...attendance,
-  ...[0, 1, 2, 3].map(wsLabel),
+  ...[0, 1, 2, 3].map(wsLabel)
+  ], 'Attendance graph: 14 students at Workshop 1, 18 at Workshop 2, 21 at Workshop 3 and 24 at Workshop 4.'),
 
   // the parents' score, above the low end of the line
   { text: '4.8', x: 150, y: 270, w: 300, h: 170, size: 150, font: F.title, color: C.yellow, name: 'Satisfaction score' },
