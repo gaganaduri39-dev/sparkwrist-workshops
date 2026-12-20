@@ -1,0 +1,1718 @@
+/* =====================================================================
+   SparkWrist Workshops: shared design system (v1.2, 2026-12-20)
+
+   One file for the public pages, the student app and the leader tools.
+   design/system.md explains every token and rule in this file.
+
+   How to use it
+   - Each mockup page puts this in its <head>, in this order:
+       1. the still switch (one line, so screenshots can turn motion off):
+            <script>if(/[?&]still=1(&|$)/.test(location.search))document.documentElement.classList.add("still")</script>
+       2. the fonts, with the same Google Fonts link the site uses
+          (copy the <link> tags from system.md, section 1)
+       3. <link rel="stylesheet" href="../system.css">   (or @import it)
+       4. <link rel="stylesheet" href="direction.css">
+   - direction.css may change ONLY the tokens in "Direction hooks" at the
+     end of :root, and add its own layout classes. It must not add colours.
+
+   Theme (owner, 19 Dec): blue, white and yellow
+   - Blue is the brand colour: the wordmark, the flat blue band, buttons
+     and links on white, progress fills.
+   - White is the page and every work surface.
+   - Yellow is the accent, used sparingly: the main button on a blue
+     surface, one flat highlight behind one phrase, the "you are here"
+     mark, the Correct block and the small Ask Sparky button. Text on
+     yellow is navy. Yellow is never text on white or on a pale tint.
+   - Pale blue (--sky) is for quiet bands and tints.
+   - Navy is the text, the code editor and the footer.
+   - Coral lives only inside the logo.
+
+   House rules baked in here
+   - No gradients, no glows, no blur, no glass. One shadow token
+     (--shadow-float), for a panel that floats over the page. Nothing else
+     gets a shadow.
+   - Every text colour pair used below is listed with its contrast ratio in
+     system.md, section 3. All are 4.5:1 or better.
+   - Motion (section 19, system.md section 8): four durations only, 100,
+     150, 200 and 300 ms. Only transform and opacity move. Everything is
+     inside prefers-reduced-motion: no-preference, and html.still turns
+     it all off.
+
+   Banned patterns (owner feedback, 19 Dec; system.md has the full list)
+   1. No all-caps text and no positive letter spacing on text under 24px.
+      Nothing in this file transforms text to capitals.
+   2. JetBrains Mono only for real code: the editor, program output, the
+      real Python error, inline code and the editor's file name. Labels,
+      counts, statuses, week numbers, times, nicknames and keyboard keys
+      are Mona Sans (.num adds tabular figures).
+   3. No strip of big numbers over captions.
+   4. No ticket card for the food drive: one plain sentence.
+   5. No small line (eyebrow, kicker) above a heading.
+   6. No coloured stripe on one edge of a box, card, row or block. Use
+      spacing, a thin full border, or a plain background tint.
+   7. Status labels: a plain word + a small mark, sentence case. No pill,
+      no fill, no border. No pill badges on any static text.
+   ===================================================================== */
+
+:root {
+  /* ---------- Brand colours: blue, white and yellow ---------- */
+  --blue: #2F6FEB;        /* the brand colour: wordmark, the blue band, primary buttons, links on white, focus ring, progress fill */
+  --white: #FFFFFF;       /* pages and work surfaces */
+  --yellow: #FFD23F;      /* the accent, used sparingly (see the theme note above). Text on it is navy, 10.05:1. Never text on white (1.44:1) */
+  --sky: #EAF2FF;         /* pale blue: quiet bands and tints (hints, info notice, the current row) */
+  --navy: #13294B;        /* text, headings, the code editor's family, the footer */
+  --coral: #FF6B57;       /* the logo only: the spark W and the dot on the i. Nothing else, ever */
+
+  /* Darker steps of the brand blue */
+  --blue-ink: #2459C4;    /* button hover, links on tinted surfaces, the deeper blue band for small text, "In progress" text */
+  --blue-press: #1D4AA6;  /* button pressed */
+  --blue-50: var(--sky);  /* old name for --sky, kept so older direction files still work. Use --sky */
+
+  /* ---------- Neutrals (navy-tinted greys) ---------- */
+  --ink: var(--navy);
+  --ink-2: #4B5B74;       /* secondary text: help, captions, table headers */
+  --ink-disabled: #6B778A;/* disabled labels only (exempt from contrast rules) */
+  --line: #D6DDE7;        /* hairline dividers, decorative only */
+  --line-strong: #7F8CA2; /* input and checkbox borders: 3.40:1 on white, so the edge is visible */
+  --surface: var(--white);
+  --surface-2: #F4F6FA;   /* quiet bands, table headers, light output panel, footer */
+  --surface-3: #E9EEF5;   /* progress track, row hover, disabled fill */
+
+  /* ---------- Status colours (functional, never decoration) ---------- */
+  --green: #17703D;       /* passed, done, graded: 6.14:1 on white */
+  --green-50: #E3F3E8;
+  --red: #B42318;         /* "Not yet" on a check, "Sent back", errors, invalid fields: 6.57:1 on white */
+  --red-50: #FDECEA;
+
+  /* ---------- Code editor (always dark) ---------- */
+  --code-bg: #0E1E38;
+  --code-bar: #0A172C;        /* toolbar and line-number gutter */
+  --code-ink: #F3F6FA;        /* code text, 15.36:1 */
+  --code-muted: #A9B8CF;      /* line numbers, file name, 8.28:1 */
+  --code-rule: #24395E;       /* lines inside the dark frame, decorative */
+  --code-current: #1B335C;    /* the line the cursor is on */
+  --code-select: #2B4D85;     /* selected text */
+  --code-error-line: #4A1D2B; /* the line Python stopped on */
+  --code-error: #FF8A7A;      /* bold line number on the error line (6.10:1), error text on dark */
+  --code-pass: #8EE0A8;       /* "passed" text on dark */
+  --on-dark-2: #C9D5E8;       /* secondary text on navy or on the editor */
+  --focus-on-dark: #9DBBFF;   /* focus ring on navy or on the editor */
+
+  /* ---------- Roles (these switch on dark surfaces, see .on-dark) ---------- */
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --bg: var(--surface);
+  --link: var(--blue);            /* 4.57:1 on white only. Tinted surfaces switch to --blue-ink */
+  --link-hover: var(--navy);
+  --focus: var(--blue);
+  /* Buttons. A surface changes these and every button on it follows (section 3). */
+  --pri-bg: var(--blue);          /* the main button: fill (its edge is the same colour) */
+  --pri-ink: var(--white);        /* its words */
+  --pri-hover: var(--blue-ink);   /* fill on hover */
+  --pri-press: var(--blue-press); /* fill while pressed */
+  --sec-bg: var(--surface);       /* the second button: fill */
+  --sec-bd: var(--navy);          /* its edge */
+  --sec-ink: var(--navy);         /* its words */
+  --sec-hover: var(--surface-2);
+  --sec-press: var(--surface-3);
+
+  /* ---------- Type ---------- */
+  --font-sans: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; /* real code only */
+
+  --fs-14: 0.875rem;  --lh-14: 1.25rem;   /* 14/20 captions, help, table headers, status */
+  --fs-16: 1rem;      --lh-16: 1.5rem;    /* 16/24 app body, buttons, fields */
+  --fs-18: 1.125rem;  --lh-18: 1.75rem;   /* 18/28 public body, lesson reading text */
+  --fs-20: 1.25rem;   --lh-20: 1.75rem;   /* 20/28 lead text, h4 on public pages */
+  --fs-24: 1.5rem;    --lh-24: 1.875rem;  /* 24/30 h3 */
+  --fs-28: 1.75rem;   --lh-28: 2.125rem;  /* 28/34 app page title, public h2 on a phone */
+  --fs-36: 2.25rem;   --lh-36: 2.625rem;  /* 36/42 public h2 on desktop */
+  --fs-display: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); /* public h1: 32px at 390, 52px at 1200+ */
+  --lh-display: 1.1;
+  --fs-code: 1rem;    --lh-code: 1.625rem;/* 16/26: code is never smaller than 16px */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+  --fw-black: 900;        /* the display headline only, when a direction wants it heavier (--fw-display) */
+
+  --stretch-body: 100%;   /* Mona Sans width axis: normal width for reading */
+  --stretch-logo: 112.5%; /* the wordmark */
+  --stretch-display: 112.5%; /* the public h1 and .h-display: as wide as the wordmark */
+
+  /* ---------- Space (4px steps) ---------- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 40px;
+  --s-8: 48px;
+  --s-9: 64px;
+  --s-10: 80px;
+  --s-11: 96px;
+
+  /* ---------- Layout ---------- */
+  --gutter: 16px;          /* phone. 24px from 600px, 32px from 900px (set below) */
+  --w-form: 30rem;         /* 480px: log in, sign up */
+  --w-public: 72rem;       /* 1152px: public page content */
+  --w-wide: 90rem;         /* 1440px: code lab, leader grid */
+  --w-panel: 22.5rem;      /* 360px: Sparky side panel */
+  --bar-h: 56px;           /* top bar height. 64px from 900px */
+
+  /* ---------- Controls ---------- */
+  --h-sm: 36px;            /* dense toolbars on desktop only; becomes 44px on touch screens */
+  --h-md: 44px;            /* default: also the minimum touch target */
+  --h-lg: 52px;            /* the one big action on a public page */
+  --bw: 1px;
+  --bw-control: 1.5px;
+  --r-chip: 4px;
+  --r-pill: 999px;         /* progress tracks and the logo's dot only. Never a pill around static text */
+
+  /* ---------- Elevation ---------- */
+  --shadow-float: 0 8px 24px color-mix(in srgb, var(--navy) 7%, transparent); /* ONLY for the Sparky panel when it floats over content. The panel's 1px border does the separating; the shadow is soft */
+
+  /* ---------- Motion (section 19; system.md section 8) ----------
+     Four durations and two curves. Nothing else. */
+  --motion-100: 100ms;     /* press, the smallest feedback */
+  --motion-150: 150ms;     /* hover colour changes, anything leaving, tab cross-fade */
+  --motion-200: 200ms;     /* anything arriving: fade-up, the Sparky panel, the check mark */
+  --motion-300: 300ms;     /* progress bars filling, the "you are here" mark turning to done */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);   /* arriving: fast start, soft landing, no overshoot */
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);    /* leaving: soft start, quick exit */
+  --stagger: calc(var(--motion-100) * 0.3);    /* 30 ms between items of a list that arrives together */
+  --rise: 6px;             /* how far a fade-up travels. Hints and rows use 4px */
+
+  /* =================================================================
+     Direction hooks. direction.css may override these and nothing else
+     in :root. Values here are the shared defaults.
+     ================================================================= */
+  --chrome-bg: var(--surface);     /* app top bar */
+  --chrome-ink: var(--ink);
+  --chrome-ink-2: var(--ink-2);
+  --chrome-line: var(--line);
+  --r-control: 6px;                /* buttons, fields */
+  --r-panel: 8px;                  /* boxes, editor frame, panels */
+  --cell-py: 12px;                 /* table cell padding (density) */
+  --cell-px: 16px;
+  --stack: var(--s-5);             /* default gap between blocks */
+  --w-app: 75rem;                  /* 1200px: dashboard and week pages */
+  --w-read: 42rem;                 /* 672px: reading column */
+  --stretch-heading: 100%;         /* Mona Sans width for h1-h3 */
+  --fw-display: var(--fw-heavy);   /* weight of the public h1 and .h-display: 800, or --fw-black (900) */
+  /* Status labels are not a direction hook: always Mona Sans, sentence case (section 9) */
+  --out-bg: var(--surface-2);      /* output panel under the editor */
+  --out-ink: var(--ink);
+  --out-ink-2: var(--ink-2);
+  --out-typed: var(--blue-ink);    /* what the student typed into input() */
+  --out-line: var(--line);
+  --out-focus: var(--blue);        /* focus ring inside the output panel */
+  --out-link: var(--blue-ink);
+  --progress-h: 6px;
+  --track: var(--surface-3);       /* progress track and fill. Surfaces change these (section 3); directions leave them alone */
+  --fill: var(--blue);
+}
+
+@media (min-width: 600px) { :root { --gutter: 24px; } }
+@media (min-width: 900px) { :root { --gutter: 32px; --bar-h: 64px; } }
+
+
+/* =====================================================================
+   1. Reset
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-16);
+  line-height: var(--lh-16);
+  font-weight: var(--fw-regular);
+  font-stretch: var(--stretch-body);
+  overflow-wrap: break-word;   /* long words and web addresses never push the page sideways */
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd { margin: 0; }
+ul[class], ol[class] { margin: 0; padding: 0; list-style: none; }
+img, svg, video { display: block; max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+table { border-collapse: collapse; }
+[hidden] { display: none !important; }
+
+
+/* =====================================================================
+   2. Base type
+   Headings in Mona Sans. App pages use the app scale by default; public
+   pages add class="page-public" on <body> to get the bigger scale.
+   ===================================================================== */
+h1, h2, h3, h4 {
+  font-family: var(--font-sans);
+  font-stretch: var(--stretch-heading);
+  color: var(--text);
+  text-wrap: balance;
+}
+/* Letter spacing: 0 everywhere, except a slight tightening on the two biggest sizes (32px and up). Never positive. */
+h1, .h1 { font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); }
+h2, .h2 { font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-bold); }
+h3, .h3 { font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+h4, .h4 { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
+
+.page-public { font-size: var(--fs-18); line-height: var(--lh-18); }
+/* The display headline: heavy, as wide as the wordmark, tight. This is where the character comes from. */
+.page-public h1, .h-display { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-display); font-stretch: var(--stretch-display); letter-spacing: -0.015em; }
+.page-public h2 { font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-bold); }
+.page-public h3 { font-size: var(--fs-24); line-height: var(--lh-24); }
+.page-public h4 { font-size: var(--fs-20); line-height: var(--lh-20); }
+@media (min-width: 900px) {
+  .page-public h2 { font-size: var(--fs-36); line-height: var(--lh-36); letter-spacing: -0.01em; }
+}
+
+p { text-wrap: pretty; }
+.prose { font-size: var(--fs-18); line-height: var(--lh-18); max-width: var(--w-read); }
+.prose > * + * { margin-top: var(--s-4); }
+.prose ul, .prose ol { padding-left: 1.5em; }
+.prose li + li { margin-top: var(--s-2); }
+.lead { font-size: var(--fs-20); line-height: var(--lh-20); color: var(--text); max-width: var(--w-read); }
+.small { font-size: var(--small-size, var(--fs-14)); line-height: var(--small-lh, var(--lh-14)); }   /* --small-size: 16px on the blue band */
+.muted { color: var(--text-2); }
+strong, b { font-weight: var(--fw-bold); }
+
+/* Monospace for real code only: code, program output (samp), code blocks (pre). */
+code, samp, pre { font-family: var(--font-mono); }
+
+/* Numbers that must line up (table columns, a count that changes): Mona Sans with
+   tabular figures. Counts, times, "Week 3", "1 of 3", nicknames: all Mona Sans. */
+.num, .data {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-medium);
+}
+
+/* Small supporting text beside a title or inside a row: "Challenge 2 of 3", "2 of 5 done".
+   Sentence case, no tracking. Never its own line above a heading. */
+.meta {
+  font-family: var(--font-sans);
+  font-size: var(--small-size, var(--fs-14));
+  line-height: var(--small-lh, var(--lh-14));
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+/* Inline code in text: never smaller than 16px */
+:not(pre) > code {
+  font-size: max(1rem, 0.9em);
+  padding: 0.05em 0.35em;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-chip);
+  color: var(--ink);            /* the chip is always light, so the code on it is always navy, on any band */
+  overflow-wrap: anywhere;
+}
+/* A keyboard key, e.g. Ctrl+Enter. Mona Sans, not mono: a key is not code. */
+kbd {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  line-height: 1.3;
+  font-weight: var(--fw-medium);
+  padding: 0 0.4em;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r-chip);
+  background: var(--surface);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+
+/* =====================================================================
+   3. Links and surfaces
+   Links are underlined in text. Blue on white; on any tinted surface the
+   link switches to --blue-ink so it stays above 4.5:1. (The 150 ms colour
+   change on hover is in section 19, with the rest of the motion.)
+   ===================================================================== */
+a {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
+
+/* How surfaces work: a surface class sets the role tokens (--text, --link, --focus, the button
+   tokens, the progress colours, the status colour) and everything inside follows. So a button, a
+   link, a status or a progress bar is written the same way on white, pale blue, blue, navy or yellow.
+
+   A white surface that sits inside a blue, navy or yellow band gets the light roles back:
+   a .box does it by itself, the phone menu does too; give anything else class="on-light". */
+.on-light, .box, .nav-menu > ul {
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --link: var(--blue);
+  --link-hover: var(--navy);
+  --focus: var(--blue);
+  color: var(--text);
+}
+.on-light, .box, .nav-menu > ul, .codebox {   /* the editor frame has its own colours, but its buttons, statuses and weights start from the light set */
+  --pri-bg: var(--blue);
+  --pri-ink: var(--white);
+  --pri-hover: var(--blue-ink);
+  --pri-press: var(--blue-press);
+  --sec-bg: var(--surface);
+  --sec-bd: var(--navy);
+  --sec-ink: var(--navy);
+  --sec-hover: var(--surface-2);
+  --sec-press: var(--surface-3);
+  --track: var(--surface-3);
+  --fill: var(--blue);
+  --st-on: initial;
+  --here-ring: initial;
+  --small-size: initial;
+  --small-lh: initial;
+  font-weight: var(--fw-regular);
+}
+.on-light { background: var(--surface); }
+
+.surface-2, .surface-3, .band-sky, .tint-blue, .tint-green, .tint-red,
+.hint, .notice { --link: var(--blue-ink); }
+.band-sky, .tint-blue { --track: var(--white); }   /* the grey progress track would vanish on pale blue */
+
+/* Background helpers. Each one also sets the right link colour (above). */
+.surface-2 { background: var(--surface-2); }
+.surface-3 { background: var(--surface-3); }
+.band-sky, .tint-blue { background: var(--sky); }   /* .band-sky for a page section, .tint-blue for a block */
+.tint-green { background: var(--green-50); }
+.tint-red { background: var(--red-50); }
+.band-navy { background: var(--navy); }
+
+/* Navy and editor surfaces: white text, light links, light focus ring.
+   Use on anything with a navy or editor background (.band-navy, a navy app bar). The footer sets the same.
+   The main button stays blue here, as in the editor bar; for a yellow one use .btn-on-blue. */
+.band-navy, .on-dark, .footer {
+  --text: var(--white);
+  --text-2: var(--on-dark-2);
+  --link: var(--white);
+  --link-hover: var(--on-dark-2);
+  --focus: var(--focus-on-dark);
+  --track: var(--code-rule);      /* progress on navy: a white fill (11.53:1 on this track) */
+  --fill: var(--white);
+  --st-on: var(--white);          /* status words and marks turn white; the shape and the word carry the meaning */
+  --here-ring: var(--yellow);     /* the "you are here" dot needs no navy ring on navy */
+  color: var(--text);
+}
+/* The second button on any dark surface: clear fill, a light edge, white words */
+.band-navy, .on-dark, .footer, .editor-bar, .output--dark {
+  --sec-bg: transparent;
+  --sec-bd: var(--on-dark-2);
+  --sec-ink: var(--white);
+  --sec-hover: var(--code-current);
+  --sec-press: var(--code-select);
+}
+
+/* The flat blue band: where a page needs presence (the home hero, a "pick up where you
+   stopped" block). No gradient, no pattern, no picture behind it.
+   - Text is white: 4.57:1. So text under 24px is at least 16px and semibold here; this
+     class sets both. For longer or smaller text use .band-blue-ink (white is 6.36:1).
+   - There is no grey text on blue: nothing dimmer than white passes.
+   - The main button is yellow with navy words. A .btn-primary here turns yellow by itself;
+     .btn-on-blue is the same button by name. The second button is a white outline.
+   - The focus ring is white (4.57:1 against the blue).
+   - Progress is a white fill on a navy track. Status words and marks are white.
+   - A white box inside the band (.box or .on-light) gets the normal light colours back.
+   - Never put the logo here: its coral W is 1.63:1 on blue. */
+.band-blue, .band-blue-ink {
+  --text: var(--white);
+  --text-2: var(--white);
+  --link: var(--white);
+  --link-hover: var(--white);
+  --focus: var(--white);
+  --pri-bg: var(--yellow);        /* yellow on the blue band is 3.17:1, so the button's shape is clear */
+  --pri-ink: var(--navy);         /* navy on yellow: 10.05:1 */
+  --pri-hover: var(--white);      /* as on the current site: the yellow button turns white */
+  --pri-press: var(--sky);
+  --sec-bg: transparent;
+  --sec-bd: var(--white);
+  --sec-ink: var(--white);
+  --sec-hover: var(--blue-press); /* white on it: 8.13:1 */
+  --sec-press: var(--navy);
+  --track: var(--navy);           /* progress: a white fill (14.52:1) on a navy track (3.18:1 against the band) */
+  --fill: var(--white);
+  --st-on: var(--white);
+  --here-ring: var(--navy);
+  --small-size: var(--fs-16);     /* small text grows to 16px semibold on blue (white on blue is 4.57:1) */
+  --small-lh: var(--lh-16);
+  background: var(--blue);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+.band-blue-ink {                  /* the deeper blue: white is 6.36:1, so small and regular text is fine */
+  --small-size: initial;
+  --small-lh: initial;
+  background: var(--blue-ink);
+  font-weight: inherit;
+}
+
+/* One flat yellow highlight behind one key phrase: at most one per page.
+   <span class="hl">Stay safe online.</span>  The words on it are navy (10.05:1), on any background. */
+.hl {
+  padding: 0 0.16em;
+  margin-inline: -0.04em;
+  border-radius: var(--r-chip);
+  background: var(--yellow);
+  color: var(--navy);
+  -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;   /* if the phrase wraps, each line keeps its own padding and corners */
+}
+/* In a heading the lines are tight, so the highlight is one tidy block the height of its line:
+   it never paints over the line above. */
+:is(h1, h2, h3, .h-display) .hl { display: inline-block; padding-block: 0.02em 0.06em; }
+
+/* Yellow surfaces (the Correct block, which sets all of this by itself): navy text, navy links, navy focus ring.
+   Nothing but navy is readable enough on yellow, so statuses and secondary text are navy too. */
+.on-yellow, .correct {
+  --text: var(--navy);
+  --text-2: var(--navy);
+  --link: var(--navy);
+  --link-hover: var(--navy);
+  --focus: var(--navy);
+  --pri-bg: var(--navy);          /* the main button on yellow: navy with white words, 14.52:1 */
+  --pri-ink: var(--white);
+  --pri-hover: var(--blue-press); /* white on it: 8.13:1 */
+  --pri-press: var(--blue-ink);   /* white on it: 6.36:1 */
+  --sec-bg: transparent;
+  --sec-bd: var(--navy);
+  --sec-ink: var(--navy);
+  --sec-hover: var(--white);
+  --sec-press: var(--sky);
+  --track: var(--white);
+  --fill: var(--navy);
+  --st-on: var(--navy);
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+
+/* =====================================================================
+   4. Focus ring, skip link, screen-reader text
+   One ring everywhere: 3px, 2px away from the element. Its colour is
+   --focus, which each surface sets: blue on white and pale tints, white
+   on the blue band, navy on yellow, light blue on navy and in the editor.
+   The ring appears at once: it is never animated.
+   ===================================================================== */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Text boxes show the ring whenever they have focus, mouse or keyboard */
+input:focus, select:focus, textarea:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.skip-link {
+  position: absolute;
+  left: var(--s-4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--s-2) var(--s-4);
+  background: var(--navy);
+  color: var(--white);
+  font-weight: var(--fw-semibold);
+  border-radius: var(--r-control);
+}
+.skip-link:focus { top: var(--s-2); color: var(--white); }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* =====================================================================
+   5. Page widths
+   ===================================================================== */
+.wrap        { width: 100%; max-width: calc(var(--w-public) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+.wrap-app    { width: 100%; max-width: calc(var(--w-app) + var(--gutter) * 2);    margin-inline: auto; padding-inline: var(--gutter); }
+.wrap-wide   { width: 100%; max-width: calc(var(--w-wide) + var(--gutter) * 2);   margin-inline: auto; padding-inline: var(--gutter); }
+.wrap-read   { width: 100%; max-width: calc(var(--w-read) + var(--gutter) * 2);   margin-inline: auto; padding-inline: var(--gutter); }
+.wrap-form   { width: 100%; max-width: calc(var(--w-form) + var(--gutter) * 2);   margin-inline: auto; padding-inline: var(--gutter); }
+.stack > * + * { margin-top: var(--stack); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); } /* a row of buttons; wraps on a phone */
+.section { padding-block: var(--s-7); }
+@media (min-width: 900px) { .section { padding-block: var(--s-9); } }
+
+
+/* =====================================================================
+   6. Logo
+   The coral spark W, drawn exactly as js/ui.js draws it. Copy that
+   markup (system.md, section 4.12). Mona Sans replaces Baloo 2.
+   This is the only place coral appears. The logo sits on white (blue
+   letters) or on navy (white letters), never on the blue band.
+   ===================================================================== */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--h-md);
+  color: var(--blue);
+  text-decoration: none;
+  line-height: 1;
+}
+.logo:hover { color: var(--blue); }
+.logo-word {
+  font: var(--fw-heavy) 1.625rem/1 var(--font-sans);
+  font-stretch: var(--stretch-logo);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.logo-w {
+  display: inline-block;
+  height: 0.74em;
+  width: auto;
+  aspect-ratio: 101 / 104;
+  vertical-align: baseline;
+  margin: 0 0.04em 0 0;
+  translate: 0 0.04em;
+}
+.logo-i { position: relative; display: inline-block; }
+.logo-dot {
+  position: absolute;
+  left: 50%;
+  top: 0.02em;
+  width: 0.34em;
+  height: 0.16em;
+  background: var(--coral);
+  border-radius: var(--r-pill);
+  transform: translateX(-50%) rotate(-16deg);
+}
+.on-dark .logo, .on-dark .logo:hover { color: var(--white); }
+@media (max-width: 599px) { .logo-word { font-size: 1.375rem; } }
+
+
+/* =====================================================================
+   7. Buttons
+   One primary per region. Secondary is outlined. Quiet looks like a link.
+   Labels are verbs ("Check my code", "Sign up (free)").
+   ===================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--h-md);
+  padding: 0 var(--s-5);
+  border: var(--bw-control) solid transparent;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--text);
+  font: var(--fw-semibold) var(--fs-16)/1.25 var(--font-sans);
+  text-align: center;
+  text-decoration: none;
+  /* hover colour change (150 ms) and the 1px press (100 ms) are in section 19 */
+}
+.btn:hover { text-decoration: none; }
+
+/* The main button. On white it is blue with white words (4.57:1). Its colours are the --pri-* tokens,
+   so on the blue band it is yellow with navy words, and on yellow it is navy with white words. */
+.btn-primary, .btn-on-blue { background: var(--pri-bg); border-color: var(--pri-bg); color: var(--pri-ink); }
+.btn-primary:hover, .btn-on-blue:hover { background: var(--pri-hover); border-color: var(--pri-hover); color: var(--pri-ink); }
+.btn-primary:active, .btn-on-blue:active { background: var(--pri-press); border-color: var(--pri-press); }
+
+/* The yellow button by name, for the main action on a blue or navy surface: yellow fill, navy words (10.05:1).
+   Yellow against the blue band is 3.17:1 and against navy 10.05:1, so its shape is clear. Hover turns it white.
+   Its focus ring is white: 4.57:1 against the blue band, 14.52:1 against navy, with a 2px gap.
+   Do not use it on white: there the yellow has no edge (1.44:1). */
+.btn-on-blue {
+  --pri-bg: var(--yellow);
+  --pri-ink: var(--navy);
+  --pri-hover: var(--white);
+  --pri-press: var(--sky);
+  --focus: var(--white);
+}
+
+/* The second button: outlined. Its colours are the --sec-* tokens (a white outline on blue, a light one on navy). */
+.btn-secondary { background: var(--sec-bg); border-color: var(--sec-bd); color: var(--sec-ink); }
+.btn-secondary:hover { background: var(--sec-hover); color: var(--sec-ink); }
+.btn-secondary:active { background: var(--sec-press); }
+
+/* Quiet: text only, for the third action (Reset code, Log in, Skip, Run it again) */
+.btn-quiet {
+  padding: 0 var(--s-2);
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.btn-quiet:hover { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 2px; }
+.editor-bar .btn-quiet { color: var(--on-dark-2); }
+.editor-bar .btn-quiet:hover { color: var(--white); }
+
+/* Disabled or locked. Use aria-disabled="true" when a reason is shown next to it, so it stays focusable */
+.btn:disabled, .btn[aria-disabled="true"] {
+  background: var(--surface-3);
+  border-color: var(--surface-3);
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+  text-decoration: none;
+}
+.btn-quiet:disabled, .btn-quiet[aria-disabled="true"] { background: transparent; border-color: transparent; }
+.btn-reason { font-size: var(--small-size, var(--fs-14)); line-height: var(--small-lh, var(--lh-14)); color: var(--text-2); }
+
+/* Sizes */
+.btn-sm { min-height: var(--h-sm); padding: 0 var(--s-3); font-size: var(--fs-14); }
+.btn-lg { min-height: var(--h-lg); padding: 0 var(--s-6); font-size: var(--fs-18); }
+/* White words on the blue fill are 4.57:1, so they are never smaller than 16px semibold.
+   A small main button keeps its 36px height and its 12px padding, but not the 14px words. */
+.btn-primary.btn-sm { font-size: var(--fs-16); }
+.btn-block { display: flex; width: 100%; }
+@media (pointer: coarse) { .btn-sm { min-height: var(--h-md); } }
+
+/* A key hint inside a button: "Run  Ctrl+Enter" (Mona Sans, never smaller than 14px) */
+.btn kbd { background: transparent; color: inherit; border-color: currentColor; font-size: var(--fs-14); }
+.btn-primary kbd { font-size: var(--fs-16); font-weight: var(--fw-semibold); }   /* white on blue again: 16px semibold */
+.btn-sub {                      /* one line under a big button: "Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach." */
+  display: block;
+  margin-top: var(--s-2);
+  font-size: var(--small-size, var(--fs-14));
+  line-height: var(--small-lh, var(--lh-14));
+  color: var(--text-2);
+}
+
+
+/* =====================================================================
+   8. Form fields
+   Label above. Help text under the label. Error under the field, in
+   plain words, saying what to do. Never ask a student for a real name,
+   email, school, age or photo.
+   ===================================================================== */
+.field { display: grid; gap: var(--s-2); }
+.field + .field { margin-top: var(--s-5); }
+.field-label { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); color: var(--text); }
+.field-label .optional { font-weight: var(--fw-regular); color: var(--text-2); }
+.field-help { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); margin-top: calc(var(--s-1) * -1); }
+
+.input, .select, .textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  /* top and bottom padding worked out so one line of text plus the border is exactly 48px; 16px at the sides */
+  padding: calc((48px - var(--lh-16)) / 2 - var(--bw-control)) var(--s-4);
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--bw-control) solid var(--line-strong);
+  border-radius: var(--r-control);
+  font-size: var(--fs-16);   /* 16px stops phones zooming in */
+  line-height: var(--lh-16);
+}
+.textarea { min-height: 6rem; resize: vertical; }
+.input:hover, .select:hover, .textarea:hover { border-color: var(--ink-2); }
+.input:focus, .select:focus, .textarea:focus { border-color: var(--blue); }
+.input::placeholder, .textarea::placeholder { color: var(--ink-2); opacity: 1; } /* placeholders only show a format, never replace the label */
+.input:disabled, .select:disabled, .textarea:disabled { background: var(--surface-3); border-color: var(--line); color: var(--ink-disabled); cursor: not-allowed; }
+
+.input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--red); border-width: 2px; }
+.field-error {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  color: var(--red);
+  font-size: var(--fs-16);
+  line-height: var(--lh-16);
+  font-weight: var(--fw-semibold);
+}
+.field-error::before {
+  content: "";
+  flex: none;
+  width: 16px; height: 16px;
+  margin-top: 4px;
+  background: currentColor;
+  -webkit-mask: var(--shape-alert) center / contain no-repeat;
+          mask: var(--shape-alert) center / contain no-repeat;
+}
+
+/* Password with a Show / Hide button inside the box */
+.input-with-button { position: relative; }
+.input-with-button .input { padding-right: 84px; }
+.input-with-button .btn {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  translate: 0 -50%;
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  font-size: var(--fs-14);
+}
+
+/* Checkbox and radio: native, 20px, blue when on */
+input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--blue); flex: none; }
+.choice { display: flex; gap: var(--s-3); align-items: flex-start; min-height: var(--h-md); padding-block: var(--s-2); }
+
+/* Error summary at the top of a form with three or more fields */
+.form-errors { border: var(--bw) solid var(--red); background: var(--red-50); padding: var(--s-3) var(--s-4); border-radius: var(--r-control); } /* a thin full border, never an edge stripe */
+.form-errors h2 { font-size: var(--fs-16); line-height: var(--lh-16); }
+.form-errors ul { margin: var(--s-2) 0 0; padding-left: 1.25em; }
+
+
+/* =====================================================================
+   9. Status labels: a plain word + a small mark, in one colour.
+   Mona Sans, sentence case, 14px/600. No pill, no fill, no border,
+   no capitals, no letter spacing. Never colour alone.
+     <span class="status status--in-progress">In progress</span>
+   The mark is a small SVG (the --shape-* tokens below) drawn with a CSS
+   mask in the word's colour, so it always has the word's contrast.
+   A page may put the SVG in its markup instead, first inside the label:
+     <span class="status status--done"><svg class="status-mark" viewBox="0 0 12 12"
+       aria-hidden="true" focusable="false">...</svg>Done</span>
+   and the automatic mark steps aside.
+   ===================================================================== */
+:root {
+  --shape-empty:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='4.75' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+  --shape-dashed:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='4.75' fill='none' stroke='black' stroke-width='1.5' stroke-dasharray='2.1 1.63'/%3E%3C/svg%3E");
+  --shape-half:    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='4.75' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M6 1.25a4.75 4.75 0 0 0 0 9.5z'/%3E%3C/svg%3E");
+  --shape-full:    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.5'/%3E%3C/svg%3E");
+  --shape-check:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.75 6.5 4.6 9.25 10.25 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --shape-cross:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.75 2.75l6.5 6.5M9.25 2.75l-6.5 6.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --shape-return:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.25 1.75 1.75 4.25l2.5 2.5M2 4.25h5a3.25 3.25 0 0 1 0 6.5H5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --shape-alert:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M6 .6 11.7 11H.3zM5.25 4h1.5v3.6h-1.5zm0 4.6h1.5v1.5h-1.5z'/%3E%3C/svg%3E");
+}
+
+.status {
+  --st-ink: var(--ink-2);
+  --st-shape: var(--shape-empty);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--st-on, var(--st-ink));   /* --st-on is set by blue, navy and yellow surfaces; on light surfaces the status keeps its own colour */
+  font-family: var(--font-sans);
+  font-size: var(--small-size, var(--fs-14));
+  line-height: var(--small-lh, var(--lh-14));
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;   /* "Graded 3 of 4" */
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.status::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--st-shape) center / contain no-repeat;
+          mask: var(--st-shape) center / contain no-repeat;
+}
+.status:has(> .status-mark)::before { content: none; }   /* the page drew its own SVG mark */
+.status-mark { flex: none; width: 14px; height: 14px; fill: currentColor; }
+/*                       mark                         word colour             ratio on white / surface-2 */
+.status--not-started { --st-shape: var(--shape-empty);  --st-ink: var(--ink-2); }     /* 6.89 / 6.37 */
+.status--waiting     { --st-shape: var(--shape-dashed); --st-ink: var(--ink-2); }     /* 6.89 / 6.37 */
+.status--in-progress { --st-shape: var(--shape-half);   --st-ink: var(--blue-ink); }  /* 6.36 / 5.88 */
+.status--turned-in   { --st-shape: var(--shape-full);   --st-ink: var(--navy); }      /* 14.52 / 13.42 */
+.status--done,
+.status--graded,
+.status--passed      { --st-shape: var(--shape-check);  --st-ink: var(--green); }     /* 6.14 / 5.67 */
+.status--not-yet     { --st-shape: var(--shape-cross);  --st-ink: var(--red); }       /* 6.57 / 6.08; 5.75 on the red-50 failing row */
+.status--sent-back   { --st-shape: var(--shape-return); --st-ink: var(--red); }       /* 6.57 / 6.08; 5.84 on sky. Projects only, so it never sits beside "Not yet" */
+.status--needs-look  { --st-shape: var(--shape-alert);  --st-ink: var(--red); }       /* 6.57 / 6.08; 5.84 on sky. Leader views only */
+
+/* "You are here": the yellow mark of the system, for the current week and the current challenge.
+     <span class="here">You are here</span>
+   A yellow dot with a navy ring, then the words in bold navy. Yellow on white is only 1.44:1,
+   so the ring (14.52:1) and the bold words are what make it readable; the yellow is the accent.
+   Never a stripe on the edge of the row, never a pill. On navy the words turn white. */
+.here {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--small-size, var(--fs-14));
+  line-height: var(--small-lh, var(--lh-14));
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+.here::before, .here-dot {
+  content: "";
+  flex: none;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--here-ring, var(--navy));
+  border-radius: 50%;
+  background: var(--yellow);
+}
+/* The dot alone, beside words that are already bold ("Week 3" in a row title):
+   <span class="here-dot" aria-hidden="true"></span> plus hidden text "(you are here)". */
+.here-dot { vertical-align: -1px; margin-right: var(--s-1); }
+/* On navy the ring is yellow too (--here-ring, section 3): there the yellow carries itself, 10.05:1. */
+
+/* The shape alone, for dense grids (leader class grid): <span class="status-dot status--graded"><span class="sr-only">Graded</span></span>
+   It takes its colour and shape from the same status--* class. Print the key above any grid that uses it. */
+.status-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+  background: var(--st-on, var(--st-ink, var(--ink-2)));
+  -webkit-mask: var(--st-shape, var(--shape-empty)) center / contain no-repeat;
+          mask: var(--st-shape, var(--shape-empty)) center / contain no-repeat;
+}
+
+
+/* =====================================================================
+   10. Progress: a thin bar plus a count in words. The words carry the
+   meaning; the bar is aria-hidden.
+   <div class="progress"><p class="progress-words">2 of 5 tasks done</p>
+     <div class="progress-track" aria-hidden="true"><span class="progress-fill" style="--value:40%"></span></div></div>
+   ===================================================================== */
+.progress { display: grid; gap: var(--s-2); }
+.progress-words { font-size: var(--small-size, var(--fs-14)); line-height: var(--small-lh, var(--lh-14)); color: var(--text-2); }
+.progress-words strong { color: var(--text); font-weight: var(--fw-semibold); }
+.progress-track { height: var(--progress-h); background: var(--track); border-radius: var(--r-pill); overflow: hidden; }
+/* The fill's width is its value and never animates. On load it grows from the left with
+   transform: scaleX (section 19), so nothing on the page is measured again while it moves. */
+.progress-fill { display: block; height: 100%; width: var(--value, 0%); background: var(--fill); border-radius: inherit; transform-origin: left center; }
+
+/* One segment per item: Week 3 of 6, or Challenge 3 of 3.
+   Done is blue. The current one is the yellow "you are here" mark with a navy outline. Later ones are the track. */
+.progress-steps { display: flex; gap: 4px; }
+.progress-steps > span { position: relative; flex: 1; height: var(--progress-h); background: var(--track); border-radius: 2px; }
+.progress-steps > .is-done { background: var(--fill); }
+.progress-steps > .is-current { background: var(--yellow); outline: 1.5px solid var(--navy); outline-offset: -1.5px; }
+
+/* --track and --fill come from the surface (section 3): grey and blue on white, a white track on pale blue,
+   a white fill on a deeper track on the blue band and on navy. */
+
+
+/* =====================================================================
+   11. Tables
+   Header in --text-2 on --surface-2, sentence case. Numbers in Mona Sans
+   with tabular figures, right-aligned.
+   Under 600px, add .table-stack: each row becomes a block with labels
+   taken from data-label, so nothing scrolls sideways.
+   ===================================================================== */
+.table { width: 100%; font-size: var(--fs-16); line-height: var(--lh-16); }
+.table caption { text-align: left; font-weight: var(--fw-bold); padding-bottom: var(--s-2); }
+.table th {
+  text-align: left;
+  font-size: var(--fs-14);
+  line-height: var(--lh-14);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  padding: var(--s-2) var(--cell-px);
+  border-bottom: var(--bw) solid var(--line);
+  white-space: nowrap;
+}
+.table td {
+  padding: var(--cell-py) var(--cell-px);
+  border-bottom: var(--bw) solid var(--line);
+  vertical-align: middle;
+}
+.table .num, .table td.data { font-family: var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.table th.num { text-align: right; }
+.table tbody tr:hover td { background: var(--surface-2); }
+.table tbody tr:hover td a { --link: var(--blue-ink); }
+.table td a { font-weight: var(--fw-semibold); }
+.table tr { --rise: 4px; }   /* rows that arrive with .fade-up rise 4px */
+/* The current row ("you are here"): a pale blue tint across the whole row and a bold first cell.
+   Put a .here label or a .here-dot in it. Never a stripe on the row's edge. */
+.table tr.is-here td { background: var(--sky); --link: var(--blue-ink); }
+.table tr.is-here td:first-child, .table tr.is-here td:first-child a { font-weight: var(--fw-bold); }
+.table tbody tr.is-here:hover td { background: var(--sky); }
+@media (max-width: 599px) {
+  /* stacked on a phone: the whole block is tinted, and reaches 12px into the 16px gutter so the words keep their edge */
+  .table-stack tr.is-here { background: var(--sky); border-radius: var(--r-control); margin-inline: calc(var(--s-3) * -1); padding-inline: var(--s-3); width: auto; }
+}
+
+@media (max-width: 599px) {
+  .table-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table-stack, .table-stack tbody, .table-stack tr, .table-stack td, .table-stack caption { display: block; width: 100%; }
+  .table-stack tr { padding: var(--s-3) 0; border-bottom: var(--bw) solid var(--line); }
+  .table-stack td { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); padding: var(--s-1) 0; border: 0; text-align: right; }
+  .table-stack td::before { content: attr(data-label); flex: none; text-align: left; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--ink-2); }
+  .table-stack td:first-child { display: block; font-weight: var(--fw-bold); text-align: left; }   /* the row's title: one block, so a mark and its words stay together */
+  .table-stack td:first-child::before { content: none; }
+  .table-stack tbody tr:hover td { background: transparent; }
+}
+
+
+/* =====================================================================
+   12. Boxes and banners
+   ===================================================================== */
+.box {                               /* a box with a thin full border: resume card, a note that must stay together */
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  padding: var(--s-4);
+}
+@media (min-width: 600px) { .box { padding: var(--s-5); } }
+.box-strong { border: 2px solid var(--navy); } /* the one box on a page that must be read; full border, all sides */
+/* No edge stripes anywhere (banned pattern 6). "You are here" = the yellow .here mark + bold words (section 9),
+   and for a row the pale blue tint (.is-here, section 11). */
+
+/* One-line banners: pass, error, info. A plain tint, a small mark and words. No edge stripe. */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-control);
+  background: var(--n-bg, var(--sky));
+  color: var(--ink);
+}
+.notice::before {
+  content: "";
+  flex: none;
+  width: 16px; height: 16px;
+  background: var(--n-mark, var(--blue));
+  -webkit-mask: var(--n-shape, var(--shape-full)) center / contain no-repeat;
+          mask: var(--n-shape, var(--shape-full)) center / contain no-repeat;
+}
+.notice p { flex: 1 1 16rem; }
+.notice-pass  { --n-mark: var(--green); --n-bg: var(--green-50); --n-shape: var(--shape-check); }
+.notice-error { --n-mark: var(--red);   --n-bg: var(--red-50);   --n-shape: var(--shape-alert); }
+.notice-info  { --n-mark: var(--blue);  --n-bg: var(--sky);      --n-shape: var(--shape-full); }
+.notice .notice-action { margin-left: auto; font-weight: var(--fw-semibold); }
+
+/* The Correct block: the one moment the page turns yellow. Shown when every check passes.
+   <section class="correct" role="status" aria-labelledby="correct-h">
+     <svg class="correct-mark check-in" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+       <path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     <div class="correct-text"><h2 id="correct-h">Correct.</h2><p>All 2 checks passed.</p></div>
+     <a class="btn btn-primary correct-action" href="...">Start the drill</a>
+   </section>
+   Flat yellow, navy words (10.05:1), a navy check drawn straight on the yellow (no circle
+   behind it), and one navy button. One per screen. */
+.correct {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+  padding: var(--s-4);
+  border-radius: var(--r-panel);
+}
+@media (min-width: 600px) { .correct { padding: var(--s-4) var(--s-5); } }
+.correct-mark { flex: none; width: 32px; height: 32px; color: var(--navy); }
+.correct-text { flex: 1 1 12rem; }
+.correct-text h2, .correct-text h3 { font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-heavy); color: var(--navy); }
+.correct-text p { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-medium); color: var(--navy); }
+.correct-action { margin-left: auto; }
+@media (max-width: 599px) { .correct-action { width: 100%; margin-left: 0; } }
+
+
+/* =====================================================================
+   13. Code editor
+   Dark frame, 16px JetBrains Mono, line numbers, lines that WRAP.
+   Order inside .codebox: toolbar, code, output (directly under), then
+   the error help when there is one.
+
+   <section class="codebox" aria-label="Code editor">
+     <div class="editor-bar"> file name, Run, Reset code, Check my code </div>
+     <ol class="code"> one <li><code>...</code></li> per line </ol>    (static view)
+       or <div class="editor-body"> gutter + <textarea class="editor-input"> </div> (live)
+     <div class="output"> ... </div>
+   </section>
+   ===================================================================== */
+.codebox {
+  border: var(--bw) solid var(--code-bg);
+  border-radius: var(--r-panel);
+  overflow: hidden;
+  background: var(--code-bg);
+}
+
+/* Toolbar: file name on the left, then Run (secondary), Reset code (quiet), Check my code (primary) */
+.editor-bar {
+  --focus: var(--focus-on-dark);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  background: var(--code-bar);
+  border-bottom: var(--bw) solid var(--code-rule);
+  color: var(--code-ink);
+}
+.editor-file {                 /* the file name: mono like all code, so 16px like all code */
+  margin-right: auto;
+  font: var(--fw-medium) var(--fs-code)/var(--lh-16) var(--font-mono);
+  color: var(--code-muted);
+}
+.editor-bar .btn { min-height: var(--h-sm); padding: 0 var(--s-3); font-size: var(--fs-14); }
+.editor-bar .btn-primary { font-size: var(--fs-16); }   /* white on blue is never under 16px semibold */
+.editor-bar .btn-quiet { padding-inline: var(--s-2); }  /* a text button keeps its own 8px, so the row still fits */
+@media (pointer: coarse) { .editor-bar .btn { min-height: var(--h-md); } }
+.editor-bar .btn kbd { border-color: var(--code-muted); color: var(--on-dark-2); }
+@media (max-width: 599px) { .editor-bar .btn kbd { display: none; } } /* no shortcut hint on phones */
+.editor-bar .btn-primary kbd { border-color: var(--white); color: var(--white); }
+
+/* Static code view (mockups, lesson examples, grading). Each line is its own block,
+   so a wrapped line keeps its number on its first row. */
+.code {
+  --focus: var(--focus-on-dark);
+  counter-reset: ln;
+  margin: 0;
+  padding: var(--s-3) 0;
+  list-style: none;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font: var(--fw-regular) var(--fs-code)/var(--lh-code) var(--font-mono);
+  tab-size: 4;
+}
+.code > li {
+  counter-increment: ln;
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+}
+.code > li::before {
+  content: counter(ln);
+  padding-right: var(--s-3);
+  text-align: right;
+  color: var(--code-muted);
+  user-select: none;
+}
+.code > li > code {
+  /* --indent = the line's leading spaces. Wrapped rows hang 2 characters past the code's own indent. */
+  --hang: calc((var(--indent, 0) + 2) * 1ch);
+  display: block;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0 var(--s-4) 0 calc(var(--s-3) + var(--hang));
+  text-indent: calc(var(--hang) * -1);
+  background: none;
+  border: 0;
+  color: inherit;
+}
+.code > li.is-current { background: var(--code-current); }
+/* The line Python stopped on: the whole row tinted, its number bold in --code-error (6.10:1). No bar beside it.
+   The tint is its own layer behind the text (::after), so it can fade in with opacity alone (section 19)
+   while the code itself never moves or dims. */
+.code > li.is-error { position: relative; isolation: isolate; }
+.code > li.is-error::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--code-error-line); }
+.code > li.is-error::before { color: var(--code-error); font-weight: var(--fw-bold); }
+
+/* Live editor: gutter + textarea. Wrapping is ON. Line numbers come from a hidden mirror
+   (one block per logical line) so each number sits on the first row of its line. */
+.editor-body { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); background: var(--code-bg); }
+.editor-gutter {
+  margin: 0;
+  padding: var(--s-3) var(--s-3) var(--s-3) 0;
+  text-align: right;
+  color: var(--code-muted);
+  font: var(--fs-code)/var(--lh-code) var(--font-mono);
+  user-select: none;
+}
+.editor-input {
+  --focus: var(--focus-on-dark);
+  display: block;
+  width: 100%;
+  min-height: 12rem;
+  margin: 0;
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
+  border: 0;
+  border-radius: 0;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  caret-color: var(--white);
+  font: var(--fs-code)/var(--lh-code) var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  resize: vertical;
+}
+.editor-input:focus { outline: 3px solid var(--focus-on-dark); outline-offset: -3px; }
+.editor-input::selection, .code ::selection { background: var(--code-select); color: var(--code-ink); }
+
+.editor-tip { margin-top: var(--s-2); font-size: var(--small-size, var(--fs-14)); line-height: var(--small-lh, var(--lh-14)); color: var(--text-2); }
+
+/* Output: directly under the code, inside the same frame. Light by default (direction hook). */
+.output {
+  --focus: var(--out-focus);
+  --link: var(--out-link);
+  background: var(--out-bg);
+  color: var(--out-ink);
+  border-top: var(--bw) solid var(--out-line);
+  padding: var(--s-3) var(--s-4) var(--s-4);
+}
+.output-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-2);
+  font-size: var(--fs-14);
+  line-height: var(--lh-14);
+  font-weight: var(--fw-semibold);
+  color: var(--out-ink-2);
+}
+.output-empty { font-size: var(--fs-16); line-height: var(--lh-16); color: var(--out-ink-2); }
+.output-text {
+  margin: 0;
+  font: var(--fs-code)/var(--lh-code) var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--out-ink);
+}
+.output-text .typed { color: var(--out-typed); font-weight: var(--fw-bold); }
+/* The home page "runs" the real Week 3 program once (system.md, section 8.4). While the message is being
+   typed, the line it will print holds its place (so nothing jumps) and a still caret follows the letters.
+   Both classes are set by the page's small script, and only when motion is allowed. */
+.run-result.is-waiting { visibility: hidden; }
+.is-running .typed::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: currentColor;
+}
+.output-ask { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-2); margin-top: var(--s-2); }
+/* The prompt itself stays in .output-text; the field under it is labelled "Your answer" */
+.output-ask label { flex-basis: 100%; font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); color: var(--out-ink-2); }
+.output-ask .input { flex: 1 1 10rem; font-family: var(--font-mono); } /* what is typed becomes program output, so it is code */
+
+/* Dark output: add class="output--dark" (Direction A). Sets every --out-* hook at once, focus and links included. */
+.output--dark {
+  --out-bg: var(--code-bg);
+  --out-ink: var(--code-ink);
+  --out-ink-2: var(--on-dark-2);
+  --out-typed: var(--focus-on-dark);
+  --out-line: var(--code-rule);
+  --out-focus: var(--focus-on-dark);
+  --out-link: var(--white);
+}
+
+/* Error help: always a light red-50 block at the bottom of the output, no edge stripe.
+   Line 1: "Something to fix." with a small red alert mark. Line 2: the plain-words
+   line from PyRun.explain() (Mona Sans). Line 3: what Python said, word for word (mono). */
+.error-help {
+  --focus: var(--blue);
+  --link: var(--blue-ink);
+  margin-top: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-control);
+  background: var(--red-50);
+  color: var(--ink);
+  font-size: var(--fs-16);
+  line-height: var(--lh-16);
+}
+.error-help > * + * { margin-top: var(--s-2); }
+.error-help-title { display: flex; align-items: center; gap: var(--s-2); font-weight: var(--fw-bold); }
+.error-help-title::before {
+  content: "";
+  flex: none;
+  width: 16px; height: 16px;
+  background: var(--red);
+  -webkit-mask: var(--shape-alert) center / contain no-repeat;
+          mask: var(--shape-alert) center / contain no-repeat;
+}
+.error-help-raw { display: grid; gap: 2px; }
+.error-help-raw .label { font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.error-help-raw code {
+  font-size: var(--fs-code);
+  line-height: var(--lh-code);
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+
+/* =====================================================================
+   14. Checks list
+   Listed before the first run, each "Waiting". After "Check my code":
+   a count, the first check that did not pass on top and opened, showing
+   We typed / Expected / Your program printed.
+   ===================================================================== */
+.checks-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-3); }
+.checks-head h2, .checks-head h3 { font-size: var(--fs-16); line-height: var(--lh-16); }
+.checks-count { font: var(--fw-semibold) var(--fs-14)/var(--lh-14) var(--font-sans); font-variant-numeric: tabular-nums; color: var(--text-2); } /* "1 of 2 passed", Mona Sans */
+.checks-list { border-top: var(--bw) solid var(--line); }
+.check { border-bottom: var(--bw) solid var(--line); }
+.check-row, .check > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  min-height: var(--h-md);
+  padding: var(--s-2) var(--s-3);
+  list-style: none;
+}
+.check > summary { cursor: pointer; }
+.check > summary::-webkit-details-marker { display: none; }
+.check > summary::after {          /* open / closed caret, drawn with borders */
+  content: "";
+  margin-left: auto;
+  width: 8px; height: 8px;
+  border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2);
+  rotate: 45deg;
+  translate: 0 -2px;
+}
+.check[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.check-name { font-size: var(--fs-16); line-height: var(--lh-16); }
+.check.is-failing { background: var(--red-50); --link: var(--blue-ink); } /* a plain row tint; "Not yet" + cross carry the meaning */
+.check-detail {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0 var(--s-3) var(--s-3);
+}
+.check-detail > div { display: grid; gap: 2px; }
+@media (min-width: 600px) { .check-detail > div { grid-template-columns: 11rem minmax(0, 1fr); gap: var(--s-3); } }
+.check-detail dt { font-size: var(--fs-14); line-height: var(--lh-16); font-weight: var(--fw-semibold); color: var(--ink-2); }
+/* Values are the program's own input and output, so they are code (mono); labels and .plain words are Mona Sans */
+.check-detail dd { margin: 0; font: var(--fs-code)/var(--lh-16) var(--font-mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.check-detail dd .plain { font-family: var(--font-sans); }
+
+
+/* =====================================================================
+   15. Hints: revealed one at a time. The button always says which hint
+   comes next ("Show hint 2 of 2"). A new hint gets focus (tabindex="-1").
+   ===================================================================== */
+.hints-list { display: grid; gap: var(--s-3); margin-bottom: var(--s-3); }
+.hint {                         /* a plain pale blue tint, rounded, no edge stripe */
+  --rise: 4px;                  /* a hint that has just been shown gets .fade-up and rises 4px. Its height never animates */
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-control);
+  background: var(--sky);
+  color: var(--ink);
+}
+/* "Hint 1 of 2." run into the hint's own sentence, bold Mona Sans. Not a label line above it. */
+.hint-num { display: inline; margin-right: 0.3em; font-family: var(--font-sans); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; color: var(--ink); }
+.hint:focus-visible { outline-offset: 2px; }
+.hints-done { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); }
+
+
+/* =====================================================================
+   16. Sparky: a small yellow button and a side panel.
+   The only Sparky drawing is his head, 20 to 24px, in the button and in
+   the panel's header (the SVG is in system.md, section 4.10). Never
+   bigger, never anywhere else.
+   Sparky gives hints only, never the whole answer.
+   ===================================================================== */
+/* <button class="btn btn-sm sparky-btn" aria-controls="sparky" aria-expanded="false"> head SVG + "Ask Sparky" </button>
+   Yellow fill, navy words (10.05:1) and a navy edge, so it is a clear button on white, on pale blue and on navy.
+   Hover turns it white; the navy edge stays. */
+.btn.sparky-btn { gap: var(--s-2); background: var(--yellow); border-color: var(--navy); color: var(--navy); text-decoration: none; white-space: nowrap; }
+.btn.sparky-btn:hover { background: var(--white); border-color: var(--navy); color: var(--navy); text-decoration: none; }
+.btn.sparky-btn:active { background: var(--sky); }
+.sparky-face, .sparky-btn svg { flex: none; width: 22px; height: 22px; }
+.sparky-head .sparky-face { width: 24px; height: 24px; margin-top: 2px; }
+
+.sparky-panel {
+  /* where the panel comes from when it opens: 16px to the right. On a phone, 16px below (see the end of this section) */
+  --panel-dx: 16px;
+  --panel-dy: 0px;
+  position: fixed;
+  top: var(--bar-h);
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  width: min(var(--w-panel), 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border-left: var(--bw) solid var(--line);
+  box-shadow: var(--shadow-float);   /* the one shadow in the system */
+}
+.sparky-panel--docked {              /* a column of the page grid on wide screens: no shadow, no overlay, no entrance */
+  position: sticky;
+  top: var(--bar-h);
+  height: calc(100vh - var(--bar-h));
+  width: auto;
+  box-shadow: none;
+  z-index: auto;
+}
+@media (max-width: 599px) {
+  /* On a phone the panel is a bottom sheet: it rises from the bottom edge and leaves the top of the
+     page in view, so the student still sees where they are. A full edge line, no shadow. */
+  .sparky-panel {
+    --panel-dx: 0px;
+    --panel-dy: 16px;
+    top: auto;
+    left: 0;
+    width: 100%;
+    height: min(34rem, 85vh);
+    height: min(34rem, 85dvh);
+    border-left: 0;
+    border-top: var(--bw) solid var(--line-strong);
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+    box-shadow: none;
+  }
+}
+.sparky-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-bottom: var(--bw) solid var(--line);
+}
+.sparky-head h2 { font-size: var(--fs-20); line-height: var(--lh-20); }
+.sparky-head p { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--ink-2); }
+.sparky-head .btn { margin-left: auto; }
+.sparky-privacy {
+  padding: var(--s-2) var(--s-4);
+  font-size: var(--fs-14);
+  line-height: var(--lh-14);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border-bottom: var(--bw) solid var(--line);
+}
+.sparky-log { flex: 1; overflow-y: auto; display: grid; align-content: start; gap: var(--s-4); padding: var(--s-4); }
+.sparky-msg p { font-size: var(--fs-16); line-height: var(--lh-16); }
+.sparky-who { display: block; font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); color: var(--ink-2); margin-bottom: 2px; }
+.sparky-msg--sparky { padding: var(--s-3); border-radius: var(--r-control); background: var(--sky); --link: var(--blue-ink); } /* plain pale blue tint, no edge stripe */
+.sparky-msg { --rise: 4px; }   /* a new message gets .fade-up */
+.sparky-quick { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0 var(--s-4) var(--s-3); }
+.chip {                              /* a quick question: a small outlined button, not a pill tag */
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--h-sm);
+  padding: 0 var(--s-3);
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+}
+.chip:hover { background: var(--surface-2); }
+@media (pointer: coarse) { .chip { min-height: var(--h-md); } }
+.sparky-form { display: grid; gap: var(--s-2); padding: var(--s-3) var(--s-4) var(--s-4); border-top: var(--bw) solid var(--line); }
+.sparky-form-row { display: flex; gap: var(--s-2); }
+.sparky-form-row .input { flex: 1; min-width: 0; }
+
+
+/* =====================================================================
+   17. Navigation
+   Public top bar, app top bar (student and leader), breadcrumbs, tabs.
+   One row on a phone. The current page has aria-current="page", bold
+   text and a 3px yellow underline under its words: the "you are here"
+   mark. On a white bar the yellow is only 1.44:1, so the bold words are
+   the cue that must be there; on a navy bar the yellow is 10.05:1.
+   It underlines words and is never the edge of a box.
+   ===================================================================== */
+.topbar {
+  background: var(--chrome-bg);
+  color: var(--chrome-ink);
+  border-bottom: var(--bw) solid var(--chrome-line);
+  position: relative;
+  z-index: 40;
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+  min-height: var(--bar-h);
+}
+.topbar .logo { margin-right: auto; }
+@media (max-width: 599px) {
+  /* a phone's bar holds the logo, one small button and Menu on one row, down to 360px wide */
+  .topbar-inner { column-gap: var(--s-3); }
+  .topbar .btn-sm { padding-inline: var(--s-2); }
+}
+.nav-links { display: flex; align-items: center; gap: var(--s-1); }
+.nav-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--h-md);
+  padding: 0 var(--s-3);
+  color: var(--chrome-ink);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  border-radius: var(--r-control);
+}
+.nav-links a:hover { text-decoration: underline; text-decoration-thickness: 1px; color: var(--chrome-ink); }
+.nav-links a[aria-current="page"] { font-weight: var(--fw-bold); }
+.nav-links a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: var(--s-3);
+  right: var(--s-3);
+  bottom: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--yellow);
+}
+.nav-actions { display: flex; align-items: center; gap: var(--s-2); }
+.nav-user { font: var(--fw-medium) var(--fs-14)/var(--lh-14) var(--font-sans); color: var(--chrome-ink); } /* the nickname, Mona Sans */
+.role-tag {                          /* the word "Leader": plain text, no box, no capitals */
+  display: inline-flex;
+  align-items: center;
+  font: var(--fw-semibold) var(--fs-14)/var(--lh-14) var(--font-sans);
+  color: var(--chrome-ink-2);
+}
+
+/* Phone menu: <details class="nav-menu"><summary class="btn btn-secondary btn-sm">Menu</summary><ul>...</ul></details> */
+.nav-menu { position: static; }
+.nav-menu > summary { list-style: none; }
+.nav-menu > summary::-webkit-details-marker { display: none; }
+.nav-menu > ul {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  padding: var(--s-2) var(--gutter) var(--s-4);
+  background: var(--surface);
+  border-bottom: var(--bw) solid var(--line);
+  color: var(--ink);
+  --link: var(--ink);
+  --focus: var(--blue);
+}
+.nav-menu > ul a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: var(--bw) solid var(--line);
+  color: var(--ink);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+/* Current page in the phone menu: bold + the yellow underline under the words, never a bar on the row's edge */
+.nav-menu > ul a[aria-current="page"] {
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.nav-wide { display: none; }
+@media (min-width: 900px) {
+  .nav-wide { display: flex; }
+  .nav-menu { display: none; }
+}
+
+/* App bar on navy (a direction choice): add class="on-dark" to .topbar. Buttons inside follow .on-dark rules. */
+.topbar.on-dark {
+  --chrome-bg: var(--navy);
+  --chrome-ink: var(--white);
+  --chrome-ink-2: var(--on-dark-2);
+  --chrome-line: var(--navy);
+}
+
+/* Breadcrumb: Week 3 / Code lab / Challenge 3 of 3 */
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-2); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); }
+.crumbs li + li::before { content: "/"; margin-right: var(--s-2); color: var(--ink-2); }
+.crumbs a { color: var(--link); }
+.crumbs [aria-current="page"] { color: var(--text); font-weight: var(--fw-semibold); }
+@media (pointer: coarse) { .crumbs a { display: inline-flex; align-items: center; min-height: var(--h-md); } } /* a 44px target for a finger */
+
+/* Tabs: a view switch (e.g. "Lesson | Code" on a phone). role="tablist" with role="tab" buttons.
+   The selected tab is bold navy with the yellow underline; the others are grey.
+   The panels sit together in <div class="tab-stack">, each one <div role="tabpanel" class="tab-panel">.
+   To switch, the script shows the new panel with .fade-in and gives the old one .is-leaving for
+   150 ms before hiding it: the two cross-fade (section 19). The old panel is lifted out of the
+   page while it fades, so the page takes the new panel's height at once and nothing below jumps. */
+.tabs { display: flex; border-bottom: var(--bw) solid var(--line); }
+.tab {
+  position: relative;
+  flex: 1;
+  min-height: 48px;
+  padding: 0 var(--s-4);
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-weight: var(--fw-semibold);
+}
+.tab[aria-selected="true"] { color: var(--ink); font-weight: var(--fw-bold); }
+.tab[aria-selected="true"]::after { content: ""; position: absolute; left: var(--s-4); right: var(--s-4); bottom: -1px; height: 3px; border-radius: 2px; background: var(--yellow); }
+.tab:focus-visible { outline-offset: -3px; }
+.tab-stack { position: relative; }
+
+
+/* =====================================================================
+   18. Footer (public pages only; app screens have no site footer)
+   A navy band: white text (14.52:1), white links, the light focus ring.
+   The logo here has white letters; its coral W is 5.18:1 on navy.
+   ===================================================================== */
+.footer {                         /* its text, link, focus and button colours are set with .band-navy in section 3 */
+  background: var(--navy);
+  padding-block: var(--s-8) var(--s-6);
+  font-size: var(--fs-16);
+  line-height: var(--lh-16);
+}
+.footer .logo, .footer .logo:hover { color: var(--white); }
+.footer-grid { display: grid; gap: var(--s-6); }
+@media (min-width: 900px) { .footer-grid { grid-template-columns: 2fr 1fr 1fr; } }
+.footer h2 { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); color: var(--white); margin-bottom: var(--s-2); } /* a plain heading, not a small grey label */
+.footer ul { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+.footer ul a { display: inline-flex; align-items: center; min-height: 32px; }
+@media (pointer: coarse) { .footer ul a { min-height: var(--h-md); } }  /* a 44px target for a finger */
+.footer-legal { margin-top: var(--s-6); padding-top: var(--s-4); border-top: var(--bw) solid var(--code-rule); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--on-dark-2); }
+
+
+/* =====================================================================
+   19. Motion
+   system.md, section 8, has the rules and says what moves on each screen.
+
+   The contract
+   - Durations: --motion-100, -150, -200, -300. Nothing else.
+   - Curves: --ease-out when something arrives, --ease-in when it leaves.
+     No bounce, no overshoot, no spring.
+   - Only transform and opacity move. Never width, height, margin or
+     padding. (Hover is a 150 ms colour change, which is not movement.)
+   - Distances are small: 4 to 8px. The Sparky panel travels 16px.
+   - Everything runs once. Nothing loops.
+   - An element's own style IS its final state. Each animation only says
+     where the element starts ("from"), so with motion off (reduced motion,
+     html.still, or a browser that skips it) everything is simply there.
+   - All of it sits inside prefers-reduced-motion: no-preference.
+
+   The classes
+   .fade-up       fades in and rises --rise (6px; 4px in hints and rows)
+   .fade-in       fades in, nothing moves
+   .check-in      the check mark: grows from 0.8 to 1 while fading in
+   style="--i: 2" on any of them: wait 2 steps. A step is --stagger (30 ms),
+                  and the wait stops growing after 6 steps (180 ms)
+   .stagger-100   on a parent: its steps are 100 ms (the checks turning to
+                  Passed one after another)
+   .delay-100 / .delay-200 / .delay-300   start later by that much
+   .swap          one thing turning into another in the same spot:
+                  <span class="swap"><span class="swap-from" aria-hidden="true">old</span><span class="swap-to">new</span></span>
+   .was-here      on a .progress-steps segment that is now .is-done: the
+                  yellow "you are here" mark fades off it
+   .panel-in / .panel-out   a panel that opens over the page arrives from
+                  the side and leaves again (the Sparky panel)
+   .is-leaving    on a .tab-panel inside .tab-stack: the old tab view
+                  fades out while the new one fades in
+   Built in, no class needed: progress bars fill, a check's details fade
+   up when it opens, the error line's tint fades in.
+   ===================================================================== */
+
+/* .swap needs its layout whether motion is on or off. With motion off only the new thing shows. */
+.swap { display: inline-grid; align-items: center; justify-items: start; vertical-align: middle; }
+.swap > * { grid-area: 1 / 1; }
+.swap-from { visibility: hidden; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+
+  @keyframes fade-up  { from { opacity: 0; transform: translateY(var(--rise)); } }
+  @keyframes fade-in  { from { opacity: 0; } }
+  @keyframes fade-out { to   { opacity: 0; } }
+  @keyframes check-in { from { opacity: 0; transform: scale(0.8); } }
+  @keyframes fill-in  { from { transform: scaleX(0); } }
+  @keyframes panel-in  { from { opacity: 0; transform: translate(var(--panel-dx, 16px), var(--panel-dy, 0px)); } }
+  @keyframes panel-out { to   { opacity: 0; transform: translate(var(--panel-dx, 16px), var(--panel-dy, 0px)); } }
+
+  /* ---- 1. Hover and press ---- */
+  /* Colour changes take 150 ms. The focus ring is not in this list: it appears at once. */
+  a, .btn, .chip, .tab, .input, .select, .textarea {
+    transition:
+      color var(--motion-150) var(--ease-out),
+      background-color var(--motion-150) var(--ease-out),
+      border-color var(--motion-150) var(--ease-out),
+      transform var(--motion-100) var(--ease-out);
+  }
+  /* A 1px press. A disabled or locked button does not move. */
+  .btn:active:not(:disabled):not([aria-disabled="true"]), .chip:active { transform: translateY(1px); }
+
+  /* ---- 2. Things that arrive ---- */
+  .fade-up, .fade-in, .check-in,
+  .progress-fill,
+  .check[open] > .check-detail,
+  .code > li.is-error::after {
+    animation-duration: var(--motion-200);
+    animation-timing-function: var(--ease-out);
+    animation-fill-mode: backwards;      /* holds the "from" state while it waits its turn */
+    animation-delay: calc(min(var(--i, 0), 6) * var(--stagger) + var(--delay, 0s));
+  }
+  .fade-up  { animation-name: fade-up; }
+  .fade-in  { animation-name: fade-in; }
+  .check-in { animation-name: check-in; transform-origin: center; }
+  /* "Lesson | Code" on a phone: the new panel fades in while the old one fades out on top of it, 150 ms */
+  .tab-panel.fade-in { animation-duration: var(--motion-150); }
+  .tab-panel.is-leaving {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    animation: fade-out var(--motion-150) var(--ease-in) forwards;
+  }
+
+  /* Progress bars grow from the left to their value, once, in 300 ms */
+  .progress-fill { animation-name: fill-in; animation-duration: var(--motion-300); }
+
+  /* A check that opens: its details fade up 4px. The row's height is never animated. */
+  .check[open] > .check-detail { --rise: 4px; animation-name: fade-up; }
+
+  /* The line Python stopped on: its tint fades in behind the code */
+  .code > li.is-error::after { animation-name: fade-in; }
+
+  /* ---- 3. One thing turning into another: .swap ---- */
+  html:not(.still) .swap-from {
+    visibility: visible;
+    animation: fade-out var(--motion-150) var(--ease-in) forwards;
+    animation-delay: calc(min(var(--i, 0), 6) * var(--stagger) + var(--delay, 0s));
+  }
+  .swap-to {
+    animation: fade-in var(--motion-150) var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 6) * var(--stagger) + var(--delay, 0s) + var(--motion-150));
+  }
+
+  /* The "you are here" mark moving on: the segment is already blue (done); the yellow fades off it */
+  html:not(.still) .progress-steps > .is-done.was-here::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--yellow);
+    outline: 1.5px solid var(--navy);
+    outline-offset: -1.5px;
+    animation: fade-out var(--motion-300) var(--ease-in) forwards;
+    animation-delay: calc(min(var(--i, 0), 6) * var(--stagger) + var(--delay, 0s));
+  }
+
+  /* ---- 4. A panel that opens over the page (the Sparky panel) ---- */
+  /* The script adds .panel-in when a person opens it: it arrives from --panel-dx / --panel-dy in 200 ms
+     (16px from the right; on a phone 16px from below). To close, the script swaps .panel-in for .panel-out:
+     it leaves in 150 ms, then the script hides it. A panel that is already open when the page loads has
+     neither class and does not move. */
+  .panel-in  { animation: panel-in var(--motion-200) var(--ease-out) backwards; }
+  .panel-out { animation: panel-out var(--motion-150) var(--ease-in) forwards; }
+}
+
+/* Steps and waits */
+.stagger-100 { --stagger: var(--motion-100); }
+.delay-100 { --delay: var(--motion-100); }
+.delay-200 { --delay: var(--motion-200); }
+.delay-300 { --delay: var(--motion-300); }
+
+/* ---- Motion off ----
+   1. The person asked their device for less motion: nothing animates, nothing transitions.
+      Every element is in its final state at once. (Direction files are covered too.) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .panel-out, .tab-panel.is-leaving { display: none; }   /* what was leaving is simply gone */
+  .run-result.is-waiting { visibility: visible; }
+  .is-running .typed::after { content: none; }
+}
+/* 2. The still switch, for screenshots: open any page with ?still=1 and the one-line script in
+      its <head> adds class="still" to <html>. Same result as reduced motion. */
+html.still *, html.still *::before, html.still *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html.still .panel-out, html.still .tab-panel.is-leaving { display: none; }
+html.still .run-result.is-waiting { visibility: visible; }
+html.still .is-running .typed::after { content: none; }
