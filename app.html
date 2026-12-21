@@ -1,70 +1,71 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script src="js/sw.js?v=37"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learning site · SparkWrist Workshops</title>
-  <meta name="description" content="Bring food items, get a wristband, and join our free 6-week Python and cybersecurity workshops for 6th to 8th graders. An FBLA Event Planning project by Bridgeland High School students. Every can helps families in our community.">
-  <meta name="theme-color" content="#2F6FEB">
+  <title>Learning site - SparkWrist Workshops</title>
+  <meta name="description" content="The SparkWrist learning site: log in to do this week's Python and cybersecurity lessons, code labs, drills, quizzes and projects. Free workshops for 6th to 8th graders, an FBLA Event Planning project by Bridgeland High School students.">
+  <meta name="theme-color" content="#13294B">
   <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
   <link rel="alternate icon" href="assets/favicon.ico?v=3" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&family=Baloo+2:wght@800&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=31">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/sw.css?v=37">
+  <!-- Component libraries, self-hosted (vendor/README.md): Shoelace 2.20.1 and Grid.js 6.2.0, themed in css/sl-theme.css -->
+  <link rel="stylesheet" href="vendor/shoelace/themes/light.css">
+  <link rel="stylesheet" href="vendor/gridjs/mermaid.min.css">
+  <link rel="stylesheet" href="css/sl-theme.css?v=37">
+  <link rel="stylesheet" href="css/app.css?v=37">
+  <link rel="stylesheet" href="css/app-home.css?v=37">
+  <link rel="stylesheet" href="css/app-week.css?v=37">
+  <link rel="stylesheet" href="css/app-lab.css?v=37">
+  <link rel="stylesheet" href="css/app-leader.css?v=37">
 </head>
 <body class="app">
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="container header-row">
-      <a class="logo logo-light" href="index.html" data-logo></a>
+  <!-- App bar. Element from: TryHackMe's logged-in app bar (owner screenshots 32-34, design/harvest/student-thm-dashboard-owner.md;
+       measured from tryhackme.com/login header). See design/APP-NOTES.md -->
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <a class="logo app-logo" href="app.html#/" data-logo aria-label="SparkWrist Workshops, learning site home"></a>
       <nav class="app-nav" id="app-nav" aria-label="Workshop menu"></nav>
+      <div class="app-user" id="app-user"></div>
     </div>
   </header>
 
   <main id="main" class="app-main" tabindex="-1">
-    <div class="container" id="view"><p>Loading…</p><noscript><p>The learning site needs JavaScript turned on.</p></noscript></div>
+    <div class="container app-view" id="view"><p>Loading…</p><noscript><p>The learning site needs JavaScript turned on.</p></noscript></div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="logo logo-light" href="index.html" data-logo></a>
-        <p>An FBLA Event Planning project at <span data-school></span>.</p>
-      </div>
-      <nav class="footer-col" aria-label="Workshops">
-        <h3>Workshops</h3>
-        <a href="app.html">Workshop log in</a>
-        <a href="learn.html#path">The 6 weeks</a>
-        <a href="order.html">Sign up</a>
-      </nav>
-      <nav class="footer-col" aria-label="Families">
-        <h3>Families</h3>
+  <footer class="app-foot">
+    <div class="app-foot-inner">
+      <p class="app-foot-about"><a class="logo app-foot-logo" href="index.html" data-logo></a><span>An FBLA Event Planning project at <span data-school></span>.</span></p>
+      <nav class="app-foot-links" aria-label="Workshop site">
+        <a href="index.html">Workshop site</a>
+        <a href="learn.html">What we teach</a>
         <a href="parents.html">Parents</a>
-        <a href="parents.html#faq">Questions</a>
-        <a href="food.html">Where the food goes</a>
+        <a href="food.html">Food drive</a>
+        <span id="footer-contact"></span>
       </nav>
-      <div class="footer-col">
-        <h3>Contact</h3>
-        <p id="footer-contact"></p>
-      </div>
-    </div>
-    <div class="container footer-bottom">
-      <p data-slogan-plain></p>
+      <p class="app-foot-slogan" data-slogan-plain></p>
     </div>
   </footer>
 
-  <script src="js/content.js?v=31"></script>
-  <script src="js/icons.js?v=31"></script>
-  <script src="js/ui.js?v=31"></script>
-  <script src="js/auth.js?v=31"></script>
-  <script src="js/pyrun.js?v=31"></script>
-  <script src="js/activities.js?v=31"></script>
-  <script src="js/drills.js?v=31"></script>
-  <script src="js/site.js?v=31"></script>
-  <script src="js/app.js?v=31"></script>
-  <script src="js/hub.js?v=31"></script>
-  <script src="js/sparky.js?v=31"></script>
+  <script src="js/content.js?v=37"></script>
+  <script src="js/sw-icons.js?v=37"></script>
+  <script src="js/ui.js?v=37"></script>
+  <script src="js/auth.js?v=37"></script>
+  <script src="js/pyrun.js?v=37"></script>
+  <script src="js/activities.js?v=37"></script>
+  <script src="js/drills.js?v=37"></script>
+  <script src="vendor/gridjs/gridjs.umd.js"></script>
+  <script src="js/site.js?v=37"></script>
+  <script src="js/app.js?v=37"></script>
+  <script src="js/hub.js?v=37"></script>
+  <script src="js/sparky.js?v=37"></script>
+  <script type="module" src="js/sl-setup.js?v=37"></script>
 </body>
 </html>

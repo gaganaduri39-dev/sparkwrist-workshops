@@ -19,7 +19,7 @@ const Drills = (() => {
     return { q, options, answer: options.indexOf(String(right)), why, art };
   };
   // A block of Python inside a question.
-  const py = (code) => `<pre class="drill-pre">${esc(code)}</pre>`;
+  const py = (code) => `<pre class="drl-pre">${esc(code)}</pre>`;
   const shiftWord = (w, k) => w.replace(/[A-Z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 65 + k + 26) % 26) + 65));
 
   const GEN = {
@@ -67,8 +67,8 @@ const Drills = (() => {
       () => { const w = pick(B.names).toLowerCase(); return mc(`What does this print?${py(`print("${w}".upper())`)}`, w.toUpperCase(), [w, w[0].toUpperCase() + w.slice(1)], ".upper() gives back the text in capital letters."); }
     ],
     caesar: [
-      () => { const w = pick(B.words), k = 1 + rnd(4), c = shiftWord(w, k); const same = B.words.filter((x) => x.length === w.length && x !== w); return mc(`Crack it! The key is ${k}. <span class="drill-code">${c}</span> Shift each letter back ${k}.`, w, shuffle(same).slice(0, 2).concat([shiftWord(w, 1)]), `${c.split("").map((ch, i) => `${ch}→${w[i]}`).join(", ")}. The word is ${w}.`); },
-      () => { const w = pick(B.words), k = 1 + rnd(3); return mc(`Encrypt <span class="drill-code">${w}</span> with a key of ${k}. (Move each letter forward ${k}.)`, shiftWord(w, k), [shiftWord(w, -k), shiftWord(w, k + 1)], `${w.split("").map((ch) => `${ch}→${shiftWord(ch, k)}`).join(", ")}.`); },
+      () => { const w = pick(B.words), k = 1 + rnd(4), c = shiftWord(w, k); const same = B.words.filter((x) => x.length === w.length && x !== w); return mc(`Crack it! The key is ${k}. <span class="drl-code">${c}</span> Shift each letter back ${k}.`, w, shuffle(same).slice(0, 2).concat([shiftWord(w, 1)]), `${c.split("").map((ch, i) => `${ch}→${w[i]}`).join(", ")}. The word is ${w}.`); },
+      () => { const w = pick(B.words), k = 1 + rnd(3); return mc(`Encrypt <span class="drl-code">${w}</span> with a key of ${k}. (Move each letter forward ${k}.)`, shiftWord(w, k), [shiftWord(w, -k), shiftWord(w, k + 1)], `${w.split("").map((ch) => `${ch}→${shiftWord(ch, k)}`).join(", ")}.`); },
       () => { const spot = 22 + rnd(4), k = 3 + rnd(4); return mc(`A letter is at spot ${spot} and the key is ${k}. What is the new spot?${py(`new_spot = (${spot} + ${k}) % 26`)}`, (spot + k) % 26, [spot + k, (spot + k) % 26 + 1, 26], `${spot} + ${k} = ${spot + k}, which is past 25. % 26 wraps it around to ${(spot + k) % 26}.`); },
       () => mc("You encrypted a message with key 5. Which key decrypts it?", "-5", ["5", "26"], "Decrypting shifts the letters back the other way."),
       () => mc("Why is a Caesar cipher easy to crack?", "There are only 25 keys, so you can try them all", ["It uses capital letters", "Nobody knows about it"], "Only 25 shifts. Real encryption has far too many keys to try."),
@@ -100,11 +100,11 @@ const Drills = (() => {
       () => mc("Two lists line up: messages and answers. Which answer goes with messages[2]?", "answers[2]", ["answers[3]", "answers[0]"], "Lists that are kept in the same order share the same position numbers.")
     ],
     phishing: [
-      () => { const m = pick(B.messages); return mc(`<span class="drill-msg"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> Real or fake?`, m.fake ? "Fake" : "Real", [m.fake ? "Real" : "Fake"], m.fake ? `Fake. Red flag: ${m.flag.toLowerCase()}.` : "Real. It's from someone you know and doesn't ask for anything private."); },
-      () => { const m = pick(B.messages.filter((x) => x.fake)); const other = shuffle(B.messages.filter((x) => x.fake && x.flag !== m.flag)).map((x) => x.flag); return mc(`<span class="drill-msg"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> What's the biggest red flag?`, m.flag, other.concat(["It uses capital letters"]), `Red flag: ${m.flag.toLowerCase()}.`); },
+      () => { const m = pick(B.messages); return mc(`<span class="drl-msg"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> Real or fake?`, m.fake ? "Fake" : "Real", [m.fake ? "Real" : "Fake"], m.fake ? `Fake. Red flag: ${m.flag.toLowerCase()}.` : "Real. It's from someone you know and doesn't ask for anything private."); },
+      () => { const m = pick(B.messages.filter((x) => x.fake)); const other = shuffle(B.messages.filter((x) => x.fake && x.flag !== m.flag)).map((x) => x.flag); return mc(`<span class="drl-msg"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> What's the biggest red flag?`, m.flag, other.concat(["It uses capital letters"]), `Red flag: ${m.flag.toLowerCase()}.`); },
       () => mc("You get a message with a red flag. What do you do?", "Don't click. Go to the real site yourself and tell an adult", ["Click to see what happens", "Reply and ask if it's real"], "Never use the link in the message. Type the real address yourself."),
       () => { const [site, real, fakes] = pick(B.links); return mc(`Which link really goes to <strong>${esc(site)}</strong>?`, real, shuffle(fakes), `The real site is the two parts just before the first single slash. Only ${real} has ${site} there.`); },
-      () => { const [site, , fakes] = pick(B.links); const f = fakes[0]; const actual = f.replace(/^https:\/\//, "").split("/")[0].split(".").slice(-2).join("."); return mc(`Where does this link really go? <span class="drill-code">${esc(f)}</span>`, actual, [site, "It's impossible to tell"], `Read the two parts before the first single slash: ${actual}. The ${site} at the front is bait.`); },
+      () => { const [site, , fakes] = pick(B.links); const f = fakes[0]; const actual = f.replace(/^https:\/\//, "").split("/")[0].split(".").slice(-2).join("."); return mc(`Where does this link really go? <span class="drl-code">${esc(f)}</span>`, actual, [site, "It's impossible to tell"], `Read the two parts before the first single slash: ${actual}. The ${site} at the front is bait.`); },
       () => mc("Why is phishing so common?", "Tricking a person is easier than breaking a password", ["It needs a very fast computer", "It only works on old phones"], "Most stolen accounts were handed over by someone who was tricked."),
       () => mc("Someone asks you to send them a login code that was texted to you. What is it?", "A phishing trick: never share login codes", ["A normal request from support", "A way to earn rewards"], "Nobody real needs your login code. It's the second lock on your account.")
     ],
@@ -135,18 +135,27 @@ const Drills = (() => {
     return () => (earlier.length && Math.random() < (week.n === 6 ? 0.6 : 0.34) ? pick(earlier) : pick(pool));
   }
 
+  /* Layout: Duolingo's lesson screen (progress across the top, one question, the answers stacked,
+     then the explanation and one Continue button) with Khan Academy's "3 of 8 right" next to the bar.
+     Built from Shoelace: sl-progress-bar, sl-card, sl-tag for the skill, an sl-button per answer,
+     sl-alert for the explanation. */
+  // A Shoelace element draws its inside a moment after it is added, so wait for that before focusing it.
+  const focusSl = (e) => { if (e) customElements.whenDefined(e.localName).then(() => e.updateComplete).then(() => e.focus()).catch(() => {}); };
   function run(root, week, onAnswer, onDone) {
     const nextSkill = plan(week);
     const retry = []; // skills to bring back after a miss: [{skill, due}]
     let right = 0, tries = 0, streak = 0, best = 0, cur = null, answered = false;
 
     root.innerHTML = `
-      <div class="drill">
-        <div class="drill-top">
-          <ol class="drill-dots" aria-hidden="true">${Array(GOAL).fill("<li></li>").join("")}</ol>
-          <p class="drill-count" aria-live="polite"><strong id="dr">0</strong> of ${GOAL} right · streak <strong id="ds">0</strong></p>
+      <div class="drl">
+        <div class="drl-top">
+          <sl-progress-bar class="drl-bar" value="0" label="Right answers so far"></sl-progress-bar>
+          <div class="drl-stats" aria-live="polite">
+            <p>Right answers: <strong id="dr">0</strong> of ${GOAL}</p>
+            <p>In a row: <strong id="ds">0</strong></p>
+          </div>
         </div>
-        <div class="drill-card" id="dc"></div>
+        <sl-card class="drl-card" id="dc"></sl-card>
       </div>`;
     const card = root.querySelector("#dc");
 
@@ -156,46 +165,56 @@ const Drills = (() => {
       const skill = due >= 0 ? retry.splice(due, 1)[0].skill : nextSkill();
       cur = make(skill);
       answered = false;
+      const kind = due >= 0 ? "Try again" : S.skills[skill].week < week.n && week.n !== 6 ? "Review" : "";
       card.innerHTML = `
-        <p class="drill-skill">${esc(S.skills[skill].name)}${due >= 0 ? " · try again" : S.skills[skill].week < week.n && week.n !== 6 ? " · review" : ""}</p>
-        <div class="drill-q-wrap">${cur.art ? `<div class="drill-art">${cur.art}</div>` : ""}<div class="drill-q" id="dq">${cur.q}</div></div>
-        <div class="drill-opts" role="group" aria-labelledby="dq">${cur.options.map((o, i) => `<button type="button" class="drill-opt" data-i="${i}"><span class="drill-key" aria-hidden="true">${i + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>
-        <div class="drill-fb" role="status"></div>`;
-      card.querySelectorAll(".drill-opt").forEach((b) => b.addEventListener("click", () => answer(+b.dataset.i)));
-      card.querySelector(".drill-opt").focus();
+        <div class="drl-tags"><sl-tag size="small" variant="neutral">${esc(S.skills[skill].name)}</sl-tag>${kind ? `<sl-tag size="small" variant="primary">${kind}</sl-tag>` : ""}</div>
+        <div class="drl-q-wrap">${cur.art ? `<div class="drl-art">${cur.art}</div>` : ""}<div class="drl-q" id="dq">${cur.q}</div></div>
+        <div class="drl-opts" role="group" aria-labelledby="dq">${cur.options.map((o, i) => `<sl-button class="drl-opt" data-i="${i}"><span slot="prefix" class="drl-key" aria-hidden="true">${i + 1}</span><span class="drl-opt-text">${esc(o)}</span></sl-button>`).join("")}</div>
+        <div class="drl-fb" role="status"></div>`;
+      card.querySelectorAll(".drl-opt").forEach((b) => b.addEventListener("click", () => answer(+b.dataset.i)));
+      focusSl(card.querySelector(".drl-opt"));
     }
 
     function answer(i) {
       if (answered) return;
       answered = true;
       const ok = i === cur.answer;
-      const btns = card.querySelectorAll(".drill-opt");
-      btns.forEach((b, j) => { b.disabled = true; if (j === cur.answer) b.classList.add("right"); else if (j === i) b.classList.add("wrong"); });
+      const btns = card.querySelectorAll(".drl-opt");
+      card.querySelector(".drl-opts").classList.add("is-answered");
+      btns.forEach((b, j) => {
+        if (j === cur.answer) { b.classList.add("right"); b.setAttribute("variant", "success"); b.setAttribute("outline", ""); b.insertAdjacentHTML("beforeend", '<span slot="suffix" class="drl-tag"><sl-icon name="check"></sl-icon>Right answer</span>'); }
+        else if (j === i) { b.classList.add("wrong"); b.insertAdjacentHTML("beforeend", '<span slot="suffix" class="drl-tag">Your answer</span>'); }
+      });
       onAnswer(cur.skill, ok);
       if (ok) { right++; streak++; best = Math.max(best, streak); }
       else { streak = 0; retry.push({ skill: cur.skill, due: tries + 2 }); }
-      root.querySelectorAll(".drill-dots li").forEach((d, j) => d.classList.toggle("on", j < right));
+      root.querySelector(".drl-bar").value = Math.round((Math.min(right, GOAL) / GOAL) * 100);
       root.querySelector("#dr").textContent = right;
       root.querySelector("#ds").textContent = streak;
-      const fb = card.querySelector(".drill-fb");
+      const fb = card.querySelector(".drl-fb");
       const done = right >= GOAL;
-      fb.className = "drill-fb " + (ok ? "good" : "bad");
-      fb.innerHTML = `<p><strong>${ok ? pick(["Yes!", "Nice!", "You got it!", "Correct!"]) : "Not quite."}</strong> ${cur.why}${ok ? "" : " This kind of question will come back so you can try again."}</p>
-        <button type="button" class="btn btn-sm" id="dn"><span>${done ? "Finish" : "Next question"}</span></button>`;
+      fb.innerHTML = `<sl-alert variant="${ok ? "success" : "primary"}" open><sl-icon slot="icon" name="${ok ? "circle-check" : "lightbulb"}"></sl-icon>
+          <p class="drl-fb-title">${ok ? pick(["Yes!", "Nice!", "You got it!", "Correct!"]) : "Not quite."}</p>
+          <p>${cur.why}${ok ? "" : " This kind of question will come back so you can try again."}</p></sl-alert>
+        <sl-button variant="primary" id="dn">${done ? "Finish" : "Next question"}<sl-icon slot="suffix" name="arrow"></sl-icon></sl-button>`;
       const nb = fb.querySelector("#dn");
-      nb.focus();
+      focusSl(nb);
       nb.addEventListener("click", () => {
         if (!done) return next();
-        card.innerHTML = `<div class="drill-done"><h3>Drill complete!</h3>
-          <p>${GOAL} right in ${tries} tries. Best streak: ${best}. ${tries <= GOAL + 1 ? "That's almost perfect!" : "Every miss you fixed made your brain stronger."}</p>
-          <div class="act-row"><button type="button" class="btn btn-ghost" id="again"><span>Drill again</span></button></div></div>`;
+        card.innerHTML = `<div class="drl-done"><h3>Drill complete!</h3>
+          <p>${GOAL} right in ${tries} tries.</p>
+          <p>Most in a row: ${best}.</p>
+          <p>${tries <= GOAL + 1 ? "That's almost perfect!" : "Every miss you fixed made your brain stronger."}</p>
+          <div class="drl-done-act"><sl-button variant="default" id="again"><sl-icon slot="prefix" name="loop"></sl-icon>Drill again</sl-button></div></div>`;
         card.querySelector("#again").addEventListener("click", () => run(root, week, onAnswer, onDone));
         onDone({ tries, best });
       });
     }
-    root.addEventListener("keydown", (e) => {
-      if (answered || !/^[1-3]$/.test(e.key) || e.target.closest("input, textarea")) return;
-      const b = card.querySelector(`.drill-opt[data-i="${+e.key - 1}"]`);
+    // Keys 1, 2, 3 answer while focus is anywhere in the drill's task (the week page may focus the task's header).
+    (root.closest("sl-details") || root).addEventListener("keydown", (e) => {
+      if (!root.isConnected || !card.isConnected) return;
+      if (answered || !/^[1-3]$/.test(e.key) || e.target.closest("input, textarea, sl-input, sl-textarea")) return;
+      const b = card.querySelector(`.drl-opt[data-i="${+e.key - 1}"]`);
       if (b) { e.preventDefault(); answer(+e.key - 1); }
     });
     next();

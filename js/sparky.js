@@ -11,13 +11,33 @@
   let online = true; // flips to false the first time the server says it has no AI key
   let busy = false;
 
+  /* In the learning site (app.html) the panel is a Shoelace sl-drawer: placement end, "contained" in a
+     box that floats above the round launcher (Intercom and Crisp put their chat there), so it never
+     locks the page: a student can keep reading the code while Sparky answers. The launcher is the
+     round .sparky-fab from css/sw.css, the same as on the public pages, which keep their plain panel
+     (they do not load Shoelace). */
+  const SL = document.body.classList.contains("app");
+  const fabHtml = `<button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel">${icon("sparkle", 20)}<span>Ask ${esc(P.name)}</span></button>`;
   const wrap = document.createElement("div");
   wrap.className = "sparky";
-  wrap.innerHTML = `
+  wrap.innerHTML = SL ? `
+    <div class="sparky-dock">
+      <sl-drawer class="sparky-drawer" id="sparky-panel" placement="end" contained>
+        <span slot="label" class="sparky-label"><span id="sparky-title">${esc(P.name)}</span><span class="sparky-sub">Hints, not answers. You write the code.</span></span>
+        <div class="sparky-log" role="log" aria-live="polite"></div>
+        <div class="sparky-quick" role="group" aria-label="Questions you can ask"></div>
+        <form class="sparky-form" autocomplete="off" slot="footer">
+          <sl-input id="sparky-in" class="sparky-in" autofocus maxlength="400" label="Ask ${esc(P.name)}" placeholder="Ask ${esc(P.name)} for help…" autocomplete="off"></sl-input>
+          <sl-button type="submit" variant="primary" class="sparky-send"><sl-icon name="arrow" label="Send"></sl-icon></sl-button>
+        </form>
+        <p class="sparky-privacy" slot="footer">${esc(P.privacy)}</p>
+      </sl-drawer>
+    </div>
+    ${fabHtml}` : `
     <section class="sparky-panel" id="sparky-panel" role="dialog" aria-modal="false" aria-labelledby="sparky-title" hidden>
       <header class="sparky-head">
-        <span class="sparky-avatar">${UI.sparky(40, { face: true, dark: true, wave: false })}</span>
-        <div><h2 id="sparky-title">${esc(P.name)}</h2><p>Your workshop helper robot</p></div>
+        <span class="sparky-mark" aria-hidden="true">${icon("sparkle", 24)}</span>
+        <div><h2 id="sparky-title">${esc(P.name)}</h2><p>Hints, not answers. You write the code.</p></div>
         <button type="button" class="sparky-close" aria-label="Close ${esc(P.name)}">${icon("plus", 22)}</button>
       </header>
       <div class="sparky-log" role="log" aria-live="polite"></div>
@@ -29,15 +49,17 @@
       </form>
       <p class="sparky-privacy">${esc(P.privacy)}</p>
     </section>
-    <button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel">${UI.sparky(40, { face: true, wave: false })}<span>Ask ${esc(P.name)}</span></button>`;
+    ${fabHtml}`;
   document.body.appendChild(wrap);
 
-  const panel = wrap.querySelector(".sparky-panel");
+  const panel = wrap.querySelector("#sparky-panel");
   const fab = wrap.querySelector(".sparky-fab");
   const log = wrap.querySelector(".sparky-log");
   const quick = wrap.querySelector(".sparky-quick");
   const form = wrap.querySelector(".sparky-form");
-  const input = form.querySelector("input");
+  const input = form.querySelector(SL ? "sl-input" : "input");
+  const send = form.querySelector(SL ? "sl-button" : "button");
+  const drawerReady = SL ? customElements.whenDefined("sl-drawer") : Promise.resolve();
 
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(history.slice(-20))); } catch { /* fine */ } };
   const bubble = (role, text) => {
@@ -54,18 +76,43 @@
     history.forEach((m) => bubble(m.role, m.content));
     quick.hidden = history.length > 0;
   };
-  quick.innerHTML = P.quick.map((q) => `<button type="button">${esc(q)}</button>`).join("");
-  quick.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ask(b.textContent, true); });
+  quick.innerHTML = SL
+    ? P.quick.map((q) => `<sl-button size="small" variant="default" data-q="${esc(q)}">${esc(q)}</sl-button>`).join("")
+    : P.quick.map((q) => `<button type="button">${esc(q)}</button>`).join("");
+  quick.addEventListener("click", (e) => {
+    const b = e.target.closest(SL ? "sl-button" : "button");
+    if (b) ask(SL ? b.dataset.q : b.textContent, true);
+  });
 
-  const set = (open) => {
-    panel.hidden = !open;
+  const isOpen = () => (SL ? !!panel.open : !panel.hidden);
+  // The launcher's state (round button turns into an X) and the room the app page makes for the panel.
+  const mark = (open) => {
     fab.setAttribute("aria-expanded", String(open));
     wrap.classList.toggle("is-open", open);
-    if (open) { render(); input.focus(); } else fab.focus();
+    document.body.classList.toggle("has-sparky-open", open); // lets the app page make room for the side panel
   };
-  fab.addEventListener("click", () => set(panel.hidden));
-  wrap.querySelector(".sparky-close").addEventListener("click", () => set(false));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) set(false); });
+  const focusIn = () => { if (SL) customElements.whenDefined("sl-input").then(() => input.updateComplete).then(() => input.focus()); else input.focus(); };
+  const set = (open) => {
+    if (open) render();
+    if (SL) {
+      mark(open);
+      drawerReady.then(() => { if (open) panel.show(); else panel.hide(); });
+      if (!open) fab.focus();
+      return;
+    }
+    panel.hidden = !open;
+    mark(open);
+    if (open) input.focus(); else fab.focus();
+  };
+  fab.addEventListener("click", () => set(!isOpen()));
+  if (SL) {
+    // The drawer's own close button hides it too: keep the launcher in step.
+    panel.addEventListener("sl-after-show", (e) => { if (e.target === panel) focusIn(); });
+    panel.addEventListener("sl-hide", (e) => { if (e.target === panel && wrap.classList.contains("is-open")) { mark(false); fab.focus(); } });
+  } else {
+    wrap.querySelector(".sparky-close").addEventListener("click", () => set(false));
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) set(false); });
 
   // Which week is the kid looking at? (app.html#/week/3/quiz, #/teach/3/…)
   const week = () => { const m = location.hash.match(/#\/(?:week|teach)\/(\d)/); return m ? +m[1] : null; };
@@ -115,10 +162,10 @@
     bubble("user", text);
     save();
     busy = true;
-    form.querySelector("button").disabled = true;
+    send.disabled = true;
     const out = bubble("assistant", "");
     out.classList.add("is-typing");
-    out.innerHTML = "<i></i><i></i><i></i>";
+    out.innerHTML = SL ? "<sl-spinner></sl-spinner>" : "<i></i><i></i><i></i>";
     out.setAttribute("aria-label", `${P.name} is thinking`);
     log.setAttribute("aria-busy", "true");
     let reply = "";
@@ -154,8 +201,8 @@
     history.push({ role: "assistant", content: reply });
     save();
     busy = false;
-    form.querySelector("button").disabled = false;
-    input.focus();
+    send.disabled = false;
+    focusIn();
   }
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-ask-sparky]"); if (!b) return; e.preventDefault(); set(true); if (b.dataset.q) ask(b.dataset.q, P.quick.includes(b.dataset.q)); });
   form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });

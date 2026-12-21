@@ -1,0 +1,427 @@
+/* =====================================================================
+   SparkWrist learning site: the leader tools (js/hub.js, teach() in js/app.js).
+   Loads after css/sl-theme.css and css/app.css.
+   Every control is Shoelace 2.20.1 or Grid.js 6.2.0. This sheet only lays the
+   pages out (grid, flex, spacing) and themes the libraries through their own
+   --sl-* properties, ::part() hooks and Grid.js classes. sw.css tokens only.
+
+   1. Shared pieces    page head, labelled lines, status icon + word, tabs and
+                       badges, sections, Grid.js cells, alerts, dialogs
+   2. Run sheet        #/hub, #/hub/week/N
+   3. Grading queue    #/hub/grade
+   4. Grading screen   #/hub/grade/<nickname>/<week>
+   5. Class            #/hub/class, #/hub/signups
+   6. One student      #/hub/kid/<nickname>
+   7. Teach mode       #/teach/<week>/<step>
+   8. Phones
+   9. Motion, print
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. Shared pieces
+   ===================================================================== */
+.hub { display: grid; grid-template-columns: minmax(0, 1fr); }
+.hub-head { margin-bottom: var(--s-5); }
+.hub-quiet { color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-regular); }
+.hub-strong { color: var(--ink); font-weight: var(--fw-bold); }
+.hub-cell-main { font-weight: var(--fw-semibold); color: var(--ink); }
+.hub-sub { display: block; }
+.hub-loading { display: flex; align-items: center; gap: var(--s-3); padding-block: var(--s-5); color: var(--text-2); }
+.hub-loading sl-spinner { font-size: 1.25rem; --track-width: 3px; }
+.hub-summary { margin-bottom: var(--s-4); color: var(--text-2); }
+.hub-summary strong { color: var(--ink); }
+.hub-foot-link { margin-top: var(--s-4); }
+.hub-foot-link sl-button::part(base) { padding-inline: 0; }
+.hub-foot-link sl-button { max-width: 100%; }
+.hub-foot-link sl-button::part(base) { height: auto; min-height: 44px; }
+.hub-foot-link sl-button::part(label) { padding-inline: var(--s-2) 0; white-space: normal; text-align: left; line-height: 1.4; }
+.hub-key-line { margin-top: var(--s-3); color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); }
+.hub-alert { margin-block: var(--s-3); }
+.hub-alert code, .hub-pw { padding: 2px 6px; border-radius: var(--r-chip); background: var(--white); color: var(--ink); font: var(--fw-bold) var(--fs-16)/1.4 var(--font-mono); }
+.hub-alert sl-copy-button { vertical-align: middle; }
+#flash:empty { display: none; }
+
+/* Facts as separate labelled lines (design/FACTS.md: never a row of facts joined by separators).
+   .hub-lines--row sets the same label-over-value pairs side by side as their own blocks. */
+.hub-lines { display: grid; gap: var(--s-1); margin-top: var(--s-3); }
+.hub-lines > div { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); }
+.hub-lines dt { color: var(--text-2); font-weight: var(--fw-semibold); }
+.hub-lines dt::after { content: ":"; }
+.hub-lines dd { margin: 0; color: var(--ink); }
+.hub-lines--row { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
+.hub-lines--row > div { display: grid; gap: 2px; }
+.hub-lines--row dt { font-size: var(--fs-14); line-height: var(--lh-14); }
+.hub-lines--row dt::after { content: none; }
+.hub-lines--row dd { font-weight: var(--fw-semibold); }
+
+/* Status: an icon and a word (never colour alone, never a pill) */
+.hub-st { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); white-space: nowrap; }
+.hub-st sl-icon { flex: none; font-size: 1rem; }
+.hub-st--wait { color: var(--blue-ink); }
+.hub-st--back { color: var(--navy); }
+.hub-st--graded { color: var(--green); }
+.hub-st-link { display: inline-flex; align-items: center; min-height: 32px; text-decoration: none; }
+.hub-st-link:hover .hub-st { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Avatars: Shoelace sl-avatar with the initial, sky behind navy (Exercism's mentoring queue shows one per row) */
+sl-avatar.hub-av { --size: 36px; flex: none; }
+sl-avatar.hub-av::part(base) { background-color: var(--sky); color: var(--navy); }
+sl-avatar.hub-av::part(initials) { font-size: var(--fs-16); }
+sl-avatar.hub-av--lg { --size: 48px; }
+sl-avatar.hub-av--lg::part(initials) { font-size: var(--fs-20); }
+.hub-who { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.hub-who-text { display: grid; min-width: 0; }
+.hub-who-name { font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; }
+.hub-who-name:hover { color: var(--blue-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Tabs: sl-tab-group used as page navigation (no panels) or as filters over a table */
+sl-tab-group.hub-tabs { display: block; margin-bottom: var(--s-5); }
+sl-tab-group.hub-tabs::part(body) { display: none; }
+sl-tab-group.hub-filters { margin-bottom: var(--s-4); }
+.hub-tabs sl-tab::part(base) { gap: var(--s-2); min-height: 48px; padding: 0 var(--s-4); font-size: var(--fs-16); }
+/* Live counts in the tabs: Shoelace sl-badge (4px corners, not a pill), readable 14px */
+sl-badge.hub-count::part(base), sl-badge.hub-now::part(base) { min-width: 1.75em; padding: 2px 6px; border: 0; border-radius: var(--r-chip); font-size: var(--fs-14); line-height: 1.2; font-weight: var(--fw-semibold); }
+sl-badge.hub-count[variant="neutral"]::part(base) { background: var(--surface-3); color: var(--ink); }
+sl-badge.hub-count[variant="primary"]::part(base) { background: var(--navy); color: var(--white); }
+/* "This week": the yellow fill behind navy words */
+sl-badge.hub-now::part(base) { background: var(--yellow); color: var(--navy); }
+
+/* A section of a page: a heading row over a table */
+.hub-section { margin-top: var(--s-7); }
+.hub-section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-3) var(--s-5); margin-bottom: var(--s-4); }
+.hub-section-head > div { display: grid; gap: var(--s-1); }
+.hub-section-title { font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-heavy); }
+.hub-card-title { font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-bold); }
+
+/* Empty states: one sl-card, centred words */
+sl-card.hub-empty { --padding: var(--s-6) var(--s-5); text-align: center; }
+sl-card.hub-empty::part(body) { display: grid; gap: var(--s-2); justify-items: center; }
+.hub-empty-title { font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-bold); }
+
+/* Grid.js tables (themed in sl-theme.css): cells hold a main line and a quiet line under it */
+/* Columns as wide as their words (mermaid's fixed layout makes every column the same width) */
+.hub-grid table.gridjs-table { table-layout: auto; }
+.hub-grid td.gridjs-td { vertical-align: middle; }
+.hub-grid .gridjs-search { max-width: 22rem; }
+.hub-grid .gridjs-footer:empty { display: none; }
+.hub-grid sl-progress-bar { width: 7rem; --height: 6px; }
+.hub-tasks { display: grid; gap: 6px; font-variant-numeric: tabular-nums; }
+
+/* Dialogs (sl-dialog, confirm a step that can't be undone) */
+sl-dialog.hub-dialog { --width: 28rem; }
+sl-dialog.hub-dialog::part(body) { padding-top: 0; }
+sl-dialog.hub-dialog::part(footer) { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-3); }
+
+/* Breadcrumb over a detail page */
+sl-breadcrumb.hub-crumbs { display: block; margin-bottom: var(--s-4); }
+sl-breadcrumb-item::part(label) { font-weight: var(--fw-semibold); font-size: var(--fs-16); }
+sl-breadcrumb-item:not(:last-of-type)::part(label) { color: var(--blue-ink); }
+
+
+/* =====================================================================
+   2. Run sheet
+   A lesson plan read like a document (code.org lesson plans: goal, materials, a timed agenda,
+   then the teacher script). The "Start teaching" card copies TryHackMe's room "Start machine"
+   strip: one pale band with the main action. Section headings are TryHackMe's "Answer the
+   questions below": a heading with a hairline running to the right (student-room.md).
+   ===================================================================== */
+.hub-sheet { display: grid; gap: var(--s-6); align-items: start; }
+@media (min-width: 1024px) { .hub-sheet { grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--s-7); } }
+.hub-doc { min-width: 0; max-width: 48rem; }
+.hub-doc > p { margin-top: var(--s-3); max-width: var(--w-read); }
+
+sl-card.hub-start { --sl-panel-background-color: var(--sky); --border-color: var(--sky); --padding: var(--s-5); }
+.hub-start-in { display: grid; gap: var(--s-4); }
+.hub-start-text { display: grid; gap: var(--s-1); }
+.hub-start-title { font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-heavy); }
+.hub-start-text p { color: var(--text-2); }
+.hub-start-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+
+.hub-facts { display: grid; gap: var(--s-4); margin-top: var(--s-6); }
+.hub-facts > div { display: grid; gap: var(--s-1); }
+@media (min-width: 700px) { .hub-facts > div { grid-template-columns: 13rem 1fr; gap: var(--s-4); } }
+.hub-facts dt { font-weight: var(--fw-bold); }
+.hub-facts dd { margin: 0; }
+
+.hub-rule-title { display: flex; align-items: center; gap: var(--s-4); margin: var(--s-7) 0 var(--s-3); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-heavy); }
+.hub-rule-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.hub-label { margin-top: var(--s-4); font-weight: var(--fw-bold); }
+
+.hub-bring { display: grid; gap: var(--s-2); padding-left: 1.25em; list-style: disc; }
+.hub-bring li::marker { color: var(--blue); }
+.hub-numbered { display: grid; gap: var(--s-2); margin-top: var(--s-2); padding-left: 1.5em; list-style: decimal; }
+.hub-numbered li::marker { color: var(--ink-2); font-weight: var(--fw-semibold); }
+.hub-answer { display: block; margin-top: var(--s-1); color: var(--green); }
+
+/* Timed agenda: start time and length in a fixed column, hairlines between rows */
+.hub-plan { border-top: var(--bw) solid var(--line); }
+.hub-plan li { display: grid; grid-template-columns: 6.5rem 1fr; gap: var(--s-4); padding: var(--s-3) 0; border-bottom: var(--bw) solid var(--line); }
+.hub-plan-time { display: grid; }
+.hub-plan-at { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.hub-plan-min { color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); }
+
+/* Script: a numbered list, hairlines between steps (the same numbers teach mode shows) */
+.hub-script { margin-top: var(--s-3); padding-left: 1.75em; list-style: decimal; border-top: var(--bw) solid var(--line); }
+.hub-script li { padding: var(--s-4) 0 var(--s-4) var(--s-2); border-bottom: var(--bw) solid var(--line); }
+.hub-script li > * + * { margin-top: var(--s-1); }
+.hub-script li::marker { font-weight: var(--fw-bold); color: var(--ink); }
+.hub-script-title { font-weight: var(--fw-bold); }
+.hub-tip { display: flex; gap: var(--s-2); align-items: flex-start; margin-top: var(--s-1); color: var(--text-2); }
+.hub-tip sl-icon { flex: none; margin-top: 4px; color: var(--ink-2); }
+
+/* Answer key: an sl-details, the code in our dark window colours (JetBrains Mono 16px) */
+sl-details.hub-key { margin-top: var(--s-6); }
+sl-details.hub-key::part(content) { display: grid; gap: var(--s-2); padding-top: 0; }
+.hub-key-sum { display: flex; align-items: center; gap: var(--s-3); }
+.hub-key-sum sl-icon { flex: none; font-size: 1.125rem; color: var(--ink-2); }
+.hub-key-title { margin: var(--s-3) 0 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
+.hub-pre { margin: 0; padding: var(--s-4); border-radius: var(--r-control); background: var(--code-bg); color: var(--code-ink); font: var(--fw-regular) var(--fs-code)/var(--lh-code) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Side column: session log and checklist cards */
+.hub-side { display: grid; gap: var(--s-5); }
+@media (min-width: 1024px) { .hub-side { position: sticky; top: calc(var(--bar-h) + var(--s-5)); } }
+sl-card.hub-card { --padding: var(--s-5); }
+sl-card.hub-card::part(body) { display: grid; gap: var(--s-4); }
+.hub-log { display: grid; gap: var(--s-4); }
+.hub-log sl-button { justify-self: start; }
+.hub-log-msg:empty { display: none; }
+.hub-log-msg .hub-alert { margin: 0; }
+.hub-log-total { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: var(--bw) solid var(--line); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); }
+.hub-log-total strong { color: var(--ink); }
+.hub-todo { display: grid; gap: var(--s-3); padding-left: 1.5em; list-style: decimal; }
+.hub-todo li::marker { font-weight: var(--fw-bold); color: var(--ink); }
+
+sl-details.hub-sources { margin-top: var(--s-7); }
+.hub-sources ul { display: grid; gap: var(--s-2); padding-left: 1.25em; list-style: disc; color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); }
+
+
+/* =====================================================================
+   3. Grading queue
+   Exercism's mentoring queue rows (avatar, handle over the exercise name, then time and
+   status, one button) in a Grid.js table, with filter tabs and live counts over it.
+   ===================================================================== */
+.hub-queue td.gridjs-td:first-child { min-width: 13rem; }
+.hub-queue td.gridjs-td:last-child, .hub-roster td.gridjs-td:last-child, .hub-signups td.gridjs-td:last-child { text-align: right; }
+
+
+/* =====================================================================
+   4. Grading screen
+   Google Classroom's grading tool: the student's work fills the left, a grade panel sits on the
+   right with the score at its top, the rubric, the feedback and the return button. Ours: the
+   read-only code in our dark window, checks under it, the student's note in a card (Exercism's
+   mentoring discussion: avatar, name, then the text), and a sticky grade card. After Save the
+   next student becomes the one main button and takes focus (freeCodeCamp's "Submit and continue").
+   ===================================================================== */
+.hub-grade-head { display: grid; gap: var(--s-4); margin-bottom: var(--s-6); }
+.hub-grade-who { display: flex; align-items: center; gap: var(--s-4); min-width: 0; }
+.hub-grade-title { overflow-wrap: anywhere; }
+.hub-grade-head .hub-lines--row { margin-top: 0; }
+.hub-grade-queue { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); color: var(--text-2); }
+
+.hub-grade { display: grid; gap: var(--s-6); align-items: start; }
+@media (min-width: 1024px) { .hub-grade { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.hub-work { display: grid; gap: var(--s-4); min-width: 0; }
+.hub-work .py-code { white-space: pre; }
+.hub-checks-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+.hub-checks { display: grid; gap: var(--s-2); }
+.hub-checks:empty { display: none; }
+.hub-check { display: flex; align-items: flex-start; gap: var(--s-2); }
+.hub-check sl-icon, .hub-check sl-spinner { flex: none; margin-top: 3px; font-size: 1.125rem; }
+.hub-check.is-ok sl-icon { color: var(--green); }
+.hub-check.is-no sl-icon { color: var(--ink-2); }
+
+sl-card.hub-note { --padding: var(--s-4); }
+.hub-note-head { display: flex; align-items: center; gap: var(--s-3); }
+.hub-note-head sl-avatar { --size: 32px; }
+.hub-note-title { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
+.hub-note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.hub-work sl-details.hub-key { margin-top: 0; }
+
+sl-card.hub-gradebox { --padding: var(--s-5); }
+@media (min-width: 1024px) { sl-card.hub-gradebox { position: sticky; top: calc(var(--bar-h) + var(--s-5)); } }
+sl-card.hub-gradebox::part(body) { display: grid; gap: var(--s-4); }
+.hub-gradebox-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-4); }
+.hub-score { margin: 0; color: var(--text-2); font-weight: var(--fw-semibold); white-space: nowrap; }
+.hub-score strong { color: var(--ink); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.hub-gradeform { display: grid; gap: var(--s-4); }
+.hub-rubric { display: grid; gap: var(--s-3); }
+/* The whole row is the click target, not just the words */
+.hub-rubric sl-checkbox::part(base) { display: flex; align-items: flex-start; width: 100%; }
+.hub-rubric sl-checkbox::part(control) { margin-top: 2px; }
+.hub-rubric sl-checkbox::part(label) { line-height: 1.5; }
+.hub-prev { padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); }
+.hub-prev strong { color: var(--ink); }
+.hub-form-msg:empty, .hub-saved:empty { display: none; }
+.hub-form-msg .hub-alert { margin: 0; }
+.hub-gradebox-acts { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.hub-gradebox-acts sl-button { flex: 1 1 10rem; }
+.hub-saved { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
+.hub-saved .hub-alert { margin: 0; }
+.hub-next { justify-self: start; max-width: 100%; }
+
+
+/* =====================================================================
+   5. Class
+   The sign-up codes are read-only sl-inputs with the password eye (hidden until shown, so they
+   never end up on the projector) and an sl-copy-button; CyLab's invite code box and OverTheWire's
+   connection box are the layout. The progress tables are code.org's teacher progress view.
+   ===================================================================== */
+sl-card.hub-codes { --padding: var(--s-5); margin-block: var(--s-7) var(--s-5); }
+.hub-codes-in { display: grid; gap: var(--s-5); }
+@media (min-width: 900px) { .hub-codes-in:has(.hub-code + .hub-code) { grid-template-columns: 1fr 1fr; } }
+.hub-codes-in { grid-template-columns: minmax(0, 1fr); }
+.hub-code { display: grid; gap: var(--s-2); justify-items: start; min-width: 0; }
+.hub-code sl-input { width: 100%; max-width: 30rem; }
+.hub-code sl-input::part(input) { min-width: 0; width: 100%; font-weight: var(--fw-bold); font-size: var(--fs-20); }
+.hub-code sl-button::part(base) { padding-inline: 0; }
+.hub-leaders { color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); }
+.hub-leaders strong { color: var(--ink); }
+
+sl-radio-group.hub-weekpick::part(form-control) { display: flex; align-items: center; gap: var(--s-3); }
+sl-radio-group.hub-weekpick::part(form-control-label) { margin: 0; font-size: var(--fs-14); color: var(--text-2); }
+.hub-weekpick sl-radio-button::part(button) { min-width: 44px; min-height: 44px; }
+.hub-weekpick sl-radio-button[checked]::part(button), .hub-weekpick sl-radio-button::part(button--checked) { background: var(--navy); border-color: var(--navy); color: var(--white); }
+
+.hub-here-box { --sl-toggle-size-medium: 1.5rem; }
+.hub-roster td.gridjs-td:first-child { text-align: center; }
+.hub-roster td.gridjs-td:nth-child(2) { min-width: 12rem; }
+
+/* By week (code.org's progress table): one icon and word per week; a link when a project waits */
+.hub-wk { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); white-space: nowrap; }
+.hub-wk sl-icon { flex: none; font-size: 1rem; }
+.hub-wk--done { color: var(--green); }
+.hub-wk--part { color: var(--blue-ink); }
+.hub-wk--none { color: var(--text-2); font-weight: var(--fw-regular); }
+.hub-wk-flag { display: inline-flex; align-items: center; gap: var(--s-1); margin-left: var(--s-3); color: var(--blue-ink); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-bold); white-space: nowrap; }
+td a.hub-wk-flag { display: flex; width: max-content; min-height: 28px; margin: var(--s-1) 0 0; }
+.hub-legend { display: grid; gap: var(--s-2); margin-bottom: var(--s-4); color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); }
+@media (min-width: 900px) { .hub-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-6); } }
+.hub-legend li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: var(--s-3); }
+.hub-legend .hub-wk { min-width: 7.5rem; }
+.hub-legend .hub-wk-flag { margin-left: 0; min-width: 7.5rem; }
+
+
+/* =====================================================================
+   6. One student
+   ===================================================================== */
+.hub-kid-head { margin-bottom: var(--s-5); }
+.hub-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin-bottom: var(--s-6); border: var(--bw) solid var(--line); border-radius: var(--r-panel); }
+.hub-stats > div { display: grid; gap: 2px; padding: var(--s-3) var(--s-4); box-shadow: -1px 0 var(--line); }
+.hub-stats dt { color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); }
+.hub-stats dd { margin: 0; font-weight: var(--fw-bold); }
+.hub-help { margin-bottom: var(--s-2); }
+.hub-kid .hub-section:first-of-type { margin-top: var(--s-5); }
+sl-card.hub-print, sl-card.hub-danger { --padding: var(--s-5); margin-top: var(--s-7); }
+.hub-print-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.hub-print-head > div { display: grid; gap: var(--s-1); }
+.hub-print .skills-card .page-title { font-size: var(--fs-24); line-height: var(--lh-24); }
+sl-card.hub-danger::part(body) { display: grid; gap: var(--s-3); }
+.hub-acts { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+
+
+/* =====================================================================
+   7. Teach mode
+   A presenter view for the projector. Top row: the exit button over where you are, and the
+   view switch (sl-radio-group of sl-radio-button). Under it "Step 3 of 8" with an
+   sl-progress-bar and an "All steps" sl-dropdown (Khan Academy's "Step 1/2", Boot.dev's
+   lesson bar). The projector text is big enough to read from the back of a classroom
+   (24px body, 48px title). Back / Next (sl-button) are pinned to the bottom.
+   ===================================================================== */
+.teach { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); padding-bottom: var(--s-9); }
+.teach-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-4) var(--s-6); }
+.teach-where { display: grid; gap: var(--s-1); justify-items: start; }
+.teach-exit::part(base) { padding-inline: 0; }
+.teach-exit::part(label) { padding-inline: var(--s-2) 0; }
+.teach-meta { color: var(--text-2); }
+.teach-meta strong { color: var(--ink); font-size: var(--fs-18); }
+sl-radio-group.teach-view::part(form-control-label) { font-size: var(--fs-14); color: var(--text-2); }
+.teach-view sl-radio-button::part(button) { min-height: 44px; padding-inline: var(--s-4); }
+
+.teach-steps { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-3) var(--s-5); }
+.teach-steps-text { display: grid; gap: var(--s-2); flex: 1 1 16rem; max-width: 36rem; }
+.teach-now { color: var(--ink); font-weight: var(--fw-bold); }
+.teach-menu { max-height: 60vh; overflow: auto; }
+.teach-menu sl-menu-item::part(checked-icon) { display: flex; width: 1.25rem; color: var(--blue); }
+
+.teach-grid { display: grid; gap: var(--s-5); align-items: start; }
+@media (min-width: 1024px) { .is-both .teach-grid { grid-template-columns: minmax(0, 1fr) 22rem; } }
+.teach-screen { display: grid; gap: var(--s-4); min-width: 0; padding-block: var(--s-2); }
+.teach-step { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--text-2); font-weight: var(--fw-semibold); }
+.teach-step sl-icon { color: var(--blue); }
+.teach-step strong { color: var(--ink); }
+.teach-screen .wt-title { font-size: var(--fs-36); line-height: var(--lh-36); font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
+.teach-screen .wt-text { max-width: 46rem; font-size: var(--fs-20); line-height: var(--lh-20); }
+.teach-screen .wt-do { display: grid; gap: var(--s-2); padding-left: 1.4em; list-style: decimal; font-size: var(--fs-20); line-height: var(--lh-20); }
+.teach-screen .wt-go a { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: var(--fw-semibold); }
+@media (min-width: 1024px) {
+  .is-screen .teach-screen .wt-title { font-size: 3rem; line-height: 1.15; }
+  .is-screen .teach-screen :is(.wt-text, .wt-do) { font-size: var(--fs-24); line-height: var(--lh-24); }
+}
+
+sl-card.teach-notes { --sl-panel-background-color: var(--sky); --border-color: var(--sky); --padding: var(--s-5); }
+sl-card.teach-notes::part(header) { border-bottom: 0; padding-bottom: 0; }
+sl-card.teach-notes::part(body) { display: grid; gap: var(--s-2); }
+@media (min-width: 1024px) { .is-both sl-card.teach-notes { position: sticky; top: calc(var(--bar-h) + var(--s-5)); } }
+.teach-notes-kind { color: var(--blue-ink); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-bold); }
+.teach-notes-h { margin-top: var(--s-2); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-heavy); }
+sl-card.teach-notes-big { max-width: 46rem; --padding: var(--s-6); font-size: var(--fs-20); line-height: var(--lh-20); }
+.teach-notes-big .teach-notes-h { font-size: var(--fs-20); line-height: var(--lh-20); margin-top: var(--s-4); }
+.teach-notes-title { font-size: var(--fs-36); line-height: var(--lh-36); font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
+.teach-do { display: grid; gap: var(--s-2); padding-left: 1.4em; list-style: decimal; }
+
+/* Back / Next bar pinned to the bottom of the screen. Room on the right for the round Ask Sparky button (sw.css). */
+.teach-nav { position: sticky; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-inline: calc(var(--gutter) * -1); padding: var(--s-3) calc(var(--gutter) + 84px) var(--s-3) var(--gutter); border-top: var(--bw) solid var(--line); background: var(--surface); }
+.teach-next { min-width: 0; max-width: 100%; }
+.teach-next::part(base) { max-width: 100%; }
+.teach-next::part(label) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+
+/* =====================================================================
+   8. Phones
+   Grid.js tables keep their columns and scroll sideways inside their frame (sl-theme.css).
+   ===================================================================== */
+@media (max-width: 759px) {
+  .hub-plan li { grid-template-columns: 4.5rem 1fr; }
+  .hub-start-acts sl-button { flex: 1 1 100%; }
+  .hub-start-acts sl-button::part(base) { width: 100%; }
+  .hub-section-head { align-items: flex-start; }
+  sl-radio-group.hub-weekpick::part(form-control) { flex-wrap: wrap; }
+  .hub-weekpick sl-radio-button::part(button) { min-width: 40px; padding-inline: 0; }
+  .hub-tabs sl-tab::part(base) { padding: 0 var(--s-3); }
+  .hub-gradebox-acts sl-button::part(base) { width: 100%; }
+  .hub-next, .hub-next::part(base) { width: 100%; }
+  .hub-next::part(label) { white-space: normal; text-align: left; line-height: 1.3; }
+  .teach-screen .wt-title, .teach-notes-title { font-size: var(--fs-28); line-height: var(--lh-28); }
+  .teach-screen :is(.wt-text, .wt-do), sl-card.teach-notes-big { font-size: var(--fs-18); line-height: var(--lh-18); }
+  sl-card.teach-notes-big { --padding: var(--s-4); }
+  sl-radio-group.teach-view, .teach-view::part(form-control-input) { width: 100%; }
+  .teach-view sl-radio-button { flex: 1 1 0; }
+  .teach-view sl-radio-button::part(button) { width: 100%; padding-inline: var(--s-2); }
+  .teach-nav { padding-right: calc(var(--gutter) + 72px); }
+  .teach-next { flex: 1 1 auto; }
+  .hub-acts sl-button { flex: 1 1 100%; }
+}
+
+
+/* =====================================================================
+   9. Motion and print
+   Shoelace animates its own parts (150 to 300ms tokens in sl-theme.css, off for reduced motion
+   and ?still=1). The only motion here: a short fade on the saved message.
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .hub-saved:not(:empty) { animation: sw-fade-in var(--motion-200) var(--ease-out) backwards; }
+}
+
+@media print {
+  /* Run sheet: print the document column only */
+  body.print-only-this :is(.hub-tabs, .hub-side, .hub-sources, .hub-start, .app-crumb, .hub-crumbs) { display: none !important; }
+  body.print-only-this .hub-sheet { display: block; }
+  body.print-only-this .hub-doc { max-width: none; }
+  .hub-pre { background: none; color: #000; border: 1px solid #999; }
+  /* One student: print just the skills card */
+  body.print-kid .hub-kid > :not(.hub-print), body.print-kid .hub-crumbs { display: none !important; }
+  body.print-kid sl-card.hub-print { margin: 0; --border-color: transparent; --padding: 0; }
+  body.print-kid .hub-print-card::part(header) { display: none; }
+  .teach-nav, .teach-view, .teach-steps { display: none !important; }
+}

@@ -13,9 +13,15 @@ const UI = (() => {
     ? `<img src="${esc(S.logoImage)}" alt="SparkWrist Workshops">`
     : `<span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span>`;
 
-  /* Icons come from Font Awesome Free (js/icons.js). size is the height in px; the width follows the icon's own shape. */
+  /* Icons: our own set first (js/sw-icons.js, window.SWI / window.swIcon, see design/icons/README.md).
+     A name our set does not have falls back to Font Awesome Free (js/icons.js), where size is the height
+     in px and the width follows the icon's own shape. Same call everywhere: UI.icon(name, size, cls). */
   let uid = 0;
   const icon = (name, size = 24, cls = "") => {
+    if (window.SWI && window.swIcon && Object.prototype.hasOwnProperty.call(window.SWI, name)) {
+      const svg = window.swIcon(name, size);
+      return cls ? svg.replace('class="ic"', `class="ic ${esc(cls)}"`) : svg;
+    }
     const [w, h, d] = (window.FA || {})[name] || [512, 512, ""];
     return `<svg class="ic ${cls}" viewBox="0 0 ${w} ${h}" width="${Math.round((size * w) / h)}" height="${size}" aria-hidden="true" focusable="false" fill="currentColor"><path d="${d}"/></svg>`;
   };
