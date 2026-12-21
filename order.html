@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=32"></script>
+  <script src="js/sw.js?v=34"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign up · SparkWrist Workshops</title>
@@ -12,24 +12,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=32">
-  <link rel="stylesheet" href="css/pages/order.css?v=32">
+  <link rel="stylesheet" href="css/sw.css?v=34">
+  <link rel="stylesheet" href="css/pages/order.css?v=34">
 </head>
 <body class="page-public page-order">
   <a class="skip-link" href="#main">Skip to main content</a>
 
-  <header class="topbar" id="top">
-    <div class="wrap topbar-inner">
+  <!-- Header. Element from: Browserbase (www.browserbase.com/01-section) + UptimeRobot (uptimerobot.com/01-section). See design/BUILD-NOTES.md -->
+  <header class="sw-header" id="top">
+    <div class="wrap sw-header-inner">
       <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span></a>
-      <nav class="topnav" id="site-nav" aria-label="Main">
-        <ul class="topnav-links">
-          <li><a href="learn.html">What we teach</a></li>
-          <li><a href="food.html">Food drive</a></li>
-          <li><a href="parents.html">Parents</a></li>
-          <li><a href="app.html" data-account-link>Log in</a></li>
+      <nav class="sw-nav" id="site-nav" aria-label="Main">
+        <ul class="sw-nav-list">
+          <li><a class="sw-nav-link" href="learn.html">What we teach</a></li>
+          <li><a class="sw-nav-link" href="food.html">Food drive</a></li>
+          <li><a class="sw-nav-link" href="parents.html">Parents</a></li>
+          <li class="sw-nav-mobile"><a class="sw-nav-link" href="app.html" data-account-link>Log in</a></li>
         </ul>
       </nav>
-      <button type="button" class="btn btn-secondary btn-sm topbar-menu" data-menu-button aria-controls="site-nav" aria-expanded="false">Menu</button>
+      <div class="sw-header-actions">
+        <a class="sw-header-login" href="app.html" data-account-link>Log in</a>
+        <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm sw-menu-btn" data-menu-button aria-controls="site-nav" aria-expanded="false"><span data-icon="bars" aria-hidden="true"></span><span data-menu-label>Menu</span></button>
+      </div>
     </div>
   </header>
 
@@ -37,55 +41,55 @@
     <div class="wrap" id="order-view"></div>
   </main>
 
-  <footer class="footer">
+  <!-- Footer. Element from: UptimeRobot (uptimerobot.com/12-section), bottom bar from Airtable (www.airtable.com/09-section) -->
+  <footer class="sw-footer">
     <div class="wrap">
-      <div class="footer-top">
-        <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span></a>
-        <ul class="footer-inline">
-          <li><a href="learn.html">What we teach</a></li>
-          <li><a href="https://docs.google.com/forms/d/1lolNH5h-trfcTCoqVz2n1O2Wsu75f9EmmeFj5FKlsZE/viewform" target="_blank" rel="noopener" data-form-link>Permission slip (opens in a new tab)</a></li>
-        </ul>
-      </div>
-      <div class="footer-cols">
+      <div class="sw-footer-grid">
+        <div class="sw-footer-brand">
+          <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span></a>
+          <p>Learn to code.<br>Stay safe online.</p>
+        </div>
         <nav aria-labelledby="footer-workshops">
-          <h2 id="footer-workshops">Workshops</h2>
-          <ul>
-            <li><a href="app.html">Log in</a></li>
+          <h2 class="sw-footer-title" id="footer-workshops">Workshops</h2>
+          <ul class="sw-footer-links">
+            <li><a href="learn.html">What we teach</a></li>
             <li><a href="learn.html#path">The 6 weeks</a></li>
             <li><a href="order.html">Sign up</a></li>
+            <li><a href="app.html">Log in</a></li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-families">
-          <h2 id="footer-families">Families</h2>
-          <ul>
-            <li><a href="parents.html">Parents</a></li>
+          <h2 class="sw-footer-title" id="footer-families">Families</h2>
+          <ul class="sw-footer-links">
+            <li><a href="parents.html">Parent guide</a></li>
             <li><a href="parents.html#faq">Questions</a></li>
             <li><a href="food.html">Food drive</a></li>
+            <li><a href="https://docs.google.com/forms/d/1lolNH5h-trfcTCoqVz2n1O2Wsu75f9EmmeFj5FKlsZE/viewform" target="_blank" rel="noopener" data-form-link>Permission slip (opens in a new tab)</a></li>
           </ul>
         </nav>
-        <div>
-          <h2>Contact</h2>
+        <div class="sw-footer-contact">
+          <h2 class="sw-footer-title" id="footer-contact-title">Contact</h2>
           <p id="footer-contact"></p>
           <p>Every Monday and Tuesday, 3:10 to 4:05 PM<br>Room 2008, Bridgeland High School</p>
         </div>
       </div>
-      <div class="footer-bottom">
-        <div class="footer-about">
+      <div class="sw-footer-bar">
+        <div class="sw-footer-about">
           <p>An FBLA Event Planning project by Bridgeland High School students.</p>
           <p data-team-line>Run by Gagan Aduri, Krishay Kondapalli and Woody Liu. Supervised by Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher).</p>
         </div>
-        <ul class="footer-small">
+        <ul class="sw-footer-legal">
           <li><a href="#top">Back to top</a></li>
         </ul>
       </div>
     </div>
   </footer>
-  <script src="js/content.js?v=32"></script>
-  <script src="js/icons.js?v=32"></script>
+  <script src="js/content.js?v=34"></script>
+  <script src="js/icons.js?v=34"></script>
   <script src="js/ui.js?v=32"></script>
   <script src="js/auth.js?v=32"></script>
-  <script src="js/site.js?v=32"></script>
-  <script src="js/order.js?v=32"></script>
+  <script src="js/site.js?v=34"></script>
+  <script src="js/order.js?v=34"></script>
   <script src="js/sparky.js?v=32"></script>
 </body>
 </html>

@@ -21,7 +21,7 @@ All five public pages (`index`, `learn`, `food`, `parents`, `order`) now share t
 
 ```html
 <head>
-  <script src="js/sw.js?v=32"></script>                       <!-- FIRST: sets html.still and html.js before paint -->
+  <script src="js/sw.js?v=34"></script>                       <!-- FIRST: sets html.still and html.js before paint -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Food drive · SparkWrist Workshops</title>
@@ -32,8 +32,8 @@ All five public pages (`index`, `learn`, `food`, `parents`, `order`) now share t
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=32">
-  <link rel="stylesheet" href="css/pages/food.css?v=32">    <!-- ADD when you create it (a missing file logs a 404) -->
+  <link rel="stylesheet" href="css/sw.css?v=34">
+  <link rel="stylesheet" href="css/pages/food.css?v=34">    <!-- ADD when you create it (a missing file logs a 404) -->
 </head>
 <body class="page-public page-food">                          <!-- page-home, page-learn, page-food, page-parents, page-order -->
 ```
@@ -48,7 +48,7 @@ Scripts at the end of `<body>`, in this order:
 | parents | content, icons, ui, auth, site, **pages/parents**, sparky |
 | order | content, icons, ui, auth, site, **order**, sparky |
 
-Every tag uses `?v=32`. Bump to `?v=33` when you change a file a page loads.
+Shared files (`sw.js`, `sw.css`, `icons.js`, `site.js`) and `content.js` are on `?v=34` on all five pages, and so is every page's own CSS and JS. `ui.js`, `auth.js`, `pyrun.js` and `sparky.js` stay on `?v=32` (not changed). Bump the number on any file you change.
 
 **Removed from all five pages:** Bootstrap (CSS and JS), Splide, Lottie, Mona Sans, Baloo 2, `css/public.css` and the dark announcement bar. The files stay in `vendor/` and `css/`. The page bodies still use Bootstrap class names (`row`, `col-*`, `card`, `btn-warning`…). Those classes now do nothing. Replace them as you rebuild each page.
 
@@ -56,12 +56,12 @@ Every tag uses `?v=32`. Bump to `?v=33` when you change a file a page loads.
 
 | File | Draws | Owner |
 |---|---|---|
-| `js/sw.js` | Still switch, `html.js`, header Menu, tabs, copy buttons, code-window footers and indents, password Show/Hide | foundation |
+| `js/sw.js` | Still switch, `html.js`, `[data-icon]` icons, header Menu, tabs, copy buttons, code-window footers and indents, typing helper, password Show/Hide | foundation |
 | `js/site.js` | Chrome only: `[data-logo]`, `[data-text]`, `[data-school]`, `[data-slogan-plain]`, `#footer-contact`, `[data-team-line]`, `[data-form-link]`, `[data-account-link]` (and the reload on `spk-auth`). `app.html` loads it too. | foundation |
-| `js/pages/home.js` | Hero (islands, logged-in welcome), strip, Try-it editor, featured weeks, reel and rows, How it works, team, closing wave | home builder |
-| `js/pages/learn.js` | Tracks with the live editor and the cipher toy, Showcase Day, week tabs, screenshot tabs, Meet Sparky, heading sea, wave | learn builder |
-| `js/pages/food.js` | Collected count, what to bring and not bring, How it works, heading sea, wave | food builder |
-| `js/pages/parents.js` | Safety, when and where, what to bring, permission slip, contact, FAQ, heading sea, wave | parents builder |
+| `js/pages/home.js` | Hero cipher.py lines and its one-time run (via `SW.type`), logged-in welcome, the six weeks as a vertical switcher with each week's real code, who runs it, four FAQ answers | home builder |
+| `js/pages/learn.js` | The sticky week list, one section per week (skills, a real code sample, the project) and the current-week marking | learn builder |
+| `js/pages/food.js` | Good cans and Please don't bring lists (from `S.food`), Python colouring in the head code window | food builder |
+| `js/pages/parents.js` | When and where table, safety, privacy (`S.parents.privacy`), what to bring, permission slip, FAQ, contact lines | parents builder |
 | `js/order.js` | The sign-up form (unchanged) | order builder |
 
 The page files contain the old `site.js` code, moved unchanged. Two things changed:
@@ -91,7 +91,7 @@ Use the tokens. Never type a hex value in a page file.
 | Type | `--font-sans` (Figtree), `--font-mono` (code only), `--fs-14/16/18/20/24/28/36` with matching `--lh-*`, `--fs-display`, `--fs-code`, `--fw-regular/medium/semibold/bold/heavy` (400 to 800) |
 | Space | `--s-1` 4 · `--s-2` 8 · `--s-3` 12 · `--s-4` 16 · `--s-5` 24 · `--s-6` 32 · `--s-7` 40 · `--s-8` 48 · `--s-9` 64 · `--s-10` 80 · `--s-11` 96 |
 | Layout | `--gutter` (16, then 24 from 600px), `--w-page` 1200, `--w-read` 42rem, `--w-form` 30rem, `--bar-h` (56, then 64 from 900px) |
-| Controls | `--h-sm` 36, `--h-md` 44, `--h-lg` 52, `--h-input` 48, `--r-control` 4, `--r-panel` 4, `--r-chip` 4, `--bw`, `--bw-control` |
+| Controls | `--h-sm` 36, `--h-md` 44, `--h-lg` 52, `--h-input` 48, `--r-control` 8 (fields, tabs), `--r-panel` 12 (cards, tracks, stages), `--r-pill` 999 (buttons), `--r-chip` 4, `--bw`, `--bw-control` |
 | Shadow | `--shadow-float`: one per page, on a raised editor window (`.cw--raised`) or the Sparky panel only |
 | Motion | `--motion-100/150/200/300`, `--ease-out`, `--ease-in`, `--stagger` 30ms, `--rise` 6px |
 | Marks | `--shape-empty/half/full/check/cross/alert` (SVG masks) |
@@ -100,176 +100,254 @@ Breakpoints: 600px (tablet), 900px (desktop nav, two columns). Design at 390px f
 
 ## 5. Classes, one line each
 
+New work uses the `sw-` names. The old names in brackets still work (they share the same rules in `sw.css`), so pages drawn by the current `js/pages/*.js` keep working while you rebuild them.
+
 ### Base and type
 | Class | Use | Example |
 |---|---|---|
 | `.page-public` (body) | 18px body text, display h1, 28 to 36px h2 | `<body class="page-public page-food">` |
 | `.h-display` | Display size on something that is not the h1 | `<p class="h-display">…</p>` |
-| `.lead` | 20px intro line, at most 672px wide | `<p class="lead">Free Python and cybersecurity workshops for 6th to 8th graders.</p>` |
+| `.lead` | 20px grey (`--text-2`) intro line under a page h1, at most 672px wide; white on `.band-blue` | `<p class="lead">Free Python and cybersecurity workshops for 6th to 8th graders.</p>` |
 | `.prose` | Reading column with 16px between paragraphs | `<div class="prose"><p>…</p><p>…</p></div>` |
 | `.small`, `.meta`, `.muted` | 14px text, 14px grey with tabular numbers, grey | `<span class="meta">5 tasks</span>` |
 | `.num`, `.nowrap` | Tabular figures; keep words on one line | `<span class="nowrap">3:10 PM</span>` |
 | `.sr-only` (also `.sr`, `.visually-hidden`) | Hidden from view, read by screen readers | `<span class="sr-only">(you are here)</span>` |
-| `.ph` | A `[placeholder]` from `UI.ph()`. Never ship one. | (drawn by `UI.ph`) |
 | `.skip-link` | First focusable element on every page | `<a class="skip-link" href="#main">Skip to main content</a>` |
 
-### Layout
+### Layout and section rhythm (UptimeRobot)
 | Class | Use | Example |
 |---|---|---|
-| `.wrap` | Page container: 1200px including gutters (1152px of content), 16 or 24px gutter | `<div class="wrap">…</div>` |
+| `.wrap` | Page container: 1200px including gutters, 16 or 24px gutter | `<div class="wrap">…</div>` |
 | `.wrap-read`, `.wrap-form` | 672px and 480px columns | `<div class="wrap-form">…form…</div>` |
-| `.section` | Section padding: 48px, then 80px from 900px | `<section class="section">` |
-| `.stack` | 24px between children | `<div class="stack">` |
-| `.actions` | A row of buttons that wraps, 12px gap | `<div class="actions"><a class="btn btn-primary">…</a></div>` |
+| `.sw-section` (`.section`) | 48px above and below, 80px from 900px | `<section class="sw-section">` |
+| `.sw-section-head` | Heading block: h2, then an optional intro `<p>` that sits in the right column from 900px. 32px under it, 48px on desktop | see below |
+| `.sw-section-head--stack` | Keep the intro under the heading on desktop too | |
+| `.sw-h2` | Section heading: 30/36 on phones, 36/44 from 900px, weight 800 (plain h2s on public pages use the same scale) | `<h2 class="sw-h2">The six weeks</h2>` |
+| `.stack`, `.actions` | 24px between children; a wrapping row of buttons, 12px gap | `<div class="actions">…</div>` |
+| `.sw-close` | The closing band, the last section of index, learn, food and parents (see below) | |
+
+```html
+<section class="sw-section" aria-labelledby="weeks-title">
+  <div class="wrap">
+    <div class="sw-section-head">
+      <h2 class="sw-h2" id="weeks-title">The six weeks</h2>
+      <p>Each week has one Python skill, one way to stay safe online, and a project that uses both.</p>
+    </div>
+    …
+  </div>
+</section>
+```
 
 ### Surfaces
-| Class | Use | Example |
+| Class | Use |
+|---|---|
+| `.band-blue` | Flat blue band. White text (16px semibold minimum), white links and ring. `.sw-btn--primary` inside turns yellow with navy words. **Never put the logo here.** |
+| `.band-sky` / `.tint-blue` | Pale blue section or block. Links switch to blue-ink. |
+| `.band-navy` / `.on-dark` / `.sw-footer` | Navy. White text, light ring, the primary button turns yellow. |
+| `.on-light`, `.on-yellow`, `.surface-2` | White box inside a band; navy-only roles on yellow; quiet grey block |
+| `.hl` | The one yellow highlight behind a whole phrase, **once per page** |
+
+### Type scale on every public page (one product)
+| Element | Phone | From 900px |
 |---|---|---|
-| `.band-blue` | Flat blue band. White text (16px semibold minimum), white links and ring. `.btn-primary` inside turns yellow with navy words. **Never put the logo here.** | `<section class="band-blue section">` |
-| `.band-blue-ink` | Deeper blue, for small or long text | |
-| `.band-sky` / `.tint-blue` | Pale blue section or block. Links switch to blue-ink. | `<section class="band-sky section">` |
-| `.band-navy` / `.on-dark` | Navy. White text, light ring. | |
-| `.on-light` | A white box inside a coloured band | `<div class="on-light box">` |
-| `.on-yellow` | Navy-only roles on yellow | |
-| `.surface-2` | Quiet grey block | |
-| `.hl` | The one yellow highlight behind a whole phrase, **once per page** | `<h1>Learn to code. <span class="hl">Stay safe online.</span></h1>` |
+| Page h1 (hero or inner-page head) | 36px, 800, -0.025em | 60px |
+| Section h2 (`.sw-h2` and any plain h2) | 30/36, 800 | 36/44, -0.02em |
+| Closing band title `.sw-close-title` | 36/42 | 48/56, -0.04em |
+| Card or block heading (h3) | 20/28, 700 | 24/30 |
+| Intro `.lead` | 20/28 grey | same |
+| Body | 18/28 | same |
 
-### Buttons (always `.btn` plus one kind)
-| Class | Use |
-|---|---|
-| `.btn-primary` | The one main action of a region. Blue on white, yellow inside `.band-blue`. |
-| `.btn-on-blue` | The yellow button by name. Blue or navy surfaces only. |
-| `.btn-secondary` | Outlined second action. White outline on blue. |
-| `.btn-ghost` | No edge until hover (menus, toolbars). |
-| `.btn-link` (old name `.btn-quiet`) | Looks like a text link. Third action. |
-| `.btn-sm` / `.btn-lg` / `.btn-block` | 36px (44px on touch), 52px, full width. A small primary button keeps 16px words. |
-| `.btn-sub` | One line under a big button |
+Inner pages (learn, food, parents, order) all put the h1 80px under the header on desktop (48px on phones), with any right-hand column starting on the same top line. Page CTAs say **"Sign up for free"** with the arrow; only the header pill says "Sign up".
 
+The base rules that used to beat page classes are now at low specificity: the list reset is `:where(ul[class], ol[class])` and the public heading scale is `:where(.page-public) h1/h2/h3`. A single page class on a `ul`, `ol`, `h2` or `h3` now wins, so no two-class workarounds are needed.
+
+### Closing band (`.sw-close`, UptimeRobot + Prisma)
+The same last section on index, learn, food and parents (order has none: the form is the page). Flat `.band-blue`, centred: the title, an optional `.sw-close-text` line, the three facts, one yellow button and an optional `.sw-more` link.
 ```html
-<a class="btn btn-primary btn-lg" href="order.html">Sign up (free)</a>
-<span class="btn-sub">Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</span>
-```
-Use `<a>` to go to a page and `<button type="button">` to do something. Every label starts with a verb. Never use `href="#"`.
-
-### Form controls
-| Class | Use |
-|---|---|
-| `.field` | Wrapper: label, then help, then control, then error. 24px between fields. |
-| `.field-label`, `.field-help`, `.field-error` | 16px semibold label; 14px grey help; red 16px error with an alert mark |
-| `.input`, `.select`, `.textarea` | 48px tall, 16px text, 1.5px edge. `aria-invalid="true"` makes the edge red. |
-| `.input-with-button` + `[data-password-toggle]` | Show/Hide button inside the field |
-| `.choice` | A 44px checkbox or radio row |
-| `.form-errors` | Error summary at the top of a form with three or more fields |
-
-```html
-<div class="field">
-  <label class="field-label" for="f-parent">Parent or guardian name</label>
-  <input class="input" id="f-parent" name="parent" required aria-describedby="f-parent-err">
-  <p class="field-error" id="f-parent-err" hidden>Add a name so we know who to contact.</p>
-</div>
-<div class="field">
-  <label class="field-label" for="pw">Password</label>
-  <div class="input-with-button">
-    <input class="input" id="pw" name="password" type="password">
-    <button type="button" class="btn btn-link" data-password-toggle aria-controls="pw">Show</button>
+<section class="band-blue sw-close" aria-labelledby="close-title">
+  <div class="wrap sw-close-inner">
+    <h2 class="sw-close-title" id="close-title">It ends with Showcase Day</h2>
+    <p class="sw-close-text">…one line…</p>
+    <ul class="sw-close-facts">
+      <li><span data-icon="check" aria-hidden="true"></span><span>Every Monday and Tuesday, <span class="nowrap">3:10 to 4:05 PM</span></span></li>
+      <li><span data-icon="check" aria-hidden="true"></span><span>Room 2008, Bridgeland High School</span></li>
+      <li><span data-icon="check" aria-hidden="true"></span><span>Bring 3 canned goods to get a wristband</span></li>
+    </ul>
+    <div class="sw-close-act">
+      <a class="sw-btn sw-btn--primary sw-btn--lg" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+      <a class="sw-more" href="parents.html#faq">Questions parents ask <span data-icon="angle-right" aria-hidden="true"></span></a>
+    </div>
   </div>
-</div>
+</section>
 ```
-**Never change a field's `name`, `id`, `type` or `required`.** Only add classes and wrappers.
+On phones the facts stack and the button goes full width.
 
 ### Small pieces
 `.box` (hairline box), `.notice` + `.notice-pass` / `.notice-error`, `.status` + `.status--in-progress` / `--done` / `--not-yet` (a word with a mark, never a pill), `.here` / `.here-dot` (the yellow "you are here" mark).
 
-## 6. The components (each built on a real one)
+## 6. The components (each taken from a real site section)
 
-### Header (`.topbar`)
-Plain product header: white, sticky, one row. The current page gets `aria-current="page"` (bold words plus a 3px yellow underline). Under 900px the links move into a panel opened by **Menu**: `sw.js` opens it and focuses the first link; Escape closes it and returns focus to Menu; a link, a click outside or tabbing away also closes it. Without scripts, the links wrap onto a second row. `order.html` has no Sign up button, because the page is the sign-up.
+One system: **radius** pill (buttons), 8px (fields, tabs, small controls), 12px (cards, tracks, the code stage); **space** the `--s-*` 4px scale; **focus** one ring everywhere, `outline: 3px solid var(--focus); outline-offset: 2px` (blue on light, white on blue, light blue on navy). Every hover is a 150ms colour change, a press moves 1px, and all of it stops with reduced motion or `?still=1`.
+
+### Buttons (UptimeRobot hero pills + Browserbase arrow)
+Always `.sw-btn` plus one kind. 44px tall pills, 24px sides, 1px edge, Figtree 600 16/24.
+
+| Class (old name) | Use |
+|---|---|
+| `.sw-btn--primary` (`.btn-primary`) | The one main action of a region. Blue on white, yellow inside `.band-blue` and on navy |
+| `.sw-btn--accent` (`.btn-on-blue`) | The yellow button by name, on blue or navy only |
+| `.sw-btn--secondary` (`.btn-secondary`) | Outlined pill (navy edge on light, white edge on blue) |
+| `.sw-btn--ghost` (`.btn-ghost`) | No edge until hover |
+| `.sw-btn--text` (`.btn-link`, `.btn-quiet`) | Looks like a link |
+| `.sw-btn--sm` / `--lg` / `--block` (`.btn-sm` / `-lg` / `-block`) | 36px (44px on touch) / 52px and 18px text / full width |
+| `.sw-btn-arrow` | A Font Awesome arrow inside a button that steps 4px right on hover |
+| `.sw-more` | Text link with a chevron that steps right ("See every week") |
+| `disabled` / `aria-disabled="true"` | Grey, not-allowed cursor |
+
 ```html
-<header class="topbar" id="top">
-  <div class="wrap topbar-inner">
-    <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home">…UI.logo() markup…</a>
-    <nav class="topnav" id="site-nav" aria-label="Main">
-      <ul class="topnav-links">
-        <li><a href="learn.html">What we teach</a></li>
-        <li><a href="food.html" aria-current="page">Food drive</a></li>
-        <li><a href="parents.html">Parents</a></li>
-        <li><a href="app.html" data-account-link>Log in</a></li>
+<a class="sw-btn sw-btn--primary sw-btn--lg" href="order.html">Sign up <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+<a class="sw-btn sw-btn--secondary" href="parents.html">Read the parent guide</a>
+<section class="band-blue"> … <a class="sw-btn sw-btn--primary" href="order.html">Sign up</a> (yellow here) … </section>
+<a class="sw-more" href="learn.html">See every week <span data-icon="angle-right" aria-hidden="true"></span></a>
+```
+
+### Header (Browserbase nav + UptimeRobot phone bar)
+Identical on all five pages; only `aria-current="page"` moves (index and order have none). Order leaves out the Sign up button because it is the sign-up page. Both `[data-account-link]` links turn into "My map" or "Leader hub" when someone is logged in (`js/site.js`).
+```html
+<header class="sw-header" id="top">
+  <div class="wrap sw-header-inner">
+    <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home">…</a>
+    <nav class="sw-nav" id="site-nav" aria-label="Main">
+      <ul class="sw-nav-list">
+        <li><a class="sw-nav-link" href="learn.html" aria-current="page">What we teach</a></li>
+        <li><a class="sw-nav-link" href="food.html">Food drive</a></li>
+        <li><a class="sw-nav-link" href="parents.html">Parents</a></li>
+        <li class="sw-nav-mobile"><a class="sw-nav-link" href="app.html" data-account-link>Log in</a></li>
       </ul>
     </nav>
-    <a class="btn btn-primary btn-sm topbar-cta" href="order.html">Sign up</a>
-    <button type="button" class="btn btn-secondary btn-sm topbar-menu" data-menu-button aria-controls="site-nav" aria-expanded="false">Menu</button>
+    <div class="sw-header-actions">
+      <a class="sw-header-login" href="app.html" data-account-link>Log in</a>
+      <a class="sw-btn sw-btn--primary sw-btn--sm" href="order.html">Sign up <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+      <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm sw-menu-btn" data-menu-button aria-controls="site-nav" aria-expanded="false"><span data-icon="bars" aria-hidden="true"></span><span data-menu-label>Menu</span></button>
+    </div>
   </div>
 </header>
 ```
-`[data-account-link]` changes to "My map" or "Leader hub" when someone is logged in (`site.js`). Keep the attribute.
+Under 900px: the bar keeps logo, Sign up and Menu; "Log in" moves into the panel. Menu opens a full-height panel (one link per row, hairlines), the icon turns into a cross and the label into "Close". Escape, a link, a click outside or tabbing out closes it; Escape puts focus back on the button. With no script, the links wrap onto a second row.
 
-### Footer (`.footer`)
-Structure: top row (logo plus inline links), link columns with small bold headings, bottom bar with small text and links. Navy.
-- `.footer-top` holds `.logo` and `.footer-inline`.
-- `.footer-cols` holds three columns: Workshops, Families, Contact. It is two columns on a phone, with Contact full width.
-- `.footer-bottom` holds `.footer-about` (the project line, plus `[data-team-line]` filled from `content.js`) and `.footer-small` ("Back to top").
-- `#footer-contact` gets the email from `content.js`. `[data-form-link]` gets the permission slip URL, and its item hides if the URL is a placeholder.
-Copy the footer markup from any of the five pages.
+### Footer (UptimeRobot columns + Airtable bottom bar)
+Navy. Brand column, two link columns and Contact; headings end in a yellow full stop drawn by CSS (do not type it). `#footer-contact`, `[data-team-line]` and `[data-form-link]` are filled by `js/site.js`.
+```html
+<footer class="sw-footer">
+  <div class="wrap">
+    <div class="sw-footer-grid">
+      <div class="sw-footer-brand"><a class="logo" href="index.html" data-logo …>…</a><p>Learn to code.<br>Stay safe online.</p></div>
+      <nav aria-labelledby="footer-workshops">
+        <h2 class="sw-footer-title" id="footer-workshops">Workshops</h2>
+        <ul class="sw-footer-links"><li><a href="learn.html">What we teach</a></li>…</ul>
+      </nav>
+      <nav aria-labelledby="footer-families">…</nav>
+      <div class="sw-footer-contact"><h2 class="sw-footer-title">Contact</h2><p id="footer-contact"></p><p>Every Monday and Tuesday, 3:10 to 4:05 PM<br>Room 2008, Bridgeland High School</p></div>
+    </div>
+    <div class="sw-footer-bar">
+      <div class="sw-footer-about"><p>An FBLA Event Planning project by Bridgeland High School students.</p><p data-team-line>…</p></div>
+      <ul class="sw-footer-legal"><li><a href="#top">Back to top</a></li></ul>
+    </div>
+  </div>
+</footer>
+```
+4 columns from 1024px, 2 columns below, and on phones the brand and Contact take the full width with the two link columns side by side.
+
+### Form controls (Clerk sign-up card)
+Label above, help under the label, error under the field. 48px fields, 16px text, 1.5px edge (3:1), 8px radius. Focus: blue edge, a sky ring, and the site's focus outline.
+
+| Class (old name) | Use |
+|---|---|
+| `.sw-field` (`.field`) | One label + field group, 8px gap; 24px between groups |
+| `.sw-label` (`.field-label`), `.optional` | Label; "(optional)" in grey |
+| `.sw-help` (`.field-help`) | 14px help line under the label |
+| `.sw-input` (`.input`, `.select`, `.textarea`) | Text field. On `<select>` and `<textarea>` too |
+| `.sw-error` (`.field-error`) | Red message with a mark; pair with `aria-invalid="true"` and `aria-describedby` |
+| `.sw-input-group` (`.input-with-button`) | A field with a button inside on the right (password Show/Hide) |
+| `.sw-choice` (`.choice`) | Checkbox or radio with its label, 44px tall |
+| `.sw-form-errors` (`.form-errors`) | The error summary box at the top of a form |
+| `.sw-form-card`, `.sw-form-card-head` | The card a form sits in (hairline, 12px radius, 32px padding, 24px rows), with a centred heading |
+| `.sw-or` | "or" with a hairline either side |
+
+```html
+<form class="sw-form-card">
+  <div class="sw-form-card-head"><h2>Log in</h2><p>Use the nickname you made at the first workshop.</p></div>
+  <div class="sw-field">
+    <label class="sw-label" for="nick">Nickname</label>
+    <input class="sw-input" id="nick" name="…keep the real name…" autocomplete="username">
+  </div>
+  <div class="sw-field">
+    <label class="sw-label" for="pw">Password</label>
+    <div class="sw-input-group">
+      <input class="sw-input" type="password" id="pw" name="…">
+      <button type="button" class="sw-btn sw-btn--ghost" data-password-toggle aria-controls="pw">Show</button>
+    </div>
+    <p class="sw-error" id="pw-error">Check the password and try again.</p>
+  </div>
+  <button class="sw-btn sw-btn--primary sw-btn--block">Log in</button>
+</form>
+```
 
 ### Tabs with a sliding indicator (`[data-tabs]`)
-One shape slides to the selected tab using `translate()` and `scaleX()` over 200ms; panels fade in over 150ms. Keys: arrow keys move and select (automatic activation), Home and End jump, Tab moves into the panel. Without scripts the tab row is hidden and every panel shows in order, so give each panel its own heading.
+Three looks, one script. Arrow keys move and select (Up/Down on the vertical one), Home and End jump, Tab goes into the panel. One indicator slides with transform only (200ms); the new panel fades in (150ms). No script: the tab row hides and every panel shows in order.
 
-| Modifier | Effect |
-|---|---|
-| (none) | Underline: a 3px yellow bar under bold navy words |
-| `.tabs--fill` | Segmented: a blue block slides behind white words, on a pale blue track (the week tabs) |
-| `.tabs--even` | Equal columns: 3 per row on a phone, 6 from 600px (override with `--tabs-cols-phone` / `--tabs-cols` in your page CSS) |
-| `.tabs--stack` | All panels share one grid cell, so the block keeps the tallest height and nothing below jumps. Inactive panels get `data-inactive` and `aria-hidden`. Without it, inactive panels get `hidden`. |
+| Class | Look | Taken from |
+|---|---|---|
+| `.sw-tabs` | Tab words 32px apart, a 3px blue bar slides under the selected one (blue text) | ButterCMS |
+| `.sw-tabs--segmented` (`.tabs--fill`) | Sky track, a white block slides behind the selected tab | Clerk |
+| `.sw-tabs--vertical` | A list down a 1px line, a 2px blue bar slides beside the selected item; a faint half bar on hover. Unselected titles are grey weight 500, the selected one navy weight 800, so it reads even under the focus ring | UptimeRobot |
+| `.sw-tabs--even` (`.tabs--even`) | Equal columns (`--tabs-cols`, `--tabs-cols-phone` set from script) | |
+| `.sw-tabs--stack` (`.tabs--stack`) | Every panel keeps the tallest height, so the page never jumps. Inactive panels get `data-inactive`, never `hidden`: do not put `hidden` on stacked panels (sw.js never removes it). Home turns the stacking off under 1024px, where the panel sits under the list and nothing above it moves | |
+| `.sw-tabs-panel--card` | Put the panel on a white card (ButterCMS) | ButterCMS |
 
 ```html
-<div class="tabs tabs--fill tabs--even tabs--stack" data-tabs>
-  <div class="tabs-list" role="tablist" aria-label="The 6 weeks">
-    <button type="button" class="tabs-tab" role="tab" id="wk-tab-1" aria-controls="wk-1" aria-selected="true">Week 1</button>
-    <button type="button" class="tabs-tab" role="tab" id="wk-tab-2" aria-controls="wk-2" aria-selected="false">Week 2</button>
+<div class="sw-tabs" data-tabs>
+  <div class="sw-tabs-list" role="tablist" aria-label="The six weeks">
+    <button class="sw-tab" role="tab" id="wk-t1" aria-controls="wk-p1" aria-selected="true">Week 1</button>
+    <button class="sw-tab" role="tab" id="wk-t2" aria-controls="wk-p2" aria-selected="false" tabindex="-1">Week 2</button>
   </div>
-  <div class="tabs-panels">
-    <div class="tabs-panel" role="tabpanel" id="wk-1" aria-labelledby="wk-tab-1" tabindex="0"><h3>Week 1: Hello, Python</h3>…</div>
-    <div class="tabs-panel" role="tabpanel" id="wk-2" aria-labelledby="wk-tab-2" tabindex="0"><h3>Week 2: Crack the Vault</h3>…</div>
+  <div class="sw-tabs-panels">
+    <div class="sw-tabs-panel" role="tabpanel" id="wk-p1" aria-labelledby="wk-t1" tabindex="0">…</div>
+    <div class="sw-tabs-panel" role="tabpanel" id="wk-p2" aria-labelledby="wk-t2" tabindex="0" hidden>…</div>
   </div>
 </div>
 ```
-JS: the block fires `sw:tabchange` with `detail { index, tab, panel }`, and `block.swSelect(i)` selects a tab from code. `sw.js` adds the `.tabs-indicator` itself.
+The block fires `sw:tabchange` with `detail { index, tab, panel }`; `el.swSelect(i)` selects from script. Tabs drawn after page load need `SW.init(container)`.
 
-### Code window (`.cw`)
-Structure: title bar (three grey dots, 25px), tab bar with one file tab (2px yellow top border) and Copy on the right, then right-aligned line numbers in a 34px gutter and the code. The footer reads "Python, 7 lines". JetBrains Mono 16px on `--code-bg`. Wrapped lines hang under their own indent (`sw.js` measures each line's leading spaces). Syntax spans are the ones `UI.py(code)` writes: `.py-c` comment, `.py-s` string, `.py-n` number, `.py-k` keyword, `.py-b` builtin. Every colour is 7:1 or better on the editor background.
+### Code window (VS Code)
+Dark navy, JetBrains Mono 16/26. Title bar with three dots, a tab bar with one file tab (2px yellow top edge) and an optional Copy button, numbered lines, optional footer and output. Put it on `.sw-code-stage` for the VS Code coloured stage (sky, 40px padding, 20px on phones). `.sw-code--raised` adds the one allowed shadow (one per page). Colour code with `UI.py()` (`.py-k`, `.py-s`, `.py-n`, `.py-c`, `.py-b`).
 ```html
-<figure class="cw">
-  <div class="cw-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
-  <div class="cw-tabs"><span class="cw-tab">cipher.py</span><button type="button" class="cw-copy" data-copy>Copy</button></div>
-  <ol class="cw-code" aria-label="Code, 3 lines">
-    <li><code><i class="py-k">for</i> letter <i class="py-k">in</i> message:</code></li>
-    <li><code>    spot = (ord(letter) - <i class="py-n">65</i> + key) % <i class="py-n">26</i></code></li>
-    <li><code> </code></li>
-  </ol>
-  <p class="cw-foot" data-auto></p>
-</figure>
-```
-Build the lines from `content.js` in your page script: `code.split("\n").map(l => `<li><code>${UI.py(l) || " "}</code></li>`)`. Add `.cw--raised` to at most **one** window per page; it uses the only shadow. `data-copy="#id"` copies another element's text. `data-lang="Text"` changes the language word in the footer.
-
-**The live editor** (`PyRun.editor(box, {...})` from `js/pyrun.js`) is styled to match: `.py`, `.py-bar`, `.py-file`, `.py-btn`, `.py-edit`, `.py-lines`, `.py-code`, `.py-out`, `.py-console`, `.py-ask`, `.py-err`, `.py-tip`, `.py-frame` (the hidden runner iframe). **Do not rename these.** `pyrun.js` owns that markup. The textarea cannot show syntax colours.
-
-### FAQ (`.faq`)
-Structure: two columns from 900px. The left column has the heading, one short line, then "Couldn't find your answer?" with a link. The right column has the questions, each with a plus on the **left** that turns into a minus, hairline dividers between them, and the answer fading down 4px. Built on native `<details>`, so Enter and Space work without scripts.
-```html
-<div class="faq">
-  <div class="faq-intro">
-    <h2 id="faq-title">Questions parents ask</h2>
-    <p>Time, place, safety and cost.</p>
-    <p class="faq-more"><strong>Couldn't find your answer?</strong> <a href="mailto:…">Email the team</a></p>
-  </div>
-  <div class="faq-list" id="faq-list">
-    <details class="faq-item">
-      <summary><span class="faq-icon" aria-hidden="true"></span><span class="faq-q">Does it cost anything?</span></summary>
-      <div class="faq-a"><p>No. The workshops are free. …</p></div>
-    </details>
-  </div>
+<div class="sw-code-stage">
+  <figure class="sw-code">
+    <div class="sw-code-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="sw-code-tabs"><span class="sw-code-tab">cipher.py</span><button type="button" class="sw-code-copy" data-copy>Copy</button></div>
+    <ol class="sw-code-lines" aria-label="Python code, 2 lines">
+      <li><code>message = input("Message: ")</code></li>
+      <li><code>print("Secret:", message)</code></li>
+    </ol>
+    <div class="sw-code-out"><p class="sw-code-out-head">Output</p><pre>Message: <span data-type="Meet at noon"></span></pre></div>
+    <p class="sw-code-foot" data-auto></p>
+  </figure>
 </div>
 ```
+Old names: `.cw`, `.cw-titlebar`, `.cw-tabs`, `.cw-tab`, `.cw-copy`, `.cw-code`, `.cw-foot`, `.cw--raised`.
+
+### FAQ (UptimeRobot)
+Native `<details>`: no script, Enter and Space work. Question 20px bold, grey until hovered (blue) or open (navy); the Font Awesome plus on the right turns 45 degrees into a cross; hairlines between rows; the answer drops in 4px. Use `.faq` for the two-column version (heading and a "Couldn't find your answer?" link on the left).
+```html
+<div class="sw-faq">
+  <details class="sw-faq-item">
+    <summary><span class="sw-faq-q">Does it cost anything?</span><span class="sw-faq-icon" aria-hidden="true"></span></summary>
+    <div class="sw-faq-a"><p>No. Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</p></div>
+  </details>
+</div>
+```
+Old names: `.faq-item`, `.faq-q`, `.faq-icon`, `.faq-a` (the order of `q` and `icon` inside `summary` does not matter).
 
 ### Schedule tiles (`.sched`)
 Structure: a small calendar tile (a blue band with a short day label, big text under it) beside a bold title and a one-line time. **Never show a calendar date.** The tile repeats the text next to it, so it is `aria-hidden`. Add `.sched--row` to sit the two side by side from 600px.
@@ -289,7 +367,7 @@ Structure: a plain check mark, then "**Lead-in:** the rest of the sentence", the
 <ul class="checklist">
   <li><span><strong>Nicknames only:</strong> the workshop site never asks for a real name, email, school, age or photo.</span></li>
 </ul>
-<div class="checklist-act"><a class="btn btn-primary" href="order.html">Sign up (free)</a></div>
+<div class="checklist-act"><a class="sw-btn sw-btn--primary" href="order.html">Sign up for free</a></div>
 ```
 
 ### Sparky (`.sparky`, drawn by `js/sparky.js`)
@@ -298,30 +376,68 @@ Restyled flat: a small yellow button with a navy edge, and a white panel with a 
 ### Motion
 `.fade-up` (rises 6px and fades in over 200ms) and `.fade-in`. Stagger with `.i-1` … `.i-6` (30ms per step); **not** with `style="--i:…"`, which the CSP blocks. `.delay-100/200/300` add a delay. Hover is a 150ms colour change and a press moves 1px over 100ms. Everything sits inside `prefers-reduced-motion: no-preference`. `html.still` (`?still=1`) and reduced motion stop all of it. Never animate width, height or margin, and never loop.
 
-## 7. Borrowed from
 
-Structure only. Nothing here copies another brand's logo, words, images or colours.
+## 7. JavaScript hooks (`js/sw.js`)
 
-| Our component | Built on | What we took |
+| Hook | Does | Example |
 |---|---|---|
-| Tabs with sliding indicator | Motion Primitives "Animated Tabs", https://21st.dev/@ibelick/components/animated-tabs | One shared highlight shape that slides to the active tab; ours uses transform only and is keyboard-driven |
-| Code window | VS Code site, "A world-class code editor at its core", https://21st.dev/community/sites?site=code.visualstudio.com&section=05-section | Title bar with three dots (25px), tab bar with one accent-topped file tab, right-aligned line numbers in a gutter, syntax colours |
-| Copy button and footer line | Code Block, https://21st.dev/@edwinvakayil/components/code-block | File label left, Copy right, a language and line-count footer |
-| FAQ | Documenso FAQ, https://21st.dev/community/sites?site=documenso.com&section=09-section | Two columns; heading, line and "Couldn't find your answer?" left; plus-left questions with hairlines right |
-| Schedule tiles | Basecamp "Live demos and classes", https://21st.dev/community/sites?site=basecamp.com&section=09-section | Calendar tile (coloured band, big text) beside a bold title and a time line |
-| Check list | Prezi "The session ends. The learning doesn't.", https://21st.dev/community/sites?site=prezi.com&section=06-section | Check mark, bold lead-in, one button under the list |
-| Footer | Airtable footer, https://21st.dev/community/sites?site=www.airtable.com&section=09-section | Top row (logo and inline links), link columns with small bold headings, bottom bar with small links |
-| Header | Direction A mockup (`design/directions/a/home.html`), the plain product header pattern | Logo left, text links, one primary button, Menu panel on phones |
+| `[data-icon="name"]` (+ `data-icon-size`) | Fills the element with `UI.icon(name, size)` (Font Awesome Free from `js/icons.js`, default 16px). Add new icons to `js/icons.js` as `[w, h, path]` copied unchanged from Font Awesome Free 6 | `<span data-icon="arrow" aria-hidden="true"></span>` |
+| `[data-menu-button]` | The header Menu (see Header) | |
+| `[data-tabs]` | Tabs (see Tabs). `sw:tabchange` event, `el.swSelect(i)` | |
+| `[data-copy]` | Copies the code of its `.sw-code` / `.cw` / `.py`, or of `data-copy="#id"`. Says "Copied" for 2s, with a hidden status line for screen readers | `<button type="button" class="sw-code-copy" data-copy>Copy</button>` |
+| `.sw-code-foot[data-auto]` | Writes "Python, 7 lines" (`data-lang` changes the word) | `<p class="sw-code-foot" data-auto></p>` |
+| `[data-type="text"]` (+ `data-type-delay`) | Types the text in when it scrolls into view, with a caret. Shows it at once with reduced motion or `?still=1`. Screen readers get the full text | `<span data-type="Meet at noon"></span>` |
+| `SW.type(el, text, { speed, delay })` | The same from script; returns a Promise | `SW.type(out, "Secret: PHHW DW QRRQ").then(…)` |
+| `[data-password-toggle]` | Show/Hide on the field named by `aria-controls`. Only switches `type`; name, id and value never change | see Form controls |
+| `SW.init(container)` | Wires all of the above inside markup drawn after page load. Safe to call twice | `box.innerHTML = html; SW.init(box);` |
+| `SW.copyText(text)` | Clipboard with a fallback; returns a Promise | |
 
-Each borrowed structure has a `Structure from:` comment in `css/sw.css` (and in `js/sw.js` for the tabs).
+## 8. Element, real site, 21st id
 
-## 8. Rules for page builders
+Every element below was downloaded from its real 21st.dev section (`code.json`: the measured `App.jsx` and `style.css`), kept for reference only in `design/research/21st/raw/` (git-ignored, never committed). We kept the structure, proportions, measured values and behaviour, and replaced colours, fonts, words and images with ours. No logo, brand image, product screenshot or text was copied. Each element has an `Element from:` comment in `css/sw.css` (and `js/sw.js`).
+
+| Our element | Real site | 21st id | What we kept | What we changed |
+|---|---|---|---|---|
+| Buttons `.sw-btn` (all kinds) | UptimeRobot hero | `uptimerobot.com/01-section` | Pill radius, 24px sides, 1px edge on filled and outlined, 16/24 text, the small size keeps the sides | 44px tall, Figtree 600, flat colours (their gradient, inner shadow and glow dropped), our blue/yellow roles |
+| Button arrow `.sw-btn-arrow` | Browserbase nav "Get a demo" | `www.browserbase.com/01-section` | The arrow inside the pill that steps 4px right on hover (300ms) | Font Awesome arrow, our timing tokens |
+| Header `.sw-header` | Browserbase nav | `www.browserbase.com/01-section` | Sticky white bar with an inset hairline, 3-column grid (logo, centred links, actions) 24px apart, 10px 18px links with a pale tint on hover, plain "Log in" + one pill, full-height phone panel with one hairlined row per link, Escape closes | 56/64px, sky tint, bold current page, labelled Menu with Font Awesome bars/xmark, focus returns to Menu |
+| Phone header bar | UptimeRobot hero nav | `uptimerobot.com/01-section` | Main button stays visible on phones, "Log in" hides and moves into the menu | Our words and colours |
+| Footer `.sw-footer` | UptimeRobot footer | `uptimerobot.com/12-section` | Dark footer, 4 equal columns 48px apart, brand column with a two-line line, headings ending in an accent full stop, roomy 18px links 16px apart | Navy, yellow full stops, our facts, two link columns side by side on phones, no social icons, no pulsing dot |
+| Footer bottom bar `.sw-footer-bar` | Airtable footer | `www.airtable.com/09-section` | Hairline, small text left, small links right, wraps on phones | Navy, our team and project lines |
+| Section rhythm `.sw-section`, `.sw-section-head`, `.sw-h2` | UptimeRobot features + FAQ | `uptimerobot.com/08-section`, `uptimerobot.com/10-section` | 80px section padding (40-48 on phones), 36/48 heading with slight negative tracking, intro (max 480px) in the right column beside the heading | Figtree 800, 48px under the head |
+| Form controls `.sw-field`, `.sw-input`, `.sw-form-card`, `.sw-or` | Clerk hero sign-up card | `clerk.com/01-section` | Label above with 8px gap, plain field with small radius and 1px edge, focus darkens the edge with a soft ring, "or" divider with hairlines, card with 32px padding and 24px rows | 48px fields, 16px text, 1.5px edge (3:1), 16px semibold labels, our focus ring, hairline instead of shadow |
+| Tabs `.sw-tabs` (underline) | ButterCMS capabilities tabs | `buttercms.com/07-section` | Plain 16px semibold tab words 32px apart, selected in the accent colour with a rule under it, panel on a white card, arrow/Home/End keys with roving tabindex | One 3px bar that slides (transform only) instead of a rule per tab |
+| Tabs `.sw-tabs--segmented` | Clerk product switcher | `clerk.com/01-section` | Tinted track with 4px padding, options 4px apart, selected one on a lighter block | Sky track, white block with a hairline that slides |
+| Tabs `.sw-tabs--vertical` | UptimeRobot "Deep insights" feature list | `uptimerobot.com/08-section` | 1px line down the left, items 16px 0 16px 39px (19px on phones), 2px accent bar on the selected item, muted unselected titles, faint half-height bar on hover | Real tabs with a sliding bar, 20px Figtree titles |
+| Code window `.sw-code`, `.sw-code-stage` | Visual Studio Code "A world-class code editor" | `code.visualstudio.com/05-section` | 25px title bar with three 11px dots 6px apart, 34px tab bar, one tab (4px 10px, accent top edge, hairline right), 34px line-number gutter right-aligned at 80%, 8px editor radius on a 12px stage with 40px padding (20px on phones) | Always dark navy, 2px yellow tab edge, JetBrains Mono 16/26, Copy button, footer line, output area, typing helper, flat sky stage |
+| FAQ `.sw-faq` | UptimeRobot FAQ | `uptimerobot.com/10-section` | Hairline between rows, large muted question that lights on hover and when open, plus on the right turning 45 degrees into a cross, 24px rows, side padding to 0 on phones | Native `<details>`, 20px questions, Font Awesome plus, answer fades down 4px instead of a height animation |
+| Food and Parents page head `.food-cols`, `.parents-cols` | StackBlitz "What about online IDEs?" | `stackblitz.com/05-section` | Two equal columns centred on each other, copy left, wide gap (96px), stacked with 48px gap under 1024px | Light page, no gradient; the VS Code window (food) or the When and where table (parents) on the right |
+| When and where table `.parents-table` | StackBlitz comparison table | `stackblitz.com/05-section` | Row heading left with a 1px line to its right, 1px lines above and below each row, roomy cells, short bold values | One value column (their yes/no columns and logo dropped), Figtree 18px (16px on phones) |
+| Food lists `.food-versus`, `.food-list`; Parents bring list `.parents-list` | Baserow "How Baserow compares" | `baserow.io/16-section` | Two 45.5% columns with a 9% middle holding one 1px line, a title over each list, 12px frame with 40px padding (20px on phones), 20px mark set 32px in, rows 16px apart, the good list tinted with accent marks, the other muted | Sky tint, hairline frame instead of a gradient border, Font Awesome check/xmark, titles instead of logos, VS. circle and dropdowns dropped |
+| learn: week list `.learn-toc` and page scene `.learn-scene` (learn.css) | Airtable "Workflow capabilities scroll scene" | `www.airtable.com/04-section` | Sticky list beside the content (240px, 32px gap), 16px 0 rows at 18/24 with hairlines, muted until hovered or current, an 8px square that fades in beside the current row; the scroll rule (60% on screen, else the last section past the middle; a click holds for 1s); under 1024px a sticky sideways row | Figtree, blue square, real anchor links with the week number, sits under our header, keeps the current week in view in the phone row |
+| learn: week top row `.learn-week-top` | Airtable, same section, last card | `www.airtable.com/04-section` | 12-column grid, 32px gaps, heading and intro on the left, a checked list under a small bold heading on the right | No card or tint; hairline between weeks; our `.checklist` |
+| learn: week bottom row `.learn-week-build` | Fastify "Type-safe quick start" | `fastify.dev/05-section` | A code card beside its copy, 40px apart, one column under 1024px | Our VS Code window with a real lesson sample, the project beside it |
+| Icons (bars, xmark, angle-right, plus, arrow) | Font Awesome Free 6.7.2 | (npm `@fortawesome/fontawesome-free`) | Paths unchanged | Our colours |
+| Sign-up layout `.order-grid`, `.order-card` (order.html) | Leapsome demo request | `www.leapsome.com/13-section` | Intro left beside a fixed-width white card with a hairline and a centred head, stacks to one column with the card centred under 1000px | 480px card, 12px radius, Figtree; eyebrow, gradient background, card shadows, logos, G2 badges and looping review ticker dropped; on phones the form comes before the details |
+| Submit and note under it `.order-submit`, `.order-note` (order.html) | Semgrep demo request form | `semgrep.dev/14-section` | Full-width pill submit after the last field, short centred 14px line under it | Our words (student count, who can see it); tooltip errors replaced by the foundation's plain-word errors under each field |
+| Details list `.order-facts` (order.html, also the "What happens next" list) | Calendly scheduling feature list | `calendly.com/04-section` | Hairline above the list and under each row, 20px icon 12px before a 20/28 title, grey 16px line under it | Font Awesome icons, 24px rows, static (scroll dimming, arrow buttons and animations dropped) |
+| Home hero layout `.home-hero-grid`, `.home-ticks` | UptimeRobot "status pages" | `uptimerobot.com/06-section` | Two equal columns 64px apart, centred; paragraph max 480px; icon list (icon, 12px gap, rows 16px apart); pill buttons 12px apart; one column under 1024px | Blue band, buttons above the list, Font Awesome checks, our editor typing cipher.py where their screenshot sat |
+| Home "When and where" facts `.home-facts`, `.home-fact` | ESLint hero "versions" list | `eslint.org/02-section` | Short label with 4px 16px 4px 0 padding over a 1px hairline, then the value with a small icon 8px before it | Five facts across (2 on tablets, 1 on phones), values 20px bold navy, Font Awesome icons |
+| Home six weeks | UptimeRobot feature switcher (`.sw-tabs--vertical`) | `uptimerobot.com/08-section` | 45/55 list and panel | Week number over the title in each tab, panel = title, two sentences, project, real code window |
+| Home parents card `.home-parents-card`, `.home-points` | UptimeRobot "quick setup" card | `uptimerobot.com/07-section` | One 1px card, 45fr/55fr columns 48px apart, copy side 40px 40px 40px 24px, heading with an accent second line, list rows with a 16px marker column and 12px gap, one button; copy first when stacked | 12px radius, the art side is a pale blue "Who runs it" block, checks instead of glowing dots, no glow |
+| Closing band `.sw-close` (sw.css; index, learn, food, parents) | UptimeRobot final sign-up + Prisma "Final call to action" facts row | `uptimerobot.com/11-section`, `www.prisma.io/10-section` | Centred 48/57 heading with -2px tracking, an 18/28 line at most 620px, actions 16px apart, buttons full width on phones (UptimeRobot); a wrapping row of short checked facts above the button (Prisma) | Flat blue band, Figtree 800, our three facts, one yellow button and an optional text link; glow, gradient, screenshot, review badge, clouds and glass dropped. Replaces the earlier per-page closings (home `.home-close`, learn `.learn-cta`, Bluevine `.food-banner` / `.parents-banner`) so all four pages end the same way |
+
+Kept from the earlier pass (already from 21st.dev, unchanged here): schedule tiles (Basecamp, `basecamp.com/09-section`), check list (Prezi, `prezi.com/06-section`).
+
+Refine pass (last): the Bluevine banners (`www.bluevine.com/05-section`) on food and parents and the separate home and learn closings were replaced by the one `.sw-close` above. The food and parents heads (StackBlitz) now start both columns on one top line instead of centring them. Ask Sparky is hidden on order.html (`.page-order .sparky` in order.css) because it sat on top of the form fields on phones.
+
+## 9. Rules for page builders
 
 1. **Your page CSS is `css/pages/<page>.css`.** It is loaded after `sw.css`, and its classes use a page prefix (`.home-`, `.learn-`, `.food-`, `.parents-`, `.order-`). It holds layout only: grid, order and spacing from the `--s-*` scale. No new colours, durations, curves, shadows, fonts or radii. If you need a new shared thing, ask the foundation owner to add it to `sw.css`.
 2. **Your page JS is `js/pages/<page>.js`** (order keeps `js/order.js`). Restyle the markup it writes, keep the data it reads, and delete the island, sea, wave, strip, lottie and mascot code.
-3. Build every section on a component above, or on a real site section you name in a `/* Structure from: <21st url> */` comment, with a row added to section 7 here.
+3. Build every section on a component above, or on a real 21st.dev site section you download (`find` by query, then `curl …/code.json` into `design/research/21st/raw/`; never `find` by id). Credit it in a one-line `/* Element from: <site> (<21st id>) */` comment and add a row to section 8 here. Do not draw UI yourself.
 4. Facts only from `design/FACTS.md`: 3 canned goods, Mondays and Tuesdays, drop-off 3:10 PM, pick-up 4:05 PM, Room 2008, Mr. Thomas Mosley and Mr. Rayvan Watson. No dates, no 2:55 PM, never "school-sponsored".
 5. Banned everywhere: gradients, glows, blur, glass, shadows (except the one), emoji, icons in coloured circles, rows of identical cards, stock photos, mascot art, islands or maps, fake stats or testimonials, number strips, a boxed food "ticket" or numbered food steps, kicker or eyebrow lines, uppercase or letter-spaced labels, mono outside code, coloured edge stripes, pill badges on static text. Also the words unlock, journey, empower, level up, revolutionize.
-6. **One `.hl` per page. One `.btn-primary` per region. One `.cw--raised` per page.** The logo never sits on blue or yellow.
+6. **One `.hl` per page. One `.sw-btn--primary` per region. One `.sw-code--raised` per page.** The logo never sits on blue or yellow.
 7. Never change a form field's name, id, type or required flag, a fetch URL, a localStorage key or a request body. Never add a field that asks for a real name, email, school, age or photo.
 8. Before you hand off: load the page at 1440px and 390px with `?still=1`. Check for no console errors (the 401 from `/api/me` when logged out is expected), no sideways scroll, and a visible focus ring on every control using Tab only. Then run `mcp__21st__check` on your files.

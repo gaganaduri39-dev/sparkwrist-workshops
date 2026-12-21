@@ -1,0 +1,105 @@
+/* What we teach (learn.html). Layout only: every colour, radius and duration is a token from css/sw.css.
+   The components inside (code window, check list, buttons) are the shared ones. */
+
+/* Smooth jump to a week, like Airtable's list. sw.css turns it off for reduced motion and ?still=1. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(body.page-learn):not(.still) { scroll-behavior: smooth; }
+}
+
+/* ---- Page heading: a plain h1 and one sentence ---- */
+.learn-head { padding-block: var(--s-8) var(--s-6); }
+.learn-head .lead { margin-top: var(--s-4); color: var(--text-2); }
+@media (min-width: 900px) { .learn-head { padding-block: var(--s-10) var(--s-6); } }
+
+
+/* ---- The six weeks ----
+   Element from: Airtable (www.airtable.com/04-section)
+   Kept: a flex row with 32px between a sticky list and the content, 48px above and 64px below; the list
+   about 240px wide, rows of 16px 0 at 18/24 with a hairline between them, muted until hovered or current,
+   an 8px square that fades in (200ms) beside the current row; under 1024px the list turns into a sticky
+   row that scrolls sideways, rows 24px apart.
+   Changed: Figtree, our ink and line tokens, a blue square, links with real anchors, the week number
+   in front of each title, the row sits under our sticky header. */
+.learn-scene { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: var(--s-9); }
+
+.learn-aside {
+  position: sticky; top: var(--bar-h); z-index: 5;
+  margin-inline: calc(var(--gutter) * -1);
+  background: var(--surface);
+  box-shadow: inset 0 -1px var(--line);
+}
+.learn-aside .learn-toc {
+  position: relative;
+  display: flex; gap: var(--s-5);
+  padding-inline: var(--gutter);
+  overflow-x: auto; scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.learn-toc::-webkit-scrollbar { display: none; }
+.learn-toc > li { flex-shrink: 0; }
+.learn-toc-link {
+  display: flex; align-items: center; gap: var(--s-2);
+  min-height: 52px; padding-block: var(--s-3);
+  font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-medium);
+  color: var(--text-2); text-decoration: none; white-space: nowrap;
+  transition: color var(--motion-150) var(--ease-out);
+}
+.learn-toc-link:focus-visible { outline-offset: -3px; border-radius: var(--r-chip); }
+.learn-toc-link:hover, .learn-toc-link[aria-current] { color: var(--text); }
+.learn-toc-mark {
+  flex: 0 0 8px; height: 8px; border-radius: 2px;
+  background: var(--blue); opacity: 0;
+  transition: opacity var(--motion-200) var(--ease-out);
+}
+.learn-toc-link[aria-current] .learn-toc-mark { opacity: 1; }
+.learn-toc-n { font-variant-numeric: tabular-nums; color: var(--text-2); }
+.learn-toc-link[aria-current] .learn-toc-n { color: var(--text); }
+
+.learn-weeks { min-width: 0; }
+
+@media (min-width: 1024px) {
+  .learn-scene { flex-direction: row; align-items: flex-start; gap: var(--s-6); padding-top: var(--s-8); padding-bottom: var(--s-9); }
+  .learn-aside {
+    top: calc(var(--bar-h) + var(--s-8));
+    flex: 0 0 240px; margin-inline: 0;
+    box-shadow: none;
+  }
+  .learn-aside .learn-toc { flex-direction: column; gap: 0; padding-inline: 0; overflow: visible; }
+  .learn-toc > li + li { border-top: var(--bw) solid var(--line); }
+  .learn-toc-link { gap: var(--s-4); min-height: 0; padding-block: var(--s-4); font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-regular); }
+  .learn-toc-link:focus-visible { outline-offset: 2px; }
+  .learn-toc-n { min-width: 1ch; margin-right: calc(var(--s-1) * -1); }
+  .learn-weeks { flex: 1; }
+}
+
+
+/* ---- One week ----
+   Top row. Element from: Airtable (www.airtable.com/04-section, the last card): a 12-column grid with
+   32px gaps, the heading and intro in columns 1 to 5, a checked list in columns 7 to 12 under a 16px
+   semibold heading. Changed: no card or tint, a hairline between weeks, our shared check list.
+   Bottom row. Element from: Fastify (fastify.dev/05-section): the code card beside its copy, 40px apart,
+   one column under 1024px. Changed: our VS Code window, the project beside it instead of an intro. */
+.learn-week { padding-block: var(--s-8); scroll-margin-top: 64px; }
+.learn-week + .learn-week { border-top: var(--bw) solid var(--line); }
+.learn-week:first-child { padding-top: var(--s-7); }
+.learn-week:last-child { padding-bottom: 0; }
+
+.learn-week-top, .learn-week-build { display: grid; gap: var(--s-6); }
+.learn-week-build { margin-top: var(--s-7); }
+.learn-week-intro > p { margin-top: var(--s-3); max-width: var(--w-read); color: var(--text-2); }
+.learn-sub { font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-bold); }
+.page-public .learn-sub { font-size: var(--fs-18); line-height: var(--lh-18); }
+.learn-week-can .checklist { margin-top: var(--s-4); }
+.learn-src { margin-top: var(--s-3); }
+.learn-project > p { margin-top: var(--s-2); color: var(--text-2); }
+
+@media (min-width: 1024px) {
+  .learn-week { padding-block: var(--s-9); scroll-margin-top: var(--s-6); }
+  .learn-week:first-child { padding-top: 0; }
+  .learn-week-top, .learn-week-build { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-6); }
+  .learn-week-intro { grid-column: 1 / 7; }
+  .learn-week-can { grid-column: 7 / 13; padding-top: var(--s-2); }
+  .learn-week-build { column-gap: var(--s-7); margin-top: var(--s-8); }
+  .learn-week-code { grid-column: 1 / 9; }
+  .learn-project { grid-column: 9 / 13; padding-top: var(--s-2); }
+}

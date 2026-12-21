@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=32"></script>
+  <script src="js/sw.js?v=34"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Learn to code. Stay safe online. · SparkWrist Workshops</title>
@@ -12,195 +12,207 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=32">
-  <link rel="stylesheet" href="css/pages/home.css?v=32">
+  <link rel="stylesheet" href="css/sw.css?v=34">
+  <link rel="stylesheet" href="css/pages/home.css?v=34">
 </head>
 <body class="page-public page-home">
   <a class="skip-link" href="#main">Skip to main content</a>
 
-  <header class="topbar" id="top">
-    <div class="wrap topbar-inner">
+  <!-- Header. Element from: Browserbase (www.browserbase.com/01-section) + UptimeRobot (uptimerobot.com/01-section). See design/BUILD-NOTES.md -->
+  <header class="sw-header" id="top">
+    <div class="wrap sw-header-inner">
       <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span></a>
-      <nav class="topnav" id="site-nav" aria-label="Main">
-        <ul class="topnav-links">
-          <li><a href="learn.html">What we teach</a></li>
-          <li><a href="food.html">Food drive</a></li>
-          <li><a href="parents.html">Parents</a></li>
-          <li><a href="app.html" data-account-link>Log in</a></li>
+      <nav class="sw-nav" id="site-nav" aria-label="Main">
+        <ul class="sw-nav-list">
+          <li><a class="sw-nav-link" href="learn.html">What we teach</a></li>
+          <li><a class="sw-nav-link" href="food.html">Food drive</a></li>
+          <li><a class="sw-nav-link" href="parents.html">Parents</a></li>
+          <li class="sw-nav-mobile"><a class="sw-nav-link" href="app.html" data-account-link>Log in</a></li>
         </ul>
       </nav>
-      <a class="btn btn-primary btn-sm topbar-cta" href="order.html">Sign up</a>
-      <button type="button" class="btn btn-secondary btn-sm topbar-menu" data-menu-button aria-controls="site-nav" aria-expanded="false">Menu</button>
+      <div class="sw-header-actions">
+        <a class="sw-header-login" href="app.html" data-account-link>Log in</a>
+        <a class="sw-btn sw-btn--primary sw-btn--sm" href="order.html">Sign up <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+        <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm sw-menu-btn" data-menu-button aria-controls="site-nav" aria-expanded="false"><span data-icon="bars" aria-hidden="true"></span><span data-menu-label>Menu</span></button>
+      </div>
     </div>
   </header>
 
   <main id="main">
-    <!-- 1. Hero: the promise on the blue band, the real cipher running in the editor beside it -->
+    <!-- 1. Hero. Layout from UptimeRobot "status pages" (uptimerobot.com/06-section): copy and art in two equal
+         columns 64px apart, heading, one paragraph, a short icon list 16px apart, two pill buttons 12px apart.
+         Ours: the blue band, the real Week 3 cipher typing in the editor in place of their screenshot. -->
     <section class="band-blue home-hero" aria-labelledby="hero-title">
       <div class="wrap home-hero-grid">
-        <div class="home-hero-text">
-          <h1 id="hero-title" class="fade-up"><span class="home-line">Learn to code.</span> <span class="home-line"><span class="hl">Stay safe online.</span></span></h1>
-          <p class="home-hero-sub fade-up i-1">Free Python and cybersecurity workshops for 6th to 8th graders, every Monday and Tuesday after school for 6&nbsp;weeks at Bridgeland High School.</p>
+        <div class="home-hero-copy">
+          <h1 id="hero-title" class="fade-up">Learn to code. <span class="hl">Stay safe online.</span></h1>
+          <p class="home-hero-sub fade-up i-1">Free Python and cybersecurity workshops for 6th to 8th graders.</p>
           <div class="home-hero-act fade-up i-2" id="hero-actions">
-            <a class="btn btn-primary btn-lg" href="order.html">Sign up</a>
-            <p class="home-hero-login" id="hero-login">Already signed up? <a href="app.html">Log in</a></p>
+            <a class="sw-btn sw-btn--primary sw-btn--lg" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+            <a class="sw-btn sw-btn--secondary sw-btn--lg" href="learn.html">See the 6 weeks</a>
           </div>
+          <ul class="home-ticks fade-up i-3">
+            <li><span class="home-tick" data-icon="check" aria-hidden="true"></span><span>Mondays and Tuesdays, 3:10 to 4:05 PM</span></li>
+            <li><span class="home-tick" data-icon="check" aria-hidden="true"></span><span>Free. Bring 3 canned goods for MESA Outreach.</span></li>
+          </ul>
         </div>
 
-        <figure class="home-shot fade-up i-3">
-          <div class="cw" data-run>
-            <div class="cw-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="cw-tabs"><span class="cw-tab">cipher.py</span><button type="button" class="cw-copy" data-run-again>Run it again</button></div>
-            <ol class="cw-code" id="hero-code" aria-label="Python code, 13 lines"></ol>
-            <div class="home-out">
-              <p class="home-out-head">Output</p>
-              <pre class="home-out-text" aria-hidden="true">Message: <span class="home-typed" data-typed>Meet at noon</span>
+        <figure class="home-hero-art fade-up i-4">
+          <div class="sw-code home-run" data-run>
+            <div class="sw-code-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="sw-code-tabs"><span class="sw-code-tab">cipher.py</span><button type="button" class="sw-code-copy" data-run-again>Run it again</button></div>
+            <ol class="sw-code-lines" id="hero-code" aria-label="Python code, 13 lines"></ol>
+            <div class="sw-code-out">
+              <p class="sw-code-out-head">Output</p>
+              <pre aria-hidden="true">Message: <span class="home-typed" data-typed>Meet at noon</span>
 <span class="home-result" data-result>Secret: PHHW DW QRRQ</span></pre>
               <p class="sr-only">The program asks for a message. We typed "Meet at noon". It printed: Secret: PHHW DW QRRQ</p>
             </div>
           </div>
-          <figcaption>The Week 3 cipher, in the editor students use every week.</figcaption>
+          <figcaption class="sr-only">The Week 3 cipher, in the editor students use every week.</figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- 2. When and where: Basecamp-style calendar tiles, then the one canned-goods sentence -->
-    <section class="section home-when" aria-labelledby="when-title">
-      <div class="wrap home-split">
-        <div class="home-split-head">
-          <h2 id="when-title">When and where</h2>
-          <p>55 minutes after school, twice a week, for 6 weeks. Middle school lets out at 3:05&nbsp;PM, so drop-off is at 3:10.</p>
+    <!-- 2. When and where. Element from: ESLint hero "versions" list (eslint.org/02-section): each fact a short
+         label over a hairline, then the value with a small icon 8px before it. Ours: five facts in a row. -->
+    <section class="sw-section home-when" aria-labelledby="when-title">
+      <div class="wrap">
+        <div class="sw-section-head">
+          <h2 class="sw-h2" id="when-title">When and where</h2>
+          <p>55 minutes after school, twice a week, for 6 weeks. Middle school lets out at 3:05 PM, so drop-off is at 3:10.</p>
         </div>
-        <div class="home-when-body">
-          <ul class="sched home-sched">
-            <li class="sched-item">
-              <span class="sched-tile" aria-hidden="true"><span class="sched-tile-top">Mon</span><span class="sched-tile-big">3:10</span></span>
-              <div><h3 class="sched-title">Every Monday</h3><p class="sched-time">Drop-off 3:10 PM, pick-up 4:05 PM</p></div>
-            </li>
-            <li class="sched-item">
-              <span class="sched-tile" aria-hidden="true"><span class="sched-tile-top">Tue</span><span class="sched-tile-big">3:10</span></span>
-              <div><h3 class="sched-title">Every Tuesday</h3><p class="sched-time">Drop-off 3:10 PM, pick-up 4:05 PM</p></div>
-            </li>
-            <li class="sched-item">
-              <span class="sched-tile" aria-hidden="true"><span class="sched-tile-top">Room</span><span class="sched-tile-big">2008</span></span>
-              <div><h3 class="sched-title">Bridgeland High School</h3><p class="sched-time">Room 2008</p></div>
-            </li>
-          </ul>
-          <p class="home-cans">Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach. <a href="food.html">About the food drive</a></p>
-        </div>
+        <dl class="home-facts">
+          <div class="home-fact"><dt>Days</dt><dd><span data-icon="calendar" aria-hidden="true"></span><span>Every Monday and Tuesday</span></dd></div>
+          <div class="home-fact"><dt>Drop-off</dt><dd><span data-icon="clock" aria-hidden="true"></span><span>3:10 PM</span></dd></div>
+          <div class="home-fact"><dt>Pick-up</dt><dd><span data-icon="clock" aria-hidden="true"></span><span>4:05 PM</span></dd></div>
+          <div class="home-fact"><dt>Where</dt><dd><span data-icon="pin" aria-hidden="true"></span><span>Room 2008, Bridgeland High School</span></dd></div>
+          <div class="home-fact home-fact--wide"><dt>Who is in the room</dt>
+            <dd><span data-icon="people" aria-hidden="true"></span><span>Mr. Thomas Mosley, FBLA adviser</span></dd>
+            <dd><span data-icon="people" aria-hidden="true"></span><span>Mr. Rayvan Watson, computer science teacher</span></dd>
+          </div>
+        </dl>
+        <p class="home-cans">Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach. <a href="food.html">About the food drive</a></p>
       </div>
     </section>
 
-    <!-- 3. The six weeks: sliding-indicator tabs, each week's real code beside it (drawn by js/pages/home.js) -->
-    <section class="section home-weeks" id="weeks" aria-labelledby="weeks-title">
+    <!-- 3. The six weeks: UptimeRobot vertical feature switcher (.sw-tabs--vertical), drawn by js/pages/home.js -->
+    <section class="sw-section band-sky home-weeks" id="weeks" aria-labelledby="weeks-title">
       <div class="wrap">
-        <div class="home-weeks-head">
-          <div>
-            <h2 id="weeks-title">The six weeks</h2>
-            <p>Each week has one Python skill, one way to stay safe online, and a project that uses both.</p>
-          </div>
-          <a class="home-more" href="learn.html">See every week</a>
+        <div class="sw-section-head">
+          <h2 class="sw-h2" id="weeks-title">The six weeks</h2>
+          <p>6 weeks, 6 projects, ending with Showcase Day. Each week has one Python skill and one way to stay safe online.</p>
         </div>
         <div id="home-weeks"></div>
-        <p class="home-weeks-sum">6 weeks, 6 projects, ending with Showcase Day.</p>
+        <p class="home-weeks-more"><a class="sw-more" href="learn.html">See every week <span data-icon="angle-right" aria-hidden="true"></span></a></p>
       </div>
     </section>
 
-    <!-- 4. For parents: Prezi-style check list with one button, and who runs it -->
-    <section class="section band-sky home-parents" aria-labelledby="parents-title">
-      <div class="wrap home-parents-grid">
-        <div>
-          <h2 id="parents-title">For parents</h2>
-          <p class="home-parents-lead">The short version. The parent guide has the rest.</p>
-          <ul class="checklist home-checklist">
-            <li><span><strong>Two teachers supervise:</strong> Mr. Thomas Mosley, our FBLA adviser, and Mr. Rayvan Watson, a computer science teacher.</span></li>
-            <li><span><strong>Nicknames only:</strong> students log in with a made-up nickname, never their real name. The site never asks for an email, school, age or photo.</span></li>
-            <li><span><strong>Free:</strong> the only thing to bring is 3 canned goods, which get your student a wristband.</span></li>
-            <li><span><strong>Pick-up at 4:05 PM:</strong> in Room 2008 at Bridgeland High School, every Monday and Tuesday.</span></li>
-          </ul>
-          <div class="checklist-act"><a class="btn btn-primary" href="parents.html">Read the parent guide</a></div>
-        </div>
-        <div class="box home-team">
-          <h3 id="team-title">Who runs it</h3>
-          <ul class="home-team-list" aria-labelledby="team-title" id="home-team"></ul>
-          <p class="home-team-note">Bridgeland High School students. SparkWrist Workshops is their FBLA Event Planning project.</p>
+    <!-- 4. For parents. Element from: UptimeRobot "quick setup" card (uptimerobot.com/07-section): one hairline card,
+         45/55 columns, heading with a coloured second line, a short list, one button. Ours: the left side holds who runs it. -->
+    <section class="sw-section home-parents" aria-labelledby="parents-title">
+      <div class="wrap">
+        <div class="home-parents-card">
+          <div class="home-parents-side tint-blue">
+            <h3 class="home-side-title" id="team-title">Who runs it</h3>
+            <ul class="home-team" aria-labelledby="team-title" id="home-team"></ul>
+            <p class="home-side-note">Bridgeland High School students. SparkWrist Workshops is their FBLA Event Planning project.</p>
+          </div>
+          <div class="home-parents-body">
+            <h2 class="home-parents-title" id="parents-title">For parents.<br><span>The short version.</span></h2>
+            <ul class="home-points">
+              <li><span class="home-point" data-icon="check" aria-hidden="true"></span><span><strong>A nickname, not a real name.</strong> Students log in with a made-up nickname. The site never asks for an email, school, age or photo.</span></li>
+              <li><span class="home-point" data-icon="check" aria-hidden="true"></span><span><strong>Supervised.</strong> Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher) are in the room.</span></li>
+              <li><span class="home-point" data-icon="check" aria-hidden="true"></span><span><strong>Free.</strong> Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</span></li>
+              <li><span class="home-point" data-icon="check" aria-hidden="true"></span><span><strong>Pick-up at 4:05 PM.</strong> Room 2008, Bridgeland High School, every Monday and Tuesday.</span></li>
+            </ul>
+            <a class="sw-btn sw-btn--primary" href="parents.html">Read the parent guide <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. Questions: Documenso-style FAQ (drawn by js/pages/home.js from js/content.js) -->
-    <section class="section home-faq" aria-labelledby="faq-title">
+    <!-- 5. Questions: UptimeRobot FAQ (.sw-faq), answers from js/content.js, drawn by js/pages/home.js -->
+    <section class="sw-section home-faq" aria-labelledby="faq-title">
       <div class="wrap">
         <div class="faq">
           <div class="faq-intro">
-            <h2 id="faq-title">Questions</h2>
+            <h2 class="sw-h2" id="faq-title">A few questions</h2>
             <p>The four we get asked most.</p>
-            <p class="faq-more"><strong>Couldn't find your answer?</strong> <a href="parents.html#faq">More questions</a></p>
+            <p class="faq-more"><strong>Have another question?</strong></p>
+            <a class="sw-more" href="parents.html#faq">See every question <span data-icon="angle-right" aria-hidden="true"></span></a>
           </div>
-          <div class="faq-list" id="home-faq"></div>
+          <div class="sw-faq" id="home-faq"></div>
         </div>
       </div>
     </section>
 
-    <!-- 6. Closing band: one line and the yellow Sign up button -->
-    <section class="band-blue home-close" aria-labelledby="close-title">
-      <div class="wrap home-close-inner">
-        <h2 id="close-title" data-slogan-plain>Bring 3 canned goods. Learn to code.</h2>
-        <a class="btn btn-primary btn-lg" href="order.html">Sign up</a>
+    <!-- Closing band (.sw-close). Element from: UptimeRobot (uptimerobot.com/11-section) + Prisma facts row (www.prisma.io/10-section). Same on index, learn, food, parents. -->
+    <section class="band-blue sw-close" aria-labelledby="close-title">
+      <div class="wrap sw-close-inner">
+        <h2 class="sw-close-title" id="close-title" data-slogan-plain>Bring 3 canned goods. Learn to code.</h2>
+        <ul class="sw-close-facts">
+          <li><span data-icon="check" aria-hidden="true"></span><span>Every Monday and Tuesday, <span class="nowrap">3:10 to 4:05 PM</span></span></li>
+          <li><span data-icon="check" aria-hidden="true"></span><span>Room 2008, Bridgeland High School</span></li>
+          <li><span data-icon="check" aria-hidden="true"></span><span>Bring 3 canned goods to get a wristband</span></li>
+        </ul>
+        <div class="sw-close-act">
+          <a class="sw-btn sw-btn--primary sw-btn--lg" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
+  <!-- Footer. Element from: UptimeRobot (uptimerobot.com/12-section), bottom bar from Airtable (www.airtable.com/09-section) -->
+  <footer class="sw-footer">
     <div class="wrap">
-      <div class="footer-top">
-        <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span></a>
-        <ul class="footer-inline">
-          <li><a href="learn.html">What we teach</a></li>
-          <li><a href="https://docs.google.com/forms/d/1lolNH5h-trfcTCoqVz2n1O2Wsu75f9EmmeFj5FKlsZE/viewform" target="_blank" rel="noopener" data-form-link>Permission slip (opens in a new tab)</a></li>
-        </ul>
-      </div>
-      <div class="footer-cols">
+      <div class="sw-footer-grid">
+        <div class="sw-footer-brand">
+          <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span></a>
+          <p>Learn to code.<br>Stay safe online.</p>
+        </div>
         <nav aria-labelledby="footer-workshops">
-          <h2 id="footer-workshops">Workshops</h2>
-          <ul>
-            <li><a href="app.html">Log in</a></li>
+          <h2 class="sw-footer-title" id="footer-workshops">Workshops</h2>
+          <ul class="sw-footer-links">
+            <li><a href="learn.html">What we teach</a></li>
             <li><a href="learn.html#path">The 6 weeks</a></li>
             <li><a href="order.html">Sign up</a></li>
+            <li><a href="app.html">Log in</a></li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-families">
-          <h2 id="footer-families">Families</h2>
-          <ul>
-            <li><a href="parents.html">Parents</a></li>
+          <h2 class="sw-footer-title" id="footer-families">Families</h2>
+          <ul class="sw-footer-links">
+            <li><a href="parents.html">Parent guide</a></li>
             <li><a href="parents.html#faq">Questions</a></li>
             <li><a href="food.html">Food drive</a></li>
+            <li><a href="https://docs.google.com/forms/d/1lolNH5h-trfcTCoqVz2n1O2Wsu75f9EmmeFj5FKlsZE/viewform" target="_blank" rel="noopener" data-form-link>Permission slip (opens in a new tab)</a></li>
           </ul>
         </nav>
-        <div>
-          <h2>Contact</h2>
+        <div class="sw-footer-contact">
+          <h2 class="sw-footer-title" id="footer-contact-title">Contact</h2>
           <p id="footer-contact"></p>
           <p>Every Monday and Tuesday, 3:10 to 4:05 PM<br>Room 2008, Bridgeland High School</p>
         </div>
       </div>
-      <div class="footer-bottom">
-        <div class="footer-about">
+      <div class="sw-footer-bar">
+        <div class="sw-footer-about">
           <p>An FBLA Event Planning project by Bridgeland High School students.</p>
           <p data-team-line>Run by Gagan Aduri, Krishay Kondapalli and Woody Liu. Supervised by Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher).</p>
         </div>
-        <ul class="footer-small">
+        <ul class="sw-footer-legal">
           <li><a href="#top">Back to top</a></li>
         </ul>
       </div>
     </div>
   </footer>
-  <script src="js/content.js?v=32"></script>
-  <script src="js/icons.js?v=32"></script>
+  <script src="js/content.js?v=34"></script>
+  <script src="js/icons.js?v=34"></script>
   <script src="js/ui.js?v=32"></script>
   <script src="js/auth.js?v=32"></script>
   <script src="js/pyrun.js?v=32"></script>
-  <script src="js/site.js?v=32"></script>
-  <script src="js/pages/home.js?v=32"></script>
+  <script src="js/site.js?v=34"></script>
+  <script src="js/pages/home.js?v=34"></script>
   <script src="js/sparky.js?v=32"></script>
 </body>
 </html>

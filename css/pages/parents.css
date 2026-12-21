@@ -1,0 +1,54 @@
+/* For parents page (parents.html). Layout only: every colour, radius and type size comes from css/sw.css tokens. */
+
+/* ---- Page head ----
+   Element from: StackBlitz (stackblitz.com/05-section)
+   Kept: two equal columns centred on each other with a wide gap (100px there, 96px here), stacked with a 48px gap
+   under 1024px; on the right a table with a row heading on the left, a 1px line to its right, 1px lines above and
+   below each row, roomy cells (26px 32px there, 16px 24px here) and short bold values.
+   Changed: a light page with no gradient, one value column (their yes/no columns and logo dropped), Figtree 18px
+   values, a plain heading over the table, both columns start at the same top line (the h1 sits at the same height on
+   every inner page). */
+.parents-head { padding-block: var(--s-8) var(--s-9); }
+.parents-cols { display: flex; flex-direction: column; gap: var(--s-8); }
+.parents-cols > * { min-width: 0; }
+.parents-head-copy > * + * { margin-top: var(--s-5); }
+.parents-head-copy .actions { margin-top: var(--s-6); align-items: center; }
+.parents-head .parents-when-title { margin-bottom: var(--s-3); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+.parents-table { width: 100%; border-collapse: collapse; }
+.parents-table th, .parents-table td { padding: var(--s-4) var(--s-4); border-block: var(--bw) solid var(--line); text-align: left; vertical-align: top; font-size: var(--fs-18); line-height: var(--lh-18); }
+.parents-table th { width: 32%; padding-left: 0; border-right: var(--bw) solid var(--line); color: var(--text-2); font-weight: var(--fw-semibold); }
+.parents-table td { padding-left: var(--s-5); font-weight: var(--fw-bold); }
+.parents-note { display: block; color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-regular); }
+@media (max-width: 499px) {
+  .parents-table th, .parents-table td { padding-block: var(--s-3); font-size: var(--fs-16); line-height: var(--lh-16); }
+  .parents-table th { width: 34%; padding-right: var(--s-2); }
+  .parents-table td { padding-left: var(--s-3); padding-right: 0; }
+}
+@media (min-width: 1024px) {
+  .parents-head { padding-block: var(--s-10); }
+  .parents-cols { flex-direction: row; align-items: flex-start; gap: var(--s-11); }
+  .parents-cols > * { flex: 1 1 0%; }
+}
+
+/* ---- Safety and privacy ----
+   The same StackBlitz two-column rhythm, each column a heading, one plain line and the shared .checklist (Prezi). */
+.parents-head + .parents-safe { padding-top: 0; }
+.parents-pair { display: grid; gap: var(--s-8); }
+.parents-intro { margin-top: var(--s-3); margin-bottom: var(--s-5); max-width: 30rem; color: var(--text-2); }
+@media (min-width: 900px) { .parents-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-9); } }
+
+/* ---- What to bring ----
+   Element from: Baserow (baserow.io/16-section)
+   Kept: the "good" list: a 12px frame with 40px padding (20px on phones), rows with a 20px mark set 32px in and
+   16px apart, 16/24 medium text, marks in the accent colour. Changed: white frame on our sky band, a hairline
+   instead of a gradient border, Font Awesome check, beside a heading column instead of under a logo. */
+.parents-bring { display: grid; gap: var(--s-6); }
+.parents-slip { margin-top: var(--s-3); }
+ul.parents-list { display: grid; gap: var(--s-4); align-content: start; padding: var(--s-5); border: var(--bw) solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+.parents-list > li { position: relative; padding-left: var(--s-6); font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-medium); }
+.parents-mark { position: absolute; left: 0; top: 4px; display: inline-flex; width: 20px; height: 20px; justify-content: center; color: var(--blue); }
+.parents-mark .ic { width: auto; height: 20px; }
+@media (min-width: 900px) {
+  .parents-bring { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: var(--s-9); align-items: start; }
+  ul.parents-list { padding: var(--s-7); }
+}

@@ -1,0 +1,134 @@
+/* order.html: parent sign-up. Layout only; every colour, radius and duration is a token from css/sw.css.
+   Fields, buttons and the error notice are the foundation's (Clerk fields, UptimeRobot buttons). */
+
+.order-main { padding-block: var(--s-8) var(--s-9); }
+
+/* Element from: Leapsome demo request (www.leapsome.com/13-section)
+   Intro left (flex 1, 32px from the card, 50px top offset), a fixed-width white card right with a hairline
+   and a centred head; stacks under 1000px with the card centred at its own width.
+   Kept: the split, the proportions, the centred card head. Dropped: eyebrow line, gradient background,
+   both card shadows, logo row, G2 badges, looping review ticker. */
+.order-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "intro" "card" "details";
+  gap: var(--s-7);
+}
+.order-intro { grid-area: intro; }
+.order-card { grid-area: card; }
+.order-details { grid-area: details; }
+
+.order-intro .lead { margin-top: var(--s-5); color: var(--text-2); }
+
+.order-card {
+  width: 100%;
+  max-width: var(--w-form);
+  justify-self: center;
+  padding: var(--s-6) var(--s-5);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.order-card-head { margin-bottom: var(--s-5); text-align: center; }
+.order-card-head h2 { font-size: var(--fs-24); line-height: var(--lh-24); letter-spacing: -0.01em; }
+.order-card-head p { margin-top: var(--s-2); font-size: var(--fs-16); line-height: var(--lh-16); color: var(--text-2); }
+
+@media (min-width: 600px) {
+  .order-card { padding: var(--s-8); }
+}
+
+@media (min-width: 1000px) {
+  .order-main { padding-block: var(--s-10) var(--s-11); }
+  .order-grid {
+    grid-template-columns: minmax(0, 1fr) var(--w-form);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "intro card" "details card";
+    column-gap: var(--s-9);
+    row-gap: var(--s-7);
+    align-items: start;
+  }
+  .order-intro { padding-top: var(--s-7); }
+  .order-intro h1 { max-width: 12ch; }
+  .order-card { justify-self: stretch; max-width: none; }
+}
+
+/* Element from: Semgrep demo request form (semgrep.dev/14-section)
+   Full-width pill submit after the last field, then a short centred privacy line under it
+   (14/21, at most 350px wide, 20px above). Kept: order and proportions. Dropped: the floating
+   red tooltip errors (ours sit under each field in plain words), the opt-in box, the tinted fields. */
+.order-form .notice { margin-top: var(--s-5); }
+.order-submit { margin-top: var(--s-6); }
+.order-note {
+  max-width: 22rem;
+  margin: var(--s-4) auto 0;
+  text-align: center;
+  font-size: var(--fs-14);
+  line-height: var(--lh-14);
+  color: var(--text-2);
+}
+
+/* Number of students: the foundation field between two square steps of the same height and edge */
+.order-qty { display: flex; gap: var(--s-2); }
+.order-qty-input { width: 5.5rem; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.order-qty-input::-webkit-outer-spin-button,
+.order-qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.order-step {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none; width: var(--h-input); height: var(--h-input);
+  border: var(--bw-control) solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color var(--motion-150) var(--ease-out), background-color var(--motion-150) var(--ease-out);
+}
+.order-step:hover { border-color: var(--ink-2); background: var(--surface-2); }
+.order-step:active { transform: translateY(1px); }
+.order-step:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Element from: Calendly scheduling feature list (calendly.com/04-section)
+   A hairline under the block, then one row per item with a hairline under it: a 20px icon 12px
+   before a 20/28 title, and a grey 16px line 8px under it. Kept: rows, hairlines, icon + title,
+   muted line. Dropped: the scroll-driven dimming, the arrow buttons, the animated pictures. */
+.order-facts { border-top: var(--bw) solid var(--line-strong); }
+.order-facts > li { padding: var(--s-5) 0; border-bottom: var(--bw) solid var(--line); }
+.order-facts h3 {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: var(--s-3);
+  font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold);
+}
+.order-facts h3 .ic { flex: none; width: 20px; height: 20px; margin-top: calc((var(--lh-20) - 20px) / 2); color: var(--blue-ink); }
+.order-facts p {
+  margin-top: var(--s-2);
+  padding-left: calc(20px + var(--s-3));
+  font-size: var(--fs-16); line-height: var(--lh-16);
+  color: var(--text-2);
+}
+@media (min-width: 1000px) {
+  .order-details { max-width: 36rem; }
+}
+
+/* Success: the same Leapsome card, one column, read top to bottom */
+.order-done {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: var(--s-6) var(--s-5);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.order-done-mark { display: inline-flex; color: var(--green); }
+.order-done-mark .ic { width: 28px; height: 28px; }
+.order-done h1 { margin-top: var(--s-3); font-size: var(--fs-36); line-height: var(--lh-36); }
+.order-done h1:focus { outline: none; }
+.order-done h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.order-done .lead { margin-top: var(--s-3); color: var(--text-2); }
+.order-done-cans { margin-top: var(--s-5); padding: var(--s-4); border-radius: var(--r-control); background: var(--sky); font-size: var(--fs-16); line-height: var(--lh-16); }
+.order-done > h2 { margin-top: var(--s-7); margin-bottom: var(--s-4); font-size: var(--fs-24); line-height: var(--lh-24); }
+.order-done-help { margin-top: var(--s-5); font-size: var(--fs-16); line-height: var(--lh-16); }
+.order-done .actions { margin-top: var(--s-6); }
+@media (min-width: 600px) {
+  .order-done { padding: var(--s-8); }
+}
+
+/* The sign-up form is the one action here: Ask Sparky (js/sparky.js) would sit on top of the form fields on phones, so it is hidden on this page. */
+.page-order .sparky { display: none; }

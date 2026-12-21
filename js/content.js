@@ -103,7 +103,7 @@ window.SPARK = {
   },
 
   session: {
-    when: "Every Monday and Tuesday. Drop-off 3:10 PM (middle school lets out at 3:05), pick-up 4:05 PM.",
+    when: "Every Monday and Tuesday. Drop-off 3:10 PM (middle school lets out at 3:05 PM), pick-up 4:05 PM.",
     where: "Room 2008, Bridgeland High School",
     minutes: "55",
     ratio: "Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher)"
@@ -331,10 +331,15 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     safety: [
       "There's always adult supervision: Mr. Thomas Mosley, our FBLA adviser, and Mr. Rayvan Watson, a computer science teacher.",
       "At pick-up, students wait inside and a teacher walks each one out to the parent's car. No one waits outside.",
-      "Students stay in the room the whole session and are only picked up by a parent or someone listed on the permission slip.",
-      "Student accounts use a made-up nickname and a class code from the workshop room. We never ask for a real name, email or birthday. Only the workshop leaders can see a student's code and progress."
+      "Students stay in the room the whole session and are only picked up by a parent or someone listed on the permission slip."
     ],
-    bring: ["{items} canned goods, to get a wristband", "Their wristband, every week after that", "A water bottle", "A laptop or Chromebook if you have one"],
+    // Privacy, in plain words. Scoped to the student account (the Sign up form does ask a parent for a first name and email).
+    privacy: [
+      "Students log in with a made-up nickname. Their account never shows a real name.",
+      "The student account never asks for an email, school, age or photo.",
+      "Only the workshop leaders can see a student's code and progress."
+    ],
+    bring: ["{items} canned goods at the first workshop, to get a wristband", "The wristband, every workshop after that", "A laptop or Chromebook if they have one (not required)", "A water bottle"],
     contact: "Questions? Email us at [email]."
   },
 
@@ -355,7 +360,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     { q: "Where do the canned goods go?", a: "Every can goes to {bank}." },
     { q: "What if my student misses a week?", a: "That's fine. They can log in at home and do that week's lesson, code lab and project on their own." },
     { q: "Is it safe?", a: "Yes. There's always adult supervision (Mr. Thomas Mosley, our FBLA adviser, and Mr. Rayvan Watson, a computer science teacher). Student accounts never use real names, and only workshop leaders can see their work." },
-    { q: "How long is each session?", a: "55 minutes, every Monday and Tuesday in Room 2008 at Bridgeland High School. Drop-off is at 3:10 PM (middle school lets out at 3:05) and pick-up is at 4:05 PM." }
+    { q: "How long is each session?", a: "55 minutes, every Monday and Tuesday in Room 2008 at Bridgeland High School. Drop-off is at 3:10 PM (middle school lets out at 3:05 PM) and pick-up is at 4:05 PM." }
   ],
 
   /* The six weeks. Each one has:

@@ -1,17 +1,21 @@
 /* What we teach (learn.html).
-   Draws the week list (left) and one section per week (right): what students learn,
-   the project, and a real code sample from that week's lesson, all read from js/content.js.
-   Then marks the week you are reading in the list as you scroll.
+   Draws the week list (left, sticky) and one section per week (right): what students do,
+   the "I can" skills, a real code sample from that week's lesson and the project,
+   all read from js/content.js. Then marks the week you are reading as you scroll.
    Needs js/content.js and js/ui.js. js/sw.js wires the code windows (Copy, footer, indents)
-   on DOMContentLoaded, which runs after this file. */
+   and the [data-icon] icons on DOMContentLoaded, which runs after this file.
+
+   Layout and scroll marking from: Airtable "Workflow capabilities scroll scene"
+   (www.airtable.com/04-section). Each week's two rows from the same section's last card
+   (intro on the left, a checked list on the right) and Fastify "Type-safe quick start"
+   (fastify.dev/05-section: copy beside a code card with a file tab and Copy). */
 (() => {
   const S = window.SPARK;
   const { esc, ph, py } = UI;
   const toc = document.querySelector("#learn-toc");
   const box = document.querySelector("#learn-weeks");
-  if (!S || !toc || !box) return;
+  if (!S || !toc || !box || !S.weeks) return;
 
-  document.querySelectorAll("[data-text='teach.note']").forEach((el) => { if (!el.textContent.trim()) el.remove(); });
   const fin = document.querySelector("#learn-finish");
   if (fin && S.teach && S.teach.finish) fin.innerHTML = ph(S.teach.finish.text);
 
@@ -38,79 +42,97 @@
   const codeWindow = (w, s) => {
     const lines = s.code.split("\n");
     return `
-      <figure class="cw learn-cw" aria-labelledby="wk-${w.n}-src">
-        <div class="cw-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="cw-tabs"><span class="cw-tab">${esc(s.file)}</span><button type="button" class="cw-copy" data-copy aria-label="Copy the Week ${w.n} code">Copy</button></div>
-        <ol class="cw-code" aria-label="Code, ${lines.length} lines">${lines.map((l) => `<li><code>${py(l) || " "}</code></li>`).join("")}</ol>
-        <p class="cw-foot" data-auto></p>
+      <figure class="sw-code learn-code" aria-labelledby="wk-${w.n}-src">
+        <div class="sw-code-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="sw-code-tabs"><span class="sw-code-tab">${esc(s.file)}</span><button type="button" class="sw-code-copy" data-copy aria-label="Copy the Week ${w.n} code">Copy</button></div>
+        <ol class="sw-code-lines" aria-label="Python code, ${lines.length} lines">${lines.map((l) => `<li><code>${py(l) || " "}</code></li>`).join("")}</ol>
+        <p class="sw-code-foot" data-auto></p>
       </figure>
-      <p class="learn-src" id="wk-${w.n}-src">From the Week ${w.n} lesson: ${esc(s.title)}</p>`;
+      <p class="learn-src meta" id="wk-${w.n}-src">From the Week ${w.n} lesson: ${esc(s.title)}</p>`;
   };
 
+  /* The week list. Airtable: one row per item, hairlines between, an 8px square that
+     shows beside the current one. Links (not buttons) so every week has a real anchor. */
   toc.innerHTML = S.weeks.map((w) => `
-    <li><a href="#week-${w.n}" data-week="${w.n}"><span class="learn-toc-n">Week ${w.n}</span><span class="learn-toc-t">${esc(w.title)}</span></a></li>`).join("");
+    <li><a class="learn-toc-link" href="#week-${w.n}" data-week="${w.n}"><span class="learn-toc-mark" aria-hidden="true"></span><span class="learn-toc-n" aria-hidden="true">${w.n}</span><span class="sr-only">Week ${w.n}: </span><span class="learn-toc-t">${esc(w.title)}</span></a></li>`).join("");
 
-  /* Structure from: https://21st.dev/community/sites?site=code.visualstudio.com&section=09-section
-     (copy column: heading, intro, then short paragraphs that each start with a bold phrase; the editor beside it) */
   box.innerHTML = S.weeks.map((w) => {
     const s = sample(w);
-    const skills = (w.skills || []).map((k) => S.skills[k]).filter(Boolean);
-    const intro = w.n === 6 ? w.learn : w.do;
+    const skills = (w.skills || []).map((k) => S.skills && S.skills[k]).filter(Boolean);
     return `
       <section class="learn-week" id="week-${w.n}" aria-labelledby="week-${w.n}-title">
-        <div class="learn-week-text">
-          <h2 id="week-${w.n}-title">Week ${w.n}: ${esc(w.title)}</h2>
-          <p class="learn-intro">${ph(intro)}</p>
-          ${skills.length ? `<h3 class="learn-sub">By the end of the week</h3>
-          <ul class="checklist learn-can">${skills.map((k) => `<li><span>${can(k.can)}</span></li>`).join("")}</ul>` : ""}
-          ${w.task ? `<p class="learn-project"><strong>Project: ${esc(w.task.title)}.</strong> ${ph(w.task.prompt)}</p>` : ""}
+        <div class="learn-week-top">
+          <div class="learn-week-intro">
+            <h2 id="week-${w.n}-title">Week ${w.n}: ${esc(w.title)}</h2>
+            <p>${ph(w.do || w.learn || "")}</p>
+          </div>
+          ${skills.length ? `<div class="learn-week-can">
+            <h3 class="learn-sub">By the end of the week</h3>
+            <ul class="checklist">${skills.map((k) => `<li><span>${can(k.can)}</span></li>`).join("")}</ul>
+          </div>` : ""}
         </div>
-        ${s ? `<div class="learn-week-code">${codeWindow(w, s)}</div>` : ""}
+        <div class="learn-week-build">
+          ${s ? `<div class="learn-week-code">${codeWindow(w, s)}</div>` : ""}
+          ${w.task ? `<div class="learn-project">
+            <h3 class="learn-sub">Project: ${esc(w.task.title)}</h3>
+            <p>${ph(w.task.prompt)}</p>
+          </div>` : ""}
+        </div>
       </section>`;
   }).join("");
 
-  /* The week list marks the week you are reading.
-     Structure from: https://21st.dev/@vamsiy78/components/table-of-contents
-     (title above a list on a hairline rail; one marker slides along the rail to the current item,
-     which gets aria-current="location"; a section counts as reached once it passes under the sticky header) */
-  const links = [...toc.querySelectorAll("a")];
+  /* Mark the week you are reading.
+     Airtable's rule: the item whose card is at least 60% on screen wins; otherwise the last card
+     whose top has passed the middle of the screen. A click marks its week at once and holds it
+     for 1 second while the page scrolls there. */
+  const links = [...toc.querySelectorAll("a[data-week]")];
   const secs = links.map((a) => document.getElementById("week-" + a.dataset.week));
-  const mark = document.createElement("span");
-  mark.className = "learn-toc-mark";
-  mark.setAttribute("aria-hidden", "true");
-  toc.appendChild(mark);
-
+  const still = () => document.documentElement.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
   let current = -1;
+  let lockUntil = 0;
+
   const place = (i) => {
-    if (i === current) return;
+    if (i === current || i < 0) return;
     current = i;
     links.forEach((a, j) => { if (j === i) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
-    const a = links[i];
-    if (!a) { mark.classList.remove("is-on"); return; }
-    mark.style.setProperty("--y", a.offsetTop + "px");
-    mark.style.setProperty("--h", a.offsetHeight);
-    mark.classList.add("is-on");
-    // Turn the slide on only after the first placement, so the marker does not fly in on load
-    if (!mark.classList.contains("is-ready")) requestAnimationFrame(() => requestAnimationFrame(() => mark.classList.add("is-ready")));
-  };
-  const line = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 64) + window.innerHeight * 0.25;
-  const spy = () => {
-    const y = line();
-    let i = 0;
-    secs.forEach((s, j) => { if (s && s.getBoundingClientRect().top <= y) i = j; });
-    // At the very bottom of the page the last week is the current one, even if it is short
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-      const last = secs[secs.length - 1];
-      if (last && last.getBoundingClientRect().top < window.innerHeight) i = secs.length - 1;
+    // In the phone row (it scrolls sideways) keep the current week in view, without moving the page
+    if (toc.scrollWidth > toc.clientWidth + 1) {
+      const a = links[i];
+      const left = a.offsetLeft - (toc.clientWidth - a.offsetWidth) / 2;
+      toc.scrollTo({ left: Math.max(0, left), behavior: still() ? "auto" : "smooth" });
     }
-    place(i);
   };
+
+  const spy = () => {
+    if (performance.now() < lockUntil) return;
+    const h = window.innerHeight;
+    let best = -1, amount = 0;
+    secs.forEach((s, i) => {
+      if (!s) return;
+      const r = s.getBoundingClientRect();
+      const seen = (Math.min(r.bottom, h) - Math.max(r.top, 0)) / r.height;
+      if (seen > amount && seen >= 0.6) { best = i; amount = seen; }
+    });
+    if (best < 0) {
+      for (let i = secs.length - 1; i >= 0; i--) {
+        if (secs[i] && secs[i].getBoundingClientRect().top < h / 2) { best = i; break; }
+      }
+    }
+    place(best < 0 ? 0 : best);
+  };
+
   let ticking = false;
   const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; spy(); }); };
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", () => { const i = current; current = -1; place(i); onScroll(); });
-  // A click marks its week at once, before the jump settles
-  toc.addEventListener("click", (e) => { const a = e.target.closest("a[data-week]"); if (a) place(links.indexOf(a)); });
+  window.addEventListener("resize", onScroll);
+  toc.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-week]");
+    if (!a) return;
+    lockUntil = performance.now() + 1000;
+    current = -1;
+    place(links.indexOf(a));
+    setTimeout(spy, 1050);
+  });
   window.addEventListener("load", spy);
   spy();
 })();

@@ -1,0 +1,106 @@
+/* Home page layout (index.html). Layout only: grid, order and spacing from the --s-* scale.
+   Colours, type, radii and motion all come from css/sw.css. */
+
+/* =====================================================================
+   1. Hero
+   Element from: UptimeRobot (uptimerobot.com/06-section) "status pages":
+   copy and art in two equal columns 64px apart, centred; the paragraph at
+   most 480px with 24px under it; an icon list (icon, 12px, words; rows
+   16px apart); pill buttons 12px apart; one column under 1024px.
+   Ours: on the flat blue band, the buttons above the list, the real
+   cipher.py typing in the editor where their screenshot sat.
+   ===================================================================== */
+.home-hero { padding: var(--s-9) 0 var(--s-9); }
+@media (min-width: 1024px) { .home-hero { padding: var(--s-11) 0; } }
+.home-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); align-items: center; }
+@media (min-width: 1024px) { .home-hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-9); } }
+.home-hero-copy { max-width: 42rem; }
+.home-hero h1 { color: var(--white); }
+.home-hero-sub { max-width: 30rem; margin-top: var(--s-5); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-medium); }
+.home-hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-6); }
+.home-hero-copy .home-ticks { display: grid; gap: var(--s-4); margin: var(--s-6) 0 0; padding: 0; list-style: none; }
+.home-ticks li { display: flex; align-items: flex-start; gap: var(--s-3); font-size: var(--fs-16); line-height: var(--lh-16); }
+.home-tick { display: inline-flex; align-items: center; height: var(--lh-16); color: var(--check); }
+.home-hero-art { min-width: 0; margin: 0; }
+@media (max-width: 599px) { .home-hero-act .sw-btn { flex: 1 1 100%; } }
+
+/* The run: the secret line keeps its place while the message types */
+.home-result.is-waiting { visibility: hidden; }
+.home-typed { color: var(--focus-on-dark); font-weight: var(--fw-bold); }
+.home-run [data-run-again][hidden] { display: none; }
+
+
+/* =====================================================================
+   2. When and where
+   Element from: ESLint (eslint.org/02-section) hero "versions" list:
+   each fact is a short label with 4px 16px 4px 0 padding over a 1px
+   hairline, 8px gap, then the value with a small icon 8px before it and
+   16px under it. Ours: five facts across the page (two on tablets, one
+   on phones), the value in 20px bold navy, Font Awesome icons in blue.
+   ===================================================================== */
+.home-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6) var(--s-6); margin: 0; }
+@media (min-width: 600px) { .home-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .home-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.home-fact dt { padding: var(--s-1) var(--s-4) var(--s-1) 0; margin-bottom: var(--s-3); box-shadow: inset 0 -1px var(--line); color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); }
+.home-fact dd { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; color: var(--navy); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+.home-fact dd + dd { margin-top: var(--s-2); }
+.home-fact dd > [data-icon] { display: inline-flex; align-items: center; flex: none; height: var(--lh-20); color: var(--blue); }
+.home-fact--wide { grid-column: 1 / -1; }
+@media (min-width: 1024px) {
+  .home-fact--wide { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--s-6); }
+  .home-fact--wide dt { grid-column: 1 / -1; }
+  .home-fact--wide dd + dd { margin-top: 0; }
+  .home-fact--wide dd:first-of-type { grid-column: 1 / span 2; }
+  .home-fact--wide dd:last-of-type { grid-column: 3 / span 2; }
+}
+.home-cans { max-width: var(--w-read); margin-top: var(--s-7); }
+
+
+/* =====================================================================
+   3. The six weeks: .sw-tabs--vertical (UptimeRobot uptimerobot.com/08-section)
+   ===================================================================== */
+.home-wk-tab { display: flex; flex-direction: column; gap: 2px; }
+.home-wk-n { color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); }
+.home-wk .sw-tab[aria-selected="true"] .home-wk-n { color: var(--blue-ink); }
+.home-wk-panel > p { max-width: 36rem; margin-top: var(--s-3); }
+.home-wk-title { font-size: var(--fs-20); line-height: var(--lh-20); }
+@media (min-width: 900px) { .home-wk-title { font-size: var(--fs-24); line-height: var(--lh-24); } }
+.home-wk-project { color: var(--navy); }
+.home-wk-code { margin-top: var(--s-5); }
+.home-weeks-more { margin-top: var(--s-6); }
+@media (max-width: 1023px) {
+  .home-wk .sw-tab { min-height: 48px; padding-top: var(--s-3); padding-bottom: var(--s-3); }
+  .home-wk .sw-tabs-panels { margin-top: var(--s-6); }
+  /* Stacked under the list, the panel sits below the tab just tapped, so nothing above moves:
+     drop the tallest-panel height here and let each week take its own height (no empty gap). */
+  .js .home-wk.sw-tabs--stack .sw-tabs-panel[data-inactive] { display: none; }
+}
+
+
+/* =====================================================================
+   4. For parents
+   Element from: UptimeRobot (uptimerobot.com/07-section) "quick setup"
+   card: one 1px card, 45fr / 55fr columns 48px apart, the art side with
+   64px 40px padding, the copy side 40px 40px 40px 24px; a 24/36 heading
+   whose second line is in the accent colour; list rows (16px marker
+   column, 12px gap, 28px lines); one pill button; on tablets and phones
+   the copy goes first and the card stacks.
+   Ours: 12px panel radius, the art side is a pale blue block with who
+   runs it, check marks instead of glowing dots, no glow.
+   ===================================================================== */
+.home-parents-card { display: grid; grid-template-columns: minmax(0, 1fr); border: var(--bw) solid var(--line); border-radius: var(--r-panel); overflow: hidden; background: var(--surface); }
+@media (min-width: 1024px) { .home-parents-card { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); column-gap: var(--s-8); } }
+.home-parents-body { padding: var(--s-6) var(--s-5); }
+@media (min-width: 1024px) { .home-parents-body { grid-column: 2; grid-row: 1; padding: var(--s-7) var(--s-7) var(--s-7) 0; } }
+.home-parents-side { display: flex; flex-direction: column; justify-content: center; padding: var(--s-6) var(--s-5); }
+@media (min-width: 1024px) { .home-parents-side { grid-column: 1; grid-row: 1; padding: var(--s-9) var(--s-7); } }
+@media (max-width: 1023px) { .home-parents-side { order: 2; } }
+.home-parents-title { margin-bottom: var(--s-5); }
+.home-parents-title span { color: var(--blue); }
+.home-parents-body .home-points { display: grid; gap: var(--s-3); margin: 0 0 var(--s-6); padding: 0; list-style: none; }
+.home-points li { display: flex; align-items: flex-start; gap: var(--s-3); }
+.home-point { display: inline-flex; align-items: center; flex: none; width: 16px; height: var(--lh-18); color: var(--check); }
+.home-points strong { font-weight: var(--fw-bold); }
+.home-side-title { font-size: var(--fs-20); line-height: var(--lh-20); }
+.home-parents-side .home-team { display: grid; gap: var(--s-1); margin: var(--s-4) 0 0; padding: 0; list-style: none; color: var(--navy); font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-bold); }
+.home-side-note { max-width: 26rem; margin-top: var(--s-5); color: var(--text-2); }

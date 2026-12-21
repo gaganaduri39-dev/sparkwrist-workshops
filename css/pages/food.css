@@ -1,0 +1,49 @@
+/* Food drive page (food.html). Layout only: every colour, radius and type size comes from css/sw.css tokens. */
+
+/* ---- Page head ----
+   Element from: StackBlitz (stackblitz.com/05-section)
+   Kept: two equal columns (flex 1 1 0) centred on each other, copy on the left, a wide gap (100px there, 96px here),
+   stacked with a 48px gap under 1024px. Changed: the columns start at the same top line (the h1 sits at the same height
+   on every inner page), our heading, the one yellow phrase, the VS Code window on the right
+   in place of their comparison table, no gradient behind it. */
+.food-head { padding-block: var(--s-8) var(--s-9); }
+.food-cols { display: flex; flex-direction: column; gap: var(--s-8); }
+.food-cols > * { min-width: 0; }
+.food-head-copy > * + * { margin-top: var(--s-5); }
+.food-rule { font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-bold); max-width: 32rem; }
+.food-head-line { color: var(--text-2); max-width: 30rem; }
+.food-head-copy .actions { margin-top: var(--s-6); align-items: center; }
+.food-head .sw-code-out pre { white-space: pre-wrap; }
+@media (min-width: 1024px) {
+  .food-head { padding-block: var(--s-10); }
+  .food-cols { flex-direction: row; align-items: flex-start; gap: var(--s-11); }
+  .food-cols > * { flex: 1 1 0%; }
+}
+
+/* ---- What to bring ----
+   Element from: Baserow (baserow.io/16-section)
+   Kept: two 45.5% columns with a 9% middle holding one 1px line, a title over each list, each list in a 12px frame
+   with 40px padding (20px on phones), rows with a 20px mark set 32px in and 16px apart, 16/24 medium text, the
+   "good" list on a lighter tint and its marks in the accent colour, the other list muted. Stacked under 768px.
+   Changed: light page, sky tint for the good list, hairline frame instead of a gradient border, Font Awesome check
+   and xmark, our titles in place of logos, the VS. circle and the dropdowns dropped. */
+.food-versus { display: grid; gap: var(--s-6); }
+.food-col { display: flex; flex-direction: column; min-width: 0; }
+.food-col .food-col-title { margin-bottom: var(--s-4); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+ul.food-list { flex: 1; display: grid; gap: var(--s-4); align-content: start; padding: var(--s-5); border: var(--bw) solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+.food-list > li { position: relative; padding-left: var(--s-6); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-medium); color: var(--text-2); }
+.food-mark { position: absolute; left: 0; top: 2px; display: inline-flex; width: 20px; height: 20px; justify-content: center; }
+.food-mark .ic { width: auto; height: 20px; }
+ul.food-list--yes { background: var(--sky); border-color: var(--sky); }
+.food-list--yes > li { color: var(--text); }
+.food-list--yes .food-mark { color: var(--blue-ink); }
+.food-list--no .food-mark { color: var(--ink-2); }
+.food-mid { display: none; }
+@media (min-width: 768px) {
+  .food-versus { grid-template-columns: minmax(0, 45.5fr) minmax(0, 9fr) minmax(0, 45.5fr); gap: 0; }
+  .food-mid { display: block; justify-self: center; width: var(--bw); background: var(--line); }
+  ul.food-list { padding: var(--s-7); }
+}
+
+/* The head already ends with 64-80px of space, so the next section starts closer. */
+.food-head + .food-bring { padding-top: 0; }
