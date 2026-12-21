@@ -1,244 +1,76 @@
 /* =====================================================================
    SparkWrist learning site (app.html): the app frame.
-   Loads after css/sw.css and before the screen sheets:
-     css/sw.css  ->  css/app.css  ->  app-home.css, app-week.css, app-lab.css, app-leader.css
-   Uses the sw.css tokens only (no new colours, sizes or timings).
-   design/APP-NOTES.md lists every class here and how screen builders add theirs.
+   Load order in app.html:  css/app.css  ->  css/app-ui.css  ->  screen sheets.
 
-   1. Page frame         body.app, .app-main, .app-view
-   2. App bar            .app-bar, .app-nav-*, .app-user-* (account menu: Shoelace)
-   3. Page heading       .app-head, .app-crumb, .page-title, .page-sub
-   4. Log in / sign up   .auth-* (layout only; the controls are Shoelace)
-   5. Footer             .app-foot-*
-   6. Old app classes    removed (every screen is on Shoelace and Grid.js now)
-   7. Toast              Shoelace toast stack (XP and "couldn't save" messages from js/app.js)
-   8. Motion, reduced motion, print
+   This file loads FIRST because it sets the order of the cascade layers:
+     properties, theme, base     Tailwind (css/app-ui.css): preflight
+     sw                          css/sw.css, imported below: tokens (--blue, --navy, --s-*),
+                                 the logo, the skip link, the Sparky launcher and panel
+     components                  Basecoat 1.3.0 (shadcn/ui for plain HTML): .btn, .input, .card ...
+     utilities                   Tailwind classes written in the markup
+   So preflight cannot flatten the Sparky launcher, and sw.css's old .btn / .input
+   rules cannot change a Basecoat control (Basecoat's layer is later).
+   The few rules after the import are the frame only: everything you see on a
+   screen is a Basecoat component or Tailwind utility classes (design/APP-UI.md).
+
+   1. Layers and sw.css
+   2. Links inside the app (shadcn: inherit colour, no underline)
+   3. Frame: logged out, focus on the h1, the logo size
+   4. Log in and sign up: the error line under a field
+   5. Toast (Shoelace's stack, until toast() in js/app.js moves to Basecoat)
+   6. Print
    ===================================================================== */
 
+/* 1. Layers and sw.css */
+@layer properties, theme, base, sw, components, utilities;
+@import url("sw.css?v=38") layer(sw);
 
-/* =====================================================================
-   1. Page frame
-   TryHackMe's logged-in body: a full-width bar, then one centred content
-   column (owner screenshots: about 1010px of panels inside a 1200px frame).
-   Ours: the sw.css page width (1200 including gutters), white page, the
-   pale grey surface only behind the log in card.
-   ===================================================================== */
-body.app { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--surface); }
-.app-main { flex: 1 0 auto; padding-block: var(--s-6) var(--s-9); }
+/* 2. Links. sw.css underlines every link in blue; shadcn's preflight lets a link take its
+   parent's colour and leaves the look to its classes (main-nav: "text-sm font-medium
+   text-muted-foreground hover:text-primary"). Same layer as sw.css and a later rule, so
+   this wins over sw.css's bare "a" but not over its classes (.logo, .skip-link). */
+@layer sw {
+  :where(.app-bar, .app-view, .app-foot) a { color: inherit; text-decoration: none; }
+  :where(.app-bar, .app-view, .app-foot) a:hover { color: inherit; text-decoration: none; }
+  /* A plain link inside lesson text: shadcn typography's link (font-medium text-primary underline underline-offset-4) */
+  .app-view :where(p, li, dd, td, figcaption) > a:not([class]) { color: var(--primary); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+  .app-view :where(p, li, dd, td, figcaption) > a:not([class]):hover { color: var(--foreground); text-decoration: underline; }
+
+  /* sw.css has old classes with Basecoat's names (.btn .input .select .textarea .field). Basecoat's later layer
+     wins every property it sets; these lines drop the sw.css properties Basecoat does not set (48px minimum
+     heights, padding, hover edges, the 3px focus outline, field gaps), so a Basecoat control looks exactly
+     like Basecoat. revert-layer = "as if sw.css had said nothing". */
+  :is(.btn, .input, .select, .textarea) { min-height: revert-layer; padding-block: revert-layer; }
+  :is(.input, .select, .textarea):hover { border-color: revert-layer; }
+  :is(.input, .select, .textarea, .input-group > input, .input-group > textarea):focus { outline: revert-layer; outline-offset: revert-layer; box-shadow: revert-layer; border-color: revert-layer; }
+  .input:is([type="radio"], [type="checkbox"]) { display: revert-layer; width: revert-layer; height: revert-layer; margin: revert-layer; padding: revert-layer; }
+  .field { gap: revert-layer; }
+  .field + .field { margin-top: revert-layer; }
+}
+
+/* 3. Frame */
 .app-main:focus { outline: none; }
-.app-view, .app .container { width: 100%; max-width: var(--w-page); margin-inline: auto; padding-inline: var(--gutter); }
-/* Logged out (js/app.js route() adds .sea to <main>): the card sits on the pale grey page, as on TryHackMe */
-.app-main.sea { background: var(--surface-2); }
-.loading { padding-block: var(--s-7); color: var(--text-2); }
-
-
-/* =====================================================================
-   2. App bar
-   Element from: TryHackMe's logged-in app bar (owner screenshots 32-34;
-   measured on tryhackme.com/login: bar #212C42 with 8px top and bottom
-   padding, links 16px apart, each link an icon (22px) over its label with
-   8px padding, the current link white and the rest at 50% white, the
-   account behind a round initial on the right).
-   Changed for us: our navy; a 64px bar; 20px SparkWrist icons over 14px
-   semibold labels; the other links in --on-dark-2 (9.79:1, not 50% white,
-   which fails 4.5:1); the current link also gets a 3px yellow bar on the
-   bar's bottom edge (GitHub's repository tabs) so "where am I" reads at a
-   glance; the account menu holds My account, Workshop site and Log out.
-   No search, bell, premium button or streak counter.
-   On phones the links move to a second row of equal columns, still icon
-   over label (Duolingo and Khan Academy's phone tab bars), so nothing
-   hides behind a menu button.
-   ===================================================================== */
-.app-bar { position: sticky; top: 0; z-index: 40; background: var(--navy); color: var(--white); --focus: var(--focus-on-dark); --link: var(--white); --link-hover: var(--white); }
-.app-bar-inner { display: flex; align-items: center; gap: var(--s-6); width: 100%; max-width: var(--w-page); min-height: var(--bar-h); margin-inline: auto; padding-inline: var(--gutter); }
-.app-bar .logo, .app-bar .logo:hover { color: var(--white); }
-.app-logo { flex: none; }
-.app-logo .logo-word { font-size: 1.5rem; }
-
-.app-nav { align-self: stretch; display: flex; }
-.app-nav-list { display: flex; align-items: stretch; gap: var(--s-1); }
-.app-nav-list > li { display: flex; }
-.app-nav-link {
-  position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-1);
-  min-width: 72px; padding: var(--s-2) var(--s-3);
-  color: var(--on-dark-2);
-  font-size: var(--fs-14); line-height: 1rem; font-weight: var(--fw-semibold);
-  text-decoration: none; white-space: nowrap;
-}
-.app-nav-link .ic { flex: none; width: 20px; height: 20px; }
-.app-nav-link:hover { color: var(--white); text-decoration: none; background: var(--code-current); }
-.app-nav-link[aria-current="page"] { color: var(--white); font-weight: var(--fw-bold); }
-.app-nav-link[aria-current="page"]::after { content: ""; position: absolute; left: var(--s-2); right: var(--s-2); bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--yellow); }
-.app-nav-link:focus-visible { outline-offset: -3px; border-radius: var(--r-control); }
-
-/* Account (right). Logged out it is one link back to the public site. */
-.app-user { position: relative; flex: none; margin-left: auto; }
-.app-bar-link { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--h-md); padding: 0 var(--s-3); border-radius: var(--r-control); color: var(--white); font-weight: var(--fw-semibold); text-decoration: none; }
-.app-bar-link:hover { background: var(--code-current); color: var(--white); text-decoration: none; }
-.app-bar-link .ic { width: 16px; height: 16px; }
-
-/* The account menu is Shoelace (js/app.js menu()): <sl-dropdown> with an <sl-button variant="text" caret>
-   trigger holding an <sl-avatar> and the nickname, and an <sl-menu>. Only theming here, through
-   Shoelace's tokens and parts: white words on the navy bar, a hairline round the trigger, the light-blue
-   focus ring that passes on navy. The avatar and menu looks are in css/sl-theme.css. */
-.app-bar { --sl-focus-ring-color: var(--focus-on-dark); --sl-focus-ring: solid 3px var(--focus-on-dark); }
-.app-user-dd { display: block; }
-sl-button.app-user-btn::part(base) {
-  padding: 0 var(--s-2) 0 var(--s-1);
-  border: var(--bw) solid var(--code-rule); border-radius: var(--r-pill);
-  background: transparent; color: var(--white);
-}
-sl-button.app-user-btn::part(base):hover, sl-button.app-user-btn[data-current="true"]::part(base) { border-color: var(--on-dark-2); background: var(--code-current); color: var(--white); text-decoration: none; }
-sl-button.app-user-btn::part(label) { display: inline-flex; align-items: center; padding: 0 var(--s-1) 0 var(--s-2); font-weight: var(--fw-semibold); }
-sl-button.app-user-btn::part(prefix) { flex: none; }
-sl-button.app-user-btn::part(caret) { color: var(--on-dark-2); }
-.app-user-name { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-user-menu { min-width: 15rem; --focus: var(--blue); --sl-focus-ring-color: var(--blue); --sl-focus-ring: solid 3px var(--blue); }
-.app-user-who strong, .app-user-who span { display: block; }
-.app-user-who strong { max-width: 13rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: var(--fs-16); }
-.app-user-who span { font-weight: var(--fw-regular); }
-sl-menu-item.is-current::part(label) { font-weight: var(--fw-bold); }
-
-@media (max-width: 899px) {
-  .app-bar-inner { flex-wrap: wrap; gap: 0 var(--s-3); padding-top: var(--s-1); }
-  .app-logo { order: 1; }
-  .app-user { order: 2; }
-  .app-nav { order: 3; flex: 1 0 100%; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--s-1); box-shadow: inset 0 1px var(--code-rule); }
-  .app-nav-list { flex: 1; gap: 0; }
-  .app-nav-list > li { flex: 1 1 0; min-width: 0; }
-  .app-nav-link { flex: 1; min-width: 0; min-height: 56px; padding: var(--s-2) var(--s-1); font-size: 0.8125rem; white-space: normal; text-align: center; }
-  .app-user-name { max-width: 10ch; }
-}
-@media (max-width: 374px) {
-  .app-user-name { display: none; }
-  .app-nav-link { font-size: 0.75rem; }
-}
-
-
-/* =====================================================================
-   3. Page heading
-   TryHackMe room banner's back link (14px, 600) over the title, then one
-   line under it (design/harvest/student-room.md). Ours: a back link with
-   our "back" icon, the 28px app h1 from sw.css, a one-line grey sub.
-   <div class="app-head">
-     <a class="app-crumb" href="#/">[back icon] Home</a>
-     <h1 class="page-title">Week 3: Loops</h1>
-     <p class="page-sub">One line about this page.</p>
-   </div>
-   ===================================================================== */
-.app-head { display: grid; gap: var(--s-2); margin-bottom: var(--s-6); }
-.app-crumb, .app-view .back { display: inline-flex; align-items: center; gap: var(--s-2); justify-self: start; min-height: 32px; color: var(--link); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); text-decoration: none; }
-.app-crumb:hover, .app-view .back:hover { color: var(--link-hover); text-decoration: underline; }
-.app-crumb .ic, .app-view .back .ic { width: 16px; height: 16px; }
-.app-view .back { margin-bottom: var(--s-3); }
-.page-title { font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); letter-spacing: -0.01em; }
-@media (min-width: 900px) { .page-title { font-size: var(--fs-36); line-height: var(--lh-36); letter-spacing: -0.02em; } }
-.page-sub { margin-top: var(--s-2); max-width: var(--w-read); color: var(--text-2); font-size: var(--fs-18); line-height: var(--lh-18); }
-.app-head .page-sub { margin-top: 0; }
-.crumb { font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); }
-
-
-/* =====================================================================
-   4. Log in and sign up
-   Element from: TryHackMe's log in page (tryhackme.com/login, measured in
-   design/research/tryhackme/raw/login.html): one centred white card
-   (492px wide, 32px padding, 5px radius) 46px under the bar on a pale
-   grey page; a 32px title with a 16/24 grey subtitle; a 14px label over
-   each 36px field; a Show button inside the password field; the forgot
-   line 10px under it; one full-width button; the sign-up line under the
-   form. The account switch is Clerk's segmented control (sw.css
-   .sw-tabs--segmented look) and the footer lines are Exercism's sign-in
-   page ("Don't have an account yet? Sign up").
-   Changed for us: our 12px panel radius and a hairline (no shadow); 48px
-   fields with 16px semibold labels and help lines from sw.css (touch size,
-   phones never zoom); 28px heavy title; the forgot line tells students to
-   ask a leader (there is no email reset); no social log in buttons, no
-   reCAPTCHA line; errors sit under the field they are about.
-   ===================================================================== */
-.auth { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding-block: var(--s-2) var(--s-6); }
-/* The card is <sl-card>: its border, radius and white body come from Shoelace (themed in css/sl-theme.css) */
-.auth-card { max-width: calc(var(--w-form) + var(--s-6) * 2); --padding: var(--s-5); }
-@media (min-width: 600px) { .auth { padding-top: var(--s-7); } .auth-card { --padding: var(--s-6); } }
-.auth-head { display: grid; gap: var(--s-2); margin-bottom: var(--s-6); }
-.auth-title { font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); letter-spacing: -0.01em; }
-.auth-sub { color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); }
-.auth-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
-/* The help line under a field holds the hint, then the error (if any), each on its own line */
-.auth-form [slot="help-text"] { display: grid; gap: var(--s-1); }
-.auth-err { display: flex; align-items: flex-start; gap: var(--s-1); color: var(--red); font-weight: var(--fw-semibold); }
-.auth-err[hidden] { display: none; }
-.auth-err sl-icon { flex: none; margin-top: 2px; font-size: 1rem; }
-.auth-forgot { color: var(--text-2); }
-.auth-submit { display: block; margin-top: var(--s-1); }
-.auth-submit::part(base) { width: 100%; }
-.auth-alt { display: grid; gap: var(--s-2); margin-top: var(--s-6); padding-top: var(--s-5); box-shadow: inset 0 1px var(--line); text-align: center; color: var(--text-2); }
-.auth-alt a { font-weight: var(--fw-semibold); }
-/* Student/leader switch and the grade: <sl-radio-group> of <sl-radio-button>, stretched to equal columns */
-.auth-switch { display: block; margin-bottom: var(--s-6); }
-:is(.auth-switch, .auth-grade)::part(button-group), :is(.auth-switch, .auth-grade)::part(button-group__base) { display: flex; width: 100%; }
-:is(.auth-switch, .auth-grade) sl-radio-button { flex: 1 1 0; min-width: 0; }
-:is(.auth-switch, .auth-grade)::part(form-control) { min-width: 0; }
-:is(.auth-switch, .auth-grade) sl-radio-button::part(button) { width: 100%; padding-inline: var(--s-2); }
-:is(.auth-switch, .auth-grade) sl-radio-button::part(label) { padding-inline: 0; }
-
-
-/* =====================================================================
-   5. Footer
-   A slim footer under the app (TryHackMe and Exercism keep the big site
-   footer off the learning screens). One row on desktop, stacked on phones.
-   ===================================================================== */
-.app-foot { flex: none; border-top: var(--bw) solid var(--line); background: var(--surface); color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); }
-.app-foot-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-6); width: 100%; max-width: var(--w-page); margin-inline: auto; padding: var(--s-5) var(--gutter); }
-.app-foot-about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+/* render() moves focus to the page's h1 for screen readers. It is not a control, so no ring. */
+.app-view h1[tabindex="-1"]:focus { outline: none; }
+/* Logged out (route() adds .sea to <main>): the authentication page fills the space, no padding */
+.app-main.sea > .app-view { padding: 0; }
+.app-logo { min-height: 0; }
+.app-logo .logo-word { font-size: 1.375rem; }
 .app-foot-logo { min-height: 0; }
 .app-foot-logo .logo-word { font-size: 1.125rem; }
-.app-foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); }
-.app-foot-links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-2); font-weight: var(--fw-medium); }
-.app-foot-links a:hover { color: var(--navy); }
-.app-foot-slogan { flex-basis: 100%; }
 .app-foot-slogan:empty { display: none; }
 
+/* 4. Log in and sign up: the error line under a field (hidden until there is a message) */
+.auth-err[hidden] { display: none; }
 
-/* =====================================================================
-   6. Old app classes: removed
-   Every screen now builds its controls from Shoelace and its tables from
-   Grid.js, so the interim rules for the old names (.panel, .btn, .field,
-   .form-error, .form-ok, .check-list, .table-wrap, .note-box, .facts,
-   .key, .pw, .code-big, .teach-pills) are gone (21 Dec). Nothing in js/
-   writes them any more. js/order.js (public site) styles its own.
-   ===================================================================== */
+/* 5. Toast: Shoelace's stack (toast() in js/app.js still makes an <sl-alert>) */
+.sl-toast-stack { top: 4.5rem; }
+.app-toast::part(base) { border-color: var(--border); box-shadow: 0 4px 6px -1px rgb(19 41 75 / 0.1), 0 2px 4px -2px rgb(19 41 75 / 0.1); }
+.app-toast::part(message) { font-weight: 500; }
 
-
-/* =====================================================================
-   7. Toast
-   Shoelace's toast: toast() in js/app.js makes an <sl-alert> and calls
-   alert.toast(), which moves it into Shoelace's .sl-toast-stack (top
-   right). Themed here through the stack's own class and parts only.
-   ===================================================================== */
-.sl-toast-stack { top: calc(var(--bar-h) + var(--s-2)); }
-@media (max-width: 899px) { .sl-toast-stack { top: calc(var(--bar-h) + 56px + var(--s-2)); } }   /* under the second row of links */
-.app-toast::part(base) { border-color: var(--line-strong); box-shadow: 0 8px 24px rgb(19 41 75 / 0.07); }
-.app-toast::part(message) { font-weight: var(--fw-semibold); }
-
-
-/* =====================================================================
-   8. Motion, reduced motion, print
-   100/150/200 ms, opacity and transform only. sw.css turns all of it off
-   for prefers-reduced-motion and html.still (?still=1).
-   ===================================================================== */
-@media (prefers-reduced-motion: no-preference) {
-  .app-nav-link, .app-bar-link, .app-crumb, .app-foot-links a {
-    transition: color var(--motion-150) var(--ease-out), background-color var(--motion-150) var(--ease-out), border-color var(--motion-150) var(--ease-out);
-  }
-  .auth-err:not([hidden]) { animation: sw-fade-in var(--motion-150) var(--ease-out) backwards; }
-}
-
+/* 6. Print */
 @media print {
-  .app-bar, .app-foot, .skip-link, .no-print, .sparky, .sl-toast-stack, .back, .app-crumb { display: none !important; }
-  .app-main { padding: 0; }
+  .app-bar, .app-foot, .skip-link, .no-print, .sparky, .sl-toast-stack, .app-crumb { display: none !important; }
+  .app-view { padding: 0 !important; }
   body.app { display: block; }
 }
-
-/* render() moves focus to the page's h1 so screen readers start there. It is not a control, so no ring. */
-.app-view h1[tabindex="-1"]:focus { outline: none; }

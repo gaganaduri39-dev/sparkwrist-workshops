@@ -13,6 +13,9 @@ does not depend on anyone else's servers.
 | DiceBear "Bottts" by Pablo Stanley | The three team avatars | `assets/team-*.svg` | Free for personal and commercial use |
 | Shoelace 2.20.1 (`@shoelace-style/shoelace`, https://shoelace.style) | Every control in the learning site (`app.html`): buttons, menus, avatar, inputs, radio groups, alerts, cards, tabs, progress, drawer, dialog, tooltips | `vendor/shoelace/` | MIT (`vendor/shoelace/LICENSE.md`); bundles Lit 3 (BSD-3-Clause) and Floating UI (MIT) |
 | Grid.js 6.2.0 (`gridjs`, https://gridjs.io) | Data tables in the learning site: sort, search, pages (leader class table, grading queue) | `vendor/gridjs/` | MIT (`vendor/gridjs/LICENSE`) |
+| Basecoat 1.3.0 (`basecoat-css`, https://basecoatui.com) | shadcn/ui's components for plain HTML in the learning site (`app.html`): buttons, inputs, fields, dropdown menus, avatar, cards, alerts, tabs, select, dialog, toast. Its CSS is compiled into `css/app-ui.css`; its script (dropdown menu, tabs, select, popover, dialog, toast, sidebar) is `vendor/basecoat/basecoat.all.min.js` | `vendor/basecoat/` | MIT (`vendor/basecoat/LICENSE.md`) |
+| Tailwind CSS 4.3.5 (`tailwindcss`, `@tailwindcss/cli`) | Compiles `css/app-ui.css` (utilities + Basecoat + our theme) from the app's files. Used at build time only (`tools/build-ui.sh`); the page loads the one compiled file | `css/app-ui.css` | MIT (licence header kept in the file) |
+| Lucide 1.94.0 (`lucide-static`, https://lucide.dev) | Chrome icons inside Basecoat controls in the learning site, the set shadcn/ui's examples use (`UI.lucide()` in `js/ui.js`) | `js/ui.js` | ISC |
 
 ## Changing the colours or fonts
 
@@ -42,3 +45,20 @@ To update: `npm install @shoelace-style/shoelace@<version> gridjs@<version>` in 
 files over these, run `node design/icons/make-sprite.js`, then check that `js/sl-setup.js` still finds Lit's
 attribute part (see the note there: the CSP fix uses names from this exact build) and that the browser console
 shows no Content-Security-Policy errors on the app screens.
+
+## Basecoat, Tailwind CSS and Lucide (learning site)
+
+The learning site's controls are shadcn/ui's, through Basecoat (plain HTML + Tailwind CSS classes, no React).
+`design/APP-UI.md` explains which component to use for each control and how the theme maps to our colours.
+
+- **Build:** `bash tools/build-ui.sh` (or `--watch`). It installs `tailwindcss@4.3.5`, `@tailwindcss/cli@4.3.5`,
+  `basecoat-css@1.3.0` and `lucide-static@1.94.0` with exact versions into a build folder outside the repo (set
+  `UI_BUILD` to choose it), then compiles `css/app-ui.src.css` + Tailwind + Basecoat into one minified, self-hosted
+  `css/app-ui.css`, scanning `app.html` and the app scripts for class names. Run it after adding classes to any app
+  file. Nothing is loaded from a CDN; the Content-Security-Policy in `server.js` is unchanged.
+- **Basecoat's script:** `dist/js/all.min.js` of the npm package, copied unchanged to `vendor/basecoat/basecoat.all.min.js`
+  (the build script copies it again when the version changes). It writes styles only through the CSSOM
+  (`element.style.setProperty`), which the policy allows.
+- **Lucide:** the paths of the icons we use are copied unchanged from `lucide-static/icons/<name>.svg` into `js/ui.js`.
+- To update: change the versions in `tools/build-ui.sh`, delete the build folder, run the script, and check the app
+  screens at 1440 and 390 with the console open (no Content-Security-Policy errors).

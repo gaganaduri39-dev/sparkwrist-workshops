@@ -3,7 +3,7 @@
  * PyRun.run(code, opts)     run code; opts: { inputs, onOut, onAsk, limitMs } -> { done: Promise, stop(), answer(text) }
  * PyRun.test(code, inputs)  run with typed-in answers already filled in -> { out, error }
  * PyRun.check(code, checks) run a project's automatic checks -> [{ say, ok }]
- * PyRun.editor(root, opts)  the code editor with Run, Stop and a console
+ * PyRun.editor(root, opts)  the code editor (CodeMirror 6) with Run, Stop and a console
  *
  * The Python itself runs inside a hidden, sandboxed iframe (py/runner.html), so student code
  * can never touch the page, the account or anyone's data.
@@ -107,107 +107,130 @@ const PyRun = (() => {
     return { hint, raw: `${t}: ${m}${on}` };
   }
 
-  /* The editor: a text box with line numbers, Tab that types 4 spaces, Run, Stop and a console. */
+  /* The editor: CodeMirror 6 (vendor/codemirror/cm.js, window.SWEditor) with Run, Stop, Start over,
+     an output panel, an answer field for input() and Python's errors in plain words.
+     Layout: shadcn/ui's Playground example (MIT, design/research/github/raw/shadcn-playground/page.tsx,
+     "edit" mode): the code with its label and the button row under it, the output in a bordered muted
+     panel beside it when there is room (a container query, 48rem) and under it when there is not.
+     Controls are Basecoat (btn, label, input, alert, alert-dialog, kbd); icons are Lucide (UI.lucide).
+     The API is the same as before: { get, set, run, stop, focus, note } plus { root, bar, end, main }
+     so a screen can add its own button at the end of the row (end) or make Run a quiet button (main). */
+  let edSeq = 0;
   function editor(root, opts = {}) {
     const starter = opts.starter || "";
+    const n = ++edSeq, lu = UI.lucide;
     let saved = null;
     try { if (opts.storeKey) saved = localStorage.getItem(opts.storeKey); } catch { /* storage blocked */ }
     const first = opts.code != null ? opts.code : saved != null ? saved : starter;
+    const canReset = !opts.readOnly && !!starter;
     root.innerHTML = `
-      <div class="py">
-        <div class="py-bar">
-          <span class="py-file">${esc(opts.file || "main.py")}</span>
-          <button type="button" class="py-btn py-run" data-run>${UI.icon("arrow", 16)}<span>Run</span></button>
-          <button type="button" class="py-btn py-stop" data-stop hidden><span>Stop</span></button>
-          ${opts.readOnly || !starter ? "" : '<button type="button" class="py-btn py-quiet" data-reset><span>Start over</span></button>'}
+      <div class="py sw-ed @container" data-ed>
+        <div class="grid gap-6 @3xl:grid-cols-2">
+          <div class="flex min-w-0 flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="label" id="py-file-${n}">${esc(opts.file || "main.py")}</p>
+              ${opts.readOnly ? '<p class="text-sm text-muted-foreground">Read only</p>' : ""}
+            </div>
+            <div class="sw-cm" data-cm></div>
+            <div class="flex flex-wrap items-center gap-2" data-ed-bar>
+              <button type="button" class="btn" data-run aria-keyshortcuts="Control+Enter">${lu("play")}<span data-run-label>Run</span></button>
+              ${canReset ? `<button type="button" class="btn" data-variant="secondary" data-reset>${lu("rotate-ccw")}Start over</button>` : ""}
+              <span class="ms-auto flex flex-wrap items-center gap-2 empty:hidden" data-ed-end></span>
+            </div>
+            <p class="text-sm text-muted-foreground">${opts.readOnly
+              ? `<kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">Enter</kbd> runs the code.`
+              : `Tab adds 4 spaces. <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">Enter</kbd> runs your code. Press <kbd class="kbd">Esc</kbd>, then <kbd class="kbd">Tab</kbd>, to leave the editor.`}</p>
+          </div>
+          <div class="flex min-w-0 flex-col gap-2">
+            <p class="label" id="py-out-${n}">Output</p>
+            <pre class="py-console min-h-24 max-h-[28rem] flex-1 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted p-4 font-mono text-base leading-relaxed text-foreground" role="log" aria-live="polite" aria-labelledby="py-out-${n}" tabindex="0"></pre>
+            <form class="py-ask grid gap-2" autocomplete="off" hidden>
+              <label class="label" for="py-in-${n}">Your program is asking. Type your answer, then press Enter.</label>
+              <div class="flex gap-2">
+                <input class="input min-w-0 flex-1 font-mono text-base" id="py-in-${n}" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <button type="submit" class="btn">Enter</button>
+              </div>
+            </form>
+            <div class="py-err" hidden></div>
+          </div>
         </div>
-        <div class="py-edit">
-          <pre class="py-lines" aria-hidden="true">1</pre>
-          <textarea class="py-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="${esc(opts.label || "Python code")}" ${opts.readOnly ? "readonly" : ""}></textarea>
-        </div>
-        <div class="py-out">
-          <p class="py-out-head">Output</p>
-          <pre class="py-console" role="log" aria-live="polite" aria-label="Program output" tabindex="0"></pre>
-          <form class="py-ask" hidden><label class="sr" for="py-in-${seq + 1}">Type your answer</label><input id="py-in-${seq + 1}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type here, then press Enter"><button type="submit" class="py-btn">Enter</button></form>
-          <div class="py-err" role="status" hidden></div>
-        </div>
-        ${opts.readOnly ? "" : '<p class="py-tip">Tab types 4 spaces. Ctrl + Enter runs your code. Press Esc, then Tab, to leave the editor.</p>'}
+        ${canReset ? `
+        <dialog class="alert-dialog" role="alertdialog" aria-labelledby="py-reset-h-${n}" aria-describedby="py-reset-p-${n}">
+          <div>
+            <header>
+              <h2 id="py-reset-h-${n}">Start over with the starter code?</h2>
+              <p id="py-reset-p-${n}">Your changes to this code will be erased.</p>
+            </header>
+            <footer>
+              <button type="button" class="btn" data-variant="outline" data-keep>Keep my code</button>
+              <button type="button" class="btn" data-erase>Start over</button>
+            </footer>
+          </div>
+        </dialog>` : ""}
       </div>`;
-    const ta = root.querySelector(".py-code"), lines = root.querySelector(".py-lines"), con = root.querySelector(".py-console");
+    const box = root.querySelector(".py"), con = root.querySelector(".py-console");
     const ask = root.querySelector(".py-ask"), askIn = ask.querySelector("input"), errBox = root.querySelector(".py-err");
-    const runBtn = root.querySelector("[data-run]"), stopBtn = root.querySelector("[data-stop]");
-    let job = null, escaped = false;
+    const runBtn = root.querySelector("[data-run]"), runLabel = root.querySelector("[data-run-label]");
+    const bar = root.querySelector("[data-ed-bar]"), end = root.querySelector("[data-ed-end]");
+    let job = null, main = opts.main !== false;
 
-    function sync() {
-      const n = ta.value.split("\n").length;
-      lines.textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");
-      ta.rows = Math.max(opts.minRows || 6, Math.min(opts.maxRows || 22, n + 1));
-      lines.scrollTop = ta.scrollTop;
-    }
-    function changed() {
-      sync();
-      try { if (opts.storeKey) localStorage.setItem(opts.storeKey, ta.value); } catch { /* storage blocked */ }
-      if (opts.onChange) opts.onChange(ta.value);
-    }
-    const put = (text) => { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end"); changed(); };
-    ta.value = first;
-    sync();
-    ta.addEventListener("input", changed);
-    ta.addEventListener("scroll", () => { lines.scrollTop = ta.scrollTop; });
-    ta.addEventListener("keydown", (e) => {
-      if (opts.readOnly) return;
-      if (e.key === "Escape") { escaped = true; return; }
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); start(); return; }
-      const s = ta.selectionStart, v = ta.value;
-      const ls = v.lastIndexOf("\n", s - 1) + 1, before = v.slice(ls, s);
-      if (e.key === "Tab" && !escaped) {
-        e.preventDefault();
-        if (e.shiftKey) { const cut = Math.min(4, /^ */.exec(v.slice(ls))[0].length); if (cut) { ta.setRangeText("", ls, ls + cut, "end"); ta.selectionStart = ta.selectionEnd = Math.max(ls, s - cut); changed(); } }
-        else put(" ".repeat(4 - (before.length % 4)));
-      } else if (e.key === "Enter" && s === ta.selectionEnd) {
-        e.preventDefault();
-        const ind = /^ */.exec(before)[0];
-        put("\n" + ind + (/:\s*$/.test(before) ? "    " : ""));
-      } else if (e.key === "Backspace" && s === ta.selectionEnd && before.length && /^ +$/.test(before)) {
-        e.preventDefault();
-        const cut = ((before.length - 1) % 4) + 1;
-        ta.setRangeText("", s - cut, s, "end"); changed();
-      }
-      escaped = false;
+    const store = (v) => { try { if (opts.storeKey) localStorage.setItem(opts.storeKey, v); } catch { /* storage blocked */ } };
+    const cm = window.SWEditor.create(root.querySelector("[data-cm]"), {
+      doc: first,
+      readOnly: !!opts.readOnly,
+      label: opts.label || "Python code",
+      minLines: opts.minRows || 6,
+      maxLines: opts.maxRows || 22,
+      onRun: () => { if (!job) start(); },
+      onChange: (v) => { store(v); if (opts.onChange) opts.onChange(v); }
     });
 
     const write = (text, cls) => {
       const span = document.createElement("span");
-      if (cls) span.className = cls;
+      if (cls === "py-dim") span.className = "py-dim text-muted-foreground";
+      else if (cls === "py-typed") span.className = "py-typed font-semibold text-primary";
+      else if (cls) span.className = cls;
       span.textContent = text;
       con.append(span);
       con.scrollTop = con.scrollHeight;
     };
-    function busy(on) {
-      runBtn.hidden = on; stopBtn.hidden = !on;
-      root.querySelector(".py").classList.toggle("is-running", on);
-    }
+    const look = () => {
+      const running = !!job;
+      runLabel.textContent = running ? "Stop" : "Run";
+      runBtn.querySelector("svg").outerHTML = lu(running ? "square" : "play");
+      if (running || !main) runBtn.setAttribute("data-variant", "outline"); else runBtn.removeAttribute("data-variant");
+      runBtn.setAttribute("aria-keyshortcuts", running ? "" : "Control+Enter");
+    };
+    function busy(on) { box.classList.toggle("is-running", on); look(); }
+    function clearErr() { errBox.hidden = true; errBox.innerHTML = ""; cm.clearMark(); }
     function showErr(error) {
       const ex = explain(error);
       if (!ex || error.kind === "stopped") { if (ex) write("\n[stopped]\n", "py-dim"); return; }
       errBox.hidden = false;
-      errBox.innerHTML = `<p><strong>Something to fix.</strong> ${esc(ex.hint)}</p>${ex.raw ? `<p class="py-raw">${esc(ex.raw)}</p>` : ""}`;
-      if (error.line) { const ls = ta.value.split("\n"); let a = 0; for (let i = 0; i < error.line - 1 && i < ls.length; i++) a += ls[i].length + 1; if (!opts.readOnly && error.line <= ls.length) ta.setSelectionRange(a, a + ls[error.line - 1].length); }
+      // A real Python error: the destructive alert with what Python said (code type) and what it means.
+      // A program that was stopped (too long, too much output, no more answers): a plain alert.
+      errBox.innerHTML = ex.raw
+        ? `<div class="alert" data-variant="destructive">${lu("circle-alert")}<h2>Something to fix</h2>
+            <section><p class="font-medium">What Python said:</p><pre class="py-raw whitespace-pre-wrap break-words font-mono text-base">${esc(ex.raw)}</pre>
+            <p class="font-medium">What it means:</p><p class="py-hint">${esc(ex.hint)}</p></section></div>`
+        : `<div class="alert">${lu("info")}<h2>Your program was stopped</h2><section><p class="py-hint">${esc(ex.hint)}</p></section></div>`;
+      if (error.line) cm.markLine(error.line);
     }
     async function start() {
-      con.textContent = ""; errBox.hidden = true; ask.hidden = true;
-      if (!ta.value.trim()) { write("Type some code first, then press Run.\n", "py-dim"); return null; }
-      busy(true);
-      job = run(ta.value, {
+      con.textContent = ""; clearErr(); ask.hidden = true;
+      const code = cm.get();
+      if (!code.trim()) { write("Type some code first, then press Run.\n", "py-dim"); return null; }
+      job = run(code, {
         onOut: (t) => write(t),
         onAsk: (prompt) => { write(prompt); ask.hidden = false; askIn.value = ""; askIn.focus(); }
       });
+      busy(true);
       const mine = job;
       const r = await job.done;
       if (job === mine) { job = null; busy(false); ask.hidden = true; }
       if (r.error) showErr(r.error);
       else if (!r.out) write("(Your code ran, but it didn't print anything. Use print() to show something.)\n", "py-dim");
-      if (opts.onRun) opts.onRun(r, ta.value);
+      if (opts.onRun) opts.onRun(r, code);
       return r;
     }
     ask.addEventListener("submit", (e) => {
@@ -216,21 +239,32 @@ const PyRun = (() => {
       write(askIn.value + "\n", "py-typed");
       ask.hidden = true;
       job.answer(askIn.value);
+      cm.focus();
     });
-    runBtn.addEventListener("click", start);
-    stopBtn.addEventListener("click", () => { if (job) job.stop(); });
+    runBtn.addEventListener("click", () => { if (job) job.stop(); else start(); });
+
+    // Start over: straight away when nothing was changed, otherwise asked first in an alert dialog.
     const reset = root.querySelector("[data-reset]");
-    if (reset) reset.addEventListener("click", () => {
-      if (ta.value !== starter && !confirm("Start over with the starter code? Your changes here will be erased.")) return;
-      ta.value = starter; changed(); con.textContent = ""; errBox.hidden = true;
-    });
+    if (reset) {
+      const dlg = root.querySelector("dialog");
+      const doReset = () => { cm.set(starter); con.textContent = ""; clearErr(); write("Press Run to see what your code prints.\n", "py-dim"); };
+      reset.addEventListener("click", () => { if (cm.get() === starter) doReset(); else dlg.showModal(); });
+      dlg.querySelector("[data-keep]").addEventListener("click", () => dlg.close());
+      dlg.querySelector("[data-erase]").addEventListener("click", () => { dlg.close(); doReset(); cm.focus(); });
+      dlg.addEventListener("close", () => { if (document.activeElement === document.body) reset.focus(); });
+    }
+    write("Press Run to see what your code prints.\n", "py-dim");
+    look();
     return {
-      get: () => ta.value,
-      set: (v) => { ta.value = v; changed(); },
+      get: () => cm.get(),
+      set: (v) => cm.set(v),
       run: start,
       stop: () => { if (job) job.stop(); },
-      focus: () => ta.focus(),
-      note: (text, cls) => { con.textContent = ""; errBox.hidden = true; write(text, cls); }
+      focus: () => cm.focus(),
+      note: (text, cls) => { con.textContent = ""; clearErr(); write(text, cls); },
+      hasError: () => !errBox.hidden,
+      main: (on) => { main = on !== false; look(); },
+      root: box, bar, end, cm
     };
   }
 

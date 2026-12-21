@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "description": "Builds css/app-inbox.css from the classes in js/inbox.js. Run: npm install && node build.js (from this folder).",
+  "devDependencies": {
+    "tailwindcss": "3.4.17",
+    "tailwindcss-animate": "1.0.7",
+    "@tailwindcss/container-queries": "0.1.1"
+  }
+}

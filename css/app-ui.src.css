@@ -1,0 +1,128 @@
+/* =====================================================================
+   SparkWrist learning site (app.html): the Tailwind input for css/app-ui.css.
+   Do not link this file. Build it with:   bash tools/build-ui.sh
+   (design/APP-UI.md explains the pipeline, the theme and which component to use.)
+
+   What goes into css/app-ui.css, in this order:
+     1. tailwindcss 4.3.5                          (added by tools/build-ui.sh, source(none))
+     2. basecoat-css 1.3.0, default style (Vega)   (added by tools/build-ui.sh)
+     3. this file: the files Tailwind scans for class names, the shadcn/ui
+        new-york theme variables mapped to our brand, and a few overrides that
+        keep Basecoat readable for our students (focus rings and hover colours
+        that pass contrast). Nothing here draws a control of its own.
+
+   The cascade layers (set at the top of css/app.css, which loads first):
+     theme, base, sw, components, utilities
+   so Tailwind's preflight < css/sw.css (layer sw) < Basecoat components < utilities.
+   ===================================================================== */
+
+/* Files Tailwind reads for class names. Write whole class names in these files
+   (no "bg-" + colour joins): Tailwind only finds complete words. */
+@source "../app.html";
+@source "../js/app.js";
+@source "../js/hub.js";
+@source "../js/activities.js";
+@source "../js/drills.js";
+@source "../js/sparky.js";
+@source "../js/inbox.js";
+@source "../js/ui.js";
+@source "../js/pyrun.js";
+
+/* ---------------------------------------------------------------------
+   Theme: shadcn/ui new-york variables, our colours.
+   Contrast (WCAG): foreground #13294B on white 14.5:1; muted-foreground
+   #4B5B74 6.9:1 on white and 6.4:1 on muted; primary #2F6FEB with white
+   4.6:1; input edge #7F8CA2 3.4:1 (non-text 3:1); destructive #B42318 6.5:1.
+   Yellow #FFD23F is not a theme colour: use it only as a fill behind navy
+   words (bg-brand-yellow text-foreground), never as text on white.
+   --------------------------------------------------------------------- */
+:root {
+  --radius: 0.5rem;
+  --background: #FFFFFF;
+  --foreground: #13294B;
+  --card: #FFFFFF;
+  --card-foreground: #13294B;
+  --popover: #FFFFFF;
+  --popover-foreground: #13294B;
+  --primary: #2F6FEB;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EAF2FF;
+  --secondary-foreground: #13294B;
+  --muted: #F4F6FA;
+  --muted-foreground: #4B5B74;
+  --accent: #EAF2FF;
+  --accent-foreground: #13294B;
+  --destructive: #B42318;
+  --destructive-foreground: #FFFFFF;
+  --border: #D6DDE7;
+  --input: #7F8CA2;
+  --ring: #2F6FEB;
+  --chart-1: #2F6FEB;
+  --chart-2: #13294B;
+  --chart-3: #9DBBFF;
+  --chart-4: #17703D;
+  --chart-5: #FFD23F;
+  --sidebar: #F4F6FA;
+  --sidebar-foreground: #13294B;
+  --sidebar-primary: #2F6FEB;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EAF2FF;
+  --sidebar-accent-foreground: #13294B;
+  --sidebar-border: #D6DDE7;
+  --sidebar-ring: #2F6FEB;
+  /* Basecoat's select and checkbox marks, re-coloured to our muted-foreground */
+  --chevron-down-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
+  --chevron-down-icon-50: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
+  --check-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>');
+}
+
+@theme {
+  --font-sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;   /* code only, 16px and up */
+  --color-brand-yellow: #FFD23F;   /* fill behind navy words only */
+  --color-brand-navy: #13294B;     /* the editor and the auth side panel */
+  --color-success: #17703D;        /* 6.3:1 on white */
+  --color-success-soft: #E3F3E8;
+}
+
+/* ---------------------------------------------------------------------
+   Base: preflight leaves lists and inline links bare. Lesson text written
+   as plain <ul>, <ol> and <a> inside a screen gets shadcn's typography
+   look back (ui.shadcn.com/docs/components/typography: list-disc ml-6,
+   links font-medium text-primary underline underline-offset-4).
+   --------------------------------------------------------------------- */
+@layer base {
+  .app-view :where(ul:not([class]), ol:not([class])) { margin-inline-start: 1.5rem; }
+  .app-view :where(ul:not([class])) { list-style: disc; }
+  .app-view :where(ol:not([class])) { list-style: decimal; }
+  .app-view :where(li:not([class]) + li:not([class])) { margin-top: 0.5rem; }
+}
+
+/* ---------------------------------------------------------------------
+   Shared page heading, the shadcn dashboard page's heading row
+   (dashboard/page.tsx: "flex items-center justify-between space-y-2" with
+   an h2 "text-3xl font-bold tracking-tight"). Screens write these names.
+   --------------------------------------------------------------------- */
+@layer components {
+  .app-head { @apply flex flex-col gap-1; }
+  .page-title { @apply text-2xl font-bold tracking-tight md:text-3xl; }
+  .page-sub { @apply text-sm text-muted-foreground md:text-base; }
+  .app-crumb { @apply inline-flex w-fit items-center gap-1 text-sm font-medium text-muted-foreground no-underline transition-colors hover:text-primary [&_svg]:size-4; }
+}
+
+/* ---------------------------------------------------------------------
+   Readability overrides (a later layer than Basecoat, so they win):
+   - focus rings: Basecoat draws ring-ring/50 (about 2:1 on white); ours is
+     the full blue (4.6:1) so keyboard users always see where they are.
+   - the filled button's hover: bg-primary/80 drops white text to 3.2:1;
+     ours darkens to #2459C4 (6.0:1) instead.
+   - a keyboard-highlighted menu row also gets a 2px blue inset edge
+     (the pale accent alone is 1.1:1).
+   --------------------------------------------------------------------- */
+@layer utilities {
+  :focus-visible { --tw-ring-color: var(--ring); }
+  .input-group:focus-within { --tw-ring-color: var(--ring); }
+  [aria-invalid="true"]:focus-visible { --tw-ring-color: var(--destructive); }
+  .btn:is(:not([data-variant]), [data-variant="primary"]):hover { background-color: #2459C4; }
+  [role="menu"]:focus-visible :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]).active { box-shadow: inset 0 0 0 2px var(--ring); }
+}

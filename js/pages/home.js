@@ -1,11 +1,12 @@
 /* Home page (index.html). Draws, from js/content.js:
-   - the hero's Week 3 code lab: caesar.py really runs (Run, Ctrl + Enter, or Enter in a field)
+   - the hero's Week 3 code lab: a CodeMirror 6 editor (vendor/codemirror/cm.js) and real Python
+     (Skulpt, js/pyrun.js); Run or Ctrl + Enter
    - the logged-in welcome in the hero (who is logged in on this laptop)
    - the six weeks as a vertical feature switcher: what students do, learn and build (no code here,
      the hero already shows real code)
    - who runs it, and four FAQ answers
    Tabs, indents and [data-icon] are wired by js/sw.js on DOMContentLoaded, which fires after this
-   file runs. Needs js/content.js, js/ui.js, js/auth.js. */
+   file runs. Needs js/content.js, js/ui.js, js/auth.js, js/pyrun.js, vendor/codemirror/cm.js. */
 (() => {
   const S = window.SPARK;
   const { esc, fill } = UI;
@@ -21,67 +22,84 @@
   }
 
   /* ---- Hero: the Week 3 code lab ----
-     caesar() below takes exactly the steps of the Python on screen, so the output matches what
-     Python prints: text.upper(), str.isalpha() (any Unicode letter), ord/chr on code points, and
-     Python's % that never goes negative. "Meet at noon" with key 3 prints "Secret: PHHW DW QRRQ".
-     The page HTML already holds that finished output, so without JavaScript the lab still reads.
-     With ?still=1 or reduced motion the run is simply done; otherwise the terminal waits for Run. */
+     Real software, nothing imitated: the editor is CodeMirror 6 (vendor/codemirror/cm.js exposes
+     window.SWEditor: line numbers, Python highlighting, bracket matching, undo, Tab indents,
+     Ctrl + Enter runs) and the code runs in real Python, the site's Skulpt runner (js/pyrun.js,
+     a sandboxed py/runner.html frame). "Meet at noon" with key 3 prints "Secret: PHHW DW QRRQ".
+     Without JavaScript the page shows a plain copy of caesar.py and the output Python prints for it.
+     With ?still=1 or reduced motion the code is run once as the page opens, so the lab reads finished;
+     otherwise the output waits for Run. */
   const lab = document.getElementById("lab");
   if (lab) {
     const $ = (id) => document.getElementById(id);
-    const msg = $("lab-msg"), key = $("lab-key"), out = $("lab-out"), idle = $("lab-idle"), got = $("lab-got"), tryIt = $("lab-try"), run = $("lab-run");
-    const still = html.classList.contains("still");
-
-    const isAlpha = (ch) => /^[\p{L}]$/u.test(ch);   // Python isalpha: Lu, Ll, Lt, Lm, Lo
-    const caesar = (text, k) => {
-      let secret = "";
-      for (const ch of text.toUpperCase()) {
-        if (isAlpha(ch)) {
-          const moved = (((ch.codePointAt(0) - 65 + k) % 26) + 26) % 26;
-          secret += String.fromCodePoint(moved + 65);
-        } else secret += ch;
-      }
-      return secret;
-    };
-
-    // The fields sit inside a Python line: a quote or backslash would end or bend the string.
-    const fit = () => {
-      msg.style.setProperty("width", `${Math.max(4, msg.value.length + 0.2)}ch`);
-      key.style.setProperty("width", `${Math.max(1.2, key.value.length + 0.4)}ch`);
-    };
-    msg.addEventListener("input", () => { const v = msg.value.replace(/["\\]/g, ""); if (v !== msg.value) msg.value = v; fit(); });
-    key.addEventListener("input", () => { const v = key.value.replace(/[^0-9-]/g, ""); if (v !== key.value) key.value = v; fit(); });
-    fit();
-
+    const box = $("lab-code"), src = $("lab-src"), out = $("lab-out"), idle = $("lab-idle"), idleT = $("lab-idle-t"),
+      errBox = $("lab-err"), got = $("lab-got"), tryIt = $("lab-try"), run = $("lab-run");
+    const still = html.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const starter = src ? src.textContent : "";
+    let ed = null, busy = false;
     const fresh = (el) => { el.classList.remove("is-fresh"); void el.offsetWidth; el.classList.add("is-fresh"); };
-    const show = (line, ok) => {
-      out.innerHTML = line;
+
+    const go = async () => {
+      if (busy || typeof PyRun === "undefined") return;
+      busy = true;
+      run.setAttribute("aria-disabled", "true");
+      lab.classList.add("is-running");
+      out.textContent = ""; errBox.hidden = true; got.hidden = true; tryIt.hidden = true;
+      idle.hidden = false; idleT.textContent = "Running";
+      if (ed && ed.clearMark) ed.clearMark();
+      const code = ed ? ed.get() : starter;
+      const job = PyRun.run(code, { inputs: [], limitMs: 5000, onOut: (t) => { idle.hidden = true; out.textContent += t; } });
+      const r = await job.done;
+      busy = false;
+      run.removeAttribute("aria-disabled");
+      lab.classList.remove("is-running");
       idle.hidden = true;
-      got.hidden = !ok;
-      tryIt.hidden = !ok;
       fresh(out);
-      if (ok) { fresh(got); fresh(tryIt); }
-    };
-    const go = () => {
-      const raw = key.value.trim();
-      // A Python whole number: digits, an optional minus, no leading zeros (03 is a SyntaxError).
-      if (!/^-?(0+|[1-9][0-9]*)$/.test(raw)) {
-        show('<span class="home-err">The key needs to be a whole number, like 3.</span>', false);
+      if (r.error) {
+        const ex = PyRun.explain(r.error);
+        errBox.innerHTML = `<p>${esc(ex.hint)}</p>${ex.raw ? `<p class="home-err-raw">${esc(ex.raw)}</p>` : ""}`;
+        errBox.hidden = false;
+        fresh(errBox);
+        if (ed && ed.markLine && r.error.line) ed.markLine(r.error.line);
         return;
       }
-      show(`Secret: <b>${esc(caesar(msg.value, parseInt(raw, 10)))}</b>`, true);
+      if (!r.out) { out.textContent = "(Nothing printed. Use print() to show something.)"; return; }
+      const ok = /Secret:/.test(r.out);
+      got.hidden = !ok; tryIt.hidden = !ok;
+      if (ok) { fresh(got); fresh(tryIt); }
     };
 
+    /* CodeMirror writes its stylesheet with style-mod. Mounted in the page itself, style-mod adds a <style>
+       element, which the Content-Security-Policy blocks (style-src 'self'), so the editor would show unstyled.
+       Inside a shadow root it uses adoptedStyleSheets (CSSOM) instead, which the policy allows. */
+    if (window.SWEditor && box && box.attachShadow && typeof CSSStyleSheet !== "undefined" && "adoptedStyleSheets" in Document.prototype) {
+      box.textContent = "";
+      const shadow = box.attachShadow({ mode: "open" });
+      const frame = new CSSStyleSheet();
+      frame.replaceSync(":host { display: flex; flex-direction: column; min-width: 0; }"
+        + " .home-cm { flex: 1; display: flex; min-width: 0; min-height: 0; }"
+        + " .home-cm > .cm-editor { flex: 1; min-width: 0; border-radius: 0; }"
+        + " .home-cm > .cm-editor.cm-focused { outline-offset: -3px; }");
+      shadow.adoptedStyleSheets = [frame];
+      const mount = document.createElement("div");
+      mount.className = "home-cm";
+      shadow.append(mount);
+      ed = window.SWEditor.create(mount, { doc: starter, label: "caesar.py, Python code", onRun: go });
+      box.classList.add("is-editor");
+    }
     run.addEventListener("click", go);
-    [msg, key].forEach((el) => el.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); go(); }
-    }));
+    // Ctrl + Enter from anywhere in the lab (inside the editor CodeMirror's own keymap runs it).
     lab.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); }
+      if (e.defaultPrevented || e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault(); go();
     });
+    // Start the Python runner the first time someone reaches the lab, so Run answers quickly.
+    const warm = () => { if (typeof PyRun !== "undefined") PyRun.boot(); lab.removeEventListener("pointerenter", warm); lab.removeEventListener("focusin", warm); };
+    lab.addEventListener("pointerenter", warm);
+    lab.addEventListener("focusin", warm);
 
-    if (still || matchMedia("(prefers-reduced-motion: reduce)").matches) go();
-    else { out.textContent = ""; idle.hidden = false; }
+    if (still) go();
+    else { out.textContent = ""; idle.hidden = false; idleT.textContent = ""; }
   }
 
   /* ---- The six weeks ----

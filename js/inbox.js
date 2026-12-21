@@ -157,7 +157,7 @@
         "</div>" +
         '<div class="relative hidden w-px shrink-0 bg-border @5xl:flex" aria-hidden="true"></div>' +
         // Middle panel: Inbox header with tabs, search, the list.
-        '<div class="flex w-full min-w-0 flex-col @3xl:w-auto @3xl:basis-[42%] @5xl:basis-[32%]" data-listpane>' +
+        '<div class="flex w-full min-w-0 flex-col @3xl:flex @3xl:w-auto @3xl:basis-[42%] @5xl:basis-[32%]" data-listpane>' +
           '<div class="flex items-center px-4 py-2">' +
             '<h2 class="text-xl font-bold">Inbox</h2>' +
             '<div role="tablist" aria-label="Which emails to show" class="ml-auto ' + TABS_LIST + '">' +
@@ -186,7 +186,7 @@
       "</div>" +
       '<div class="mt-4" data-note hidden></div>' +
       "</div>" +
-      '<div role="tooltip" id="' + id + '-tip" data-side="top" data-state="delayed-open" class="' + TOOLTIP + ' fixed hidden max-w-[calc(100vw-32px)] break-all"></div>' +
+      '<div role="tooltip" id="' + id + '-tip" data-side="bottom" data-state="delayed-open" class="' + TOOLTIP + ' fixed hidden max-w-[calc(100vw-32px)] break-all"></div>' +
       "</div>";
 
     var wrap = root.querySelector("#" + id);
@@ -323,14 +323,15 @@
         "</div>";
     }
 
-    /* ---------- tooltip (Radix Tooltip, side="top", sideOffset 4) ---------- */
+    /* ---------- tooltip (Radix Tooltip, sideOffset 4) ---------- */
     function showTip(target, text) {
       tip.textContent = text;
       tip.classList.remove("hidden");
       var r = target.getBoundingClientRect(), t = tip.getBoundingClientRect();
       var left = Math.max(16, Math.min(r.left + r.width / 2 - t.width / 2, window.innerWidth - 16 - t.width));
-      var top = r.top - t.height - 4, side = "top";
-      if (top < 8) { top = r.bottom + 4; side = "bottom"; }
+      // Under the link, so the email's own words stay readable; above it when there is no room below.
+      var top = r.bottom + 4, side = "bottom";
+      if (top + t.height > window.innerHeight - 8) { top = r.top - t.height - 4; side = "top"; }
       tip.setAttribute("data-side", side);
       tip.style.left = Math.round(left) + "px";
       tip.style.top = Math.round(top) + "px";

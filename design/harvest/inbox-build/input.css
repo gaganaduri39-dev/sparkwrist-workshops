@@ -1,0 +1,68 @@
+/*! Practice inbox styles (js/inbox.js). Mail example from shadcn/ui (MIT), https://ui.shadcn.com/examples/mail
+   Built with Tailwind CSS v3.4.17 (MIT), tailwindcss-animate (MIT) and @tailwindcss/container-queries (MIT).
+   shadcn's new-york theme variables, recoloured to SparkWrist: primary blue #2F6FEB, foreground navy #13294B,
+   accent pale blue #EAF2FF, ring blue. Everything is scoped under .sw-inbox. Source: design/harvest/inbox.md */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* globals.css :root variables (shadcn@2.1.0), scoped to the inbox */
+.sw-inbox {
+  --background: 0 0% 100%;               /* white */
+  --foreground: 216.4 59.6% 18.4%;       /* navy #13294B */
+  --card: 0 0% 100%;
+  --card-foreground: 216.4 59.6% 18.4%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 216.4 59.6% 18.4%;
+  --primary: 219.6 82.5% 55.3%;          /* blue #2F6FEB */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 215 37.5% 93.7%;          /* #E9EEF5 */
+  --secondary-foreground: 216.4 59.6% 18.4%;
+  --muted: 220 37.5% 96.9%;              /* #F4F6FA */
+  --muted-foreground: 216.6 21.5% 37.5%; /* #4B5B74 */
+  --accent: 217.1 100% 95.9%;            /* pale blue #EAF2FF */
+  --accent-foreground: 216.4 59.6% 18.4%;
+  --destructive: 4.2 76.5% 40%;          /* #B42318 */
+  --destructive-foreground: 0 0% 100%;
+  --border: 215.3 26.2% 87.3%;           /* #D6DDE7 */
+  --input: 217.7 15.8% 56.7%;            /* #7F8CA2, 3.4:1 control edge */
+  --ring: 219.6 82.5% 55.3%;             /* blue */
+  --highlight: 45.9 100% 62.4%;          /* yellow #FFD23F, behind navy words only */
+  --radius: 0.5rem;
+
+  font-family: theme("fontFamily.sans");
+  color: hsl(var(--foreground));
+  line-height: 1.5;
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tailwind preflight, only the parts the inbox uses, only inside .sw-inbox */
+.sw-inbox, .sw-inbox *, .sw-inbox ::before, .sw-inbox ::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: hsl(var(--border));
+}
+.sw-inbox :is(h1, h2, h3, h4, h5, h6, p, ul, ol, form) { margin: 0; }
+.sw-inbox :is(h1, h2, h3, h4, h5, h6) { font-size: inherit; font-weight: inherit; line-height: inherit; }
+.sw-inbox :is(ul, ol) { list-style: none; padding: 0; }
+.sw-inbox :is(button, input, textarea) {
+  font-family: inherit; font-size: 100%; font-weight: inherit; line-height: inherit;
+  letter-spacing: inherit; color: inherit; margin: 0; padding: 0;
+}
+.sw-inbox button { background-color: transparent; background-image: none; text-transform: none; -webkit-appearance: button; cursor: pointer; }
+.sw-inbox :disabled { cursor: default; }
+.sw-inbox textarea { resize: vertical; }
+.sw-inbox :is(input, textarea)::placeholder { opacity: 1; color: hsl(var(--muted-foreground)); }
+.sw-inbox input[type="search"] { -webkit-appearance: textfield; outline-offset: -2px; }
+.sw-inbox svg { display: block; vertical-align: middle; }
+.sw-inbox strong { font-weight: bolder; }
+.sw-inbox mark { color: inherit; }
+.sw-inbox [hidden]:where(:not([hidden="until-found"])) { display: none; }
+
+/* House motion rule: no motion when the visitor or the site asks for stillness */
+@media (prefers-reduced-motion: reduce) {
+  .sw-inbox *, .sw-inbox ::before, .sw-inbox ::after { animation: none !important; transition: none !important; }
+}
+html.still .sw-inbox *, html.still .sw-inbox ::before, html.still .sw-inbox ::after { animation: none !important; transition: none !important; }

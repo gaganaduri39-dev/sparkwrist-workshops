@@ -1,71 +1,86 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=37"></script>
+  <script src="js/sw.js?v=38"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Learning site - SparkWrist Workshops</title>
   <meta name="description" content="The SparkWrist learning site: log in to do this week's Python and cybersecurity lessons, code labs, drills, quizzes and projects. Free workshops for 6th to 8th graders, an FBLA Event Planning project by Bridgeland High School students.">
-  <meta name="theme-color" content="#13294B">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
   <link rel="alternate icon" href="assets/favicon.ico?v=3" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=37">
-  <!-- Component libraries, self-hosted (vendor/README.md): Shoelace 2.20.1 and Grid.js 6.2.0, themed in css/sl-theme.css -->
+  <!-- css/app.css first: it sets the cascade layers and imports css/sw.css into its own layer.
+       css/app-ui.css: Tailwind CSS 4.3.5 + Basecoat 1.3.0 (shadcn/ui for plain HTML) + our theme, built by tools/build-ui.sh.
+       See design/APP-UI.md. -->
+  <link rel="stylesheet" href="css/app.css?v=38">
+  <link rel="stylesheet" href="css/app-ui.css?v=38">
+  <!-- Shoelace 2.20.1 and Grid.js 6.2.0 stay loaded only until every screen is ported to Basecoat (design/APP-UI.md) -->
   <link rel="stylesheet" href="vendor/shoelace/themes/light.css">
   <link rel="stylesheet" href="vendor/gridjs/mermaid.min.css">
-  <link rel="stylesheet" href="css/sl-theme.css?v=37">
-  <link rel="stylesheet" href="css/app.css?v=37">
-  <link rel="stylesheet" href="css/app-home.css?v=37">
-  <link rel="stylesheet" href="css/app-week.css?v=37">
-  <link rel="stylesheet" href="css/app-lab.css?v=37">
-  <link rel="stylesheet" href="css/app-leader.css?v=37">
+  <link rel="stylesheet" href="css/sl-theme.css?v=38">
+  <link rel="stylesheet" href="css/app-home.css?v=38">
+  <link rel="stylesheet" href="css/app-week.css?v=38">
+  <link rel="stylesheet" href="css/app-lab.css?v=38">
+  <link rel="stylesheet" href="css/app-leader.css?v=38">
+  <link rel="stylesheet" href="css/app-inbox.css?v=38">
 </head>
-<body class="app">
+<body class="app flex min-h-screen flex-col bg-background text-foreground">
   <a class="skip-link" href="#main">Skip to main content</a>
 
-  <!-- App bar. Element from: TryHackMe's logged-in app bar (owner screenshots 32-34, design/harvest/student-thm-dashboard-owner.md;
-       measured from tryhackme.com/login header). See design/APP-NOTES.md -->
-  <header class="app-bar">
-    <div class="app-bar-inner">
-      <a class="logo app-logo" href="app.html#/" data-logo aria-label="SparkWrist Workshops, learning site home"></a>
-      <nav class="app-nav" id="app-nav" aria-label="Workshop menu"></nav>
-      <div class="app-user" id="app-user"></div>
+  <!-- App shell. Port of shadcn/ui's Dashboard example (shadcn@2.1.0, MIT): app/(app)/examples/dashboard/page.tsx
+       "border-b > flex h-16 items-center px-4", main-nav.tsx (text links, the current one in the foreground,
+       the rest text-muted-foreground) and user-nav.tsx (avatar-only round ghost button opening a dropdown menu).
+       The team switcher slot holds our logo; the search box is left out. Below md the links take a second row. -->
+  <header class="app-bar border-b bg-background">
+    <div class="app-bar-inner flex flex-wrap items-center px-4 md:h-16 md:flex-nowrap">
+      <a class="logo app-logo flex h-14 items-center md:h-16" href="app.html#/" data-logo aria-label="SparkWrist Workshops, learning site home"></a>
+      <nav class="app-nav order-last -mx-4 flex h-11 w-[calc(100%+2rem)] items-center space-x-4 overflow-x-auto border-t px-4 md:order-none md:mx-6 md:h-auto md:w-auto md:overflow-visible md:border-t-0 md:px-0 lg:space-x-6" id="app-nav" aria-label="Workshop menu"></nav>
+      <div class="app-user ml-auto flex items-center space-x-4" id="app-user"></div>
     </div>
   </header>
 
-  <main id="main" class="app-main" tabindex="-1">
-    <div class="container app-view" id="view"><p>Loading…</p><noscript><p>The learning site needs JavaScript turned on.</p></noscript></div>
+  <main id="main" class="app-main flex flex-1 flex-col" tabindex="-1">
+    <div class="app-view flex-1 space-y-4 p-4 pt-6 md:p-8 md:pt-6" id="view"><p class="text-sm text-muted-foreground">Loading…</p><noscript><p>The learning site needs JavaScript turned on.</p></noscript></div>
   </main>
 
-  <footer class="app-foot">
-    <div class="app-foot-inner">
-      <p class="app-foot-about"><a class="logo app-foot-logo" href="index.html" data-logo></a><span>An FBLA Event Planning project at <span data-school></span>.</span></p>
-      <nav class="app-foot-links" aria-label="Workshop site">
-        <a href="index.html">Workshop site</a>
-        <a href="learn.html">What we teach</a>
-        <a href="parents.html">Parents</a>
-        <a href="food.html">Food drive</a>
+  <!-- Footer: one muted line with a hairline on top (shadcn/ui site footer: "border-t py-6 text-sm text-muted-foreground") -->
+  <footer class="app-foot border-t">
+    <div class="app-foot-inner flex flex-col gap-3 px-4 py-6 text-sm text-muted-foreground md:flex-row md:flex-wrap md:items-center md:justify-between md:px-8">
+      <p class="app-foot-about flex flex-wrap items-center gap-x-4 gap-y-2"><a class="logo app-foot-logo" href="index.html" data-logo></a><span>An FBLA Event Planning project at <span data-school></span>.</span></p>
+      <nav class="app-foot-links flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Workshop site">
+        <a class="inline-flex min-h-8 items-center font-medium underline-offset-4 hover:text-primary hover:underline" href="index.html">Workshop site</a>
+        <a class="inline-flex min-h-8 items-center font-medium underline-offset-4 hover:text-primary hover:underline" href="learn.html">What we teach</a>
+        <a class="inline-flex min-h-8 items-center font-medium underline-offset-4 hover:text-primary hover:underline" href="parents.html">Parents</a>
+        <a class="inline-flex min-h-8 items-center font-medium underline-offset-4 hover:text-primary hover:underline" href="food.html">Food drive</a>
         <span id="footer-contact"></span>
       </nav>
-      <p class="app-foot-slogan" data-slogan-plain></p>
+      <p class="app-foot-slogan basis-full" data-slogan-plain></p>
     </div>
   </footer>
 
-  <script src="js/content.js?v=37"></script>
-  <script src="js/sw-icons.js?v=37"></script>
-  <script src="js/ui.js?v=37"></script>
-  <script src="js/auth.js?v=37"></script>
-  <script src="js/pyrun.js?v=37"></script>
-  <script src="js/activities.js?v=37"></script>
-  <script src="js/drills.js?v=37"></script>
+  <!-- Basecoat toaster (shadcn's Sonner look): document.getElementById("toaster").toast({ category: "success", title: "..." }) -->
+  <ol id="toaster" class="toaster" role="list" aria-label="Notifications"></ol>
+
+  <script src="js/content.js?v=38"></script>
+  <script src="js/sw-icons.js?v=38"></script>
+  <script src="js/ui.js?v=38"></script>
+  <script src="js/auth.js?v=38"></script>
+  <script src="vendor/codemirror/cm.js"></script>
+  <script src="js/pyrun.js?v=38"></script>
+  <script src="js/inbox.js?v=38"></script>
+  <script src="js/activities.js?v=38"></script>
+  <script src="js/drills.js?v=38"></script>
   <script src="vendor/gridjs/gridjs.umd.js"></script>
-  <script src="js/site.js?v=37"></script>
-  <script src="js/app.js?v=37"></script>
-  <script src="js/hub.js?v=37"></script>
-  <script src="js/sparky.js?v=37"></script>
-  <script type="module" src="js/sl-setup.js?v=37"></script>
+  <script src="js/site.js?v=38"></script>
+  <!-- Basecoat 1.3.0 (MIT): behaviour for dropdown menus, tabs, select, popover, dialog, toast and sidebar.
+       It starts on DOMContentLoaded and watches the page, so markup added later (every render()) works too. -->
+  <script src="vendor/basecoat/basecoat.all.min.js"></script>
+  <script src="js/app.js?v=38"></script>
+  <script src="js/hub.js?v=38"></script>
+  <script src="js/sparky.js?v=38"></script>
+  <script type="module" src="js/sl-setup.js?v=38"></script>
 </body>
 </html>

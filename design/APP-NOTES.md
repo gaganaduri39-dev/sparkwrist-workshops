@@ -1,5 +1,13 @@
 # Learning site (app.html): the app shell
 
+> **21 Dec, v38: the shell moved from Shoelace to shadcn/ui through Basecoat + Tailwind CSS. Read `design/APP-UI.md` first.**
+> It replaces the "Shoelace and Grid.js here", "Where each part came from", "Shell classes" and "How screen builders add styles"
+> sections below (kept only until every screen is ported). The app bar is now the shadcn Dashboard top bar with an
+> avatar-only account menu (`.app-user-btn`, `#user-nav-menu [data-out]`); log in and sign up are the shadcn
+> Authentication page with plain inputs: in Playwright fill `#f-name` and `#f-password` (not `#f-name input`) and pick
+> a grade with `label[for="f-grade-7"]`.
+
+
 How the logged-in app is put together after the redesign: the frame every screen sits in, the log in and sign up card, the two component libraries every control comes from, and how screen builders add their own styles. The public pages are documented in `design/BUILD-NOTES.md`; the app reuses the same tokens from `css/sw.css`.
 
 **The owner's rule: do not draw your own controls.** Every button, menu, avatar, tab, input, radio, progress bar, alert, table and drawer in the app comes from **Shoelace 2.20.1** (MIT) or **Grid.js 6.2.0** (MIT), both self-hosted in `vendor/`. Our CSS only lays pages out (grid, spacing) and themes the libraries through their own tokens (`--sl-*`), their `::part()` hooks and Grid.js's classes.
@@ -253,14 +261,14 @@ const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
 const p = await ctx.newPage();
 await p.goto("http://localhost:4173/app.html?still=1#/login");
-await p.waitForSelector("#f-name input");
-await p.fill("#f-name input", kid.name);
-await p.fill("#f-password input", kid.password);
+await p.waitForSelector("#f-name");
+await p.fill("#f-name", kid.name);
+await p.fill("#f-password", kid.password);
 await p.click(".auth-submit");
 await p.waitForSelector(".app-user-btn");          // logged in: the account button is in the bar
 await ctx.storageState({ path: "<your scratch folder>/state.json" });   // reuse it: newContext({ storageState })
 // ... go to a route: await p.goto("http://localhost:4173/app.html?still=1#/week/1");
-await p.click(".app-user-btn"); await p.click("sl-menu-item[data-out]");   // log out
+await p.click(".app-user-btn"); await p.click("#user-nav-menu [data-out]");   // log out
 ```
 
 To drive the account menu by keyboard, focus the trigger with `p.evaluate(() => document.querySelector(".app-user-btn").focus())` (Playwright's own `p.focus()` does not reach into the Shoelace button), then press Enter, ArrowDown and Enter.
