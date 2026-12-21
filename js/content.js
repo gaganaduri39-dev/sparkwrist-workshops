@@ -11,15 +11,16 @@ window.SPARK = {
   logoImage: "",
 
   // The slogan: shown in the yellow band and at the bottom of every page.
-  slogan: "Bring a can. Learn to code.",
+  slogan: "Bring 3 canned goods. Learn to code.",
 
-  /* How it works now: the workshops are free. Each student brings food items and gets a wristband for all 6 weeks.
+  /* How it works now: the workshops are free. Each student brings 3 canned goods and gets a wristband for all 6 weeks.
+     Always say "canned goods", never just "food", so nobody brings food that spoils.
      Fill these in when the team decides. They are used all over the site. */
-  foodItems: "3",                            // how many non-perishable items each student brings
+  foodItems: "3",                            // how many canned goods each student brings
   foodBank: "MESA Outreach",     // where everything we collect goes
   wristbandPhrase: "[new wristband phrase]", // the words printed on the wristband
   // The one-line pitch. {items} and {bank} are filled in from the two lines above.
-  pitch: "Bring {items} food items, get a wristband, and join our free 6-week coding and cybersecurity workshops for 6th to 8th graders. Every can goes to {bank}.",
+  pitch: "Free Python and cybersecurity workshops for 6th to 8th graders. Bring {items} canned goods to get a wristband. Every can goes to {bank}.",
 
   school: "Bridgeland High School",
   email: "gaganaduri835@gmail.com",
@@ -102,10 +103,10 @@ window.SPARK = {
   },
 
   session: {
-    when: "After school. Drop-off is at 2:55 PM.",
-    where: "A classroom at Bridgeland High School",
+    when: "Every Monday and Tuesday. Drop-off 3:10 PM (middle school lets out at 3:05), pick-up 4:05 PM.",
+    where: "Room 2008, Bridgeland High School",
     minutes: "55",
-    ratio: "Mr. Mosely, our FBLA adviser, and a computer science teacher"
+    ratio: "Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher)"
   },
 
   /* XP and levels on the learning site. XP is worked out from what a student has finished:
@@ -146,13 +147,13 @@ window.SPARK = {
       { k: ["zoom", "too big", "too small", "can't see", "cant see"], a: "Press Ctrl and + to make things bigger, Ctrl and - to make them smaller, and Ctrl and 0 to reset. On a Mac use Cmd." },
       { k: ["where", "find my lesson", "what do i do", "lost", "next"], a: "Log in, then look at your map. The big button shows exactly where you left off. Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project." },
       { k: ["quiz", "answer", "answers"], a: "I can't give quiz answers, but I can help you think! Go back to the Step by step lesson for that week, then try the drill. You need 2 out of 3 on the quiz." },
-      { k: ["certificate", "progress", "six weeks", "stamp"], a: "Finish a week's code lab, drill and quiz and that week is ticked off on your map. Finish all 6 to unlock your certificate." }
+      { k: ["certificate", "progress", "six weeks", "stamp"], a: "Finish a week's code lab, drill and quiz and that week is ticked off on your map. Finish all 6 to earn your certificate." }
     ]
   },
 
   home: {
-    title: "Bring food. Get a wristband. Learn to code.",
-    note: "Run by Gagan, Krishay and Woody at Bridgeland High School, with help from clubs at our school.",
+    title: "Learn to code. Stay safe online.",
+    note: "Run by Gagan Aduri, Krishay Kondapalli and Woody Liu, students at Bridgeland High School. Supervised by Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher).",
 
     // The strip that moves under the homepage hero: [icon, words]. Icon names are the ones in js/icons.js.
     strip: [
@@ -234,7 +235,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
 
     // "What is it?" Three short points under the recording.
     aboutTitle: "What is SparkWrist Workshops?",
-    about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 6th to 8th graders Python and cybersecurity, one free workshop a week for six weeks. This site is where students log in, write their code and turn in their projects.",
+    about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 6th to 8th graders Python and cybersecurity in free after-school workshops, every Monday and Tuesday for 6 weeks, ending with Showcase Day. This site is where students log in, write their code and turn in their projects.",
     rows: [
       { ic: "laptop", title: "Write real Python", text: "Students type real Python, the language used by engineers and security teams. It runs right in the browser, so there's nothing to install. No experience needed." },
       { ic: "padlock", title: "Build security tools", text: "Every project is a security tool: a cipher machine, a password strength checker, and a phishing quiz they write themselves." },
@@ -248,7 +249,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     appTitle: "Students log in and learn by doing",
     appLead: "Every student gets an account with a made-up nickname. Here's what they see.",
     app: [
-      { tab: "Their map", text: "Each week is an island. Students earn XP, level up from Rookie to Spark Legend, and plant a flag on every island they finish.", img: "assets/app-dashboard.jpg", alt: "The student's map: a welcome block with their level and Sparky the robot, then six islands, one for each week." },
+      { tab: "Their map", text: "Students see all six weeks and the tasks in each one, earn XP for what they finish, and move from Rookie to Spark Legend.", img: "assets/app-dashboard.jpg", alt: "The student's map: a welcome block with their level and Sparky the robot, then six islands, one for each week." },
       { tab: "Code editor", text: "Students write Python and press Run. Errors come with a plain-English hint, and every challenge checks itself.", img: "assets/app-lesson.jpg", alt: "The Playground: a Python editor with a Caesar cipher program, a Run button, and the program's output underneath." },
       { tab: "Projects", text: "Each week's project is turned in on the site. Leaders grade it with a rubric and write feedback the student can read.", img: "assets/app-activity.jpg", alt: "A leader grading a project: the student's code and its output on the left, a four-point rubric and a feedback box on the right." }
     ],
@@ -263,7 +264,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
   // What we teach, spelled out. Shown on the homepage under "What is it?".
   teach: {
     title: "What we teach",
-    lead: "Real Python, used to build cybersecurity tools. Six weeks, six projects.",
+    lead: "6 weeks, 6 projects: real Python, plus how to stay safe online, ending with Showcase Day.",
     tracks: [
       {
         when: "The language",
@@ -303,37 +304,37 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
 
   // How it works: the six stops on the path, in order. "ic" names an icon in js/icons.js.
   steps: [
-    { ic: "can", title: "Bring {items} food items", text: "Non-perishable, on the first day." },
+    { ic: "can", title: "Bring {items} canned goods", text: "Every can goes to MESA Outreach." },
     { ic: "band", title: "Get your wristband", text: "It gets them into all 6 weeks." },
     { ic: "people", title: "Make an account", text: "A made-up nickname. No email." },
     { ic: "laptop", title: "Write Python every week", text: "Right on this site, in the browser." },
     { ic: "check", title: "Turn in six projects", text: "Leaders grade each one." },
     { ic: "trophy", title: "Showcase Day", text: "Present to parents, take home a certificate." }
   ],
-  howLead: "Free for every student. A few cans of food is the ticket in.",
+  howLead: "Free for every student. Bring {items} canned goods to get a wristband.",
 
   /* Where the food goes. */
   food: {
     title: "Where the food goes",
-    line: "Everything we collect is donated to {bank} to help families in our community.",
-    flow: [["{items}", "Food items from each student"], ["1", "Wristband"], ["6", "Free workshops"]],
+    line: "Every can goes to {bank}.",
+    flow: [["{items}", "Canned goods from each student"], ["1", "Wristband"], ["6", "Free workshops"]],
     // Real numbers only. Leave null until we have them, and the placeholders below show instead.
     collected: null,
     goal: null,
     collectedLabel: "[000]",
     goalLabel: "[000]",
-    bring: ["Canned soup", "Canned vegetables or fruit", "Peanut butter", "Pasta", "Rice", "Cereal", "Canned tuna or chicken"],
+    bring: ["Canned soup", "Canned vegetables", "Canned fruit", "Canned beans", "Canned tuna or chicken"],
     dontBring: "Glass jars, expired or opened food, homemade food."
   },
 
   parents: {
     safety: [
-      "There's always adult supervision: Mr. Mosely, our FBLA adviser, and a computer science teacher.",
+      "There's always adult supervision: Mr. Thomas Mosley, our FBLA adviser, and Mr. Rayvan Watson, a computer science teacher.",
       "At pick-up, students wait inside and a teacher walks each one out to the parent's car. No one waits outside.",
       "Students stay in the room the whole session and are only picked up by a parent or someone listed on the permission slip.",
       "Student accounts use a made-up nickname and a class code from the workshop room. We never ask for a real name, email or birthday. Only the workshop leaders can see a student's code and progress."
     ],
-    bring: ["{items} food items on the first day", "Their wristband, every week after that", "A water bottle", "A laptop or Chromebook if you have one"],
+    bring: ["{items} canned goods, to get a wristband", "Their wristband, every week after that", "A water bottle", "A laptop or Chromebook if you have one"],
     contact: "Questions? Email us at [email]."
   },
 
@@ -350,11 +351,11 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     { q: "Do students need any coding experience?", a: "No. Week 1 starts from zero. Students who already code get stretch goals on every project." },
     { q: "Do they need a laptop?", a: "It helps, but it's not required. Any laptop or Chromebook with a web browser works." },
     { q: "Do they need to install anything or make another account?", a: "No. Python runs inside this site. The only account is their workshop account, which uses a made-up nickname." },
-    { q: "Does it cost anything?", a: "No. The workshops are free. Each student brings {items} non-perishable food items and gets a wristband for all 6 weeks." },
-    { q: "Where does the food go?", a: "Everything we collect is donated to {bank} to help families in our community." },
+    { q: "Does it cost anything?", a: "No. The workshops are free. Each student brings {items} canned goods to get a wristband. Every can goes to {bank}." },
+    { q: "Where do the canned goods go?", a: "Every can goes to {bank}." },
     { q: "What if my student misses a week?", a: "That's fine. They can log in at home and do that week's lesson, code lab and project on their own." },
-    { q: "Is it safe?", a: "Yes. There's always adult supervision (Mr. Mosely, our FBLA adviser, and a computer science teacher). Student accounts never use real names, and only workshop leaders can see their work." },
-    { q: "How long is each session?", a: "55 minutes, after school, in a classroom at Bridgeland High School. Drop-off is at 2:55 PM." }
+    { q: "Is it safe?", a: "Yes. There's always adult supervision (Mr. Thomas Mosley, our FBLA adviser, and Mr. Rayvan Watson, a computer science teacher). Student accounts never use real names, and only workshop leaders can see their work." },
+    { q: "How long is each session?", a: "55 minutes, every Monday and Tuesday in Room 2008 at Bridgeland High School. Drop-off is at 3:10 PM (middle school lets out at 3:05) and pick-up is at 4:05 PM." }
   ],
 
   /* The six weeks. Each one has:
@@ -570,7 +571,7 @@ color = input("Favorite color? ")
       plan: {
         materials: ["Laptops (one per student, or pairs)", "Projector showing Teach mode", "The class code written on the board", "Whiteboard and marker for the warm-up"],
         steps: [
-          { min: 5, what: "Collect food items, hand out wristbands, write the class code on the board" },
+          { min: 5, what: "Collect canned goods, hand out wristbands, write the class code on the board" },
           { min: 5, what: "Everyone makes an account (nickname, not real name) and logs in" },
           { min: 5, what: "Warm-up: the human computer" },
           { min: 17, what: "Teach steps 2 to 7: print, variables, input, strings vs. ints (students run each example)" },

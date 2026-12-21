@@ -1,0 +1,831 @@
+/* =====================================================================
+   SparkWrist Workshops: the production stylesheet for the public pages
+   (index, learn, food, parents, order). Direction A "Workbench".
+
+   Ported from design/directions/system.css + design/directions/a/direction.css
+   and rebuilt on Figtree. design/system.md explains every rule;
+   design/BUILD-NOTES.md lists every class and JS hook with an example.
+
+   Load order in every public <head>:
+     1. the still switch and the js flag (two one-line scripts)
+     2. Google Fonts: Figtree 400..800 + JetBrains Mono 400..700
+     3. css/sw.css
+     4. css/pages/<page>.css  (page layout only: no new colours or timings)
+
+   House rules baked in here
+   - Blue #2F6FEB, white, yellow #FFD23F (a fill behind navy words, never
+     yellow text on white), pale blue #EAF2FF, navy #13294B. Coral only
+     inside the logo.
+   - No gradients, glows, blur or glass. One shadow token (--shadow-float)
+     for a window that floats over the page. Nothing else has a shadow.
+   - Figtree for all text. JetBrains Mono only inside real code, 16px+.
+   - Sentence case everywhere. No uppercase, no positive letter spacing.
+   - Motion: 100/150/200/300 ms, ease-out, opacity and transform only,
+     nothing loops. prefers-reduced-motion and html.still turn it off.
+   ===================================================================== */
+
+:root {
+  /* ---------- Brand ---------- */
+  --blue: #2F6FEB;        /* brand: buttons and links on white, the blue band, focus ring on light */
+  --white: #FFFFFF;
+  --yellow: #FFD23F;      /* accent: a fill behind navy words. 10.05:1 with navy. Never text on white (1.44:1) */
+  --sky: #EAF2FF;         /* pale blue: quiet bands and tints */
+  --navy: #13294B;        /* text, the editor family, the footer */
+  --coral: #FF6B57;       /* the logo's W and i-dot only */
+
+  --blue-ink: #2459C4;    /* hover, links on tinted surfaces (5.65:1 on sky) */
+  --blue-press: #1D4AA6;  /* pressed */
+
+  /* ---------- Neutrals ---------- */
+  --ink: var(--navy);     /* 14.52:1 on white */
+  --ink-2: #4B5B74;       /* secondary text: 6.89:1 on white, 6.12:1 on sky */
+  --ink-disabled: #6B778A;
+  --line: #D6DDE7;        /* hairlines, decorative */
+  --line-strong: #7F8CA2; /* control edges: 3.40:1 on white */
+  --surface: var(--white);
+  --surface-2: #F4F6FA;
+  --surface-3: #E9EEF5;
+
+  /* ---------- Functional ---------- */
+  --green: #17703D;  --green-50: #E3F3E8;
+  --red: #B42318;    --red-50: #FDECEA;
+
+  /* ---------- Code editor (always dark) ---------- */
+  --code-bg: #0E1E38;
+  --code-bar: #0A172C;       /* title bar, tab bar */
+  --code-ink: #F3F6FA;       /* 15.36:1 on code-bg */
+  --code-muted: #A9B8CF;     /* line numbers, comments: 8.28:1 */
+  --code-rule: #24395E;      /* lines inside the frame */
+  --code-select: #2B4D85;
+  --code-current: #1B335C;   /* hover on dark buttons */
+  --code-error: #FF8A7A;     /* 7.27:1 */
+  --code-kw: #9DBBFF;        /* keywords: 8.71:1 */
+  --code-str: #FFE08A;       /* strings: 12.91:1 */
+  --code-num: #8EE0A8;       /* numbers: 10.60:1 */
+  --on-dark-2: #C9D5E8;      /* secondary text on navy: 9.79:1 */
+  --focus-on-dark: #9DBBFF;  /* focus ring on navy: 7.59:1 */
+
+  /* ---------- Roles: surfaces switch these ---------- */
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --link: var(--blue);
+  --link-hover: var(--navy);
+  --focus: var(--blue);
+  --pri-bg: var(--blue);   --pri-ink: var(--white);  --pri-hover: var(--blue-ink); --pri-press: var(--blue-press);
+  --sec-bg: var(--surface); --sec-bd: var(--navy);   --sec-ink: var(--navy);      --sec-hover: var(--surface-2); --sec-press: var(--surface-3);
+  --ghost-ink: var(--navy); --ghost-hover: var(--surface-2);
+  --check: var(--blue);
+
+  /* ---------- Type ---------- */
+  --font-sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; /* code only */
+
+  --fs-14: 0.875rem;  --lh-14: 1.25rem;
+  --fs-16: 1rem;      --lh-16: 1.5rem;
+  --fs-18: 1.125rem;  --lh-18: 1.75rem;
+  --fs-20: 1.25rem;   --lh-20: 1.75rem;
+  --fs-24: 1.5rem;    --lh-24: 1.875rem;
+  --fs-28: 1.75rem;   --lh-28: 2.125rem;
+  --fs-36: 2.25rem;   --lh-36: 2.625rem;
+  --fs-display: clamp(2.25rem, 1.2rem + 4.4vw, 3.75rem);  /* 36px at 390, 60px at 1200+ */
+  --fs-code: 1rem;    --lh-code: 1.625rem;                 /* code is never under 16px */
+
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800;
+
+  /* ---------- Space (4px steps) ---------- */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+  --s-7: 40px; --s-8: 48px; --s-9: 64px; --s-10: 80px; --s-11: 96px;
+
+  /* ---------- Layout ---------- */
+  --gutter: 16px;          /* 24px from 600px */
+  --w-page: 1200px;        /* .wrap: 1200 wide including its gutters, so content is 1152 on desktop */
+  --w-read: 42rem;         /* 672px reading column */
+  --w-form: 30rem;         /* 480px single form */
+  --bar-h: 56px;           /* header height; 64px from 900px */
+
+  /* ---------- Controls ---------- */
+  --h-sm: 36px; --h-md: 44px; --h-lg: 52px; --h-input: 48px;
+  --bw: 1px; --bw-control: 1.5px;
+  --r-control: 4px;        /* buttons, fields (Direction A) */
+  --r-panel: 4px;          /* boxes, editor window (Direction A) */
+  --r-chip: 4px;
+  --r-pill: 999px;         /* progress tracks and the logo's dot only */
+
+  --shadow-float: 0 8px 24px color-mix(in srgb, var(--navy) 7%, transparent); /* the one shadow: a raised editor window or the Sparky panel */
+
+  /* ---------- Motion ---------- */
+  --motion-100: 100ms; --motion-150: 150ms; --motion-200: 200ms; --motion-300: 300ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --stagger: 30ms;
+  --rise: 6px;
+
+  /* Status marks, drawn with a CSS mask in the current colour */
+  --shape-empty:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='4.75' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+  --shape-half:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='4.75' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M6 1.25a4.75 4.75 0 0 0 0 9.5z'/%3E%3C/svg%3E");
+  --shape-full:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.5'/%3E%3C/svg%3E");
+  --shape-check:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.75 6.5 4.6 9.25 10.25 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --shape-cross:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.75 2.75l6.5 6.5M9.25 2.75l-6.5 6.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --shape-alert:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M6 .6 11.7 11H.3zM5.25 4h1.5v3.6h-1.5zm0 4.6h1.5v1.5h-1.5z'/%3E%3C/svg%3E");
+}
+@media (min-width: 600px) { :root { --gutter: 24px; } }
+@media (min-width: 900px) { :root { --bar-h: 64px; } }
+
+
+/* =====================================================================
+   1. Reset and base
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + var(--s-4)); }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-16);
+  line-height: var(--lh-16);
+  font-weight: var(--fw-regular);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd { margin: 0; }
+ul[class], ol[class] { margin: 0; padding: 0; list-style: none; }
+img, svg, video { display: block; max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+table { border-collapse: collapse; }
+[hidden] { display: none !important; }
+
+
+/* =====================================================================
+   2. Type
+   App-size headings by default; body.page-public gets the public scale
+   (18px body, the big display h1). Figtree has no width axis: the voice
+   comes from weight 800 and tight tracking on big sizes only.
+   ===================================================================== */
+h1, h2, h3, h4 { font-family: var(--font-sans); color: var(--text); text-wrap: balance; }
+h1, .h1 { font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); letter-spacing: -0.01em; }
+h2, .h2 { font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-bold); }
+h3, .h3 { font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+h4, .h4 { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
+
+.page-public { font-size: var(--fs-18); line-height: var(--lh-18); }
+.page-public h1, .h-display { font-size: var(--fs-display); line-height: 1.05; font-weight: var(--fw-heavy); letter-spacing: -0.025em; }
+.page-public h2 { font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); letter-spacing: -0.015em; }
+.page-public h3 { font-size: var(--fs-20); line-height: var(--lh-20); }
+@media (min-width: 900px) {
+  .page-public h2 { font-size: var(--fs-36); line-height: var(--lh-36); letter-spacing: -0.02em; }
+  .page-public h3 { font-size: var(--fs-24); line-height: var(--lh-24); }
+}
+
+p { text-wrap: pretty; }
+strong, b { font-weight: var(--fw-bold); }
+.lead { font-size: var(--fs-20); line-height: var(--lh-20); max-width: var(--w-read); }
+.prose { font-size: var(--fs-18); line-height: var(--lh-18); max-width: var(--w-read); }
+.prose > * + * { margin-top: var(--s-4); }
+.prose ul, .prose ol { padding-left: 1.5em; }
+.prose li + li { margin-top: var(--s-2); }
+.small { font-size: var(--small-size, var(--fs-14)); line-height: var(--small-lh, var(--lh-14)); }
+.meta { font-size: var(--small-size, var(--fs-14)); line-height: var(--small-lh, var(--lh-14)); font-weight: var(--fw-medium); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-2); }
+.num { font-variant-numeric: tabular-nums; font-weight: var(--fw-medium); }
+.nowrap { white-space: nowrap; }
+
+/* Real code only. Inline code is never under 16px. */
+code, samp, pre, kbd.code { font-family: var(--font-mono); font-variant-ligatures: none; }
+:not(pre) > code {
+  font-size: max(1rem, 0.9em);
+  padding: 0.05em 0.35em;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-chip);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+/* A keyboard key (Ctrl+Enter) is not code: Figtree */
+kbd { display: inline-block; padding: 0 0.4em; border: var(--bw) solid var(--line-strong); border-radius: var(--r-chip); font: var(--fw-medium) var(--fs-14)/1.3 var(--font-sans); white-space: nowrap; }
+
+
+/* =====================================================================
+   3. Links
+   ===================================================================== */
+a { color: var(--link); text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
+
+
+/* =====================================================================
+   4. Focus ring, skip link, hidden text
+   ===================================================================== */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+input:focus, select:focus, textarea:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.skip-link {
+  position: absolute; left: var(--s-4); top: -100px; z-index: 100;
+  padding: var(--s-2) var(--s-4);
+  background: var(--navy); color: var(--white);
+  font-weight: var(--fw-semibold); border-radius: var(--r-control);
+}
+.skip-link:focus { top: var(--s-2); color: var(--white); }
+
+/* .sr is the name js/ui.js and js/pyrun.js use; .visually-hidden is the old Bootstrap name still in page bodies */
+.sr-only, .sr, .visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+/* A [placeholder] the team has not filled in yet (js/ui.js ph()). Visible so it gets fixed. */
+.ph { padding: 0 0.2em; background: var(--surface-3); border: 1px dashed var(--ink-2); border-radius: 2px; color: var(--ink); }
+
+
+/* =====================================================================
+   5. Layout
+   ===================================================================== */
+.wrap { width: 100%; max-width: var(--w-page); margin-inline: auto; padding-inline: var(--gutter); }
+.wrap-read { width: 100%; max-width: calc(var(--w-read) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+.wrap-form { width: 100%; max-width: calc(var(--w-form) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--s-8); }
+@media (min-width: 900px) { .section { padding-block: var(--s-10); } }
+.stack > * + * { margin-top: var(--s-5); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+
+
+/* =====================================================================
+   6. Surfaces
+   A surface sets the role tokens, and every link, button and focus ring
+   inside follows. Write a button the same way everywhere.
+   ===================================================================== */
+.band-sky, .tint-blue { background: var(--sky); --link: var(--blue-ink); --check: var(--blue-ink); }
+.surface-2 { background: var(--surface-2); --link: var(--blue-ink); }
+
+/* The flat blue band. White on #2F6FEB is 4.57:1, so text here is 16px semibold or larger.
+   The main button turns yellow with navy words; the focus ring is white. Never put the logo here. */
+.band-blue, .band-blue-ink {
+  --text: var(--white);  --text-2: var(--white);
+  --link: var(--white);  --link-hover: var(--white);
+  --focus: var(--white);
+  --pri-bg: var(--yellow); --pri-ink: var(--navy); --pri-hover: var(--white); --pri-press: var(--sky);
+  --sec-bg: transparent; --sec-bd: var(--white); --sec-ink: var(--white); --sec-hover: var(--blue-press); --sec-press: var(--navy);
+  --ghost-ink: var(--white); --ghost-hover: var(--blue-press);
+  --check: var(--white);
+  --small-size: var(--fs-16); --small-lh: var(--lh-16);
+  background: var(--blue);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+.band-blue-ink { --small-size: initial; --small-lh: initial; background: var(--blue-ink); font-weight: inherit; }
+
+/* Navy: the footer, the editor family */
+.band-navy, .on-dark, .footer {
+  --text: var(--white);  --text-2: var(--on-dark-2);
+  --link: var(--white);  --link-hover: var(--on-dark-2);
+  --focus: var(--focus-on-dark);
+  --sec-bg: transparent; --sec-bd: var(--on-dark-2); --sec-ink: var(--white); --sec-hover: var(--code-current); --sec-press: var(--code-select);
+  --ghost-ink: var(--white); --ghost-hover: var(--code-current);
+  --check: var(--white);
+  color: var(--text);
+}
+.band-navy { background: var(--navy); }
+
+/* A white block inside a coloured band gets the light roles back */
+.on-light {
+  --text: var(--ink); --text-2: var(--ink-2); --link: var(--blue); --link-hover: var(--navy); --focus: var(--blue);
+  --pri-bg: var(--blue); --pri-ink: var(--white); --pri-hover: var(--blue-ink); --pri-press: var(--blue-press);
+  --sec-bg: var(--surface); --sec-bd: var(--navy); --sec-ink: var(--navy); --sec-hover: var(--surface-2); --sec-press: var(--surface-3);
+  --ghost-ink: var(--navy); --ghost-hover: var(--surface-2);
+  --check: var(--blue); --small-size: initial; --small-lh: initial;
+  background: var(--surface); color: var(--text); font-weight: var(--fw-regular);
+}
+
+/* Yellow: navy only */
+.on-yellow {
+  --text: var(--navy); --text-2: var(--navy); --link: var(--navy); --link-hover: var(--navy); --focus: var(--navy);
+  --pri-bg: var(--navy); --pri-ink: var(--white); --pri-hover: var(--blue-press); --pri-press: var(--blue-ink);
+  background: var(--yellow); color: var(--navy);
+}
+
+/* The one flat yellow highlight behind one whole phrase, once per page */
+.hl {
+  padding: 0 0.16em; margin-inline: -0.04em;
+  border-radius: var(--r-chip);
+  background: var(--yellow); color: var(--navy);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+:is(h1, h2, h3, .h-display) .hl { display: inline-block; padding-block: 0.02em 0.08em; }
+
+
+/* =====================================================================
+   7. Logo (markup from UI.logo(); fill any <a class="logo" data-logo>)
+   Blue letters on white, white letters on navy. Never on blue or yellow.
+   ===================================================================== */
+.logo { display: inline-flex; align-items: center; min-height: var(--h-md); color: var(--blue); text-decoration: none; line-height: 1; flex: none; }
+.logo:hover { color: var(--blue); }
+.logo img { height: 30px; width: auto; }
+.logo-word { font: var(--fw-heavy) 1.625rem/1 var(--font-sans); letter-spacing: -0.02em; white-space: nowrap; }
+.logo-w { display: inline-block; height: 0.74em; width: auto; aspect-ratio: 101 / 104; vertical-align: baseline; margin: 0 0.03em 0 0; translate: 0 0.05em; }
+.logo-i { position: relative; display: inline-block; }
+.logo-dot { position: absolute; left: 50%; top: 0.03em; width: 0.32em; height: 0.15em; background: var(--coral); border-radius: var(--r-pill); transform: translateX(-50%) rotate(-16deg); }
+.footer .logo, .footer .logo:hover, .on-dark .logo { color: var(--white); }
+@media (max-width: 599px) { .logo-word { font-size: 1.375rem; } }
+
+
+/* =====================================================================
+   8. Buttons
+   .btn-primary   the one main action of a region. Blue on white,
+                  yellow with navy words inside .band-blue.
+   .btn-on-blue   the yellow button by name (blue or navy surfaces only)
+   .btn-secondary outlined
+   .btn-ghost     no edge until hover (toolbars, menus)
+   .btn-link      looks like a text link (old name: .btn-quiet)
+   ===================================================================== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: var(--h-md);
+  padding: 0 var(--s-5);
+  border: var(--bw-control) solid transparent;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--text);
+  font: var(--fw-semibold) var(--fs-16)/1.25 var(--font-sans);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn:hover { text-decoration: none; }
+.btn-primary, .btn-on-blue { background: var(--pri-bg); border-color: var(--pri-bg); color: var(--pri-ink); }
+.btn-primary:hover, .btn-on-blue:hover { background: var(--pri-hover); border-color: var(--pri-hover); color: var(--pri-ink); }
+.btn-primary:active, .btn-on-blue:active { background: var(--pri-press); border-color: var(--pri-press); }
+.btn-on-blue { --pri-bg: var(--yellow); --pri-ink: var(--navy); --pri-hover: var(--white); --pri-press: var(--sky); --focus: var(--white); }
+
+.btn-secondary { background: var(--sec-bg); border-color: var(--sec-bd); color: var(--sec-ink); }
+.btn-secondary:hover { background: var(--sec-hover); color: var(--sec-ink); }
+.btn-secondary:active { background: var(--sec-press); }
+
+.btn-ghost { color: var(--ghost-ink); }
+.btn-ghost:hover { background: var(--ghost-hover); color: var(--ghost-ink); }
+
+.btn-link, .btn-quiet {
+  min-height: var(--h-md); padding: 0 var(--s-1);
+  color: var(--link); font-weight: var(--fw-semibold);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.btn-link:hover, .btn-quiet:hover { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 2px; }
+
+.btn:disabled, .btn[aria-disabled="true"] { background: var(--surface-3); border-color: var(--surface-3); color: var(--ink-disabled); cursor: not-allowed; }
+.btn-link:disabled, .btn-link[aria-disabled="true"], .btn-quiet[aria-disabled="true"] { background: transparent; border-color: transparent; }
+
+.btn-sm { min-height: var(--h-sm); padding: 0 var(--s-3); font-size: var(--fs-14); }
+.btn-primary.btn-sm { font-size: var(--fs-16); }   /* white on blue needs 16px semibold */
+.btn-lg { min-height: var(--h-lg); padding: 0 var(--s-6); font-size: var(--fs-18); }
+.btn-block { display: flex; width: 100%; }
+@media (pointer: coarse) { .btn-sm { min-height: var(--h-md); } }
+.btn-sub { display: block; margin-top: var(--s-2); font-size: var(--small-size, var(--fs-14)); line-height: var(--small-lh, var(--lh-14)); color: var(--text-2); }
+
+
+/* =====================================================================
+   9. Form controls
+   Label above, help under the label, error under the field. 48px fields,
+   16px text so phones do not zoom.
+   ===================================================================== */
+.field { display: grid; gap: var(--s-2); }
+.field + .field { margin-top: var(--s-5); }
+.field-label { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); color: var(--text); }
+.field-label .optional { font-weight: var(--fw-regular); color: var(--text-2); }
+.field-help { margin-top: calc(var(--s-1) * -1); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); }
+.input, .select, .textarea {
+  display: block; width: 100%;
+  min-height: var(--h-input);
+  padding: calc((var(--h-input) - var(--lh-16)) / 2 - var(--bw-control)) var(--s-4);
+  background: var(--surface); color: var(--ink);
+  border: var(--bw-control) solid var(--line-strong);
+  border-radius: var(--r-control);
+  font-size: var(--fs-16); line-height: var(--lh-16);
+}
+.textarea { min-height: 7rem; resize: vertical; }
+.select { appearance: none; padding-right: var(--s-8); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2313294B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center / 12px 8px; }
+.input:hover, .select:hover, .textarea:hover { border-color: var(--ink-2); }
+.input:focus, .select:focus, .textarea:focus { border-color: var(--blue); }
+.input::placeholder, .textarea::placeholder { color: var(--ink-2); opacity: 1; }
+.input:disabled, .select:disabled, .textarea:disabled { background: var(--surface-3); border-color: var(--line); color: var(--ink-disabled); cursor: not-allowed; }
+.input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--red); border-width: 2px; }
+.field-error { display: flex; gap: var(--s-2); align-items: flex-start; color: var(--red); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); }
+.field-error::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 4px; background: currentColor; -webkit-mask: var(--shape-alert) center / contain no-repeat; mask: var(--shape-alert) center / contain no-repeat; }
+
+/* Password with a Show / Hide button inside the right edge (sw.js: [data-password-toggle]) */
+.input-with-button { position: relative; }
+.input-with-button .input { padding-right: 84px; }
+.input-with-button .btn { position: absolute; top: 50%; right: 4px; translate: 0 -50%; min-height: 40px; padding: 0 var(--s-3); font-size: var(--fs-14); }
+
+input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--blue); flex: none; }
+.choice { display: flex; gap: var(--s-3); align-items: flex-start; min-height: var(--h-md); padding-block: var(--s-2); }
+.form-errors { padding: var(--s-3) var(--s-4); border: var(--bw) solid var(--red); border-radius: var(--r-control); background: var(--red-50); }
+.form-errors h2 { font-size: var(--fs-16); line-height: var(--lh-16); }
+.form-errors ul { margin: var(--s-2) 0 0; padding-left: 1.25em; }
+
+
+/* =====================================================================
+   10. Small shared pieces: box, notice, status, "you are here"
+   ===================================================================== */
+.box { padding: var(--s-4); border: var(--bw) solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+@media (min-width: 600px) { .box { padding: var(--s-5); } }
+
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--n-bg, var(--sky)); color: var(--ink); --link: var(--blue-ink); }
+.notice::before { content: ""; flex: none; width: 16px; height: 16px; background: var(--n-mark, var(--blue)); -webkit-mask: var(--n-shape, var(--shape-full)) center / contain no-repeat; mask: var(--n-shape, var(--shape-full)) center / contain no-repeat; }
+.notice p { flex: 1 1 16rem; }
+.notice-pass  { --n-mark: var(--green); --n-bg: var(--green-50); --n-shape: var(--shape-check); }
+.notice-error { --n-mark: var(--red);   --n-bg: var(--red-50);   --n-shape: var(--shape-alert); }
+
+.status { --st-ink: var(--ink-2); --st-shape: var(--shape-empty); display: inline-flex; align-items: center; gap: var(--s-2); color: var(--st-ink); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); white-space: nowrap; }
+.status::before { content: ""; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--st-shape) center / contain no-repeat; mask: var(--st-shape) center / contain no-repeat; }
+.status--in-progress { --st-shape: var(--shape-half);  --st-ink: var(--blue-ink); }
+.status--done        { --st-shape: var(--shape-check); --st-ink: var(--green); }
+.status--not-yet     { --st-shape: var(--shape-cross); --st-ink: var(--red); }
+
+.here { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-bold); white-space: nowrap; }
+.here::before, .here-dot { content: ""; flex: none; display: inline-block; width: 12px; height: 12px; border: 2px solid var(--navy); border-radius: 50%; background: var(--yellow); }
+
+
+/* =====================================================================
+   11. Header
+   Structure: a plain product header (logo left, text links, one primary
+   button right). White, sticky, one row. Current page: aria-current,
+   bold words and a 3px yellow underline under the words. Phones: Menu
+   opens a panel under the bar (sw.js; Escape closes, focus returns).
+   ===================================================================== */
+.topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: var(--bw) solid var(--line); }
+.topbar-inner { position: relative; display: flex; align-items: center; gap: var(--s-3); min-height: var(--bar-h); }
+.topbar .logo { margin-right: auto; }
+.topnav-links { display: flex; align-items: center; gap: var(--s-1); }
+.topnav-links a {
+  position: relative; display: inline-flex; align-items: center;
+  min-height: var(--h-md); padding: 0 var(--s-3);
+  border-radius: var(--r-control);
+  color: var(--ink); font-size: var(--fs-16); font-weight: var(--fw-medium); text-decoration: none;
+}
+.topnav-links a:hover { color: var(--ink); background: var(--surface-2); }
+.topnav-links a[aria-current="page"] { font-weight: var(--fw-bold); }
+.topnav-links a[aria-current="page"]::after { content: ""; position: absolute; left: var(--s-3); right: var(--s-3); bottom: 4px; height: 3px; border-radius: 2px; background: var(--yellow); }
+.topbar-cta { flex: none; }
+.topbar-menu { display: none; flex: none; }
+
+@media (min-width: 900px) {
+  .topbar-inner { gap: var(--s-5); }
+  .topnav-links { gap: var(--s-2); }
+}
+/* Phones and small tablets: the links move into the Menu panel */
+@media (max-width: 899px) {
+  .js .topbar-menu { display: inline-flex; }
+  .js .topnav { display: none; position: absolute; left: 0; right: 0; top: 100%; padding: var(--s-2) var(--gutter) var(--s-4); background: var(--surface); border-bottom: var(--bw) solid var(--line); }
+  .js .topbar.is-open .topnav { display: block; }
+  .js .topnav-links { display: block; }
+  .js .topnav-links a { display: flex; min-height: 48px; padding: 0; border-bottom: var(--bw) solid var(--line); border-radius: 0; }
+  .js .topnav-links a:hover { background: transparent; text-decoration: underline; }
+  .js .topnav-links a[aria-current="page"]::after { content: none; }
+  .js .topnav-links a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  /* No scripts: the links wrap onto a second row under the logo */
+  html:not(.js) .topbar-inner { flex-wrap: wrap; padding-block: var(--s-2); }
+  html:not(.js) .topnav { order: 3; flex-basis: 100%; }
+  html:not(.js) .topnav-links { flex-wrap: wrap; margin-inline: calc(var(--s-3) * -1); }
+}
+@media (max-width: 359px) { .topbar .btn-sm { padding-inline: var(--s-2); } }
+
+
+/* =====================================================================
+   12. Footer
+   Structure from: https://21st.dev/community/sites?site=www.airtable.com&section=09-section
+   A top row (logo + a few inline links), link columns with small bold
+   headings, then a bottom bar with small text and links. Navy.
+   ===================================================================== */
+.footer { background: var(--navy); padding-block: var(--s-9) var(--s-6); font-size: var(--fs-16); line-height: var(--lh-16); }
+.footer a { text-decoration-color: color-mix(in srgb, var(--white) 45%, transparent); }
+.footer a:hover { color: var(--white); text-decoration-color: var(--white); }
+.footer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-6); padding-bottom: var(--s-6); border-bottom: var(--bw) solid var(--code-rule); }
+.footer-inline { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); }
+.footer-inline a { display: inline-flex; align-items: center; min-height: var(--h-md); font-weight: var(--fw-semibold); }
+.footer-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); padding-block: var(--s-6) var(--s-8); }
+.footer-cols > :last-child { grid-column: 1 / -1; }
+.footer-cols h2 { margin-bottom: var(--s-3); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); color: var(--white); letter-spacing: 0; }
+.footer-cols ul { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+.footer-cols ul a { display: inline-flex; align-items: center; min-height: 32px; color: var(--on-dark-2); text-decoration: none; }
+.footer-cols ul a:hover { color: var(--white); text-decoration: underline; }
+.footer-cols p { color: var(--on-dark-2); }
+.footer-cols p + p { margin-top: var(--s-2); }
+.footer-cols p a { color: var(--white); }
+.footer-bottom { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-4) var(--s-6); padding-top: var(--s-5); border-top: var(--bw) solid var(--code-rule); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--on-dark-2); }
+.footer-bottom p + p { margin-top: var(--s-1); }
+.footer-about { max-width: 46rem; }
+.footer-small { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); }
+.footer-small a { color: var(--on-dark-2); }
+@media (pointer: coarse) { .footer-cols ul a, .footer-small a { min-height: var(--h-md); display: inline-flex; align-items: center; } }
+@media (min-width: 900px) {
+  .footer-cols { grid-template-columns: minmax(0, 14rem) minmax(0, 14rem) minmax(0, 20rem); gap: var(--s-9); }
+  .footer-cols > :last-child { grid-column: auto; }
+}
+
+
+/* =====================================================================
+   13. Tabs with a sliding indicator
+   Structure from: https://21st.dev/@ibelick/components/animated-tabs
+   One highlight shape slides to the selected tab (transform only, 200ms).
+   .tabs        underline: a 3px yellow bar slides under the selected tab
+   .tabs--fill  segmented: a blue block slides behind it (white words)
+   No scripts: the tab row is hidden and every panel shows in order.
+   ===================================================================== */
+.tabs-list { display: none; }
+.js .tabs-list { position: relative; display: flex; flex-wrap: wrap; gap: var(--s-1); border-bottom: var(--bw) solid var(--line); isolation: isolate; }
+.tabs-tab {
+  position: relative; z-index: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 var(--s-4);
+  border: 0; border-radius: var(--r-control);
+  background: transparent; color: var(--ink-2);
+  font: var(--fw-semibold) var(--fs-16)/1.25 var(--font-sans);
+  white-space: nowrap;
+}
+.tabs-tab:hover { color: var(--ink); }
+.tabs-tab[aria-selected="true"] { color: var(--ink); font-weight: var(--fw-bold); }
+.tabs-tab:focus-visible { outline-offset: -3px; }
+.tabs-indicator {
+  position: absolute; left: 0; top: 0; z-index: 0;
+  width: 100px; height: 3px;   /* sw.js moves it with translate() and stretches it with scaleX() */
+  border-radius: 2px;
+  background: var(--yellow);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.tabs-list:not(.is-ready) .tabs-indicator { visibility: hidden; }
+/* Without a measured indicator, the selected tab still shows its underline */
+.js .tabs-list:not(.is-ready) .tabs-tab[aria-selected="true"] { box-shadow: inset 0 -3px var(--yellow); }
+
+.tabs--fill .tabs-list { gap: var(--s-1); padding: var(--s-1); border: var(--bw) solid var(--line); border-radius: calc(var(--r-panel) + 2px); background: var(--sky); }
+.tabs--fill .tabs-tab { color: var(--navy); }
+.tabs--fill .tabs-tab:hover { color: var(--navy); background: color-mix(in srgb, var(--white) 70%, transparent); }
+.tabs--fill .tabs-tab[aria-selected="true"], .tabs--fill .tabs-tab[aria-selected="true"]:hover { color: var(--white); background: transparent; }
+.tabs--fill .tabs-list:not(.is-ready) .tabs-tab[aria-selected="true"] { background: var(--blue); box-shadow: none; }
+.tabs--fill .tabs-indicator { height: 48px; border-radius: var(--r-control); background: var(--blue); }
+/* Equal columns: add .tabs--even (6 week tabs: 3 x 2 on a phone, 6 in a row from 600px) */
+.js .tabs--even .tabs-list { display: grid; grid-template-columns: repeat(var(--tabs-cols-phone, 3), minmax(0, 1fr)); }
+@media (min-width: 600px) { .js .tabs--even .tabs-list { grid-template-columns: repeat(var(--tabs-cols, 6), minmax(0, 1fr)); } }
+
+.tabs-panels { margin-top: var(--s-5); }
+.js [data-tabs]:not([data-sw-ready]) .tabs-panel + .tabs-panel { display: none; }   /* before sw.js runs: only the first panel */
+.tabs-panel:focus-visible { outline-offset: 4px; }
+.tabs-panel + .tabs-panel { margin-top: var(--s-6); }   /* no scripts: panels one after another */
+.js .tabs-panel + .tabs-panel { margin-top: 0; }
+/* .tabs--stack: all panels share one grid cell, so the block is as tall as the tallest and nothing below moves */
+.js .tabs--stack .tabs-panels { display: grid; }
+.js .tabs--stack .tabs-panel { grid-area: 1 / 1; }
+.js .tabs--stack .tabs-panel[data-inactive] { visibility: hidden; }
+
+
+/* =====================================================================
+   14. Code window
+   Structure from: https://21st.dev/community/sites?site=code.visualstudio.com&section=05-section
+   (title bar with three dots, a tab bar with one tab whose top border is
+   the accent, a gutter of right-aligned line numbers, syntax colours) and
+   https://21st.dev/@edwinvakayil/components/code-block (file label left,
+   Copy right, a footer line "Python, 7 lines").
+   Dark navy, JetBrains Mono 16px, every token colour 7:1 or better.
+   ===================================================================== */
+.cw { margin: 0; min-width: 0; border: var(--bw) solid var(--navy); border-radius: var(--r-panel); overflow: hidden; background: var(--code-bg); color: var(--code-ink); --focus: var(--focus-on-dark); }
+.cw--raised { box-shadow: var(--shadow-float); }   /* the one allowed shadow, for one window per page */
+.cw-titlebar { display: flex; align-items: center; gap: 6px; height: 25px; padding-inline: var(--s-3); background: var(--code-bar); }
+.cw-titlebar > span { width: 9px; height: 9px; border-radius: 50%; background: var(--code-rule); }
+.cw-tabs { display: flex; align-items: stretch; min-height: 40px; background: var(--code-bar); border-bottom: var(--bw) solid var(--code-rule); }
+.cw-tab {
+  display: inline-flex; align-items: center;
+  padding: 0 var(--s-4);
+  border-top: 2px solid var(--yellow);
+  background: var(--code-bg);
+  font: var(--fw-regular) var(--fs-code)/1 var(--font-mono);
+  color: var(--code-ink);
+}
+.cw-copy {
+  margin-left: auto; align-self: center;
+  min-height: 32px; margin-right: var(--s-2); padding: 0 var(--s-3);
+  border: var(--bw) solid var(--code-rule); border-radius: var(--r-control);
+  background: transparent; color: var(--on-dark-2);
+  font: var(--fw-semibold) var(--fs-14)/1 var(--font-sans);
+}
+.cw-copy:hover { color: var(--white); border-color: var(--on-dark-2); }
+@media (pointer: coarse) { .cw-copy { min-height: var(--h-md); margin-right: 0; border-width: 0 0 0 var(--bw); border-radius: 0; } }
+.cw-code {
+  counter-reset: ln;
+  margin: 0; padding: var(--s-3) 0;
+  list-style: none;
+  font: var(--fw-regular) var(--fs-code)/var(--lh-code) var(--font-mono);
+  font-variant-ligatures: none;
+  tab-size: 4;
+}
+.cw-code > li { counter-increment: ln; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: var(--s-4); }
+.cw-code > li::before { content: counter(ln); text-align: right; color: var(--code-muted); user-select: none; }
+.cw-code > li > code {
+  /* --indent = the line's leading spaces; a wrapped row hangs 2 characters past it */
+  --hang: calc((var(--indent, 0) + 2) * 1ch);
+  display: block; padding: 0 var(--s-4) 0 var(--hang); text-indent: calc(var(--hang) * -1);
+  font: inherit; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: none; border: 0; color: inherit;
+}
+.cw-code ::selection { background: var(--code-select); color: var(--code-ink); }
+.cw-foot { padding: var(--s-2) var(--s-4); border-top: var(--bw) solid var(--code-rule); background: var(--code-bar); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--on-dark-2); }
+
+/* Syntax colours. The class names are the ones UI.py() writes, so cw and the live editor share them. */
+.py-c { font-style: normal; color: var(--code-muted); }
+.py-s { font-style: normal; color: var(--code-str); }
+.py-n { font-style: normal; color: var(--code-num); }
+.py-k { font-style: normal; color: var(--code-kw); }
+.py-b { font-style: normal; color: var(--code-ink); font-weight: var(--fw-semibold); }
+
+/* The live editor PyRun.editor() draws (js/pyrun.js), dressed as the same window.
+   Do not rename these classes: pyrun.js owns the markup. */
+.py-frame { position: absolute; width: 0; height: 0; border: 0; visibility: hidden; }
+.py { --focus: var(--focus-on-dark); margin: 0; border: var(--bw) solid var(--navy); border-radius: var(--r-panel); overflow: hidden; background: var(--code-bg); color: var(--code-ink); }
+.py-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-height: 48px; padding: 0 var(--s-2) 0 0; background: var(--code-bar); border-bottom: var(--bw) solid var(--code-rule); }
+.py-file { align-self: stretch; display: inline-flex; align-items: center; margin-right: auto; padding: 0 var(--s-4); border-top: 2px solid var(--yellow); background: var(--code-bg); font: var(--fw-regular) var(--fs-code)/1 var(--font-mono); color: var(--code-ink); }
+.py-btn { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--h-sm); padding: 0 var(--s-4); border: var(--bw-control) solid var(--yellow); border-radius: var(--r-control); background: var(--yellow); color: var(--navy); font: var(--fw-semibold) var(--fs-16)/1 var(--font-sans); --focus: var(--white); }
+.py-btn:hover { background: var(--white); border-color: var(--white); }
+.py-btn .ic { width: 14px; height: 14px; }
+.py-quiet { background: transparent; border-color: var(--on-dark-2); color: var(--white); }
+.py-quiet:hover { background: var(--code-current); border-color: var(--on-dark-2); }
+.py-stop { background: transparent; border-color: var(--code-error); color: var(--white); }
+.py-stop:hover { background: var(--code-current); border-color: var(--code-error); }
+@media (pointer: coarse) { .py-btn { min-height: var(--h-md); } }
+.py-edit { display: grid; grid-template-columns: auto minmax(0, 1fr); background: var(--code-bg); }
+.py-lines, .py-code { margin: 0; padding: var(--s-3) 0; font: var(--fw-regular) var(--fs-code)/var(--lh-code) var(--font-mono); font-variant-ligatures: none; tab-size: 4; }
+.py-lines { min-width: 50px; padding-left: var(--s-2); padding-right: var(--s-4); text-align: right; color: var(--code-muted); user-select: none; overflow: hidden; }
+.py-code { width: 100%; padding-right: var(--s-4); border: 0; background: transparent; color: var(--code-ink); caret-color: var(--white); resize: none; white-space: pre; overflow: auto; }
+.py-code:focus { outline: 3px solid var(--focus-on-dark); outline-offset: -3px; }
+.py-code[readonly] { caret-color: transparent; }
+.py-code::selection { background: var(--code-select); }
+.py-out { padding: var(--s-3) var(--s-4) var(--s-4); background: var(--code-bg); border-top: var(--bw) solid var(--code-rule); }
+.py-out-head { margin-bottom: var(--s-2); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); color: var(--on-dark-2); }
+.py-console { min-height: 2.6em; max-height: 320px; margin: 0; overflow: auto; font: var(--fs-code)/var(--lh-code) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--code-ink); }
+.py-console:empty::before { content: "Nothing printed yet. Press Run to see what your code prints."; font-family: var(--font-sans); color: var(--on-dark-2); }
+.py-dim { color: var(--code-muted); }
+.py-typed { color: var(--focus-on-dark); font-weight: var(--fw-bold); }
+.py-ask { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
+.py-ask input { flex: 1 1 10rem; min-width: 0; min-height: var(--h-md); padding: 0 var(--s-3); border: var(--bw-control) solid var(--on-dark-2); border-radius: var(--r-control); background: var(--white); color: var(--ink); font: var(--fs-code)/1.3 var(--font-mono); --focus: var(--focus-on-dark); }
+.py-err { margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--red-50); color: var(--ink); font-size: var(--fs-16); line-height: var(--lh-16); }
+.py-err strong::before { content: ""; display: inline-block; width: 16px; height: 16px; margin-right: var(--s-2); vertical-align: -2px; background: var(--red); -webkit-mask: var(--shape-alert) center / contain no-repeat; mask: var(--shape-alert) center / contain no-repeat; }
+.py-raw { margin-top: var(--s-2); font: var(--fs-code)/var(--lh-code) var(--font-mono); overflow-wrap: anywhere; }
+.py-tip { padding: var(--s-2) var(--s-4); border-top: var(--bw) solid var(--code-rule); background: var(--code-bar); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--on-dark-2); }
+
+
+/* =====================================================================
+   15. FAQ / accordion
+   Structure from: https://21st.dev/community/sites?site=documenso.com&section=09-section
+   Two columns: left the heading, one line, "Couldn't find your answer?"
+   and a link; right the questions with a plus on the LEFT that turns
+   into a minus, hairline dividers, and the answer sliding open.
+   Native <details>/<summary>: Enter and Space work with no script.
+   ===================================================================== */
+.faq { display: grid; gap: var(--s-6); }
+.faq-intro > p { margin-top: var(--s-3); max-width: 26rem; color: var(--text-2); }
+.faq-intro .faq-more { margin-top: var(--s-5); color: var(--text); }
+.faq-more strong { display: block; }
+.faq-list { border-bottom: var(--bw) solid var(--line); }
+.faq-item { border-top: var(--bw) solid var(--line); }
+.faq-item > summary {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-4); align-items: start;
+  padding: var(--s-5) 0;
+  cursor: pointer; list-style: none;
+  font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-semibold); color: var(--text);
+  border-radius: var(--r-control);
+}
+.faq-item > summary::-webkit-details-marker { display: none; }
+.faq-item > summary:hover .faq-q { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.faq-item > summary:focus-visible { outline-offset: 0; }
+.faq-icon { position: relative; width: 20px; height: 20px; margin-top: 4px; }
+.faq-icon::before, .faq-icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; margin: -1px 0 0 -8px; border-radius: 1px; background: currentColor; }
+.faq-icon::after { transform: rotate(90deg); }
+.faq-item[open] .faq-icon::after { transform: rotate(90deg) scaleX(0); }
+.faq-a { padding: 0 0 var(--s-5) calc(20px + var(--s-4)); max-width: calc(var(--w-read) + 36px); color: var(--text-2); }
+.faq-a > * + * { margin-top: var(--s-3); }
+@media (min-width: 900px) {
+  .faq { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s-9); align-items: start; }
+}
+
+
+/* =====================================================================
+   16. Schedule tiles
+   Structure from: https://21st.dev/community/sites?site=basecamp.com&section=09-section
+   A small calendar tile (a coloured band with a short day label, big
+   text under it) beside a bold title and a one-line time. Never a date.
+   ===================================================================== */
+.sched { display: grid; gap: var(--s-5); }
+.sched-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s-4); align-items: center; }
+.sched-tile { display: grid; grid-template-rows: 22px 1fr; width: 64px; height: 64px; overflow: hidden; border: var(--bw-control) solid var(--navy); border-radius: var(--r-panel); background: var(--white); text-align: center; }
+.sched-tile-top { display: grid; place-items: center; background: var(--blue); color: var(--white); font-size: var(--fs-14); line-height: 1; font-weight: var(--fw-bold); }
+.sched-tile-big { display: grid; place-items: center; color: var(--navy); font-size: var(--fs-20); line-height: 1; font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.sched-title { font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-bold); }
+.page-public .sched-title { font-size: var(--fs-20); line-height: var(--lh-20); }
+.sched-time { color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); }
+.band-blue .sched-tile { border-color: var(--navy); }
+@media (min-width: 600px) { .sched--row { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: var(--s-8); } }
+
+
+/* =====================================================================
+   17. Check list with bold lead-ins
+   Structure from: https://21st.dev/community/sites?site=prezi.com&section=06-section
+   A plain check mark, "<strong>Lead-in:</strong> the rest", then one
+   primary button under the list (.checklist-act).
+   ===================================================================== */
+.checklist { display: grid; gap: var(--s-4); max-width: var(--w-read); }
+.checklist > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-3); align-items: start; }
+.checklist > li::before { content: ""; width: 20px; height: 20px; margin-top: calc((1lh - 20px) / 2); background: var(--check); -webkit-mask: var(--shape-check) center / contain no-repeat; mask: var(--shape-check) center / contain no-repeat; }
+.checklist strong { font-weight: var(--fw-bold); }
+.checklist-act { margin-top: var(--s-6); }
+
+
+/* =====================================================================
+   18. Sparky's floating helper (js/sparky.js draws it on public pages).
+   Flat: a small yellow button with a navy edge; the panel is white with
+   a hairline and the one soft shadow. Markup is owned by sparky.js.
+   ===================================================================== */
+.sparky { position: fixed; right: var(--s-4); bottom: var(--s-4); z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-3); }
+.sparky-fab { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--h-md); padding: 0 var(--s-4) 0 var(--s-2); border: var(--bw-control) solid var(--navy); border-radius: var(--r-control); background: var(--yellow); color: var(--navy); font: var(--fw-bold) var(--fs-16)/1 var(--font-sans); }
+.sparky-fab:hover { background: var(--white); }
+.sparky-fab .sparky-bot { width: 26px; height: auto; }
+.sparky.is-open .sparky-fab { display: none; }
+.sparky-panel { display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 100px)); overflow: hidden; border: var(--bw) solid var(--line-strong); border-radius: var(--r-panel); background: var(--white); color: var(--ink); box-shadow: var(--shadow-float); }
+.sparky-head { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: var(--bw) solid var(--line); }
+.sparky-avatar { flex: none; width: 32px; height: 28px; padding: 2px; border-radius: var(--r-control); background: var(--navy); }
+.sparky-avatar .sparky-bot { width: 28px; height: auto; }
+.sparky-head h2 { font-size: var(--fs-20); line-height: var(--lh-20); }
+.sparky-head p { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--ink-2); }
+.sparky-close { display: grid; place-items: center; width: var(--h-md); height: var(--h-md); margin-left: auto; border: 0; border-radius: var(--r-control); background: transparent; color: var(--ink); }
+.sparky-close:hover { background: var(--surface-2); }
+.sparky-close .ic { transform: rotate(45deg); }
+.sparky-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); }
+.sparky-msg { max-width: 90%; padding: var(--s-2) var(--s-3); border-radius: var(--r-control); font-size: var(--fs-16); line-height: var(--lh-16); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sparky-msg.from-bot { align-self: flex-start; background: var(--sky); }
+.sparky-msg.from-kid { align-self: flex-end; border: var(--bw) solid var(--line); background: var(--white); }
+.sparky-msg.is-typing i { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--ink-2); }
+.sparky-quick { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0 var(--s-4) var(--s-3); }
+.sparky-quick button { min-height: var(--h-sm); padding: 0 var(--s-3); border: var(--bw) solid var(--line-strong); border-radius: var(--r-control); background: var(--white); color: var(--ink); font-size: var(--fs-14); font-weight: var(--fw-medium); }
+.sparky-quick button:hover { background: var(--surface-2); }
+.sparky-form { display: flex; gap: var(--s-2); padding: var(--s-3) var(--s-4) var(--s-2); border-top: var(--bw) solid var(--line); }
+.sparky-form input { flex: 1; min-width: 0; min-height: var(--h-md); padding: 0 var(--s-3); border: var(--bw-control) solid var(--line-strong); border-radius: var(--r-control); font-size: var(--fs-16); }
+.sparky-form button { display: grid; place-items: center; flex: none; width: var(--h-md); border: 0; border-radius: var(--r-control); background: var(--blue); color: var(--white); }
+.sparky-form button:hover { background: var(--blue-ink); }
+.sparky-form button:disabled { background: var(--surface-3); color: var(--ink-disabled); cursor: wait; }
+.sparky-privacy { padding: 0 var(--s-4) var(--s-3); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--ink-2); }
+@media (max-width: 599px) {
+  .sparky { right: var(--s-3); bottom: var(--s-3); }
+  .sparky-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sparky-fab { padding: 0 var(--s-2); }
+}
+@media (pointer: coarse) { .sparky-quick button { min-height: var(--h-md); } }
+
+
+/* =====================================================================
+   19. Motion
+   Each animation only says where an element starts, so with motion off
+   everything is simply there. All of it sits inside no-preference.
+   .fade-up / .fade-in on anything; style="--i: n" waits n x 30ms (max 6).
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sw-fade-up { from { opacity: 0; transform: translateY(var(--rise)); } }
+  @keyframes sw-fade-in { from { opacity: 0; } }
+  @keyframes sw-open    { from { opacity: 0; transform: translateY(-4px); } }
+
+  a, .btn, .tabs-tab, .input, .select, .textarea, .cw-copy, .py-btn, .sparky-fab, .topnav-links a {
+    transition:
+      color var(--motion-150) var(--ease-out),
+      background-color var(--motion-150) var(--ease-out),
+      border-color var(--motion-150) var(--ease-out),
+      text-decoration-color var(--motion-150) var(--ease-out),
+      transform var(--motion-100) var(--ease-out);
+  }
+  .btn:active:not(:disabled):not([aria-disabled="true"]), .py-btn:active { transform: translateY(1px); }
+
+  .fade-up, .fade-in {
+    animation-duration: var(--motion-200);
+    animation-timing-function: var(--ease-out);
+    animation-fill-mode: backwards;
+    animation-delay: calc(min(var(--i, 0), 6) * var(--stagger) + var(--delay, 0s));
+  }
+  .fade-up { animation-name: sw-fade-up; }
+  .fade-in { animation-name: sw-fade-in; }
+  .delay-100 { --delay: var(--motion-100); }
+  .delay-200 { --delay: var(--motion-200); }
+  .delay-300 { --delay: var(--motion-300); }
+
+  /* Tabs: the indicator slides (200 ms); the new panel fades in (150 ms) */
+  .tabs-list.is-ready .tabs-indicator { transition: transform var(--motion-200) var(--ease-out); }
+  .tabs-panel.is-entering { animation: sw-fade-in var(--motion-150) var(--ease-out) backwards; }
+
+  /* Header menu panel and FAQ answers arrive with a 4px drop */
+  .js .topbar.is-open .topnav { animation: sw-open var(--motion-200) var(--ease-out) backwards; }
+  .faq-item[open] > .faq-a { animation: sw-open var(--motion-200) var(--ease-out) backwards; }
+  .faq-icon::after { transition: transform var(--motion-200) var(--ease-out); }
+
+  .sparky-panel:not([hidden]) { animation: sw-fade-up var(--motion-200) var(--ease-out) backwards; }
+}
+
+/* Stagger steps without style="" (the CSP blocks style attributes): class="fade-up i-2" waits 2 x 30ms */
+.i-1 { --i: 1; } .i-2 { --i: 2; } .i-3 { --i: 3; } .i-4 { --i: 4; } .i-5 { --i: 5; } .i-6 { --i: 6; }
+
+/* Motion off: the device asked for less motion, or ?still=1 for screenshots */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+html.still *, html.still *::before, html.still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

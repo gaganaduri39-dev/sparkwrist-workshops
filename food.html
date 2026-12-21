@@ -1,135 +1,150 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script src="js/sw.js?v=32"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Food drive · SparkWrist Workshops</title>
-  <meta name="description" content="Every student brings non-perishable food items to the first SparkWrist workshop. Everything goes to MESA Outreach.">
-  <meta name="theme-color" content="#2F6FEB">
+  <meta name="description" content="Bring 3 canned goods to get a wristband for the free SparkWrist Python and cybersecurity workshops. Every can goes to MESA Outreach.">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
   <link rel="alternate icon" href="assets/favicon.ico?v=3" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&family=Baloo+2:wght@800&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
-  <!-- Layout and components: Bootstrap 5 (getbootstrap.com), built with this site's colours and fonts -->
-  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css?v=1">
-  <link rel="stylesheet" href="css/public.css?v=31">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/sw.css?v=32">
+  <link rel="stylesheet" href="css/pages/food.css?v=32">
 </head>
-<body class="home sub">
-  <a class="skip visually-hidden-focusable" href="#main">Skip to content</a>
+<body class="page-public page-food">
+  <a class="skip-link" href="#main">Skip to main content</a>
 
-  <div class="bg-dark text-white">
-    <div class="container d-flex flex-wrap justify-content-center align-items-center column-gap-3 py-2 small text-center">
-      <span>Sign-ups are open. Free for 6th to 8th graders, after school at Bridgeland High School.</span>
-      <a class="link-warning fw-bold text-nowrap" href="order.html">Sign up</a>
-    </div>
-  </div>
-
-  <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top" aria-label="Main">
-    <div class="container">
-      <a class="navbar-brand logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"></a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="site-nav">
-        <ul class="navbar-nav ms-auto align-items-lg-center column-gap-lg-2">
-          <li class="nav-item"><a class="nav-link" href="learn.html">What we teach</a></li>
-          <li class="nav-item"><a class="nav-link active" aria-current="page" href="food.html">Food drive</a></li>
-          <li class="nav-item"><a class="nav-link" href="parents.html">Parents</a></li>
-          <li class="nav-item"><a class="nav-link" href="parents.html#faq">Questions</a></li>
-          <li class="nav-item"><a class="nav-link" href="app.html" data-account-link>Log in</a></li>
-          <li class="nav-item ms-lg-2 mt-2 mt-lg-0"><a class="btn btn-primary" href="order.html">Sign up</a></li>
+  <header class="topbar" id="top">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span></a>
+      <nav class="topnav" id="site-nav" aria-label="Main">
+        <ul class="topnav-links">
+          <li><a href="learn.html">What we teach</a></li>
+          <li><a href="food.html" aria-current="page">Food drive</a></li>
+          <li><a href="parents.html">Parents</a></li>
+          <li><a href="app.html" data-account-link>Log in</a></li>
         </ul>
-      </div>
+      </nav>
+      <a class="btn btn-primary btn-sm topbar-cta" href="order.html">Sign up</a>
+      <button type="button" class="btn btn-secondary btn-sm topbar-menu" data-menu-button aria-controls="site-nav" aria-expanded="false">Menu</button>
     </div>
-  </nav>
+  </header>
 
   <main id="main">
-    <section class="page-head" aria-labelledby="food-title">
-      <div class="container">
-        <h1 id="food-title" data-text="food.title"></h1>
-        <p class="lead mx-auto" data-text="food.line"></p>
+    <!-- Page head: the rule in one sentence, the one action, and the rule as real Python.
+         Layout follows the Direction A hero (text left, editor right), on white for an inner page. -->
+    <section class="food-head" aria-labelledby="food-title">
+      <div class="wrap food-head-grid">
+        <div class="food-head-text">
+          <h1 id="food-title" class="fade-up">Food drive</h1>
+          <p class="food-rule fade-up i-1">Bring <span class="hl">3 canned goods</span> to get a wristband. Every can goes to MESA Outreach.</p>
+          <p class="food-head-line fade-up i-2">The workshops are free for 6th to 8th graders, and the wristband gets you into all 6 weeks.</p>
+          <div class="food-head-act fade-up i-3">
+            <a class="btn btn-primary btn-lg" href="order.html">Sign up (free)</a>
+            <a class="food-head-more" href="#bring">See what to bring</a>
+          </div>
+        </div>
+        <figure class="food-code fade-up i-2">
+          <div id="food-code"></div>
+          <figcaption>The rule as a Python program. Students learn <code>if</code> and <code>else</code> in Week 2.</figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- Where the food goes -->
-    <section class="section" id="food">
-      <div class="container">
-        <div class="row g-4">
-          <div class="col-lg-5"><div class="card h-100"><div class="card-body p-4" id="food-progress"></div></div></div>
-          <div class="col-lg-7"><div class="card h-100"><div class="card-body p-4">
-            <h2 class="h4">What to bring</h2>
-            <ul class="row row-cols-1 row-cols-sm-2 g-2 list-unstyled mb-0" id="food-bring"></ul>
-            <p class="border-top pt-3 mt-3 mb-0" id="food-dont"></p>
-          </div></div></div>
+    <!-- What to bring: a yes / no table -->
+    <section class="section food-bring" id="bring" aria-labelledby="bring-title">
+      <div class="wrap food-bring-grid">
+        <div class="food-bring-intro">
+          <h2 id="bring-title">What to bring</h2>
+          <p>Pick any 3 cans. Check the date on each one before you bring it.</p>
+          <p id="food-count" hidden></p>
+        </div>
+        <div id="food-table"></div>
+      </div>
+    </section>
+
+    <!-- Questions about the food drive -->
+    <section class="section band-sky" id="questions" aria-labelledby="food-faq-title">
+      <div class="wrap">
+        <div class="faq">
+          <div class="faq-intro">
+            <h2 id="food-faq-title">Food drive questions</h2>
+            <p>Where the cans go, and how the wristband works.</p>
+            <p class="faq-more" id="food-faq-more"><strong>Couldn't find your answer?</strong> <a href="parents.html#faq">Read the questions parents ask</a></p>
+          </div>
+          <div class="faq-list" id="food-faq"></div>
         </div>
       </div>
     </section>
 
-    <!-- How it works -->
-    <section class="section bg-light" id="how" aria-labelledby="how-title">
-      <div class="container">
-        <div class="row g-4 g-lg-5 align-items-center">
-          <div class="col-lg-4">
-            <h2 id="how-title">How it works</h2>
-            <p class="lead" data-text="howLead"></p>
-            <a class="btn btn-primary btn-lg" href="order.html">Sign up</a>
-          </div>
-          <div class="col-lg-8">
-            <ol class="row row-cols-1 row-cols-sm-2 g-4 list-unstyled mb-0" id="steps"></ol>
-          </div>
+    <!-- Closing sign-up row -->
+    <section class="band-blue food-close" aria-labelledby="food-close-title">
+      <div class="wrap food-close-grid">
+        <div>
+          <h2 id="food-close-title">Free for 6th to 8th graders</h2>
+          <p class="food-close-when"><span class="nowrap">Every Monday and Tuesday,</span> <span class="nowrap">3:10 to 4:05 PM.</span> <span class="nowrap">Room 2008,</span> <span class="nowrap">Bridgeland High School.</span></p>
+        </div>
+        <div class="food-close-act">
+          <a class="btn btn-primary btn-lg" href="order.html">Sign up (free)</a>
+          <p class="food-close-sub">Bring 3 canned goods to get a wristband.</p>
         </div>
       </div>
-    </section>
-    <!-- The slogan, on the sea -->
-    <section class="cta cta-sea" aria-labelledby="cta-title">
-      <div class="container">
-        <h2 id="cta-title" data-slogan-plain></h2>
-        <a class="btn btn-warning btn-lg" href="order.html">Sign up</a>
-      </div>
-      <div class="cta-wave" id="cta-wave" aria-hidden="true"></div>
     </section>
   </main>
 
-  <footer class="site-footer bg-light pt-5 pb-4">
-    <div class="container">
-      <div class="row g-4">
-        <div class="col-lg-4">
-          <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"></a>
-          <p class="text-body-secondary mt-3 mb-0">An FBLA Event Planning project at <span data-school></span>.</p>
-        </div>
-        <nav class="col-6 col-lg-2 offset-lg-1" aria-label="Workshops">
-          <h2 class="h6">Workshops</h2>
-          <ul class="nav flex-column">
-            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="app.html">Workshop log in</a></li>
-            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="learn.html">What we teach</a></li>
-            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="learn.html#path">The 6 weeks</a></li>
-            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="order.html">Sign up</a></li>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <a class="logo" href="index.html" data-logo aria-label="SparkWrist Workshops, home"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span><span class="sr">SparkWrist Workshops</span></a>
+        <ul class="footer-inline">
+          <li><a href="learn.html">What we teach</a></li>
+          <li><a href="https://docs.google.com/forms/d/1lolNH5h-trfcTCoqVz2n1O2Wsu75f9EmmeFj5FKlsZE/viewform" target="_blank" rel="noopener" data-form-link>Permission slip (opens in a new tab)</a></li>
+        </ul>
+      </div>
+      <div class="footer-cols">
+        <nav aria-labelledby="footer-workshops">
+          <h2 id="footer-workshops">Workshops</h2>
+          <ul>
+            <li><a href="app.html">Log in</a></li>
+            <li><a href="learn.html#path">The 6 weeks</a></li>
+            <li><a href="order.html">Sign up</a></li>
           </ul>
         </nav>
-        <nav class="col-6 col-lg-2" aria-label="Families">
-          <h2 class="h6">Families</h2>
-          <ul class="nav flex-column">
-            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="parents.html">Parents</a></li>
-            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="parents.html#faq">Questions</a></li>
-            <li class="nav-item mb-2"><a class="nav-link p-0 text-body-secondary" href="food.html">Where the food goes</a></li>
+        <nav aria-labelledby="footer-families">
+          <h2 id="footer-families">Families</h2>
+          <ul>
+            <li><a href="parents.html">Parents</a></li>
+            <li><a href="parents.html#faq">Questions</a></li>
+            <li><a href="food.html">Food drive</a></li>
           </ul>
         </nav>
-        <div class="col-lg-3">
-          <h2 class="h6">Contact</h2>
-          <p class="mb-0 text-break" id="footer-contact"></p>
+        <div>
+          <h2>Contact</h2>
+          <p id="footer-contact"></p>
+          <p>Every Monday and Tuesday, 3:10 to 4:05 PM<br>Room 2008, Bridgeland High School</p>
         </div>
       </div>
-      <p class="border-top mt-4 pt-3 mb-0 small text-body-secondary" data-slogan-plain></p>
+      <div class="footer-bottom">
+        <div class="footer-about">
+          <p>An FBLA Event Planning project by Bridgeland High School students.</p>
+          <p data-team-line>Run by Gagan Aduri, Krishay Kondapalli and Woody Liu. Supervised by Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher).</p>
+        </div>
+        <ul class="footer-small">
+          <li><a href="#top">Back to top</a></li>
+        </ul>
+      </div>
     </div>
   </footer>
-
-  <script src="js/content.js?v=31"></script>
-  <script src="js/icons.js?v=31"></script>
-  <script src="js/ui.js?v=31"></script>
-  <script src="js/auth.js?v=31"></script>
-  <script src="vendor/bootstrap/bootstrap.bundle.min.js?v=1"></script>
-  <script src="js/site.js?v=31"></script>
-  <script src="js/sparky.js?v=31"></script>
+  <script src="js/content.js?v=32"></script>
+  <script src="js/icons.js?v=32"></script>
+  <script src="js/ui.js?v=32"></script>
+  <script src="js/auth.js?v=32"></script>
+  <script src="js/site.js?v=32"></script>
+  <script src="js/pages/food.js?v=32"></script>
+  <script src="js/sparky.js?v=32"></script>
 </body>
 </html>
