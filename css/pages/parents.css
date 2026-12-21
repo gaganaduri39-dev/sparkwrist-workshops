@@ -41,7 +41,7 @@
    Element from: Baserow (baserow.io/16-section)
    Kept: the "good" list: a 12px frame with 40px padding (20px on phones), rows with a 20px mark set 32px in and
    16px apart, 16/24 medium text, marks in the accent colour. Changed: white frame on our sky band, a hairline
-   instead of a gradient border, Font Awesome check, beside a heading column instead of under a logo. */
+   instead of a gradient border, our own check icon (js/sw-icons.js), beside a heading column instead of under a logo. */
 .parents-bring { display: grid; gap: var(--s-6); }
 .parents-slip { margin-top: var(--s-3); }
 ul.parents-list { display: grid; gap: var(--s-4); align-content: start; padding: var(--s-5); border: var(--bw) solid var(--line); border-radius: var(--r-panel); background: var(--surface); }

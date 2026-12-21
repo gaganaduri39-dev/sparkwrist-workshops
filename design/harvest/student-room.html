@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student room demo</title>
+  <script src="../../js/sw.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../../css/sw.css">
+  <link rel="stylesheet" href="student-room.css">
+  <style>
+    /* Demo page only: the strip that names each section of this sheet. */
+    .demo-strip { padding: 12px var(--gutter); background: var(--surface-3); border-block: 1px solid var(--line); font-size: var(--fs-14); color: var(--ink-2); }
+    .demo-strip strong { color: var(--navy); }
+    .demo-bar { background: var(--navy); color: var(--white); }
+    .demo-bar-in { display: flex; align-items: center; gap: 16px; min-height: var(--bar-h); }
+    .demo-bar .logo { color: var(--white); }
+    .demo-bar nav { display: flex; gap: 20px; margin-left: auto; font-weight: 600; }
+    .demo-bar nav span[aria-current] { box-shadow: inset 0 -3px var(--yellow); padding-bottom: 4px; }
+    @media (max-width: 599.98px) { .demo-bar nav { display: none; } }
+    .demo-states { display: grid; gap: 0; }
+  </style>
+</head>
+<body class="sw-room">
+  <a class="skip-link" href="#home">Skip to main content</a>
+
+  <header class="demo-bar on-dark">
+    <div class="wrap demo-bar-in">
+      <a class="logo" href="#home" aria-label="SparkWrist, my weeks"><span class="logo-word" aria-hidden="true">spark <svg class="logo-w" viewBox="39 37 101 104" focusable="false"><polygon points="44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140" fill="#FF6B57"/></svg>r<span class="logo-i">ı<span class="logo-dot"></span></span>st</span></a>
+      <nav aria-label="App"><span aria-current="page">My weeks</span><span>Playground</span><span>TestNova</span></nav>
+    </div>
+  </header>
+
+  <!-- =========================== 1. Student home =========================== -->
+  <p class="demo-strip"><strong>1. Student home.</strong> TryHackMe dashboard pieces: continue card, path checklist, one small XP line.</p>
+  <main id="home" class="wrap sw-home">
+    <h1 class="sw-home-hi">Hi, TestNova</h1>
+    <p class="sw-xp"><span data-sw="star"></span><strong>Level 2 · Debugger</strong><span class="sw-xp-sep" aria-hidden="true">·</span><span>240 XP</span><span class="sw-xp-sep" aria-hidden="true">·</span><span>2 of 6 weeks done</span></p>
+
+    <div class="sw-home-grid">
+      <section class="sw-continue" aria-labelledby="cont-title">
+        <p class="sw-continue-week">Week 3 of 6</p>
+        <h2 class="sw-continue-title" id="cont-title">Secret codes</h2>
+        <div class="sw-continue-next">
+          <span class="sw-dot sw-dot--half" aria-hidden="true"></span>
+          <div><p><strong>Next: Drill</strong></p><p class="small">Task 3 of 5 · about 10 minutes</p></div>
+        </div>
+        <div class="sw-continue-prog">
+          <ul class="sw-blocks sw-blocks--on-white" aria-hidden="true"><li class="is-done"></li><li class="is-done"></li><li class="is-current"></li><li></li><li></li></ul>
+          <p>2 of 5 tasks done</p>
+        </div>
+        <div class="actions"><a class="sw-btn sw-btn--primary sw-btn--lg" href="#room">Continue Week 3 <span data-sw="arrow"></span></a></div>
+      </section>
+
+      <section aria-labelledby="path-title">
+        <h2 class="sw-path-h" id="path-title">Your six weeks</h2>
+        <ol class="sw-path">
+          <li class="is-done"><span class="sw-dot sw-dot--done" aria-hidden="true"></span><a class="sw-path-row" href="#room"><span class="sw-path-n">Week 1</span><span class="sw-path-t">Hello, Python</span><span class="sw-path-s">Done</span></a></li>
+          <li class="is-done"><span class="sw-dot sw-dot--done" aria-hidden="true"></span><a class="sw-path-row" href="#room"><span class="sw-path-n">Week 2</span><span class="sw-path-t">Strong passwords</span><span class="sw-path-s">Done</span></a></li>
+          <li class="is-current"><span class="sw-dot sw-dot--half" aria-hidden="true"></span><a class="sw-path-row" href="#room" aria-current="step"><span class="sw-path-n">Week 3</span><span class="sw-path-t">Secret codes</span><span class="sw-path-s">2 of 5</span></a></li>
+          <li class="is-later"><span class="sw-dot" aria-hidden="true"></span><a class="sw-path-row" href="#room"><span class="sw-path-n">Week 4</span><span class="sw-path-t">Spot the phish</span><span class="sw-path-s">Not started</span></a></li>
+          <li class="is-later"><span class="sw-dot" aria-hidden="true"></span><a class="sw-path-row" href="#room"><span class="sw-path-n">Week 5</span><span class="sw-path-t">Loops and lists</span><span class="sw-path-s">Not started</span></a></li>
+          <li class="is-later"><span class="sw-dot" aria-hidden="true"></span><a class="sw-path-row" href="#room"><span class="sw-path-n">Week 6</span><span class="sw-path-t">Build your game</span><span class="sw-path-s">Not started</span></a></li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================== 2. Room =========================== -->
+  <p class="demo-strip"><strong>2. Week page as a room.</strong> Header band with room progress, then the five tasks as an accordion.</p>
+  <section id="room" aria-labelledby="room-title">
+    <div class="sw-room-head">
+      <div class="wrap">
+        <a class="sw-room-back" href="#home"><span data-sw="back"></span>All weeks</a>
+        <h2 class="sw-room-title" id="room-title">Week 3: Secret codes</h2>
+        <p class="sw-room-promise">Hide a message with a Caesar cipher, then write the Python that cracks it.</p>
+        <ul class="sw-room-meta">
+          <li><span data-sw="clock"></span>55 minutes</li>
+          <li><span data-sw="list"></span>5 tasks</li>
+          <li><span data-sw="flag"></span>Project: Cipher machine</li>
+        </ul>
+        <div class="sw-room-progress">
+          <ul class="sw-blocks" aria-hidden="true"><li class="is-done"></li><li class="is-done"></li><li class="is-current"></li><li></li><li></li></ul>
+          <p class="sw-room-progress-words">2 of 5 tasks done <span class="muted">· next is the Drill</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap sw-room-main">
+      <ol class="sw-tasks">
+        <li class="sw-task">
+          <h3 class="sw-task-h"><button type="button" class="sw-task-btn" aria-expanded="false" aria-controls="t1">
+            <span class="sw-dot sw-dot--done" aria-hidden="true"></span>
+            <span class="sw-task-num">Task 1</span>
+            <span class="sw-task-title">Step by step<span class="sw-task-sub">Done · 4 steps</span></span>
+            <span class="sw-task-end"><span class="sw-task-chev" data-sw="angle-right"></span></span>
+          </button></h3>
+          <div class="sw-task-body" id="t1" hidden><p>Shift each letter three places to make a secret message.</p></div>
+        </li>
+        <li class="sw-task">
+          <h3 class="sw-task-h"><button type="button" class="sw-task-btn" aria-expanded="false" aria-controls="t2">
+            <span class="sw-dot sw-dot--done" aria-hidden="true"></span>
+            <span class="sw-task-num">Task 2</span>
+            <span class="sw-task-title">Code lab<span class="sw-task-sub">Done · 3 challenges</span></span>
+            <span class="sw-task-end"><span class="sw-task-tool" data-sw="code" data-label="Uses the code editor"></span><span class="sw-task-chev" data-sw="angle-right"></span></span>
+          </button></h3>
+          <div class="sw-task-body" id="t2" hidden><p>Open the code lab to write your cipher.</p></div>
+        </li>
+        <li class="sw-task is-current">
+          <h3 class="sw-task-h"><button type="button" class="sw-task-btn" aria-expanded="true" aria-controls="t3">
+            <span class="sw-dot sw-dot--half" aria-hidden="true"></span>
+            <span class="sw-task-num">Task 3</span>
+            <span class="sw-task-title">Drill<span class="sw-task-sub">In progress · about 10 minutes</span></span>
+            <span class="sw-task-end"><span class="here sw-task-here">You are here</span><span class="sw-task-chev" data-sw="angle-right"></span></span>
+          </button></h3>
+          <div class="sw-task-body" id="t3">
+            <p>A Caesar cipher moves every letter the same number of places. With a shift of 3, <code>A</code> becomes <code>D</code> and <code>B</code> becomes <code>E</code>. At the end of the alphabet it wraps around, so <code>Z</code> becomes <code>C</code>.</p>
+            <p>Work these out on paper or in your head. There's no timer.</p>
+
+            <div class="sw-qa">
+              <h4 class="sw-qa-title">Answer the questions below</h4>
+
+              <form class="sw-q" data-demo-q="mc" novalidate>
+                <fieldset>
+                  <legend class="sw-q-text"><span class="sw-q-n">1.</span>With a shift of 3, what does <code>CAT</code> become?</legend>
+                  <div class="sw-opts">
+                    <label class="sw-opt"><input type="radio" name="q0" value="0"><span>DBU</span><span class="sw-opt-mark"></span></label>
+                    <label class="sw-opt"><input type="radio" name="q0" value="1"><span>FDW</span><span class="sw-opt-mark"></span></label>
+                    <label class="sw-opt"><input type="radio" name="q0" value="2"><span>ZXQ</span><span class="sw-opt-mark"></span></label>
+                  </div>
+                </fieldset>
+                <p class="sw-q-msg" hidden></p>
+              </form>
+
+              <form class="sw-q" data-demo-q="text" novalidate>
+                <label class="sw-q-text" for="q2"><span class="sw-q-n">2.</span>Decode <code>KHOOR</code> with a shift of 3. Type the word.</label>
+                <div class="sw-q-form">
+                  <div class="sw-q-field">
+                    <input class="sw-q-input sw-q-input--code" id="q2" name="q2" autocomplete="off" spellcheck="false" aria-describedby="q2-format">
+                    <p class="sw-q-format" id="q2-format">The answer has 5 letters: <code>_____</code></p>
+                  </div>
+                  <div class="sw-q-btns">
+                    <button type="button" class="sw-q-hint" aria-expanded="false" aria-controls="q2-hint" aria-label="Show a hint" data-sw="lightbulb"></button>
+                    <button type="submit" class="sw-btn sw-btn--secondary sw-q-submit">Check answer</button>
+                  </div>
+                </div>
+                <div class="sw-q-hintbox" id="q2-hint" hidden><span data-sw="lightbulb"></span><p><strong>Hint</strong>Go backwards 3 letters for each one. K goes back to H.</p></div>
+                <p class="sw-q-msg" role="status" hidden></p>
+              </form>
+
+              <div class="sw-task-foot">
+                <p>Answer both to finish the Drill.</p>
+                <a class="sw-btn sw-btn--primary" href="#split">Next: Quiz <span data-sw="arrow"></span></a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="sw-task">
+          <h3 class="sw-task-h"><button type="button" class="sw-task-btn" aria-expanded="false" aria-controls="t4">
+            <span class="sw-dot" aria-hidden="true"></span>
+            <span class="sw-task-num">Task 4</span>
+            <span class="sw-task-title">Quiz<span class="sw-task-sub">3 questions · get 2 right to pass</span></span>
+            <span class="sw-task-end"><span class="sw-task-chev" data-sw="angle-right"></span></span>
+          </button></h3>
+          <div class="sw-task-body" id="t4" hidden><p>Three questions about this week.</p></div>
+        </li>
+        <li class="sw-task">
+          <h3 class="sw-task-h"><button type="button" class="sw-task-btn" aria-expanded="false" aria-controls="t5">
+            <span class="sw-dot" aria-hidden="true"></span>
+            <span class="sw-task-num">Task 5</span>
+            <span class="sw-task-title">Project<span class="sw-task-sub">Cipher machine · turn it in for your leader</span></span>
+            <span class="sw-task-end"><span class="sw-task-tool" data-sw="code" data-label="Uses the code editor"></span><span class="sw-task-chev" data-sw="angle-right"></span></span>
+          </button></h3>
+          <div class="sw-task-body" id="t5" hidden><p>Build a program that encodes and decodes.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- =========================== 3. Question states =========================== -->
+  <p class="demo-strip"><strong>3. Question card states.</strong> Wrong (kind, with what to check), hint open, right, quiz result.</p>
+  <section class="wrap sw-room-main demo-states" aria-label="Question states">
+    <div class="sw-q is-wrong">
+      <label class="sw-q-text" for="s1"><span class="sw-q-n">2.</span>Decode <code>KHOOR</code> with a shift of 3. Type the word.</label>
+      <div class="sw-q-form">
+        <div class="sw-q-field"><input class="sw-q-input sw-q-input--code" id="s1" value="NKRRU" aria-invalid="true" aria-describedby="s1-msg"></div>
+        <div class="sw-q-btns"><button type="button" class="sw-q-hint" aria-label="Show a hint" aria-expanded="false" data-sw="lightbulb"></button><button type="button" class="sw-btn sw-btn--secondary sw-q-submit">Check answer</button></div>
+      </div>
+      <p class="sw-q-msg sw-q-msg--wrong" id="s1-msg"><strong>Not yet.</strong> <span>It looks like you moved forward 3. To decode, go back 3 instead. You can try again as many times as you like.</span></p>
+    </div>
+
+    <div class="sw-q">
+      <label class="sw-q-text" for="s2"><span class="sw-q-n">2.</span>Decode <code>KHOOR</code> with a shift of 3. Type the word.</label>
+      <div class="sw-q-form">
+        <div class="sw-q-field"><input class="sw-q-input sw-q-input--code" id="s2"><p class="sw-q-format">The answer has 5 letters: <code>_____</code></p></div>
+        <div class="sw-q-btns"><button type="button" class="sw-q-hint" aria-label="Hide the hint" aria-expanded="true" data-sw="lightbulb"></button><button type="button" class="sw-btn sw-btn--secondary sw-q-submit">Check answer</button></div>
+      </div>
+      <div class="sw-q-hintbox"><span data-sw="lightbulb"></span><p><strong>Hint</strong>Go backwards 3 letters for each one. K goes back to H.</p></div>
+    </div>
+
+    <div class="sw-q is-right">
+      <label class="sw-q-text" for="s3"><span class="sw-q-n">2.</span>Decode <code>KHOOR</code> with a shift of 3. Type the word.</label>
+      <div class="sw-q-form">
+        <div class="sw-q-field"><input class="sw-q-input sw-q-input--code" id="s3" value="HELLO" readonly></div>
+        <div class="sw-q-btns"><button type="button" class="sw-btn sw-q-submit" disabled><span data-sw="check"></span>Correct</button></div>
+      </div>
+      <p class="sw-q-msg sw-q-msg--right"><strong>Yes!</strong> <span>Every letter went back 3 places.</span></p>
+    </div>
+
+    <div class="sw-q">
+      <fieldset>
+        <legend class="sw-q-text"><span class="sw-q-n">1.</span>With a shift of 3, what does <code>CAT</code> become?</legend>
+        <div class="sw-opts">
+          <label class="sw-opt is-wrong"><input type="radio" name="sx" checked><span>DBU</span><span class="sw-opt-mark">Your pick</span></label>
+          <label class="sw-opt is-right"><input type="radio" name="sx"><span>FDW</span><span class="sw-opt-mark">Right answer</span></label>
+          <label class="sw-opt"><input type="radio" name="sx"><span>ZXQ</span><span class="sw-opt-mark"></span></label>
+        </div>
+      </fieldset>
+      <p class="sw-q-msg sw-q-msg--wrong"><strong>Not quite.</strong> <span>DBU moves each letter 1 place. Move 3: C, D, E, F.</span></p>
+    </div>
+    <p class="sw-q-result is-pass">2 of 3 right. You passed! <span>Your Quiz circle is ticked.</span></p>
+    <p class="sw-q-result is-retry">1 of 3 right. You need 2 to pass. Read the notes under each question and try again.</p>
+  </section>
+
+  <!-- =========================== 4. Split view =========================== -->
+  <p class="demo-strip"><strong>4. Code lab as a split view.</strong> Task left, editor right. Tabs on phones.</p>
+  <section id="split" aria-label="Code lab">
+    <div class="sw-split-tabs" role="tablist" aria-label="Code lab panes">
+      <button type="button" class="sw-split-tab" role="tab" id="tab-task" aria-selected="true" aria-controls="pane-task">Task</button>
+      <button type="button" class="sw-split-tab" role="tab" id="tab-code" aria-selected="false" aria-controls="pane-code" tabindex="-1">Code</button>
+    </div>
+    <div class="sw-split">
+      <div class="sw-split-task" id="pane-task" data-pane role="tabpanel" aria-labelledby="tab-task">
+        <p class="sw-split-crumb"><a href="#room">Week 3: Secret codes</a> · Code lab · Challenge 2 of 3</p>
+        <h3 class="sw-split-h">Shift one letter</h3>
+        <p>Make the program print the letter that comes 3 places after the one in <code>letter</code>.</p>
+        <ol class="sw-steps">
+          <li>Find the letter's place with <code>ord()</code>.</li>
+          <li>Add 3, then turn it back with <code>chr()</code>.</li>
+          <li>Press Run. When it looks right, press Check my code.</li>
+        </ol>
+        <ul class="sw-checks" aria-label="Checks">
+          <li><span class="status status--done">Passed</span> Prints D for A</li>
+          <li><span class="status status--in-progress">Not checked yet</span> Uses chr()</li>
+        </ul>
+      </div>
+      <div class="sw-split-code" id="pane-code" data-pane role="tabpanel" aria-labelledby="tab-code">
+        <div class="sw-split-bar">
+          <span class="sw-split-file">shift.py</span>
+          <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm">Run</button>
+          <button type="button" class="sw-btn sw-btn--primary sw-btn--sm">Check my code</button>
+        </div>
+        <ol class="sw-split-lines" aria-label="Python code, 3 lines">
+          <li><code>letter = "A"</code></li>
+          <li><code>number = ord(letter) + 3</code></li>
+          <li><code>print(chr(number))</code></li>
+        </ol>
+        <div class="sw-split-out">
+          <p class="sw-split-out-head"><span>Output</span><span class="is-pass">Ran with no errors</span></p>
+          <pre>D</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="../../js/sw-icons.js"></script>
+  <script src="student-room.js"></script>
+</body>
+</html>

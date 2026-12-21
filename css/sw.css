@@ -126,8 +126,8 @@
   --shape-full:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.5'/%3E%3C/svg%3E");
   --shape-check:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.75 6.5 4.6 9.25 10.25 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --shape-cross:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.75 2.75l6.5 6.5M9.25 2.75l-6.5 6.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
-  /* Font Awesome Free 6.7.2 "plus" (CC BY 4.0), path unchanged, used as a mask for the FAQ toggle */
-  --fa-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 144L48 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l144 0 0 144c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144 144 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-144 0 0-144z'/%3E%3C/svg%3E");
+  /* Our own "plus" from js/sw-icons.js (24 grid, 2px stroke), used as a mask for the FAQ toggle */
+  --sw-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   --shape-alert:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M6 .6 11.7 11H.3zM5.25 4h1.5v3.6h-1.5zm0 4.6h1.5v1.5h-1.5z'/%3E%3C/svg%3E");
 }
 @media (min-width: 600px) { :root { --gutter: 24px; } }
@@ -273,8 +273,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--focus); out
 /* Closing band: the same last section on index, learn, food and parents.
    Element from: UptimeRobot (uptimerobot.com/11-section) final sign-up: centred, a 48/57 heading with -2px
    tracking and 24px under it, an 18/28 line at most 620px with 40px under it, actions 16px apart; 40px top
-   padding and buttons full width on phones. Facts row from Prisma (www.prisma.io/10-section): a wrapping row
-   of short checked facts between the line and the button.
+   padding and buttons full width on phones. No row of facts in this band (owner ban, design/FACTS.md).
    Changed: sits on .band-blue (flat, no glow, gradient, review badge or screenshot), Figtree 800, 80px padding
    on desktop, our one yellow button and an optional text link. */
 .sw-close { padding-block: var(--s-9); text-align: center; }
@@ -283,12 +282,8 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--focus); out
 .page-public .sw-close-title { max-width: 32ch; font-size: var(--fs-36); line-height: var(--lh-36); letter-spacing: -0.03em; }
 @media (min-width: 900px) { .page-public .sw-close-title { font-size: 3rem; line-height: 3.5rem; letter-spacing: -0.04em; } }
 .sw-close-text { max-width: 38.75rem; margin-top: var(--s-5); text-wrap: balance; font-size: var(--fs-18); line-height: var(--lh-18); }
-.sw-close-inner :where(.sw-close-facts) { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3) var(--s-6); margin-top: var(--s-6); }
-.sw-close-facts > li { display: flex; align-items: flex-start; gap: var(--s-2); text-align: left; font-size: var(--fs-16); line-height: var(--lh-16); }
-.sw-close-facts [data-icon] { display: inline-flex; align-items: center; flex: none; height: var(--lh-16); color: var(--check); }
 .sw-close-act { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-4) var(--s-5); margin-top: var(--s-7); }
 @media (max-width: 599px) {
-  .sw-close-inner :where(.sw-close-facts) { flex-direction: column; align-items: flex-start; }
   .sw-close-act { align-self: stretch; flex-direction: column; }
   .sw-close-act .sw-btn { width: 100%; }
 }
@@ -437,14 +432,14 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--focus); out
 .btn-sub { display: block; margin-top: var(--s-2); font-size: var(--small-size, var(--fs-14)); line-height: var(--small-lh, var(--lh-14)); color: var(--text-2); }
 
 /* The stepping arrow (Browserbase): <span class="sw-btn-arrow" data-icon="arrow"></span> */
-.sw-btn-arrow { display: inline-flex; width: 14px; height: 14px; margin-right: -2px; }
-.sw-btn-arrow .ic { width: 14px; height: 14px; }
+.sw-btn-arrow { display: inline-flex; width: 18px; height: 18px; margin-right: -4px; }
+.sw-btn-arrow .ic { width: 18px; height: 18px; }
 
 /* Text link with a chevron. Element from: UptimeRobot "Learn more >" (uptimerobot.com/08-section):
    8px gap, the chevron in the link colour. Ours is 600 weight and underlines on hover. */
 .sw-more { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--h-md); color: var(--link); font-weight: var(--fw-semibold); text-decoration: none; }
 .sw-more:hover { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 2px; }
-.sw-more .ic { width: 10px; height: 16px; flex: none; }
+.sw-more .ic { width: 18px; height: 18px; flex: none; margin-left: -2px; }
 
 
 /* =====================================================================
@@ -544,7 +539,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
    From UptimeRobot (uptimerobot.com/01-section): the phone bar keeps the
    main button visible and hides "Log in", which moves into the panel.
    Changed for us: 56/64px bar, sky tint, current page in bold with the
-   tint kept, Figtree, a labelled Menu button with Font Awesome bars.
+   tint kept, Figtree, a labelled Menu button with our bars icon (js/sw-icons.js).
    ===================================================================== */
 .sw-header { position: sticky; top: 0; z-index: 40; background: var(--surface); box-shadow: inset 0 -1px var(--line); }
 .sw-header-inner { position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: var(--s-5); align-items: center; min-height: var(--bar-h); }
@@ -563,7 +558,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sw-header-login { display: inline-flex; align-items: center; min-height: var(--h-md); padding: 8px 10px; color: var(--ink); font-weight: var(--fw-medium); text-decoration: none; white-space: nowrap; }
 .sw-header-login:hover { color: var(--blue-ink); text-decoration: underline; }
 .sw-menu-btn { display: none; }
-.sw-menu-btn .ic { width: 16px; height: 16px; }
+.sw-menu-btn .ic { width: 20px; height: 20px; }
 
 @media (max-width: 899px) {
   .sw-header-inner { grid-template-columns: minmax(0, 1fr) max-content; column-gap: var(--s-2); }
@@ -828,7 +823,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
    cross when open, the answer under it with the same side padding,
    24px top and bottom; on phones the side padding goes to 0.
    Changed for us: native <details>/<summary> (Enter and Space work with no
-   script), 20px questions that open navy, the Font Awesome plus as a
+   script), 20px questions that open navy, our own plus (js/sw-icons.js) as a
    mask, the answer fades down 4px (opacity/transform only) instead of
    their height animation.
    Markup: .sw-faq > details.sw-faq-item > summary > span.sw-faq-q +
@@ -859,7 +854,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   grid-column: 2; grid-row: 1;
   width: 24px; height: 24px; margin-top: 2px;
   background: currentColor;
-  -webkit-mask: var(--fa-plus) center / 18px 18px no-repeat; mask: var(--fa-plus) center / 18px 18px no-repeat;
+  -webkit-mask: var(--sw-plus) center / 24px 24px no-repeat; mask: var(--sw-plus) center / 24px 24px no-repeat;
 }
 .sw-faq-item[open] .sw-faq-icon, .faq-item[open] .faq-icon { transform: rotate(45deg); color: var(--blue); }
 .sw-faq-a, .faq-a { padding: 0 var(--s-8) var(--s-5) 0; max-width: calc(var(--w-read) + 48px); color: var(--text-2); }

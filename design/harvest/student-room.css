@@ -1,0 +1,392 @@
+/* =====================================================================
+   SparkWrist student room: our version of TryHackMe's logged-in
+   learning UI (room header, task accordion, question cards, split view,
+   dashboard pieces). design/harvest/student-room.md lists the source of
+   every rule and the measured TryHackMe value it came from.
+
+   Load after css/sw.css. Uses only sw.css tokens. Every class is sw-.
+   No gradients, glows, shadows (except none), stripes or pills on text.
+   Motion: 150/200/300ms, opacity and transform only, off under
+   prefers-reduced-motion and html.still.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   0. Room page shell
+   THM: container max 1320px, 12px side padding, page bg #F9F9FB.
+   Ours: .wrap (1200 incl. gutters), page bg white, quiet grey only where
+   THM puts its grey (the answer field).
+   --------------------------------------------------------------------- */
+.sw-room { background: var(--surface); color: var(--text); }
+.sw-room-main { padding-block: var(--s-6) var(--s-9); }
+
+
+/* ---------------------------------------------------------------------
+   1. Room header band
+   THM room-banner: navy #151C2B band, min-height 28rem (280px),
+   padding 34px top; back link 14px/600 #9CA4B4, 16px under; title 32px
+   #F9F9FB; subtitle 16/20 #B8BEC9; meta row (difficulty, clock, people)
+   gap 10px, 12px above; outline action buttons 36px; decorative art in
+   the right third with a gradient fade.
+   Ours: a pale-blue band, no art, no gradient, no fake counts. The meta
+   row says real things (time, tasks, project). The band ends with the
+   room progress bar (THM's lime "Room completed (x%)" bar under the
+   banner, seen logged-in in help.tryhackme.com "The AttackBox Explained").
+   --------------------------------------------------------------------- */
+.sw-room-head { background: var(--sky); padding-block: var(--s-6) 0; --link: var(--blue-ink); }
+.sw-room-back {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: var(--h-md); margin-bottom: var(--s-2);
+  font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold);
+  color: var(--blue-ink); text-decoration: none;
+}
+.sw-room-back:hover { color: var(--navy); text-decoration: underline; text-decoration-thickness: 2px; }
+.sw-room-back svg { width: 16px; height: 16px; }
+.sw-room-title { margin: 0; font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); letter-spacing: -0.01em; }
+@media (min-width: 900px) { .sw-room-title { font-size: var(--fs-36); line-height: var(--lh-36); } }
+.sw-room-promise { margin: var(--s-2) 0 0; max-width: var(--w-read); font-size: var(--fs-18); line-height: var(--lh-18); color: var(--text-2); }
+.sw-room-meta { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: var(--s-4) 0 0; padding: 0; list-style: none; font-size: var(--fs-16); line-height: var(--lh-16); color: var(--text); }
+.sw-room-meta li { display: inline-flex; align-items: center; gap: var(--s-2); }
+.sw-room-meta svg { width: 18px; height: 18px; color: var(--blue-ink); flex: none; }
+
+/* Room progress: THM mobile progress blocks (gap 4px, height 4px, radius
+   16px, one block per task) made 8px tall and labelled in words. */
+.sw-room-progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-5); padding-block: var(--s-4); border-top: var(--bw) solid color-mix(in srgb, var(--navy) 12%, transparent); }
+.sw-room-progress-words { margin: 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); }
+.sw-room-progress-words .muted { font-weight: var(--fw-regular); color: var(--text-2); }
+
+.sw-blocks { display: flex; gap: var(--s-1); width: 100%; max-width: 20rem; margin: 0; padding: 0; list-style: none; }
+.sw-blocks > li { flex: 1 1 0; height: 8px; border-radius: var(--r-pill); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.sw-blocks > li.is-done { background: var(--blue); box-shadow: none; }
+.sw-blocks > li.is-current { background: var(--yellow); box-shadow: inset 0 0 0 1.5px var(--navy); }
+.sw-blocks--on-white > li { background: var(--surface-3); box-shadow: none; }
+.sw-blocks--on-white > li.is-done { background: var(--blue); }
+.sw-blocks--on-white > li.is-current { background: var(--yellow); box-shadow: inset 0 0 0 1.5px var(--navy); }
+
+
+/* ---------------------------------------------------------------------
+   2. Task accordion
+   THM accordion: each task is a <h3><button> header; summary bar navy
+   #212C42, padding 14px 18px, line-height 20px, radius 5px; "Task N" 16px
+   in red rgb(235,0,55) with 12px right padding; an unchecked circle
+   16px #3E475A; title 16/24 #F9F9FB; on the right a lime "machine"
+   icon (16px, gap 16px) and a chevron that turns 180deg over .3s.
+   Open task: inset red bar (box-shadow 16px 0 0 -7px) and a 4px red
+   border-left on the body; body padding 30px (18px on phones); 16px gap
+   between tasks; focus-visible outline 2px #1153E4, offset 2px.
+   Ours: white header on a 1px hairline, 12px radius; number in grey; a
+   status circle that goes empty -> half -> green check; the open task is
+   marked by a pale-blue header and "You are here" (no red bar, no stripe).
+   --------------------------------------------------------------------- */
+.sw-tasks { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.sw-task { border: var(--bw) solid var(--line); border-radius: var(--r-panel); background: var(--surface); overflow: clip; }
+.sw-task-h { margin: 0; font-size: inherit; font-weight: inherit; }
+.sw-task-btn {
+  display: flex; align-items: center; gap: var(--s-3);
+  width: 100%; min-height: 60px; padding: var(--s-3) var(--s-4);
+  border: 0; background: transparent; color: var(--text); text-align: left;
+  font: inherit; cursor: pointer;
+  transition: background-color var(--motion-150) var(--ease-out);
+}
+@media (min-width: 600px) { .sw-task-btn { padding-inline: var(--s-5); gap: var(--s-4); } }
+.sw-task-btn:hover { background: var(--surface-2); }
+.sw-task-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: var(--r-panel); }
+.sw-task-num { flex: none; min-width: 3.5rem; font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.sw-task-title { flex: 1 1 auto; min-width: 0; font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-bold); }
+.sw-task-sub { display: block; font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-regular); color: var(--text-2); margin-top: 2px; }
+.sw-task-end { display: flex; align-items: center; gap: var(--s-3); flex: none; }
+.sw-task-tool { display: inline-flex; color: var(--blue-ink); }
+.sw-task-tool svg { width: 20px; height: 20px; }
+.sw-task-chev { display: inline-flex; color: var(--navy); transition: transform var(--motion-200) var(--ease-out); }
+.sw-task-chev svg { width: 20px; height: 20px; transform: rotate(90deg); }
+.sw-task-btn[aria-expanded="true"] .sw-task-chev { transform: rotate(180deg); }
+
+/* Status circle: THM's 16px unchecked circle, made 24px with three states.
+   Uses the sw.css mask shapes so it matches .status elsewhere. */
+.sw-dot { position: relative; flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line-strong); background: var(--surface); }
+.sw-dot--half { box-shadow: none; }
+.sw-dot--half::after { content: ""; position: absolute; inset: 0; background: var(--blue-ink); -webkit-mask: var(--shape-half) center / contain no-repeat; mask: var(--shape-half) center / contain no-repeat; } /* sw.css half mark: ring + left half filled */
+.sw-dot--done { background: var(--green); box-shadow: none; }
+.sw-dot--done::after { content: ""; position: absolute; inset: 5px; background: var(--white); -webkit-mask: var(--shape-check) center / contain no-repeat; mask: var(--shape-check) center / contain no-repeat; }
+
+/* The open task: calm cue instead of THM's red bar. */
+.sw-task.is-current { border-color: var(--blue); }
+.sw-task.is-current > .sw-task-h .sw-task-btn { background: var(--sky); }
+.sw-task.is-current > .sw-task-h .sw-task-btn:hover { background: color-mix(in srgb, var(--sky) 70%, var(--white)); }
+.sw-task-here { display: none; }
+.sw-task.is-current .sw-task-here { display: inline-flex; }
+/* Phones: the number column shrinks and "You are here" keeps only its
+   yellow dot on screen (the words stay for screen readers). */
+@media (max-width: 599.98px) {
+  .sw-task-num { min-width: auto; }
+  .sw-task.is-current .sw-task-here { font-size: 0; gap: 0; }
+}
+
+.sw-task-body { border-top: var(--bw) solid var(--line); padding: var(--s-5) var(--s-4) var(--s-6); }
+@media (min-width: 600px) { .sw-task-body { padding: var(--s-6) var(--s-6) var(--s-7); } }
+.sw-task-body[hidden] { display: none; }
+.sw-task-body > * + * { margin-top: var(--s-4); }
+.sw-task-body h4 { margin: var(--s-6) 0 0; font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+.sw-task-body p { max-width: var(--w-read); }
+.sw-task-body :not(pre) > code { padding: 1px 6px; border-radius: var(--r-chip); background: var(--surface-3); color: var(--navy); font-family: var(--font-mono); font-size: 0.9375em; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .sw-task-body:not([hidden]) { animation: sw-room-in var(--motion-200) var(--ease-out); }
+}
+@keyframes sw-room-in { from { opacity: 0; transform: translateY(var(--rise)); } to { opacity: 1; transform: none; } }
+
+/* The one button that ends a task: THM has none (answers save as you go);
+   we keep our "Next" action, right-aligned, under the last question. */
+.sw-task-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-4); margin-top: var(--s-6); padding-top: var(--s-5); border-top: var(--bw) solid var(--line); }
+.sw-task-foot p { margin: 0; color: var(--text-2); font-size: var(--fs-16); }
+
+
+/* ---------------------------------------------------------------------
+   3. "Answer the questions below" divider
+   THM: flex, gap 16px, centred, nowrap; text 18px red rgb(235,0,55);
+   a 1px #D4D8DF line fills the rest of the row. Section padding 0 30px
+   30px.
+   Ours: same row, navy words, our hairline.
+   --------------------------------------------------------------------- */
+.sw-qa { margin-top: var(--s-7); }
+.sw-qa-title { display: flex; align-items: center; gap: var(--s-4); margin: 0; font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-bold); white-space: nowrap; }
+.sw-qa-title::after { content: ""; flex: 1 1 auto; height: var(--bw); background: var(--line); }
+
+
+/* ---------------------------------------------------------------------
+   4. Question card
+   THM question: column, gap 10px, 24px above, 16px text; question text
+   9px above the form, paragraphs 26px line-height; the form wraps with a
+   16px gap; text field flex 3 with min-width min(34rem,100%), grey
+   #EEEFF2 fill, 1px #D4D8DF edge, radius 5px, padding 7px 12px 7px 16px,
+   36px tall, focus edge #1153E4; buttons box flex 1, gap 12px, 36px tall,
+   max 26rem; Submit = 1px #1153E4 outline that fills blue on hover;
+   hint = square button with a lightbulb and a 1px orange #FF8A00
+   outline. Logged in, the placeholder shows the answer's shape
+   ("Answer format: **. ******* ****") and the button reads "Submit"
+   with a paper-plane icon (help.tryhackme.com screenshots).
+   Multiple choice (THM recap card on tryhackme.com): full-width option
+   rows with a radio at the left; the picked row gets a 1px green edge and
+   a filled radio.
+   Ours: a quiet card (THM's grey question card from offensivesecurityintro),
+   48px controls, pill Submit, a 48px square hint button, and kind words
+   for every result.
+   --------------------------------------------------------------------- */
+.sw-q { margin-top: var(--s-5); padding: var(--s-4); border: var(--bw) solid var(--line); border-radius: var(--r-panel); background: var(--surface-2); }
+@media (min-width: 600px) { .sw-q { padding: var(--s-5); } }
+.sw-q-text { margin: 0; font-size: var(--fs-18); line-height: 1.625rem; font-weight: var(--fw-semibold); }
+.sw-q-text .sw-q-n { color: var(--text-2); font-weight: var(--fw-semibold); margin-right: var(--s-2); font-variant-numeric: tabular-nums; }
+.sw-q fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.sw-q legend { padding: 0; }
+
+/* Free-text answer row */
+.sw-q-form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3); margin-top: var(--s-3); }
+.sw-q-field { flex: 3 1 0; min-width: min(20rem, 100%); }
+.sw-q-input {
+  width: 100%; min-height: var(--h-input); padding: 0 var(--s-4);
+  border: var(--bw-control) solid var(--line-strong); border-radius: var(--r-control);
+  background: var(--surface); color: var(--text);
+  font: var(--fw-regular) var(--fs-16) / var(--lh-16) var(--font-sans);
+  transition: border-color var(--motion-150) var(--ease-out);
+}
+.sw-q-input::placeholder { color: var(--ink-2); opacity: 1; }
+.sw-q-input:hover { border-color: var(--ink-2); }
+.sw-q-input:focus { border-color: var(--blue); outline: 3px solid var(--focus); outline-offset: 2px; }
+.sw-q-input--code { font-family: var(--font-mono); }
+.sw-q-format { margin: var(--s-2) 0 0; font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-2); }
+.sw-q-format code { font-family: var(--font-mono); font-size: var(--fs-16); letter-spacing: 0.1em; color: var(--navy); }
+
+.sw-q-btns { display: flex; gap: var(--s-3); flex: 1 1 auto; max-width: 100%; }
+@media (min-width: 600px) { .sw-q-btns { flex: 0 0 auto; } }
+.sw-q-btns .sw-btn { min-height: var(--h-input); height: var(--h-input); }
+.sw-q-submit { flex: 1 1 auto; }
+.sw-q-submit svg { width: 18px; height: 18px; }
+
+/* Hint button: THM's square orange-outlined lightbulb, made 48px with our
+   line colour. Hover fills yellow behind the navy bulb. */
+.sw-q-hint {
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--h-input); height: var(--h-input); padding: 0;
+  border: var(--bw-control) solid var(--line-strong); border-radius: var(--r-control);
+  background: var(--surface); color: var(--navy); cursor: pointer;
+  transition: background-color var(--motion-150) var(--ease-out), border-color var(--motion-150) var(--ease-out);
+}
+.sw-q-hint svg { width: 22px; height: 22px; }
+.sw-q-hint:hover { background: var(--yellow); border-color: var(--navy); }
+.sw-q-hint:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sw-q-hint[aria-expanded="true"] { background: var(--yellow); border-color: var(--navy); }
+
+/* Hint panel: THM opens a modal (help articles call it "the hint button");
+   ours opens in place under the question so the question stays visible. */
+.sw-q-hintbox { display: flex; gap: var(--s-3); margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--surface); border: var(--bw) solid var(--line); }
+.sw-q-hintbox[hidden] { display: none; }
+.sw-q-hintbox svg { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--navy); }
+.sw-q-hintbox p { margin: 0; }
+.sw-q-hintbox strong { display: block; }
+
+/* Multiple-choice option rows */
+.sw-opts { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
+.sw-opt {
+  position: relative; display: flex; align-items: center; gap: var(--s-3);
+  min-height: var(--h-input); padding: var(--s-3) var(--s-4);
+  border: var(--bw-control) solid var(--line-strong); border-radius: var(--r-control);
+  background: var(--surface); cursor: pointer;
+  transition: border-color var(--motion-150) var(--ease-out), background-color var(--motion-150) var(--ease-out);
+}
+.sw-opt:hover { border-color: var(--navy); }
+.sw-opt input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
+.sw-opt input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sw-opt:has(input:checked) { border-color: var(--blue); background: var(--sky); }
+.sw-opt-mark { margin-left: auto; display: none; align-items: center; gap: var(--s-1); font-size: var(--fs-14); font-weight: var(--fw-semibold); white-space: nowrap; }
+.sw-opt-mark::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+/* Results. The app sets label.right / label.wrong (js/app.js quiz()), so
+   those names are kept as aliases. */
+.sw-opts .sw-opt.is-right, .sw-q label.right { border-color: var(--green); background: var(--green-50); }
+.sw-opts .sw-opt.is-wrong, .sw-q label.wrong { border-color: var(--red); background: var(--red-50); }
+.sw-opt.is-right .sw-opt-mark { display: inline-flex; color: var(--green); --m: var(--shape-check); }
+.sw-opt.is-wrong .sw-opt-mark { display: inline-flex; color: var(--red); --m: var(--shape-cross); }
+
+/* Feedback line under a question. THM: the answer field turns green and
+   the button reads "Correct answer"; a wrong answer shows a toast
+   ("Incorrect answer") — see the unverified note in student-room.md.
+   Ours: one plain sentence in place, with a mark, never colour alone. */
+.sw-q-msg { position: relative; margin: var(--s-3) 0 0; padding-left: 26px; font-size: var(--fs-16); line-height: var(--lh-16); }
+.sw-q-msg::before { content: ""; position: absolute; left: 0; top: 3px; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--m, var(--shape-full)) center / contain no-repeat; mask: var(--m, var(--shape-full)) center / contain no-repeat; }
+.sw-q-msg strong { font-weight: var(--fw-bold); }
+.sw-q-msg--right { color: var(--green); --m: var(--shape-check); }
+.sw-q-msg--wrong { color: var(--red); --m: var(--shape-alert); }
+.sw-q-msg span { color: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .sw-q-msg:not([hidden]) { animation: sw-room-fade var(--motion-150) var(--ease-out); }
+}
+@keyframes sw-room-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Whole-card states */
+.sw-q.is-right { border-color: var(--green); background: var(--green-50); }
+.sw-q.is-right .sw-q-input { border-color: var(--green); background: var(--surface); color: var(--text); }
+.sw-q.is-right .sw-q-submit, .sw-q.is-right .sw-q-submit:disabled { background: var(--green); border-color: var(--green); color: var(--white); cursor: default; opacity: 1; }
+.sw-q.is-right .sw-q-hint { display: none; }
+.sw-q.is-wrong .sw-q-input { border-color: var(--red); border-width: 2px; }
+
+/* Quiz total (the app's #qres .act-note good/bad) */
+.sw-q-result { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-5); padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--sky); font-weight: var(--fw-semibold); }
+.sw-q-result.is-pass { background: var(--green-50); color: var(--green); }
+.sw-q-result.is-pass span { color: var(--text); font-weight: var(--fw-regular); }
+.sw-q-result.is-retry { background: var(--surface-2); color: var(--text); }
+
+
+/* ---------------------------------------------------------------------
+   5. Split view (code lab)
+   THM: the room page and the machine share the screen ("split-screen
+   view", help.tryhackme.com); the machine panel slides in
+   (AnimatedPanelWrapper: width 0 -> panel, opacity 0 -> 1,
+   translateX(-100%) -> 0 over .5s); room page left (~50%), machine right,
+   with a bottom toolbar (fullscreen, timer, power, exit split view).
+   Ours: task left (min 22rem, scrolls on its own), our dark editor right;
+   the slide uses transform and opacity only over 300ms. Under 900px the
+   two panes become tabs (Task / Code), like direction A.
+   --------------------------------------------------------------------- */
+.sw-split { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; border-top: var(--bw) solid var(--line); }
+@media (min-width: 900px) {
+  .sw-split { grid-template-columns: minmax(22rem, 5fr) minmax(0, 7fr); height: calc(100vh - var(--bar-h)); }
+  .sw-split-task { overflow-y: auto; border-right: var(--bw) solid var(--line); }
+}
+.sw-split-task { padding: var(--s-5) var(--gutter) var(--s-8); background: var(--surface); }
+@media (min-width: 900px) { .sw-split-task { padding: var(--s-6) var(--s-6) var(--s-8); } }
+.sw-split-code { display: flex; flex-direction: column; min-width: 0; min-height: 28rem; background: var(--code-bg); color: var(--code-ink); --focus: var(--focus-on-dark); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .sw-split-code { animation: sw-split-in var(--motion-300) var(--ease-out); }
+}
+@keyframes sw-split-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+/* Pane tabs on phones */
+.sw-split-tabs { display: flex; gap: var(--s-1); padding: var(--s-2) var(--gutter); background: var(--surface); border-bottom: var(--bw) solid var(--line); }
+.sw-split-tab { flex: 1 1 0; min-height: var(--h-md); border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); font: var(--fw-semibold) var(--fs-16) / var(--lh-16) var(--font-sans); cursor: pointer; }
+.sw-split-tab[aria-selected="true"] { background: var(--sky); color: var(--navy); }
+.sw-split-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (min-width: 900px) { .sw-split-tabs { display: none; } }
+/* sw.css has [hidden] { display: none !important }, so the pane script
+   only sets hidden under 900px (matchMedia) and clears it above. */
+
+/* Editor toolbar (THM machine toolbar, moved to the top of our pane) */
+.sw-split-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); min-height: 56px; padding: var(--s-2) var(--s-4); background: var(--code-bar); border-bottom: var(--bw) solid var(--code-rule); }
+.sw-split-file { margin-right: auto; font-family: var(--font-mono); font-size: var(--fs-16); color: var(--code-ink); }
+.sw-split-bar .sw-btn--secondary { --sec-bg: transparent; --sec-bd: var(--on-dark-2); --sec-ink: var(--white); --sec-hover: var(--code-current); --sec-press: var(--code-select); }
+.sw-split-bar .sw-btn--primary { --pri-bg: var(--yellow); --pri-ink: var(--navy); --pri-hover: var(--white); --pri-press: var(--sky); }
+.sw-split-lines { flex: 1 1 auto; margin: 0; padding: var(--s-4) var(--s-4) var(--s-4) 0; list-style: none; counter-reset: ln; font-family: var(--font-mono); font-size: var(--fs-code); line-height: var(--lh-code); overflow: auto; }
+.sw-split-lines > li { counter-increment: ln; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--s-4); white-space: pre; }
+.sw-split-lines code { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
+.sw-split-lines > li::before { content: counter(ln); text-align: right; color: var(--code-muted); user-select: none; }
+.sw-split-out { border-top: var(--bw) solid var(--code-rule); padding: var(--s-3) var(--s-4) var(--s-4); min-height: 8rem; }
+.sw-split-out-head { display: flex; justify-content: space-between; gap: var(--s-3); margin: 0 0 var(--s-2); font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--on-dark-2); }
+.sw-split-out pre { margin: 0; font-family: var(--font-mono); font-size: var(--fs-code); line-height: var(--lh-code); color: var(--code-ink); white-space: pre-wrap; }
+.sw-split-out .is-pass { color: var(--code-num); }
+
+/* Task pane pieces */
+.sw-split-crumb { margin: 0 0 var(--s-3); font-size: var(--fs-14); color: var(--text-2); }
+.sw-split-crumb a { color: var(--blue-ink); }
+.sw-split-h { margin: 0; font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); }
+.sw-steps { margin: var(--s-4) 0 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: var(--s-2); }
+.sw-steps li::marker { font-weight: var(--fw-bold); color: var(--text-2); }
+.sw-checks { margin: var(--s-5) 0 0; padding: 0; list-style: none; border-top: var(--bw) solid var(--line); }
+.sw-checks li { display: flex; align-items: center; gap: var(--s-3); min-height: 48px; border-bottom: var(--bw) solid var(--line); }
+
+
+/* ---------------------------------------------------------------------
+   6. Student home pieces (THM dashboard)
+   THM logged-in nav (help.tryhackme.com screenshot): Dashboard, Learn,
+   Compete, Develop, Other; right side: search, bell, a streak count with
+   a flame, avatar. THM path checklist (tryhackme.com home product crop):
+   vertical list, a check circle per finished room joined by a dashed
+   line, the current room's row filled pale blue with a 1px blue edge.
+   Ours: one "continue" card (one main action), a six-week path list in
+   that THM pattern, and a single small XP line (no flame, no streak:
+   the app does not store one).
+   --------------------------------------------------------------------- */
+.sw-home { padding-block: var(--s-6) var(--s-9); }
+.sw-home-hi { margin: 0; font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); }
+@media (min-width: 900px) { .sw-home-hi { font-size: var(--fs-36); line-height: var(--lh-36); } }
+.sw-xp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); margin: var(--s-2) 0 0; font-size: var(--fs-16); color: var(--text-2); }
+.sw-xp strong { color: var(--text); font-weight: var(--fw-semibold); }
+.sw-xp svg { width: 18px; height: 18px; color: var(--blue-ink); }
+.sw-xp-sep { color: var(--line-strong); }
+
+.sw-home-grid { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
+@media (min-width: 900px) { .sw-home-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: var(--s-7); } }
+
+/* Continue card */
+.sw-continue { padding: var(--s-5); border: var(--bw) solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+@media (min-width: 600px) { .sw-continue { padding: var(--s-6); } }
+.sw-continue-week { margin: 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); color: var(--text-2); }
+.sw-continue-title { margin: var(--s-1) 0 0; font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-heavy); }
+.sw-continue-next { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--sky); }
+.sw-continue-next p { margin: 0; }
+.sw-continue-next .small { color: var(--text-2); }
+.sw-continue-prog { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-4); }
+.sw-continue-prog p { margin: 0; font-size: var(--fs-14); color: var(--text-2); font-weight: var(--fw-semibold); }
+.sw-continue .actions { margin-top: var(--s-5); }
+
+/* Six-week path list */
+.sw-path-h { margin: 0 0 var(--s-3); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+.sw-path { position: relative; display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.sw-path > li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
+/* THM's dashed connector between the circles */
+.sw-path > li:not(:last-child)::before { content: ""; position: absolute; left: 11px; top: calc(50% + 14px); height: calc(100% - 20px); border-left: 2px dashed var(--line-strong); }
+.sw-path > li.is-done:not(:last-child)::before { border-left-style: solid; border-color: var(--green); }
+.sw-path-row { display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-2) var(--s-4); border: var(--bw) solid var(--line); border-radius: var(--r-control); background: var(--surface); color: var(--text); text-decoration: none; transition: border-color var(--motion-150) var(--ease-out), background-color var(--motion-150) var(--ease-out); }
+a.sw-path-row:hover { border-color: var(--navy); text-decoration: none; }
+.sw-path-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sw-path-n { flex: none; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-2); min-width: 3.75rem; font-variant-numeric: tabular-nums; }
+.sw-path-t { flex: 1 1 auto; min-width: 0; font-weight: var(--fw-semibold); }
+.sw-path-s { flex: none; font-size: var(--fs-14); color: var(--text-2); }
+.sw-path > li.is-current .sw-path-row { border-color: var(--blue); background: var(--sky); }
+.sw-path > li.is-later .sw-path-t { color: var(--text-2); font-weight: var(--fw-regular); }
+@media (max-width: 599.98px) { .sw-path-s { display: none; } .sw-path > li.is-current .sw-path-s { display: inline; } }
+
+
+/* ---------------------------------------------------------------------
+   7. Motion and still mode
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .sw-task-chev, .sw-task-btn, .sw-q-input, .sw-q-hint, .sw-opt, .sw-path-row { transition: none; }
+}
+html.still .sw-task-chev, html.still .sw-task-btn, html.still .sw-q-input, html.still .sw-q-hint, html.still .sw-opt, html.still .sw-path-row { transition: none; }

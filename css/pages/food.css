@@ -25,7 +25,7 @@
    Kept: two 45.5% columns with a 9% middle holding one 1px line, a title over each list, each list in a 12px frame
    with 40px padding (20px on phones), rows with a 20px mark set 32px in and 16px apart, 16/24 medium text, the
    "good" list on a lighter tint and its marks in the accent colour, the other list muted. Stacked under 768px.
-   Changed: light page, sky tint for the good list, hairline frame instead of a gradient border, Font Awesome check
+   Changed: light page, sky tint for the good list, hairline frame instead of a gradient border, our own check icon (js/sw-icons.js)
    and xmark, our titles in place of logos, the VS. circle and the dropdowns dropped. */
 .food-versus { display: grid; gap: var(--s-6); }
 .food-col { display: flex; flex-direction: column; min-width: 0; }

@@ -1,0 +1,15 @@
+/* Demo only: the stand-in app bar and the state switcher on student-lab.html.
+   None of this goes into the site; app.html already has its own app bar. */
+body { background: var(--white); }
+.demo-bar { background: var(--navy); color: var(--white); --focus: var(--focus-on-dark); --link: var(--white); }
+.demo-bar-inner { display: flex; align-items: center; gap: var(--s-5); min-height: var(--bar-h); }
+.demo-logo { font-weight: var(--fw-heavy); font-size: var(--fs-20); }
+.demo-crumbs { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-16); color: var(--on-dark-2); }
+.demo-crumbs li + li::before { content: "/"; margin-right: var(--s-2); color: var(--on-dark-2); }
+.demo-crumbs a { color: var(--white); }
+.demo-crumbs [aria-current] { color: var(--white); font-weight: var(--fw-semibold); }
+.demo-user { margin-left: auto; font-size: var(--fs-16); font-weight: var(--fw-semibold); }
+@media (max-width: 599px) { .demo-bar nav { display: none; } }
+.demo-states { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding-top: var(--s-3); padding-bottom: var(--s-3); border-bottom: var(--bw) dashed var(--line-strong); font-size: var(--fs-14); color: var(--ink-2); }
+.demo-states a[aria-current] { color: var(--navy); font-weight: var(--fw-bold); text-decoration: none; }
+.sw-lab-shell { padding-top: var(--s-5); padding-bottom: var(--s-9); }

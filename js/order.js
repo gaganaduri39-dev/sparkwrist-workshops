@@ -4,7 +4,9 @@
    Data is unchanged: the same five fields, the same checks, POST /api/signups with { parent, kid, grade, email, qty }. */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, isPh } = UI;
+  const { esc, ph, isPh } = UI;
+  // Icons from our own set (js/sw-icons.js, names in design/icons/README.md), via SW.icon in js/sw.js.
+  const icon = (name, size) => SW.icon(name, size);
   const root = document.getElementById("order-view");
   const where = S.session.where;            // Room 2008, Bridgeland High School
   const adults = S.session.ratio;           // Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher)
@@ -13,14 +15,14 @@
   root.innerHTML = `
     <div class="order-grid">
       <div class="order-intro fade-up">
-        <h1>Sign up. <span class="hl">It's free.</span></h1>
+        <h1>Sign up. <span class="order-free">It's free.</span></h1>
         <p class="lead">Python and cybersecurity workshops for 6th to 8th graders. 6 weeks, 6 projects, ending with Showcase Day.</p>
       </div>
 
       <section class="order-card fade-up i-1" aria-labelledby="form-h">
         <div class="order-card-head">
           <h2 id="form-h">Parent sign-up</h2>
-          <p>It takes about a minute.</p>
+          <p>It takes about a minute. Only the workshop leaders can see what you send.</p>
         </div>
         <form id="order" class="order-form" novalidate>
           <div class="sw-field">
@@ -50,14 +52,13 @@
             <label class="sw-label" id="qty-l" for="f-qty">Number of students attending</label>
             <p class="sw-help" id="h-qty">Each student brings ${ph(S.foodItems)} canned goods and gets their own wristband.</p>
             <div class="order-qty" role="group" aria-labelledby="qty-l">
-              <button class="order-step" type="button" data-d="-1" aria-label="One fewer student">${icon("minus", 16)}</button>
+              <button class="order-step" type="button" data-d="-1" aria-label="One fewer student">${icon("minus", 20)}</button>
               <input class="sw-input order-qty-input" id="f-qty" name="qty" type="number" min="1" max="10" value="1" inputmode="numeric" aria-describedby="h-qty">
-              <button class="order-step" type="button" data-d="1" aria-label="One more student">${icon("plus", 16)}</button>
+              <button class="order-step" type="button" data-d="1" aria-label="One more student">${icon("plus", 20)}</button>
             </div>
           </div>
           <div class="notice notice-error form-error" role="alert" hidden><p data-err-text></p></div>
           <button class="sw-btn sw-btn--primary sw-btn--lg sw-btn--block order-submit" type="submit">Sign up for free</button>
-          <p class="order-note"><span id="sum-qty">1 student attending</span>, free. Only the workshop leaders can see what you send.</p>
         </form>
       </section>
 
@@ -80,10 +81,8 @@
   const qtyIn = f.qty;
   const clamp = (v) => Math.min(10, Math.max(1, parseInt(v, 10) || 1));
   const kids = (q) => `${q} student${q > 1 ? "s" : ""}`;
-  const update = () => { root.querySelector("#sum-qty").textContent = `${kids(clamp(qtyIn.value))} attending`; };
-  f.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { qtyIn.value = clamp(+qtyIn.value + +b.dataset.d); update(); }));
-  qtyIn.addEventListener("input", update);
-  qtyIn.addEventListener("blur", () => { qtyIn.value = clamp(qtyIn.value); update(); });
+  f.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { qtyIn.value = clamp(+qtyIn.value + +b.dataset.d); }));
+  qtyIn.addEventListener("blur", () => { qtyIn.value = clamp(qtyIn.value); });
 
   // The same four checks as before. Each one says, in plain words, what to fix next to its own field.
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());

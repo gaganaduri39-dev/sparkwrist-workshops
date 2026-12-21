@@ -7,6 +7,7 @@
    window.SW.menu()              the header's Menu button
    window.SW.type(el, text, o)   type text into el, one character at a time (Promise)
    window.SW.copyText(text)      copy to the clipboard (Promise)
+   window.SW.icon(name, size)    our own icon (js/sw-icons.js), falling back to UI.icon
 
    Load it as the FIRST line of <head> (not at the end of <body>): it sets html.still and html.js
    before the page paints, then wires everything up on DOMContentLoaded, after every page script
@@ -22,18 +23,24 @@ document.documentElement.classList.add("js");
   const html = document.documentElement;
   const quiet = () => html.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---- Font Awesome icons in static HTML ----
-     <span data-icon="arrow" data-icon-size="14" aria-hidden="true"></span> gets UI.icon("arrow", 14).
-     Icons live in js/icons.js (Font Awesome Free, paths unchanged). */
+  /* ---- Icons in static HTML ----
+     <span data-icon="arrow" data-icon-size="18" aria-hidden="true"></span> gets our own icon,
+     window.swIcon("arrow", 18), from js/sw-icons.js (names in design/icons/README.md, default 20px).
+     A name our set does not have falls back to UI.icon (js/ui.js), if that page loads it. */
+  const hasSw = (name) => !!(window.SWI && window.swIcon && Object.prototype.hasOwnProperty.call(window.SWI, name));
   // ui.js declares `const UI` (a global binding, not a window property), so look it up by name.
-  let faIcon = null;
+  const icon = (name, size) => {
+    if (hasSw(name)) return window.swIcon(name, size || 20);
+    if (typeof UI !== "undefined" && UI.icon) return UI.icon(name, size || 16);
+    return "";
+  };
   function icons(scope) {
-    faIcon = typeof UI !== "undefined" && UI.icon ? UI.icon : null;
-    if (!faIcon) return;
     scope.querySelectorAll("[data-icon]").forEach((el) => {
       if (el.dataset.swReady) return;
+      const svg = icon(el.dataset.icon, Number(el.dataset.iconSize) || 0);
+      if (!svg) return;
       el.dataset.swReady = "1";
-      el.innerHTML = faIcon(el.dataset.icon, Number(el.dataset.iconSize) || 16);
+      el.innerHTML = svg;
     });
   }
 
@@ -51,14 +58,14 @@ document.documentElement.classList.add("js");
     const nav = document.getElementById(btn.getAttribute("aria-controls"));
     if (!bar || !nav) return;
     const label = btn.querySelector("[data-menu-label]");
-    const icon = btn.querySelector("[data-icon]");
+    const glyph = btn.querySelector("[data-icon]");
     const isOpen = () => bar.classList.contains("is-open");
     const set = (open, focusBtn) => {
       bar.classList.toggle("is-open", open);
       document.body.classList.toggle("sw-menu-open", open);
       btn.setAttribute("aria-expanded", String(open));
       if (label) label.textContent = open ? "Close" : "Menu"; else btn.textContent = open ? "Close" : "Menu";
-      if (icon && faIcon) icon.innerHTML = faIcon(open ? "xmark" : "bars", 16);
+      if (glyph) glyph.innerHTML = icon(open ? "xmark" : "bars");
       if (open) { const first = nav.querySelector("a"); if (first) first.focus(); }
       else if (focusBtn) btn.focus();
     };
@@ -278,7 +285,7 @@ document.documentElement.classList.add("js");
     typers(root);
   }
 
-  window.SW = { init, tabs, menu, type, copyText };
+  window.SW = { init, tabs, menu, type, copyText, icon };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => init());
   else init();
 })();

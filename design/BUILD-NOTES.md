@@ -42,13 +42,15 @@ Scripts at the end of `<body>`, in this order:
 
 | Page | Scripts |
 |---|---|
-| index | content, icons, ui, auth, pyrun, site, **pages/home**, sparky |
-| learn | content, icons, ui, auth, pyrun, site, **pages/learn**, sparky |
-| food | content, icons, ui, auth, site, **pages/food**, sparky |
-| parents | content, icons, ui, auth, site, **pages/parents**, sparky |
-| order | content, icons, ui, auth, site, **order**, sparky |
+| index | content, **sw-icons**, ui, auth, pyrun, site, **pages/home**, sparky |
+| learn | content, **sw-icons**, ui, auth, pyrun, site, **pages/learn**, sparky |
+| food | content, **sw-icons**, ui, auth, site, **pages/food**, sparky |
+| parents | content, **sw-icons**, ui, auth, site, **pages/parents**, sparky |
+| order | content, **sw-icons**, ui, auth, site, **order**, sparky |
 
-Shared files (`sw.js`, `sw.css`, `icons.js`, `site.js`) and `content.js` are on `?v=34` on all five pages, and so is every page's own CSS and JS. `ui.js`, `auth.js`, `pyrun.js` and `sparky.js` stay on `?v=32` (not changed). Bump the number on any file you change.
+**Icons (v36):** the public pages load our own set, `js/sw-icons.js` (`window.SWI`, `window.swIcon(name, size, label)`, names in `design/icons/README.md`), **before** `js/ui.js`. `js/icons.js` (Font Awesome) is no longer loaded on any public page. `js/sw.js` fills `[data-icon]` with `swIcon()` and offers `SW.icon(name, size)`; `UI.icon` (js/ui.js) also tries our set first, so every icon on the five pages is ours (checked: every `svg.ic` has the 24 grid, `window.FA` is undefined). A name our set lacks would fall back to Font Awesome only if a page loaded `js/icons.js`, which none do.
+
+`sw.js`, `sw.css`, `sw-icons.js`, the home CSS and JS, order CSS and JS, and the food and parents CSS and JS are on `?v=36`. `site.js`, `content.js` and the learn CSS and JS are on `?v=34`. `ui.js`, `auth.js`, `pyrun.js` and `sparky.js` stay on `?v=32` (not changed). Bump the number on any file you change.
 
 **Removed from all five pages:** Bootstrap (CSS and JS), Splide, Lottie, Mona Sans, Baloo 2, `css/public.css` and the dark announcement bar. The files stay in `vendor/` and `css/`. The page bodies still use Bootstrap class names (`row`, `col-*`, `card`, `btn-warning`…). Those classes now do nothing. Replace them as you rebuild each page.
 
@@ -58,7 +60,7 @@ Shared files (`sw.js`, `sw.css`, `icons.js`, `site.js`) and `content.js` are on 
 |---|---|---|
 | `js/sw.js` | Still switch, `html.js`, `[data-icon]` icons, header Menu, tabs, copy buttons, code-window footers and indents, typing helper, password Show/Hide | foundation |
 | `js/site.js` | Chrome only: `[data-logo]`, `[data-text]`, `[data-school]`, `[data-slogan-plain]`, `#footer-contact`, `[data-team-line]`, `[data-form-link]`, `[data-account-link]` (and the reload on `spk-auth`). `app.html` loads it too. | foundation |
-| `js/pages/home.js` | Hero cipher.py lines and its one-time run (via `SW.type`), logged-in welcome, the six weeks as a vertical switcher with each week's real code, who runs it, four FAQ answers | home builder |
+| `js/pages/home.js` | The hero's working Week 3 code lab (caesar.py: Run, Ctrl + Enter, Enter in a field), logged-in welcome, the six weeks as a vertical switcher (words only: do, learn, "I can" checks, project), who runs it, four FAQ answers | home builder |
 | `js/pages/learn.js` | The sticky week list, one section per week (skills, a real code sample, the project) and the current-week marking | learn builder |
 | `js/pages/food.js` | Good cans and Please don't bring lists (from `S.food`), Python colouring in the head code window | food builder |
 | `js/pages/parents.js` | When and where table, safety, privacy (`S.parents.privacy`), what to bring, permission slip, FAQ, contact lines | parents builder |
@@ -162,17 +164,12 @@ Inner pages (learn, food, parents, order) all put the h1 80px under the header o
 The base rules that used to beat page classes are now at low specificity: the list reset is `:where(ul[class], ol[class])` and the public heading scale is `:where(.page-public) h1/h2/h3`. A single page class on a `ul`, `ol`, `h2` or `h3` now wins, so no two-class workarounds are needed.
 
 ### Closing band (`.sw-close`, UptimeRobot + Prisma)
-The same last section on index, learn, food and parents (order has none: the form is the page). Flat `.band-blue`, centred: the title, an optional `.sw-close-text` line, the three facts, one yellow button and an optional `.sw-more` link.
+The same last section on index, learn, food and parents (order has none: the form is the page). Flat `.band-blue`, centred: the title, an optional `.sw-close-text` line, one yellow button and an optional `.sw-more` link. **No row of facts** (owner ban, `design/FACTS.md`): the `.sw-close-facts` tick row is removed from all four pages and from `sw.css`.
 ```html
 <section class="band-blue sw-close" aria-labelledby="close-title">
   <div class="wrap sw-close-inner">
     <h2 class="sw-close-title" id="close-title">It ends with Showcase Day</h2>
     <p class="sw-close-text">…one line…</p>
-    <ul class="sw-close-facts">
-      <li><span data-icon="check" aria-hidden="true"></span><span>Every Monday and Tuesday, <span class="nowrap">3:10 to 4:05 PM</span></span></li>
-      <li><span data-icon="check" aria-hidden="true"></span><span>Room 2008, Bridgeland High School</span></li>
-      <li><span data-icon="check" aria-hidden="true"></span><span>Bring 3 canned goods to get a wristband</span></li>
-    </ul>
     <div class="sw-close-act">
       <a class="sw-btn sw-btn--primary sw-btn--lg" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
       <a class="sw-more" href="parents.html#faq">Questions parents ask <span data-icon="angle-right" aria-hidden="true"></span></a>
@@ -180,7 +177,7 @@ The same last section on index, learn, food and parents (order has none: the for
   </div>
 </section>
 ```
-On phones the facts stack and the button goes full width.
+On phones the button goes full width.
 
 ### Small pieces
 `.box` (hairline box), `.notice` + `.notice-pass` / `.notice-error`, `.status` + `.status--in-progress` / `--done` / `--not-yet` (a word with a mark, never a pill), `.here` / `.here-dot` (the yellow "you are here" mark).
@@ -381,7 +378,8 @@ Restyled flat: a small yellow button with a navy edge, and a white panel with a 
 
 | Hook | Does | Example |
 |---|---|---|
-| `[data-icon="name"]` (+ `data-icon-size`) | Fills the element with `UI.icon(name, size)` (Font Awesome Free from `js/icons.js`, default 16px). Add new icons to `js/icons.js` as `[w, h, path]` copied unchanged from Font Awesome Free 6 | `<span data-icon="arrow" aria-hidden="true"></span>` |
+| `[data-icon="name"]` (+ `data-icon-size`) | Fills the element with our own icon, `window.swIcon(name, size)` from `js/sw-icons.js` (default 20px). Add new icons by hand to `js/sw-icons.js` (rules in `design/icons/README.md`); never paste another set's paths | `<span data-icon="arrow" aria-hidden="true"></span>` |
+| `SW.icon(name, size)` | The same icon as a string, for page scripts (food, parents, order use it) | `SW.icon("check", 20)` |
 | `[data-menu-button]` | The header Menu (see Header) | |
 | `[data-tabs]` | Tabs (see Tabs). `sw:tabchange` event, `el.swSelect(i)` | |
 | `[data-copy]` | Copies the code of its `.sw-code` / `.cw` / `.py`, or of `data-copy="#id"`. Says "Copied" for 2s, with a hidden status line for screen readers | `<button type="button" class="sw-code-copy" data-copy>Copy</button>` |
@@ -417,15 +415,16 @@ Every element below was downloaded from its real 21st.dev section (`code.json`: 
 | learn: week list `.learn-toc` and page scene `.learn-scene` (learn.css) | Airtable "Workflow capabilities scroll scene" | `www.airtable.com/04-section` | Sticky list beside the content (240px, 32px gap), 16px 0 rows at 18/24 with hairlines, muted until hovered or current, an 8px square that fades in beside the current row; the scroll rule (60% on screen, else the last section past the middle; a click holds for 1s); under 1024px a sticky sideways row | Figtree, blue square, real anchor links with the week number, sits under our header, keeps the current week in view in the phone row |
 | learn: week top row `.learn-week-top` | Airtable, same section, last card | `www.airtable.com/04-section` | 12-column grid, 32px gaps, heading and intro on the left, a checked list under a small bold heading on the right | No card or tint; hairline between weeks; our `.checklist` |
 | learn: week bottom row `.learn-week-build` | Fastify "Type-safe quick start" | `fastify.dev/05-section` | A code card beside its copy, 40px apart, one column under 1024px | Our VS Code window with a real lesson sample, the project beside it |
-| Icons (bars, xmark, angle-right, plus, arrow) | Font Awesome Free 6.7.2 | (npm `@fortawesome/fontawesome-free`) | Paths unchanged | Our colours |
+| Icons (all) | Our own set, `js/sw-icons.js` | (drawn for us; traits from Raycast, Supabase, Linear, UptimeRobot, Baserow, Clerk, Phosphor: see `design/icons/README.md`) | 24 grid, 2px stroke, round caps | Replaces Font Awesome on all five public pages (v36) |
 | Sign-up layout `.order-grid`, `.order-card` (order.html) | Leapsome demo request | `www.leapsome.com/13-section` | Intro left beside a fixed-width white card with a hairline and a centred head, stacks to one column with the card centred under 1000px | 480px card, 12px radius, Figtree; eyebrow, gradient background, card shadows, logos, G2 badges and looping review ticker dropped; on phones the form comes before the details |
-| Submit and note under it `.order-submit`, `.order-note` (order.html) | Semgrep demo request form | `semgrep.dev/14-section` | Full-width pill submit after the last field, short centred 14px line under it | Our words (student count, who can see it); tooltip errors replaced by the foundation's plain-word errors under each field |
+| Submit `.order-submit` (order.html) | Semgrep demo request form | `semgrep.dev/14-section` | Full-width pill submit after the last field | Their small grey line under the button is dropped (owner ban on meta lines under buttons); "Only the workshop leaders can see what you send" moved into the card head. The h1's "It's free." is blue-ink text, not a yellow box |
 | Details list `.order-facts` (order.html, also the "What happens next" list) | Calendly scheduling feature list | `calendly.com/04-section` | Hairline above the list and under each row, 20px icon 12px before a 20/28 title, grey 16px line under it | Font Awesome icons, 24px rows, static (scroll dimming, arrow buttons and animations dropped) |
-| Home hero layout `.home-hero-grid`, `.home-ticks` | UptimeRobot "status pages" | `uptimerobot.com/06-section` | Two equal columns 64px apart, centred; paragraph max 480px; icon list (icon, 12px gap, rows 16px apart); pill buttons 12px apart; one column under 1024px | Blue band, buttons above the list, Font Awesome checks, our editor typing cipher.py where their screenshot sat |
+| Home hero `.home-hero`, `.home-title`, `.home-mark`, `.home-act`, `.home-quiet` | The owner's chosen concept `design/hero-concepts/centered-product.html`, built from real 21st.dev site heroes (centred product hero) | see the concept's comments | White, a big centred two-line headline (navy "Learn to code.", blue "Stay safe online.") with a short navy rule under "safe" that draws in once, one centred sentence, a 60px blue pill and a quiet underlined link 32px apart | Figtree; no facts line under the buttons (the concept had one: dropped by the owner ban); real site header and footer, not the concept's |
+| Home code lab `.home-stage`, `.home-lab`, `.home-brief`, `.home-ide`, `.home-term` | Same concept: the product shown in a pale stage under the hero copy, its frame running off the stage's bottom edge | see above | Sky stage (24px radius on desktop), white frame with a bar ("Week 3: Secret Codes", "Code lab", 6-step week bar, "Week 3 of 6"), instructions left (330 to 360px), navy editor right with "Ctrl + Enter runs it" and a yellow Run pill, terminal under it; one column under 1000px with the editor before the result | It really runs: `caesar()` in `js/pages/home.js` follows the Python step by step (upper, isalpha on any Unicode letter, ord/chr, Python's `%`), checked against real Python 3 for 7 inputs incl. negative keys and accented letters. Run, Ctrl + Enter inside the lab, Enter in a field. Bad key ("03", empty) says "The key needs to be a whole number, like 3." Quotes and backslashes are filtered from the message. Page HTML holds the finished output, so no-JS still reads; `?still=1` and reduced motion show the finished run; the caret does not blink (no looping motion). Tokens only (code colours from `--code-*`) |
 | Home "When and where" facts `.home-facts`, `.home-fact` | ESLint hero "versions" list | `eslint.org/02-section` | Short label with 4px 16px 4px 0 padding over a 1px hairline, then the value with a small icon 8px before it | Five facts across (2 on tablets, 1 on phones), values 20px bold navy, Font Awesome icons |
-| Home six weeks | UptimeRobot feature switcher (`.sw-tabs--vertical`) | `uptimerobot.com/08-section` | 45/55 list and panel | Week number over the title in each tab, panel = title, two sentences, project, real code window |
+| Home six weeks | UptimeRobot feature switcher (`.sw-tabs--vertical`) | `uptimerobot.com/08-section` | 45/55 list and panel | Week number over the title in each tab; panel = title, what they do, "What they learn" beside "By the end of the week" checks, project. No code window here any more (the hero shows code, so the section no longer repeats it) |
 | Home parents card `.home-parents-card`, `.home-points` | UptimeRobot "quick setup" card | `uptimerobot.com/07-section` | One 1px card, 45fr/55fr columns 48px apart, copy side 40px 40px 40px 24px, heading with an accent second line, list rows with a 16px marker column and 12px gap, one button; copy first when stacked | 12px radius, the art side is a pale blue "Who runs it" block, checks instead of glowing dots, no glow |
-| Closing band `.sw-close` (sw.css; index, learn, food, parents) | UptimeRobot final sign-up + Prisma "Final call to action" facts row | `uptimerobot.com/11-section`, `www.prisma.io/10-section` | Centred 48/57 heading with -2px tracking, an 18/28 line at most 620px, actions 16px apart, buttons full width on phones (UptimeRobot); a wrapping row of short checked facts above the button (Prisma) | Flat blue band, Figtree 800, our three facts, one yellow button and an optional text link; glow, gradient, screenshot, review badge, clouds and glass dropped. Replaces the earlier per-page closings (home `.home-close`, learn `.learn-cta`, Bluevine `.food-banner` / `.parents-banner`) so all four pages end the same way |
+| Closing band `.sw-close` (sw.css; index, learn, food, parents) | UptimeRobot final sign-up | `uptimerobot.com/11-section` | Centred 48/57 heading with -2px tracking, an 18/28 line at most 620px, actions 16px apart, buttons full width on phones | Flat blue band, Figtree 800, one yellow button and an optional text link; the Prisma tick-mark facts row was removed (owner ban); glow, gradient, screenshot, review badge, clouds and glass dropped. Replaces the earlier per-page closings (home `.home-close`, learn `.learn-cta`, Bluevine `.food-banner` / `.parents-banner`) so all four pages end the same way |
 
 Kept from the earlier pass (already from 21st.dev, unchanged here): schedule tiles (Basecamp, `basecamp.com/09-section`), check list (Prezi, `prezi.com/06-section`).
 
@@ -437,7 +436,8 @@ Refine pass (last): the Bluevine banners (`www.bluevine.com/05-section`) on food
 2. **Your page JS is `js/pages/<page>.js`** (order keeps `js/order.js`). Restyle the markup it writes, keep the data it reads, and delete the island, sea, wave, strip, lottie and mascot code.
 3. Build every section on a component above, or on a real 21st.dev site section you download (`find` by query, then `curl …/code.json` into `design/research/21st/raw/`; never `find` by id). Credit it in a one-line `/* Element from: <site> (<21st id>) */` comment and add a row to section 8 here. Do not draw UI yourself.
 4. Facts only from `design/FACTS.md`: 3 canned goods, Mondays and Tuesdays, drop-off 3:10 PM, pick-up 4:05 PM, Room 2008, Mr. Thomas Mosley and Mr. Rayvan Watson. No dates, no 2:55 PM, never "school-sponsored".
-5. Banned everywhere: gradients, glows, blur, glass, shadows (except the one), emoji, icons in coloured circles, rows of identical cards, stock photos, mascot art, islands or maps, fake stats or testimonials, number strips, a boxed food "ticket" or numbered food steps, kicker or eyebrow lines, uppercase or letter-spaced labels, mono outside code, coloured edge stripes, pill badges on static text. Also the words unlock, journey, empower, level up, revolutionize.
-6. **One `.hl` per page. One `.sw-btn--primary` per region. One `.sw-code--raised` per page.** The logo never sits on blue or yellow.
-7. Never change a form field's name, id, type or required flag, a fetch URL, a localStorage key or a request body. Never add a field that asks for a real name, email, school, age or photo.
-8. Before you hand off: load the page at 1440px and 390px with `?still=1`. Check for no console errors (the 401 from `/api/me` when logged out is expected), no sideways scroll, and a visible focus ring on every control using Tab only. Then run `mcp__21st__check` on your files.
+5. **Owner ban, strict: no fact strips.** Never a row of facts joined by separators (dots, bullets, pipes, slashes, middle dots, ticks), no small grey meta line under buttons, no row of tick-marked facts under a hero or closing band. Facts go in a real section with a heading and sentences ("When and where"), or nowhere on that screen. No yellow box behind a headline.
+6. Banned everywhere: gradients, glows, blur, glass, shadows (except the one), emoji, icons in coloured circles, rows of identical cards, stock photos, mascot art, islands or maps, fake stats or testimonials, number strips, a boxed food "ticket" or numbered food steps, kicker or eyebrow lines, uppercase or letter-spaced labels, mono outside code, coloured edge stripes, pill badges on static text. Also the words unlock, journey, empower, level up, revolutionize.
+7. **One `.hl` per page. One `.sw-btn--primary` per region. One `.sw-code--raised` per page.** The logo never sits on blue or yellow.
+8. Never change a form field's name, id, type or required flag, a fetch URL, a localStorage key or a request body. Never add a field that asks for a real name, email, school, age or photo.
+9. Before you hand off: load the page at 1440px and 390px with `?still=1`. Check for no console errors (the 401 from `/api/me` when logged out is expected), no sideways scroll, and a visible focus ring on every control using Tab only. Then run `mcp__21st__check` on your files.

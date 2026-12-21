@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../../js/sw.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count the letter · Week 3 code lab · SparkWrist (harvest demo)</title>
+<meta name="description" content="Harvest demo of the SparkWrist code lab: step bar, brief, editor with Run, Start over and Check my code, checks, result, hints one at a time, Sparky.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/sw.css">
+<link rel="stylesheet" href="student-lab.css">
+<link rel="stylesheet" href="student-lab-demo.css">
+</head>
+<body class="sw-lab-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<!-- Demo only: a stand-in for the app bar app.html already draws. -->
+<header class="demo-bar on-dark">
+  <div class="wrap demo-bar-inner">
+    <span class="demo-logo">SparkWrist</span>
+    <nav aria-label="Breadcrumb"><ol class="demo-crumbs"><li><a href="../../app.html#/week/3">Week 3: Secret codes</a></li><li aria-current="page">Code lab</li></ol></nav>
+    <span class="demo-user"><span class="sr-only">Logged in as </span>TestNova</span>
+  </div>
+</header>
+
+<!-- Demo only: switch between the states the lab can be in. -->
+<div class="wrap demo-states" role="group" aria-label="Demo state">
+  <span>Demo state:</span>
+  <a href="?state=blank" data-state-link="blank">Before a run</a>
+  <a href="?state=error" data-state-link="error">Python error</a>
+  <a href="?state=fail" data-state-link="fail">Not yet</a>
+  <a href="?state=correct" data-state-link="correct">Correct</a>
+</div>
+
+<main id="main" class="wrap sw-lab-shell">
+  <div class="sw-lab" data-lab>
+
+    <nav class="sw-lab-steps" aria-label="Challenges">
+      <p class="sw-lab-steps-count">Challenge 2 of 3</p>
+      <ol class="sw-lab-steps-list">
+        <li><button type="button" class="sw-lab-step is-done" data-j="0"><span class="sw-lab-step-name">1. Spell it out</span><span class="sr-only">, done</span></button></li>
+        <li><button type="button" class="sw-lab-step" data-j="1" aria-current="step" data-step-current><span class="sw-lab-step-name">2. Count the letter</span><span class="sr-only" data-step-done-label hidden>, done</span></button></li>
+        <li><button type="button" class="sw-lab-step" data-j="2"><span class="sw-lab-step-name">3. Shift one letter</span></button></li>
+      </ol>
+    </nav>
+
+    <header class="sw-lab-head">
+      <h2 class="sw-lab-title">Count the letter</h2>
+      <p class="sw-lab-prompt">Count how many times the letter S is in <code>word</code>. Your program should print the answer as a number.</p>
+      <ol class="sw-lab-todo">
+        <li>Loop through <code>word</code> with a <code>for</code> loop.</li>
+        <li>Each time the letter is <code>"S"</code>, add 1 to <code>count</code>.</li>
+        <li>Press <span class="sw-lab-btnname">Run</span> to see what prints. When it looks right, press <span class="sw-lab-btnname">Check my code</span>.</li>
+      </ol>
+    </header>
+
+    <!-- The editor below is exactly the markup js/pyrun.js draws, plus the
+         Check button that js/activities.js would append into .py-bar. -->
+    <section class="sw-lab-code" aria-label="Code editor">
+      <div class="lab-editor">
+        <div class="py" data-py>
+          <div class="py-bar">
+            <span class="py-file">main.py</span>
+            <button type="button" class="py-btn py-run" data-run><span data-swi="play" data-swi-size="16"></span><span>Run</span></button>
+            <button type="button" class="py-btn py-stop" data-stop hidden><span>Stop</span></button>
+            <button type="button" class="py-btn py-quiet" data-reset><span>Start over</span></button>
+            <button type="button" class="sw-lab-check" data-check><span>Check my code</span></button>
+          </div>
+          <div class="py-edit">
+            <pre class="py-lines" aria-hidden="true">1
+2
+3
+4
+5
+6</pre>
+            <textarea class="py-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code" rows="7" data-code></textarea>
+          </div>
+          <div class="py-out">
+            <p class="py-out-head">Output</p>
+            <pre class="py-console" role="log" aria-live="polite" aria-label="Program output" tabindex="0" data-console></pre>
+            <div class="py-err" role="status" hidden data-err>
+              <p><strong>Something to fix.</strong> Python doesn't know "S" on line 4. Check the spelling and capital letters. If it's a word to print, it needs quotes. If it's a variable, make it before you use it.</p>
+              <p class="py-raw">NameError: name 'S' is not defined on line 4</p>
+            </div>
+          </div>
+          <p class="py-tip">Tab types 4 spaces. Ctrl + Enter runs your code. Press Esc, then Tab, to leave the editor.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="sw-lab-result-area">
+      <div class="sw-lab-result sw-lab-result--fail" role="status" tabindex="-1" hidden data-result-fail>
+        <p class="sw-lab-result-title">Not yet: 1 of 2 checks passed.</p>
+        <p>Your program printed 0, and the check wanted 4. Look at the first check below, fix your code, then press Check my code again.</p>
+      </div>
+      <div class="sw-lab-result sw-lab-result--pass" role="status" tabindex="-1" hidden data-result-pass>
+        <p class="sw-lab-result-title">Correct. Every check passed.</p>
+        <p>Your loop counted all 4 of the S's in MISSISSIPPI. Challenge 2 of 3 is done.</p>
+        <div class="sw-lab-result-actions"><a class="sw-btn sw-btn--primary" href="?state=blank" data-next-focus>Next: Shift one letter <span class="sw-btn-arrow" data-swi="arrow" data-swi-size="14"></span></a></div>
+      </div>
+
+      <section class="sw-lab-checks" aria-labelledby="checks-h">
+        <div class="sw-lab-checks-head"><h3 id="checks-h">Checks</h3><p class="meta" data-checks-count>Not checked yet</p></div>
+        <ul class="sw-lab-checklist" data-checks>
+          <li class="todo"><span class="sw-lab-check-say">Prints <code>4</code></span><span class="sw-lab-check-state">Not checked</span></li>
+          <li class="todo"><span class="sw-lab-check-say">Uses a <code>for</code> loop</span><span class="sw-lab-check-state">Not checked</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="sw-lab-hints" aria-labelledby="hints-h" data-hints>
+      <div class="sw-lab-hints-head"><h3 id="hints-h"><span data-swi="lightbulb"></span>Hints</h3><p class="meta" data-hint-count>0 of 2 shown</p></div>
+      <ol class="sw-lab-hintlist" data-hint-list></ol>
+      <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-hint-next>Show hint 1 of 2</button>
+      <p class="sw-lab-hints-done" hidden data-hint-done>That's every hint. Still stuck? Ask Sparky, or raise your hand and a leader will come over.</p>
+      <template data-hint-src>
+        <li><strong>Hint 1 of 2.</strong> A <code>for</code> loop visits the letters one at a time. <code>for letter in word:</code> runs the indented lines once for every letter.</li>
+        <li><strong>Hint 2 of 2.</strong> Python reads <code>S</code> on its own as the name of a variable. The letter as text needs quotes, like the word on line 1.</li>
+      </template>
+      <p class="sw-lab-help">Sparky gives hints, not answers. <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm sw-lab-sparky" aria-expanded="false" data-sparky-open><span data-swi="chat" data-swi-size="18"></span>Ask Sparky</button></p>
+    </section>
+
+    <nav class="sw-lab-nav" aria-label="Challenges">
+      <a class="sw-btn sw-btn--secondary" href="?state=blank">Back: Spell it out</a>
+      <div class="sw-lab-nav-next">
+        <p class="sw-lab-nav-reason" id="next-reason" data-next-reason>Pass both checks to go on.</p>
+        <button type="button" class="sw-btn sw-btn--secondary" aria-disabled="true" aria-describedby="next-reason" data-next>Next: Shift one letter</button>
+      </div>
+    </nav>
+  </div>
+</main>
+<script src="../../js/sw-icons.js"></script>
+<script src="student-lab-demo.js"></script>
+</body>
+</html>

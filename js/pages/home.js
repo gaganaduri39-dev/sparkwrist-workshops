@@ -1,88 +1,105 @@
 /* Home page (index.html). Draws, from js/content.js:
-   - the hero editor's cipher.py lines, and its one-time run (types "Meet at noon", prints the secret)
+   - the hero's Week 3 code lab: caesar.py really runs (Run, Ctrl + Enter, or Enter in a field)
    - the logged-in welcome in the hero (who is logged in on this laptop)
-   - the six weeks as a vertical feature switcher, each with a real program from that week
+   - the six weeks as a vertical feature switcher: what students do, learn and build (no code here,
+     the hero already shows real code)
    - who runs it, and four FAQ answers
-   Tabs, copy buttons, code-window footers, indents and [data-icon] are wired by js/sw.js on
-   DOMContentLoaded, which fires after this file runs. Needs js/content.js, js/ui.js, js/auth.js. */
+   Tabs, indents and [data-icon] are wired by js/sw.js on DOMContentLoaded, which fires after this
+   file runs. Needs js/content.js, js/ui.js, js/auth.js. */
 (() => {
   const S = window.SPARK;
-  const { esc, fill, py } = UI;
+  const { esc, fill } = UI;
   const html = document.documentElement;
-  const quiet = () => html.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const me = typeof Auth !== "undefined" && Auth.current();
-  const tidy = (code) => String(code || "").replace(/\s+$/, "");
-  const lines = (code) => tidy(code).split("\n").map((l) => `<li><code>${py(l) || " "}</code></li>`).join("");
-  const count = (code) => tidy(code).split("\n").length;
-  const program = (file) => ((S.home.tryIt.programs || []).find((p) => p.file === file) || {}).code;
 
   /* ---- Hero: someone is logged in on this laptop ---- */
   const act = document.getElementById("hero-actions");
   if (me && act) {
-    act.innerHTML = `<a class="sw-btn sw-btn--primary sw-btn--lg" href="app.html">${me.role === "leader" ? "Open the leader hub" : "Go to my map"} <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
-      <button type="button" class="sw-btn sw-btn--secondary sw-btn--lg" id="home-out">Log out ${esc(me.name)}</button>`;
+    act.innerHTML = `<a class="sw-btn sw-btn--primary sw-btn--lg home-cta" href="app.html">${me.role === "leader" ? "Open the leader hub" : "Go to my map"} <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+      <button type="button" class="home-quiet" id="home-out">Log out ${esc(me.name)}</button>`;
     document.getElementById("home-out").addEventListener("click", () => { Auth.signOut().then(() => location.reload()); });
   }
 
-  /* ---- Hero: the Week 3 cipher, typed and run once ---- */
-  const cipher = program("cipher.py");
-  const heroCode = document.getElementById("hero-code");
-  if (cipher && heroCode) {
-    heroCode.innerHTML = lines(cipher);
-    heroCode.setAttribute("aria-label", `Python code, ${count(cipher)} lines`);
-  }
-  const box = document.querySelector("[data-run]");
-  if (box) {
-    const typed = box.querySelector("[data-typed]"), result = box.querySelector("[data-result]"), again = box.querySelector("[data-run-again]");
-    const text = typed.textContent;
-    let busy = false;
-    // Still or reduced motion: the finished run is simply there, and there is nothing to replay.
-    if (quiet()) again.hidden = true;
-    else { typed.textContent = ""; result.classList.add("is-waiting"); }
-    const run = () => {
-      if (quiet() || busy || typeof SW === "undefined") return;
-      busy = true;
-      result.classList.remove("fade-in");
-      result.classList.add("is-waiting");     // the line keeps its place, so nothing below jumps
-      SW.type(typed, text, { speed: 100 }).then(() => setTimeout(() => {
-        result.classList.remove("is-waiting");
-        void result.offsetWidth;
-        result.classList.add("fade-in");
-        busy = false;
-      }, 300));
+  /* ---- Hero: the Week 3 code lab ----
+     caesar() below takes exactly the steps of the Python on screen, so the output matches what
+     Python prints: text.upper(), str.isalpha() (any Unicode letter), ord/chr on code points, and
+     Python's % that never goes negative. "Meet at noon" with key 3 prints "Secret: PHHW DW QRRQ".
+     The page HTML already holds that finished output, so without JavaScript the lab still reads.
+     With ?still=1 or reduced motion the run is simply done; otherwise the terminal waits for Run. */
+  const lab = document.getElementById("lab");
+  if (lab) {
+    const $ = (id) => document.getElementById(id);
+    const msg = $("lab-msg"), key = $("lab-key"), out = $("lab-out"), idle = $("lab-idle"), got = $("lab-got"), tryIt = $("lab-try"), run = $("lab-run");
+    const still = html.classList.contains("still");
+
+    const isAlpha = (ch) => /^[\p{L}]$/u.test(ch);   // Python isalpha: Lu, Ll, Lt, Lm, Lo
+    const caesar = (text, k) => {
+      let secret = "";
+      for (const ch of text.toUpperCase()) {
+        if (isAlpha(ch)) {
+          const moved = (((ch.codePointAt(0) - 65 + k) % 26) + 26) % 26;
+          secret += String.fromCodePoint(moved + 65);
+        } else secret += ch;
+      }
+      return secret;
     };
-    again.addEventListener("click", run);
-    if (!quiet()) setTimeout(run, 600);       // after the hero copy has arrived
+
+    // The fields sit inside a Python line: a quote or backslash would end or bend the string.
+    const fit = () => {
+      msg.style.setProperty("width", `${Math.max(4, msg.value.length + 0.2)}ch`);
+      key.style.setProperty("width", `${Math.max(1.2, key.value.length + 0.4)}ch`);
+    };
+    msg.addEventListener("input", () => { const v = msg.value.replace(/["\\]/g, ""); if (v !== msg.value) msg.value = v; fit(); });
+    key.addEventListener("input", () => { const v = key.value.replace(/[^0-9-]/g, ""); if (v !== key.value) key.value = v; fit(); });
+    fit();
+
+    const fresh = (el) => { el.classList.remove("is-fresh"); void el.offsetWidth; el.classList.add("is-fresh"); };
+    const show = (line, ok) => {
+      out.innerHTML = line;
+      idle.hidden = true;
+      got.hidden = !ok;
+      tryIt.hidden = !ok;
+      fresh(out);
+      if (ok) { fresh(got); fresh(tryIt); }
+    };
+    const go = () => {
+      const raw = key.value.trim();
+      // A Python whole number: digits, an optional minus, no leading zeros (03 is a SyntaxError).
+      if (!/^-?(0+|[1-9][0-9]*)$/.test(raw)) {
+        show('<span class="home-err">The key needs to be a whole number, like 3.</span>', false);
+        return;
+      }
+      show(`Secret: <b>${esc(caesar(msg.value, parseInt(raw, 10)))}</b>`, true);
+    };
+
+    run.addEventListener("click", go);
+    [msg, key].forEach((el) => el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); go(); }
+    }));
+    lab.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); }
+    });
+
+    if (still || matchMedia("(prefers-reduced-motion: reduce)").matches) go();
+    else { out.textContent = ""; idle.hidden = false; }
   }
 
   /* ---- The six weeks ----
-     Each window shows a real program from that week in js/content.js, under the file name the
-     learn page uses for it. Weeks 1 and 4 use the Try-it programs; the rest come from the lesson. */
-  const fromLesson = (w, start) => ((w.walkthrough || []).find((s) => s.code && s.code.startsWith(start)) || {}).code;
-  const CODE = {
-    1: { file: "codename.py", code: () => program("codename.py") },
-    2: { file: "vault.py", code: (w) => fromLesson(w, "secret = 7") },
-    3: { file: "cipher.py", code: (w) => fromLesson(w, "alphabet = ") },
-    4: { file: "passwords.py", code: () => program("passwords.py") },
-    5: { file: "flags.py", code: (w) => fromLesson(w, "flags = [\"a rush\"") },
-    6: { file: "toolkit.py", code: (w) => fromLesson(w, "def say_hi") }
-  };
+     Words only: what students do, what they learn, the "I can" skills and the project. The hero
+     already shows real code, so these panels don't repeat a code window. */
   const weeksBox = document.getElementById("home-weeks");
   if (weeksBox && S.weeks) {
     const tabs = S.weeks.map((w, i) => `<button type="button" class="sw-tab" role="tab" id="wk-tab-${w.n}" aria-controls="wk-${w.n}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}><span class="home-wk-tab"><span class="home-wk-n">Week ${w.n}</span><span>${esc(w.title)}</span></span></button>`).join("");
-    const panels = S.weeks.map((w, i) => {
-      const x = CODE[w.n] || {}, code = tidy(x.code && x.code(w));
-      const win = code ? `<figure class="sw-code home-wk-code">
-          <div class="sw-code-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="sw-code-tabs"><span class="sw-code-tab">${esc(x.file)}</span><button type="button" class="sw-code-copy" data-copy aria-label="Copy the Week ${w.n} code">Copy</button></div>
-          <ol class="sw-code-lines" aria-label="Python code from Week ${w.n}, ${count(code)} lines">${lines(code)}</ol>
-          <p class="sw-code-foot" data-auto></p>
-        </figure>` : "";
+    const panels = S.weeks.map((w) => {
+      const skills = (w.skills || []).map((k) => S.skills && S.skills[k]).filter(Boolean);
       return `<div class="sw-tabs-panel home-wk-panel" role="tabpanel" id="wk-${w.n}" aria-labelledby="wk-tab-${w.n}" tabindex="0">
         <h3 class="home-wk-title">Week ${w.n}: ${esc(w.title)}</h3>
-        <p>${esc(w.do)} ${esc(w.learn ? "You learn " + w.learn.charAt(0).toLowerCase() + w.learn.slice(1) : "")}</p>
-        <p class="home-wk-project"><strong>Project:</strong> ${esc((w.task && w.task.title) || "")}</p>
-        ${win}
+        <p class="home-wk-do">${esc(w.do || "")}</p>
+        <div class="home-wk-grid">
+          ${w.learn ? `<div><h4 class="home-wk-sub">What they learn</h4><p>${esc(w.learn)}</p></div>` : ""}
+          ${skills.length ? `<div><h4 class="home-wk-sub">By the end of the week</h4><ul class="checklist">${skills.map((k) => `<li><span>${esc(k.can)}</span></li>`).join("")}</ul></div>` : ""}
+        </div>
+        ${w.task && w.task.title ? `<p class="home-wk-project"><strong>Project:</strong> ${esc(w.task.title)}</p>` : ""}
       </div>`;
     }).join("");
     weeksBox.innerHTML = `<div class="sw-tabs sw-tabs--vertical sw-tabs--stack home-wk" data-tabs>

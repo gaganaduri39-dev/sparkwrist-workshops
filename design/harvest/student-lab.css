@@ -1,0 +1,489 @@
+/* =====================================================================
+   student-lab.css: the SparkWrist code lab (harvest, not yet wired in)
+
+   Load after css/sw.css. Every value is a sw.css token. Every piece is
+   taken from a real code lab and named below; design/harvest/student-lab.md
+   has the sources, the measurements and what we changed.
+
+   Two markups are styled here:
+   1. New classes (sw-lab-*) that js/activities.js can write in its HTML
+      strings: step bar, brief, checks, result, hints, nav.
+   2. The editor js/pyrun.js draws (.py, .py-bar, .py-run, .py-quiet,
+      .py-stop, .py-edit, .py-out, .py-err, .py-raw, .py-tip). pyrun.js is
+      not ours to edit, so its markup is restyled as it is, scoped to
+      .sw-lab so the playground and home-page editors keep sw.css looks.
+
+   Motion: 150 ms colour, 100 ms press, 200 ms fade-up on new results and
+   hints. Opacity and transform only. Nothing loops. Reduced motion and
+   html.still (?still=1) turn it all off (the switch at the end of sw.css
+   already covers these rules; the block at the end repeats it locally).
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. Page layout
+   Element from: futurecoder (two fixed columns, lesson left, code right,
+   ~46/54 split) and Boot.dev (50/50 split at 1920, editor top right,
+   output under it). freeCodeCamp's three panes (37/37/25) are too tight
+   for 16px code, so the console stays under the editor as in futurecoder.
+   Changed for us: 5fr / 7fr from 1024px, the code column sticks under the
+   app bar, one column on phones in reading order (brief, code, result,
+   hints) so nothing hides behind a tab a student has to discover.
+   --------------------------------------------------------------------- */
+.sw-lab {
+  display: grid;
+  gap: var(--s-5);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "steps" "head" "code" "result" "hints" "nav";
+  color: var(--ink);
+}
+.sw-lab-steps  { grid-area: steps; }
+.sw-lab-head   { grid-area: head; }
+.sw-lab-code   { grid-area: code; min-width: 0; }
+.sw-lab-result-area { grid-area: result; display: grid; gap: var(--s-4); }
+.sw-lab-hints  { grid-area: hints; }
+.sw-lab-nav    { grid-area: nav; }
+
+@media (min-width: 1024px) {
+  .sw-lab {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--s-6);
+    row-gap: var(--s-5);
+    grid-template-areas:
+      "steps  steps"
+      "head   code"
+      "result code"
+      "hints  code"
+      "nav    nav";
+    align-items: start;
+  }
+  .sw-lab-code { position: sticky; top: calc(var(--bar-h) + var(--s-4)); align-self: start; }
+  /* the left column stacks tight under the title so the checks sit next to the editor */
+  .sw-lab-head, .sw-lab-result-area, .sw-lab-hints { align-self: start; }
+}
+
+
+/* ---------------------------------------------------------------------
+   2. Step bar
+   Element from: Khan Academy challenge footer ("Step 1/2" with a two-part
+   segmented bar, Next step locked until the step passes) and Boot.dev's
+   lesson toolbar (one 10px dot per lesson on a 19px pitch, the current one
+   ringed, a lesson select beside it).
+   Changed for us: one segment per challenge, each a real button with its
+   name (so it is also the challenge list), the count as plain text on the
+   left (no eyebrow above the title), done = blue, here = yellow behind a
+   navy edge (our "you are here"), not started = grey. On phones only the
+   current name shows; the others keep their names for screen readers.
+   Markup:
+   <nav class="sw-lab-steps" aria-label="Challenges">
+     <p class="sw-lab-steps-count">Challenge 2 of 3</p>
+     <ol class="sw-lab-steps-list">
+       <li><button type="button" class="sw-lab-step is-done" data-j="0"><span class="sw-lab-step-name">1. Spell it out</span><span class="sr-only">, done</span></button></li>
+       <li><button type="button" class="sw-lab-step" data-j="1" aria-current="step">…</button></li>
+     </ol>
+   </nav>
+   --------------------------------------------------------------------- */
+.sw-lab-steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
+.sw-lab-steps-count { flex: none; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.sw-lab-steps-list { flex: 1 1 18rem; display: flex; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+.sw-lab-steps-list > li { flex: 1 1 0; min-width: 0; }
+.sw-lab-step {
+  --seg: var(--surface-3); --seg-edge: transparent;
+  display: flex; flex-direction: column; gap: var(--s-2);
+  width: 100%; min-height: var(--h-md);
+  padding: var(--s-2) 0 0;
+  border: 0; background: transparent; color: var(--ink-2);
+  font: var(--fw-medium) var(--fs-14)/var(--lh-14) var(--font-sans);
+  text-align: left; cursor: pointer;
+}
+.sw-lab-step::before {
+  content: ""; display: block; height: 8px; width: 100%;
+  border-radius: var(--r-pill);
+  background: var(--seg);
+  box-shadow: inset 0 0 0 1.5px var(--seg-edge);
+}
+.sw-lab-step-name { display: flex; align-items: center; gap: var(--s-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-lab-step.is-done { --seg: var(--blue); color: var(--ink); }
+.sw-lab-step.is-done .sw-lab-step-name::before {
+  content: ""; flex: none; width: 14px; height: 14px; background: var(--green);
+  -webkit-mask: var(--shape-check) center / contain no-repeat; mask: var(--shape-check) center / contain no-repeat;
+}
+.sw-lab-step[aria-current="step"] { --seg: var(--yellow); --seg-edge: var(--navy); color: var(--ink); font-weight: var(--fw-bold); }
+.sw-lab-step:hover { color: var(--ink); }
+.sw-lab-step:hover:not([aria-current="step"])::before { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.sw-lab-step:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-chip); }
+@media (max-width: 599px) {
+  .sw-lab-steps-list { flex-basis: 100%; }
+  .sw-lab-step:not([aria-current="step"]) .sw-lab-step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sw-lab-steps-list > li:has([aria-current="step"]) { flex-grow: 2.5; }
+}
+
+
+/* ---------------------------------------------------------------------
+   3. The brief (title, what to do)
+   Element from: Boot.dev's "Assignment" (a numbered list of exact actions
+   that names the buttons as inline chips) and futurecoder (code to type
+   shown in the same dark panel as the editor).
+   Changed for us: 28px title, 18px prompt, a short numbered list when the
+   challenge has steps; button names as <kbd>-like chips in Figtree, not
+   monospace.
+   --------------------------------------------------------------------- */
+.sw-lab-head { display: grid; gap: var(--s-3); max-width: var(--w-read); }
+.sw-lab-title { font-size: var(--fs-28); line-height: var(--lh-28); font-weight: var(--fw-heavy); letter-spacing: -0.01em; }
+.sw-lab-prompt { font-size: var(--fs-18); line-height: var(--lh-18); }
+.sw-lab-prompt code, .sw-lab-todo code, .sw-lab-hint code, .sw-lab-checks code {
+  padding: 0 0.3em; border-radius: var(--r-chip); background: var(--surface-2); color: var(--navy);
+  font-size: var(--fs-16); box-shadow: inset 0 0 0 1px var(--line);
+}
+.sw-lab-todo { display: grid; gap: var(--s-2); margin: 0; padding-left: 1.5em; list-style: decimal; font-size: var(--fs-16); line-height: var(--lh-16); }
+.sw-lab-todo li::marker { font-weight: var(--fw-bold); color: var(--navy); }
+.sw-lab-btnname { display: inline-block; padding: 0 0.45em; border: var(--bw) solid var(--line-strong); border-radius: var(--r-chip); font: var(--fw-semibold) var(--fs-14)/1.4 var(--font-sans); white-space: nowrap; }
+
+
+/* ---------------------------------------------------------------------
+   4. The editor (pyrun.js markup, restyled)
+   Elements from:
+   - Exercism editor: "Run tests" with the Ctrl/Cmd + Enter keys beside the
+     label at 0.6 opacity and 12px gap, hidden on touch screens; Submit
+     stays disabled until the tests pass.
+   - freeCodeCamp lower jaw: one primary "Check Your Code" (Ctrl + Enter in
+     its tooltip), Reset as a quiet second control, 12px padding, 40px
+     controls, 10px between them.
+   - futurecoder: Run top-left over the editor, it turns into Stop while
+     the program runs; one output area under the editor.
+   - Khan Academy: "Start over" (our pyrun label already) and "Show me
+     where" (pyrun already selects the line Python stopped on).
+   Changed for us: one dark navy window (VS Code code window from sw.css),
+   Run is the outlined button and Check my code is the one yellow button
+   (yellow behind navy words), the shortcut is written on Run itself so it
+   needs no hover, Start over is a quiet text button. If activities.js
+   appends its Check button into .py-bar (a DOM move, no logic change), it
+   lands on the right. On phones the bar wraps into two rows: file and
+   Start over, then Run and Check side by side at full width.
+   --------------------------------------------------------------------- */
+.sw-lab .py { border-radius: var(--r-panel); }
+.sw-lab .py-bar { gap: var(--s-2); min-height: 52px; padding: 0 var(--s-2) 0 0; }
+.sw-lab .py-file { margin-right: var(--s-2); }
+
+/* the outlined Run, white on navy */
+.sw-lab .py-run {
+  min-height: var(--h-sm); padding: 0 var(--s-4); border-radius: var(--r-pill);
+  border: var(--bw-control) solid var(--white); background: transparent; color: var(--white);
+  white-space: nowrap;
+}
+.sw-lab .py-run:hover { background: var(--code-current); border-color: var(--white); color: var(--white); }
+.sw-lab .py-run .ic { width: 14px; height: 14px; }
+@media (pointer: fine) and (min-width: 600px) {
+  .sw-lab .py-run::after {
+    content: "Ctrl + Enter";
+    margin-left: var(--s-1);
+    padding-left: var(--s-2);
+    border-left: var(--bw) solid color-mix(in srgb, var(--white) 35%, transparent);
+    font-size: var(--fs-14); font-weight: var(--fw-medium);
+    color: var(--on-dark-2);
+  }
+}
+.sw-lab .py-stop { min-height: var(--h-sm); border-radius: var(--r-pill); }
+
+/* Start over: a quiet text button on navy */
+.sw-lab .py-quiet {
+  min-height: var(--h-sm); padding: 0 var(--s-3); border-color: transparent; border-radius: var(--r-pill);
+  background: transparent; color: var(--on-dark-2); font-weight: var(--fw-semibold);
+}
+.sw-lab .py-quiet:hover { background: var(--code-current); border-color: transparent; color: var(--white); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Check my code: the one main action. Works in the bar or under the editor. */
+.sw-lab-check {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: var(--h-sm); padding: 0 var(--s-5);
+  border: var(--bw-control) solid var(--yellow); border-radius: var(--r-pill);
+  background: var(--yellow); color: var(--navy);
+  font: var(--fw-bold) var(--fs-16)/1 var(--font-sans);
+  cursor: pointer;
+  --focus: var(--white);
+}
+.sw-lab-check:hover { background: var(--white); border-color: var(--white); }
+.sw-lab-check:disabled { background: var(--code-current); border-color: var(--code-rule); color: var(--on-dark-2); cursor: progress; }
+.sw-lab .py-bar .sw-lab-check { margin-left: auto; }
+/* After a pass the main action moves to "Next" (freeCodeCamp turns Check
+   into "Submit and continue"); Check steps down to the outlined look. */
+.sw-lab.is-passed .py-bar .sw-lab-check { background: transparent; border-color: var(--on-dark-2); color: var(--white); font-weight: var(--fw-semibold); }
+.sw-lab.is-passed .py-bar .sw-lab-check:hover { background: var(--code-current); }
+/* outside the dark bar it needs a navy edge to read on white */
+.sw-lab-actions .sw-lab-check { min-height: var(--h-md); border-color: var(--navy); --focus: var(--blue); }
+.sw-lab-actions .sw-lab-check:hover { background: var(--sky); border-color: var(--navy); }
+.sw-lab-actions .sw-lab-check:disabled { background: var(--surface-3); border-color: var(--surface-3); color: var(--ink-disabled); }
+@media (pointer: coarse) { .sw-lab .py-run, .sw-lab .py-quiet, .sw-lab .py-stop, .sw-lab-check { min-height: var(--h-md); } }
+
+@media (max-width: 599px) {
+  .sw-lab .py-bar { padding: 0 var(--s-2) var(--s-2) 0; row-gap: var(--s-2); }
+  .sw-lab .py-file { order: 0; flex: 1 1 auto; align-self: stretch; min-height: var(--h-md); }
+  .sw-lab .py-quiet { order: 1; }
+  .sw-lab .py-run, .sw-lab .py-stop { order: 2; flex: 1 1 40%; justify-content: center; margin-left: var(--s-2); }
+  .sw-lab .py-bar .sw-lab-check { order: 3; flex: 1 1 50%; margin-left: 0; min-height: var(--h-md); }
+}
+
+/* the code itself stays 16/26 JetBrains Mono from sw.css; the error line
+   pyrun selects gets a stronger highlight than an ordinary selection */
+.sw-lab .py-code::selection { background: color-mix(in srgb, var(--code-error) 38%, var(--code-bg)); }
+
+/* the output: a named strip, then what the program printed */
+.sw-lab .py-out { padding: var(--s-3) var(--s-4) var(--s-4); }
+.sw-lab .py-out-head { display: flex; align-items: center; gap: var(--s-2); }
+.sw-lab .py-out-head::before {
+  content: ""; width: 16px; height: 16px; background: var(--on-dark-2);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Cpath d='m7 9 3 3-3 3M13 15h4'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Cpath d='m7 9 3 3-3 3M13 15h4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.sw-lab .py-console { min-height: 3.25em; }
+/* after an error nothing was printed: the "Press Run" placeholder would be wrong, so it steps aside */
+.sw-lab .py-out:has(.py-err:not([hidden])) .py-console:empty { display: none; }
+.sw-lab .py-code { padding-left: var(--s-1); }
+.sw-lab .py.is-running .py-out-head::after { content: "Running…"; margin-left: auto; font-weight: var(--fw-medium); color: var(--on-dark-2); }
+
+
+/* ---------------------------------------------------------------------
+   5. A Python error: the real error first, plain words under it
+   Element from: futurecoder's traceback (the real exception line in red,
+   "Did you mean…" under it, the friendly explanation one step away) and
+   Khan Academy's "Oh noes" box (plain words, the code quoted in a small
+   chip, "Show me where" to jump to the line; 10px radius, 260px wide,
+   13px bold header, 20px lines).
+   Changed for us: no character, no drag, no floating box over the work.
+   pyrun writes <p><strong>Something to fix.</strong> plain words</p>
+   then <p class="py-raw">NameError: … on line 5</p>. We flip the order
+   with CSS so "What Python said" comes first, exactly as a real console
+   shows it, and the plain words sit under it on a white card, in Figtree.
+   Red (the code-error token) is used only for Python's own words.
+   --------------------------------------------------------------------- */
+.sw-lab .py-err {
+  display: flex; flex-direction: column; gap: var(--s-3);
+  margin-top: var(--s-3); padding: 0;
+  background: transparent; color: var(--code-ink);
+}
+.sw-lab .py-err > .py-raw {
+  order: -1; margin: 0;
+  font: var(--fw-medium) var(--fs-code)/var(--lh-code) var(--font-mono);
+  color: var(--code-error);
+}
+.sw-lab .py-err > .py-raw::before {
+  content: "What Python said";
+  display: block; margin-bottom: 2px;
+  font: var(--fw-semibold) var(--fs-14)/var(--lh-14) var(--font-sans);
+  color: var(--on-dark-2);
+}
+.sw-lab .py-err > p:not(.py-raw) {
+  margin: 0; padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-control);
+  background: var(--white); color: var(--ink);
+  font-size: var(--fs-16); line-height: var(--lh-16);
+}
+.sw-lab .py-err > p:not(.py-raw) strong { display: block; margin-bottom: 2px; }
+.sw-lab .py-err > p:not(.py-raw) strong::before { background: var(--red); }
+
+
+/* ---------------------------------------------------------------------
+   6. The keyboard line under the editor
+   Element from: VS Code's status bar (one quiet line under the code, set
+   in the bar colour) and Exercism (shortcut keys hidden on touch).
+   Changed for us: pyrun's text is kept word for word; on touch screens it
+   is hidden because there is no Ctrl key to press.
+   --------------------------------------------------------------------- */
+.sw-lab .py-tip { padding: var(--s-2) var(--s-4); }
+@media (pointer: coarse) { .sw-lab .py-tip { display: none; } }
+
+/* When Check sits under the editor instead of in the bar */
+.sw-lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-3); }
+
+
+/* ---------------------------------------------------------------------
+   7. Checks
+   Element from: Exercism test results (a native <details> per test, 1px
+   edge, 8px radius, 10px 24px rows, a 70px status column with an 8px dot,
+   the summary "x tests passed" over a 4px bar) and freeCodeCamp's test
+   rows (6px padding, 1.5 line height, a 30px status icon, the sentence
+   in plain English with code chips, listed before the first run).
+   Changed for us: one bordered list, not a card per check; the status is
+   a word with a mark (Passed, Not yet, Checking), never only a colour and
+   never uppercase; the first check that has not passed yet gets a pale
+   blue row as a calm "start here" cue (instead of a coloured edge bar).
+   Markup:
+   <section class="sw-lab-checks" aria-labelledby="checks-h">
+     <div class="sw-lab-checks-head"><h3 id="checks-h">Checks</h3><p class="meta" role="status">1 of 2 passed</p></div>
+     <ul class="sw-lab-checklist">
+       <li class="no"><span class="sw-lab-check-say">Prints 4</span><span class="sw-lab-check-state">Not yet</span></li>
+       <li class="ok"><span class="sw-lab-check-say">Uses a for loop</span><span class="sw-lab-check-state">Passed</span></li>
+     </ul>
+   </section>
+   --------------------------------------------------------------------- */
+.sw-lab-checks { display: grid; gap: var(--s-3); }
+.sw-lab-checks-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-4); }
+.sw-lab-checks-head h3 { font-size: var(--fs-20); line-height: var(--lh-20); }
+.sw-lab-checklist { margin: 0; padding: 0; list-style: none; border: var(--bw) solid var(--line); border-radius: var(--r-panel); overflow: hidden; background: var(--surface); }
+.sw-lab-checklist > li {
+  --mk: var(--ink-2); --mk-shape: var(--shape-empty);
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: start; column-gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  font-size: var(--fs-16); line-height: var(--lh-16);
+}
+.sw-lab-checklist > li + li { border-top: var(--bw) solid var(--line); }
+.sw-lab-checklist > li::before {
+  content: ""; width: 18px; height: 18px; margin-top: 3px; background: var(--mk);
+  -webkit-mask: var(--mk-shape) center / contain no-repeat; mask: var(--mk-shape) center / contain no-repeat;
+}
+.sw-lab-checklist > li > svg { display: none; } /* the old icon pyrun-era markup put first */
+.sw-lab-check-state { font-size: var(--fs-14); line-height: var(--lh-16); font-weight: var(--fw-semibold); color: var(--mk); white-space: nowrap; }
+.sw-lab-checklist > li.ok   { --mk: var(--green); --mk-shape: var(--shape-check); }
+.sw-lab-checklist > li.no   { --mk: var(--ink-2); --mk-shape: var(--shape-empty); }
+.sw-lab-checklist > li.wait { --mk: var(--blue-ink); --mk-shape: var(--shape-half); grid-template-columns: 20px minmax(0, 1fr); font-weight: var(--fw-semibold); }
+.sw-lab-checklist > li.no:nth-child(1 of .no) { background: var(--sky); font-weight: var(--fw-semibold); }
+.sw-lab-checklist > li.no:nth-child(1 of .no) .sw-lab-check-state { color: var(--blue-ink); }
+.sw-lab-checklist:empty { display: none; }
+/* before the first check: the list still shows what will be checked (freeCodeCamp shows tests before a run) */
+.sw-lab-checklist > li.todo { --mk: var(--line-strong); color: var(--ink-2); }
+
+
+/* ---------------------------------------------------------------------
+   8. The result line after Check my code
+   Element from: freeCodeCamp's lower-jaw bubble (it appears right above
+   the button row after each check, fades in over 0.3s, is read out by a
+   polite live region, holds the first failing test's message or
+   "Congratulations. Your code passes." with the block's progress; after a
+   pass the Check button turns into "Submit and continue" and focus moves
+   to it) and Exercism's success box (64px icon, 18px/600 title, 14px text,
+   16px 24px padding).
+   Changed for us: never "Sorry". A fail is "Not yet" on pale blue with the
+   count and one thing to do next. A pass is green with the next step as
+   the one primary button, which takes focus. No shadow, no confetti, no
+   pop: a 6px fade-up in 200 ms.
+   Markup (replaces .act-note; the old class names still map below):
+   <div class="sw-lab-result sw-lab-result--pass" role="status" tabindex="-1">
+     <p class="sw-lab-result-title">Correct. Every check passed.</p>
+     <p>You counted every S in MISSISSIPPI.</p>
+     <div class="sw-lab-result-actions"><button class="sw-btn sw-btn--primary">Next: Shift one letter</button></div>
+   </div>
+   --------------------------------------------------------------------- */
+.sw-lab-result, .sw-lab .act-note {
+  --r-bg: var(--sky); --r-mark: var(--blue-ink); --r-shape: var(--shape-half);
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: var(--s-3); row-gap: var(--s-1);
+  margin: 0; padding: var(--s-4);
+  border: 0; border-radius: var(--r-panel);
+  background: var(--r-bg); color: var(--ink);
+  font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-regular);
+}
+.sw-lab-result::before, .sw-lab .act-note::before {
+  content: ""; grid-row: 1 / span 3; width: 20px; height: 20px; margin-top: 2px; background: var(--r-mark);
+  -webkit-mask: var(--r-shape) center / contain no-repeat; mask: var(--r-shape) center / contain no-repeat;
+}
+.sw-lab-result > *, .sw-lab .act-note > * { grid-column: 2; margin: 0; }
+.sw-lab-result-title { font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-bold); }
+.sw-lab-result-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-3) !important; }
+.sw-lab-result--pass, .sw-lab .act-note.good { --r-bg: var(--green-50); --r-mark: var(--green); --r-shape: var(--shape-check); }
+.sw-lab-result--fail, .sw-lab .act-note.bad  { --r-bg: var(--sky);      --r-mark: var(--blue-ink); --r-shape: var(--shape-half); }
+.sw-lab .act-note { font-weight: var(--fw-semibold); }
+.sw-lab .act-note:empty { display: none; }
+.sw-lab-result:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+
+/* ---------------------------------------------------------------------
+   9. Hints, one at a time
+   Element from: futurecoder's hints drawer ("Get a hint", then each new
+   hint added under the last with a rule between, "Get another hint" and a
+   small "x/y hints" line; the solution only after "Are you sure?") and
+   freeCodeCamp's hint header (a 1.4rem light bulb, a Close button).
+   Changed for us: hints are numbered in words ("Hint 1 of 2."), the button
+   says which hint it will show, the newest hint takes focus and fades in,
+   and there is no solution reveal: after the last hint we point to Sparky
+   and to a leader in the room.
+   Markup:
+   <section class="sw-lab-hints" aria-labelledby="hints-h">
+     <div class="sw-lab-hints-head"><h3 id="hints-h">Hints</h3><p class="meta">1 of 2 shown</p></div>
+     <ol class="sw-lab-hintlist"><li class="sw-lab-hint" tabindex="-1"><strong>Hint 1 of 2.</strong> …</li></ol>
+     <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-hint>Show hint 2 of 2</button>
+     <p class="sw-lab-hints-done" hidden>That's every hint. …</p>
+     <p class="sw-lab-help">Sparky gives hints, not answers. <button class="sw-btn sw-btn--ghost sw-btn--sm sw-lab-sparky">Ask Sparky</button></p>
+   </section>
+   --------------------------------------------------------------------- */
+.sw-lab-hints { display: grid; gap: var(--s-3); justify-items: start; }
+.sw-lab-hints-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-4); width: 100%; }
+.sw-lab-hints-head h3 { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-20); line-height: var(--lh-20); }
+.sw-lab-hints-head h3 .ic, .sw-lab-hints-head h3 svg { width: 20px; height: 20px; color: var(--navy); }
+.sw-lab-hintlist { width: 100%; margin: 0; padding: 0; list-style: none; border: var(--bw) solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+.sw-lab-hintlist:empty { display: none; }
+.sw-lab-hint { padding: var(--s-3) var(--s-4); font-size: var(--fs-16); line-height: var(--lh-16); }
+.sw-lab-hint + .sw-lab-hint { border-top: var(--bw) solid var(--line); }
+.sw-lab-hint strong { font-weight: var(--fw-bold); }
+.sw-lab-hint:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: var(--r-panel); }
+.sw-lab-hints-done { font-size: var(--fs-16); line-height: var(--lh-16); color: var(--ink-2); }
+.sw-lab-help { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding-top: var(--s-3); border-top: var(--bw) solid var(--line); width: 100%; font-size: var(--fs-16); line-height: var(--lh-16); color: var(--ink-2); }
+
+/* The small Sparky button: an outlined pill with the chat icon.
+   Element from: freeCodeCamp's "Ask Socrates" icon button in the lower
+   jaw (next to Reset and Help; its answer opens in the same place as the
+   hints). Changed for us: a labelled button, not an icon alone, and no
+   pulsing dot (nothing loops). */
+.sw-lab-sparky { gap: var(--s-2); border-color: var(--navy); }
+.sw-lab-sparky .ic, .sw-lab-sparky svg { width: 18px; height: 18px; }
+
+
+/* ---------------------------------------------------------------------
+   10. Back and Next
+   Element from: Khan Academy (Next step greyed until the step passes) and
+   Exercism (Submit disabled with a tooltip "tests must pass"), plus
+   Boot.dev's round next arrow at the right of the lesson bar.
+   Changed for us: the reason is written next to the locked button, not in
+   a tooltip a phone can't open; the button stays focusable with
+   aria-disabled so the reason is read with it; when every check passes it
+   turns into the primary "Next: <name>".
+   --------------------------------------------------------------------- */
+.sw-lab-nav {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3);
+  padding-top: var(--s-4); border-top: var(--bw) solid var(--line);
+}
+.sw-lab-nav-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s-2) var(--s-3); margin-left: auto; }
+.sw-lab-nav-reason { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--ink-2); }
+.sw-lab-nav .sw-btn .sw-btn-arrow .ic { width: 14px; height: 14px; }
+@media (max-width: 599px) {
+  .sw-lab-nav > .sw-btn, .sw-lab-nav-next { flex: 1 1 100%; }
+  .sw-lab-nav-next { flex-direction: column-reverse; align-items: stretch; }
+  .sw-lab-nav-next .sw-btn, .sw-lab-nav > .sw-btn { width: 100%; }
+  .sw-lab-nav-reason { text-align: center; }
+}
+
+
+/* ---------------------------------------------------------------------
+   11. Sparky docked beside the lab
+   Element from: freeCodeCamp (the AI helper answers in the same strip as
+   the hints, it never covers the editor) and the VS Code side bar (a
+   fixed-width panel that pushes, with a hairline edge).
+   Changed for us: on a lab page sparky.js's own panel docks to the right
+   edge under the app bar from 1200px (380px wide, the hairline and the one
+   allowed shadow), and stays the floating panel below that. Markup stays
+   sparky.js's.
+   --------------------------------------------------------------------- */
+@media (min-width: 1200px) {
+  .sw-lab-page .sparky.is-open { top: var(--bar-h); right: 0; bottom: 0; align-items: stretch; }
+  .sw-lab-page .sparky.is-open .sparky-panel { width: 380px; height: 100%; border-width: 0 0 0 var(--bw); border-radius: 0; }
+  .sw-lab-page.has-sparky-open .sw-lab-shell { padding-right: 380px; }
+}
+
+
+/* ---------------------------------------------------------------------
+   12. Motion (opacity and transform only, 100 to 300 ms)
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .sw-lab-step::before { transition: background-color var(--motion-200) var(--ease-out), box-shadow var(--motion-150) var(--ease-out); }
+  .sw-lab-step, .sw-lab-check, .sw-lab .py-run, .sw-lab .py-quiet { transition: color var(--motion-150) var(--ease-out), background-color var(--motion-150) var(--ease-out), border-color var(--motion-150) var(--ease-out), transform var(--motion-100) var(--ease-out); }
+  .sw-lab-check:active:not(:disabled) { transform: translateY(1px); }
+  .sw-lab-result, .sw-lab .act-note:not(:empty), .sw-lab .py-err:not([hidden]), .sw-lab-hint.is-new {
+    animation: sw-fade-up var(--motion-200) var(--ease-out) backwards;
+  }
+  .sw-lab-checklist > li.ok, .sw-lab-checklist > li.no { animation: sw-fade-in var(--motion-150) var(--ease-out) backwards; }
+  .sw-lab-checklist > li:nth-child(2) { animation-delay: var(--stagger); }
+  .sw-lab-checklist > li:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+  .sw-lab-checklist > li:nth-child(n+4) { animation-delay: calc(var(--stagger) * 3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-lab *, .sw-lab *::before, .sw-lab *::after { animation: none !important; transition: none !important; }
+}
+html.still .sw-lab *, html.still .sw-lab *::before, html.still .sw-lab *::after { animation: none !important; transition: none !important; }

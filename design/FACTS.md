@@ -47,3 +47,6 @@ Short and purposeful: 100, 150, 200 or 300 ms; ease-out in, ease-in out; only op
 ## Banned patterns (owner feedback)
 
 No uppercase letter-spaced labels. No code font outside code. No strip of big numbers. No boxed food-drive ticket. No small label line above headings. No colored stripe on one edge of a box. No pill badges on plain text.
+
+## Banned by the owner: fact strips
+Never put a row of facts joined by separators, in any form. That means dots, bullets, pipes, slashes, middle dots or tick marks in a line, like "Mondays and Tuesdays, 3:10 to 4:05 PM • Bridgeland High School • Free with 3 canned goods". It also means small grey "meta lines" under buttons and rows of tick-marked facts under a hero or closing band. Put facts in a real section with headings and sentences (for example "When and where"), or leave them out of that screen.

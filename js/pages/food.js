@@ -4,7 +4,8 @@
    Needs js/content.js and js/ui.js. */
 (() => {
   const S = window.SPARK;
-  const { ph, fill, icon, py } = UI;
+  const { ph, fill, py } = UI;
+  const icon = (name, size) => SW.icon(name, size);   // our own icons (js/sw-icons.js)
 
   // Element from: Baserow (baserow.io/16-section). Each row: a 20px mark on the left, the words after it.
   const row = (t, ic) => `<li><span class="food-mark">${icon(ic, 20)}</span><span>${ph(fill(t))}</span></li>`;

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=34"></script>
+  <script src="js/sw.js?v=36"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Learn to code. Stay safe online. · SparkWrist Workshops</title>
@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=34">
-  <link rel="stylesheet" href="css/pages/home.css?v=34">
+  <link rel="stylesheet" href="css/sw.css?v=36">
+  <link rel="stylesheet" href="css/pages/home.css?v=36">
 </head>
 <body class="page-public page-home">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -39,38 +39,56 @@
   </header>
 
   <main id="main">
-    <!-- 1. Hero. Layout from UptimeRobot "status pages" (uptimerobot.com/06-section): copy and art in two equal
-         columns 64px apart, heading, one paragraph, a short icon list 16px apart, two pill buttons 12px apart.
-         Ours: the blue band, the real Week 3 cipher typing in the editor in place of their screenshot. -->
-    <section class="band-blue home-hero" aria-labelledby="hero-title">
-      <div class="wrap home-hero-grid">
+    <!-- 1. Hero. The centred product hero the owner chose (design/hero-concepts/centered-product.html), built from
+         real 21st.dev site heroes: a big centred two-line headline, one sentence, a pill and a quiet underlined link,
+         then the product itself in a pale stage under it. Ours: a working Week 3 code lab (caesar.py really runs,
+         drawn and wired by js/pages/home.js). No facts line under the buttons (owner ban, design/FACTS.md). -->
+    <section class="home-hero" aria-labelledby="hero-title">
+      <div class="wrap">
         <div class="home-hero-copy">
-          <h1 id="hero-title" class="fade-up">Learn to code. <span class="hl">Stay safe online.</span></h1>
-          <p class="home-hero-sub fade-up i-1">Free Python and cybersecurity workshops for 6th to 8th graders.</p>
-          <div class="home-hero-act fade-up i-2" id="hero-actions">
-            <a class="sw-btn sw-btn--primary sw-btn--lg" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
-            <a class="sw-btn sw-btn--secondary sw-btn--lg" href="learn.html">See the 6 weeks</a>
+          <h1 id="hero-title" class="home-title fade-up"><span class="home-title-l">Learn to code.</span> <span class="home-title-l home-title-l2">Stay <span class="home-mark">safe</span> online.</span></h1>
+          <p class="home-lede fade-up i-1">Free Python and cybersecurity workshops for 6th to 8th graders.</p>
+          <div class="home-act fade-up i-2" id="hero-actions">
+            <a class="sw-btn sw-btn--primary sw-btn--lg home-cta" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+            <a class="home-quiet" href="learn.html">See the 6 weeks</a>
           </div>
-          <ul class="home-ticks fade-up i-3">
-            <li><span class="home-tick" data-icon="check" aria-hidden="true"></span><span>Mondays and Tuesdays, 3:10 to 4:05 PM</span></li>
-            <li><span class="home-tick" data-icon="check" aria-hidden="true"></span><span>Free. Bring 3 canned goods for MESA Outreach.</span></li>
-          </ul>
         </div>
 
-        <figure class="home-hero-art fade-up i-4">
-          <div class="sw-code home-run" data-run>
-            <div class="sw-code-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="sw-code-tabs"><span class="sw-code-tab">cipher.py</span><button type="button" class="sw-code-copy" data-run-again>Run it again</button></div>
-            <ol class="sw-code-lines" id="hero-code" aria-label="Python code, 13 lines"></ol>
-            <div class="sw-code-out">
-              <p class="sw-code-out-head">Output</p>
-              <pre aria-hidden="true">Message: <span class="home-typed" data-typed>Meet at noon</span>
-<span class="home-result" data-result>Secret: PHHW DW QRRQ</span></pre>
-              <p class="sr-only">The program asks for a message. We typed "Meet at noon". It printed: Secret: PHHW DW QRRQ</p>
+        <div class="home-stage fade-up i-4">
+          <div class="home-lab" role="region" aria-label="Try the Week 3 code lab" id="lab">
+            <div class="home-lab-bar">
+              <span class="home-lab-title">Week 3: Secret Codes</span>
+              <span class="home-lab-sub">Code lab</span>
+              <span class="home-lab-steps"><span class="home-lab-seg is-done" aria-hidden="true"></span><span class="home-lab-seg is-done" aria-hidden="true"></span><span class="home-lab-seg is-now" aria-hidden="true"></span><span class="home-lab-seg" aria-hidden="true"></span><span class="home-lab-seg" aria-hidden="true"></span><span class="home-lab-seg" aria-hidden="true"></span><span class="home-lab-of">Week 3 of 6</span></span>
+            </div>
+            <div class="home-lab-body">
+              <div class="home-brief">
+                <h2 class="home-brief-title">Build a Caesar cipher</h2>
+                <p class="home-brief-text">Move every letter along the alphabet by a secret number, the key. Only someone who knows the key can read it back.</p>
+                <ol class="home-steps">
+                  <li><span>Read the code. <code>caesar()</code> moves each letter by <code>key</code>.</span></li>
+                  <li><span>Keep the key at 3, or type your own message.</span></li>
+                  <li><span>Press Run and read the secret.</span></li>
+                </ol>
+                <div class="home-result" aria-live="polite">
+                  <p class="home-got" id="lab-got" hidden><span data-icon="check" aria-hidden="true"></span>You wrote a secret message.</p>
+                  <p class="home-try" id="lab-try" hidden>Now paste the secret in and set the key to 23. It turns back into the message.</p>
+                </div>
+              </div>
+              <div class="home-ide">
+                <div class="home-ide-bar">
+                  <span class="home-file">caesar.py</span>
+                  <span class="home-hint">Ctrl + Enter runs it</span>
+                  <button class="home-run" id="lab-run" type="button"><span data-icon="play" data-icon-size="16" aria-hidden="true"></span>Run</button>
+                </div>
+                <div class="home-code">
+<pre aria-label="Python code, 13 lines"><span class="home-ln" data-n="1"><span class="k">def</span> <span class="f">caesar</span>(text, key):</span><span class="home-ln" data-n="2">    secret = <span class="s">""</span></span><span class="home-ln" data-n="3">    <span class="k">for</span> ch <span class="k">in</span> text.upper():</span><span class="home-ln" data-n="4">        <span class="k">if</span> ch.isalpha():</span><span class="home-ln" data-n="5">            moved = (<span class="k">ord</span>(ch) - <span class="n">65</span> + key) % <span class="n">26</span></span><span class="home-ln" data-n="6">            secret += <span class="k">chr</span>(moved + <span class="n">65</span>)</span><span class="home-ln" data-n="7">        <span class="k">else</span>:</span><span class="home-ln" data-n="8">            secret += ch</span><span class="home-ln" data-n="9">    <span class="k">return</span> secret</span><span class="home-ln" data-n="10"> </span><span class="home-ln" data-n="11">message = <span class="s">"</span><input class="home-edit home-edit--msg" id="lab-msg" type="text" value="Meet at noon" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Message to encode"><span class="s">"</span></span><span class="home-ln" data-n="12">key = <input class="home-edit home-edit--key" id="lab-key" type="text" inputmode="numeric" value="3" maxlength="3" autocomplete="off" aria-label="Key, a whole number such as 3"></span><span class="home-ln" data-n="13"><span class="k">print</span>(<span class="s">"Secret:"</span>, caesar(message, key))</span></pre>
+                </div>
+                <div class="home-term" aria-live="polite"><span class="home-term-p">$ python caesar.py</span><span class="home-out is-on" id="lab-out">Secret: <b>PHHW DW QRRQ</b></span><span class="home-idle" id="lab-idle" hidden><span class="home-caret" aria-hidden="true"></span></span></div>
+              </div>
             </div>
           </div>
-          <figcaption class="sr-only">The Week 3 cipher, in the editor students use every week.</figcaption>
-        </figure>
+        </div>
       </div>
     </section>
 
@@ -147,15 +165,10 @@
       </div>
     </section>
 
-    <!-- Closing band (.sw-close). Element from: UptimeRobot (uptimerobot.com/11-section) + Prisma facts row (www.prisma.io/10-section). Same on index, learn, food, parents. -->
+    <!-- Closing band (.sw-close). Element from: UptimeRobot (uptimerobot.com/11-section). Same on index, learn, food, parents. No row of facts here (owner ban, design/FACTS.md). -->
     <section class="band-blue sw-close" aria-labelledby="close-title">
       <div class="wrap sw-close-inner">
         <h2 class="sw-close-title" id="close-title" data-slogan-plain>Bring 3 canned goods. Learn to code.</h2>
-        <ul class="sw-close-facts">
-          <li><span data-icon="check" aria-hidden="true"></span><span>Every Monday and Tuesday, <span class="nowrap">3:10 to 4:05 PM</span></span></li>
-          <li><span data-icon="check" aria-hidden="true"></span><span>Room 2008, Bridgeland High School</span></li>
-          <li><span data-icon="check" aria-hidden="true"></span><span>Bring 3 canned goods to get a wristband</span></li>
-        </ul>
         <div class="sw-close-act">
           <a class="sw-btn sw-btn--primary sw-btn--lg" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
         </div>
@@ -207,12 +220,12 @@
     </div>
   </footer>
   <script src="js/content.js?v=34"></script>
-  <script src="js/icons.js?v=34"></script>
+  <script src="js/sw-icons.js?v=36"></script>
   <script src="js/ui.js?v=32"></script>
   <script src="js/auth.js?v=32"></script>
   <script src="js/pyrun.js?v=32"></script>
   <script src="js/site.js?v=34"></script>
-  <script src="js/pages/home.js?v=34"></script>
+  <script src="js/pages/home.js?v=36"></script>
   <script src="js/sparky.js?v=32"></script>
 </body>
 </html>

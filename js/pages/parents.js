@@ -4,7 +4,8 @@
    and the contact lines (S.email). Needs js/content.js and js/ui.js. */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, isPh, fill } = UI;
+  const { esc, ph, isPh, fill } = UI;
+  const icon = (name, size) => SW.icon(name, size);   // our own icons (js/sw-icons.js)
   const $ = (s) => document.querySelector(s) || document.createElement("div");
   const mail = (txt = S.email) => isPh(S.email) ? ph(txt) : `<a href="mailto:${esc(S.email)}">${esc(txt)}</a>`;
 

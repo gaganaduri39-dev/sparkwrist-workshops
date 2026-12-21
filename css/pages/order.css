@@ -53,19 +53,12 @@
 }
 
 /* Element from: Semgrep demo request form (semgrep.dev/14-section)
-   Full-width pill submit after the last field, then a short centred privacy line under it
-   (14/21, at most 350px wide, 20px above). Kept: order and proportions. Dropped: the floating
-   red tooltip errors (ours sit under each field in plain words), the opt-in box, the tinted fields. */
+   Full-width pill submit after the last field. Their small grey line under the button is dropped
+   (owner ban on meta lines under buttons): the privacy sentence sits in the card head instead. */
 .order-form .notice { margin-top: var(--s-5); }
 .order-submit { margin-top: var(--s-6); }
-.order-note {
-  max-width: 22rem;
-  margin: var(--s-4) auto 0;
-  text-align: center;
-  font-size: var(--fs-14);
-  line-height: var(--lh-14);
-  color: var(--text-2);
-}
+/* The second half of the h1 in blue (blue-ink: 5.65:1 on the sky band), as on the home hero (no yellow box behind a headline) */
+.order-free { color: var(--blue-ink); }
 
 /* Number of students: the foundation field between two square steps of the same height and edge */
 .order-qty { display: flex; gap: var(--s-2); }

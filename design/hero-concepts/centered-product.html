@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if(/[?&]still=1\b/.test(location.search))document.documentElement.classList.add('still');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SparkWrist, centred product hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2F6FEB;--blue-ink:#1F5AD1;--white:#FFFFFF;--yellow:#FFD23F;--sky:#EAF2FF;--navy:#13294B;
+  --ink-2:#44587A;--line:#D5E1F5;--line-2:#E6EEFA;--navy-2:#1B3560;--navy-line:#2A4776;
+  --code-plain:#EEF3FF;--code-kw:#9DBDFF;--code-str:#FFD23F;--code-fn:#FFFFFF;--code-dim:#8597B8;
+  --sans:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --ease-out:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--navy);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+a{color:inherit}
+h1,h2,p,ol{margin:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:16px;top:-60px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:8px;font-weight:600;text-decoration:none;z-index:20}
+.skip:focus-visible{top:12px}
+
+/* Header */
+.top{position:relative;z-index:10;background:var(--white);border-bottom:1px solid var(--line-2)}
+.top-in{max-width:1200px;margin:0 auto;height:68px;padding:0 32px;display:flex;align-items:center;gap:40px}
+.logo{font-weight:800;font-size:23px;letter-spacing:-.02em;color:var(--blue);text-decoration:none;line-height:1}
+.nav{display:flex;align-items:center;gap:4px;margin-right:auto}
+.nav a{font-size:15px;font-weight:500;color:var(--navy);text-decoration:none;padding:8px 12px;border-radius:8px;transition:background-color .15s var(--ease-out)}
+.nav a:hover{background:var(--sky)}
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.login{font-size:15px;font-weight:600;text-decoration:none;padding:8px 12px;border-radius:8px}
+.login:hover{background:var(--sky)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:700;text-decoration:none;border:0;cursor:pointer;border-radius:999px;transition:transform .15s var(--ease-out),background-color .15s var(--ease-out)}
+.btn-sm{height:40px;padding:0 18px;font-size:15px;background:var(--blue);color:#fff}
+.btn-sm:hover{background:var(--blue-ink)}
+.menu-btn{display:none;height:40px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:999px;font:600 15px/1 var(--sans);color:var(--navy);cursor:pointer}
+.menu{display:none}
+
+/* Hero */
+.hero{padding:64px 32px 96px}
+.hero-copy{max-width:920px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center}
+h1{font-weight:800;font-size:clamp(46px,6.6vw,90px);line-height:.98;letter-spacing:-.045em;color:var(--navy);text-wrap:balance}
+h1 .l{display:block}
+h1 .l2{color:var(--blue)}
+.mark{position:relative;display:inline-block;white-space:nowrap}
+.mark::after{content:"";position:absolute;left:.02em;right:.02em;bottom:-.06em;height:.085em;border-radius:.05em;background:var(--navy);transform-origin:left center;transform:scaleX(1);transition:transform .3s var(--ease-out)}
+.lede{margin-top:24px;font-size:clamp(18px,1.6vw,21px);line-height:1.5;color:var(--ink-2);max-width:34ch;text-wrap:balance}
+.actions{margin-top:32px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap}
+.btn-lg{height:60px;padding:0 32px;font-size:19px;background:var(--blue);color:#fff}
+.btn-lg:hover{background:var(--blue-ink)}
+.btn-lg:active,.btn-sm:active{transform:scale(.97)}
+.btn-lg svg{transition:transform .15s var(--ease-out)}
+.btn-lg:hover svg{transform:translateX(3px)}
+.quiet{font-size:17px;font-weight:600;color:var(--navy);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:6px;padding:6px 2px;border-radius:4px;transition:text-decoration-color .15s var(--ease-out)}
+.quiet:hover{text-decoration-color:var(--blue)}
+.facts{margin-top:22px;font-size:15px;line-height:1.6;color:var(--ink-2);display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0}
+.facts span{white-space:nowrap}
+.facts span+span::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:#9DB1D1;vertical-align:middle;margin:0 12px 3px}
+.facts strong{font-weight:600;color:var(--navy)}
+
+/* Stage */
+.stage{max-width:1200px;margin:56px auto 0;background:var(--sky);border-radius:28px;padding:40px 48px 0;overflow:hidden}
+.lab{background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 1px 2px rgba(19,41,75,.05);overflow:hidden}
+.bar{height:52px;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--line-2)}
+.bar-title{font-size:15px;font-weight:700}
+.bar-sub{font-size:15px;color:var(--ink-2)}
+.bar-steps{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink-2)}
+.bar-steps i{display:block;width:22px;height:6px;border-radius:3px;background:var(--line-2)}
+.bar-steps i.done{background:var(--blue)}
+.bar-steps i.now{background:var(--yellow)}
+.bar-steps span{margin-left:8px;font-variant-numeric:tabular-nums}
+.lab-body{display:grid;grid-template-columns:minmax(260px,330px) 1fr;min-height:460px}
+.brief{padding:28px 28px 32px;border-right:1px solid var(--line-2);display:flex;flex-direction:column}
+.brief h2{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.brief p{margin-top:12px;font-size:16px;line-height:1.55;color:var(--ink-2)}
+.steps{list-style:none;padding:0;margin-top:22px;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:16px;line-height:1.5}
+.steps li::before{content:counter(s);font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+.steps code,.brief code{font-family:var(--mono);font-size:16px;color:var(--navy);background:var(--sky);border-radius:5px;padding:0 5px}
+.result{margin-top:auto;padding-top:24px}
+.got{display:flex;align-items:center;gap:10px;background:var(--yellow);color:var(--navy);font-weight:700;font-size:16px;padding:12px 14px;border-radius:10px;opacity:0;transform:translateY(6px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.got.on{opacity:1;transform:none}
+.got svg{flex:none}
+.try{margin-top:12px;font-size:15px;color:var(--ink-2);opacity:0;transition:opacity .2s var(--ease-out) .1s}
+.try.on{opacity:1}
+
+/* Editor */
+.ide{background:var(--navy);color:var(--code-plain);display:flex;flex-direction:column;min-width:0}
+.ide-bar{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 20px;border-bottom:1px solid var(--navy-line)}
+.file{font-family:var(--mono);font-size:16px;color:#fff}
+.hint{margin-left:auto;font-size:14px;color:var(--code-dim)}
+.run{height:40px;padding:0 18px 0 14px;border-radius:999px;background:var(--yellow);color:var(--navy);font-size:16px;font-weight:800}
+.run:hover{background:#FFDC66}
+.run:active{transform:scale(.96)}
+.run:focus-visible,.ide :focus-visible{outline-color:var(--yellow)}
+.code{flex:1;overflow-x:auto;padding:18px 0 20px}
+.code pre{margin:0;font-family:var(--mono);font-size:16px;line-height:1.75;tab-size:4}
+.ln{display:block;padding:0 24px 0 0;white-space:pre}
+.ln::before{content:attr(data-n);display:inline-block;width:52px;padding-right:20px;text-align:right;color:#4E668F;user-select:none}
+.k{color:var(--code-kw)}.s{color:var(--code-str)}.f{color:var(--code-fn);font-weight:700}.n{color:var(--code-str)}.c{color:var(--code-dim)}
+.edit{font:inherit;color:var(--code-str);background:transparent;border:0;border-bottom:2px dashed #5E79A6;padding:0;margin:0;border-radius:0;line-height:1.2}
+.edit:hover{border-bottom-color:var(--code-str)}
+.edit:focus-visible{outline:2px solid var(--yellow);outline-offset:2px;border-radius:2px}
+#msg{width:12.2ch}
+#key{width:2.4ch;text-align:left;-moz-appearance:textfield}
+#key::-webkit-inner-spin-button,#key::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.term{border-top:1px solid var(--navy-line);background:#0F2240;padding:14px 20px 18px;font-family:var(--mono);font-size:16px;line-height:1.7;min-height:96px}
+.term .p{color:var(--code-dim)}
+.out{display:block;color:#fff;opacity:0;transform:translateY(4px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.out.on{opacity:1;transform:none}
+.out b{color:var(--code-str);font-weight:700}
+.caret{display:inline-block;width:9px;height:19px;background:var(--code-plain);vertical-align:-3px;margin-left:4px;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Entrance */
+.js .enter{opacity:0;transform:translateY(10px)}
+.js.ready .enter{opacity:1;transform:none;transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
+.js.ready .enter.d1{transition-delay:.05s}.js.ready .enter.d2{transition-delay:.1s}.js.ready .enter.d3{transition-delay:.15s}.js.ready .enter.d4{transition-delay:.2s}
+.js .mark::after{transform:scaleX(0)}
+.js.ready .mark::after{transform:scaleX(1);transition-delay:.3s}
+
+.still *,.still *::before,.still *::after{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .js .enter{opacity:1;transform:none}
+  .js .mark::after{transform:scaleX(1)}
+}
+
+/* Tablet */
+@media (max-width:1000px){
+  .nav a{padding:8px 8px}
+  .top-in{gap:20px}
+  .stage{padding:32px 32px 0}
+  .lab-body{grid-template-columns:1fr}
+  .brief{display:contents}
+  .brief>*{padding-left:28px;padding-right:28px}
+  .brief h2{padding-top:24px}
+  .brief .steps{padding-bottom:24px}
+  .ide{order:1}
+  .result{order:2;margin-top:0;padding-top:20px;padding-bottom:24px}
+  .result:has([hidden]+[hidden]){display:none}
+}
+@media (max-width:860px){
+  .nav,.login{display:none}
+  .menu-btn{display:inline-flex;align-items:center}
+  .menu{position:absolute;left:0;right:0;top:68px;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px 16px}
+  .menu.open{display:block}
+  .menu a{display:block;padding:12px 8px;font-size:17px;font-weight:600;text-decoration:none;border-radius:8px}
+  .menu a:hover{background:var(--sky)}
+}
+/* Phone */
+@media (max-width:600px){
+  .top-in{padding:0 16px;height:64px}
+  .menu{top:64px}
+  .logo{font-size:21px}
+  .hero{padding:52px 16px 56px}
+  h1{font-size:clamp(42px,12.4vw,60px);line-height:1;letter-spacing:-.045em}
+  .lede{margin-top:20px;font-size:18px}
+  .actions{margin-top:28px;flex-direction:column;gap:14px;width:100%}
+  .btn-lg{width:100%;height:58px}
+  .facts{margin-top:20px;font-size:15px;flex-direction:column;gap:0}
+  .facts span+span::before{display:none}
+  .stage{margin-top:48px;border-radius:20px;padding:16px 10px 0}
+  .lab{border-radius:12px 12px 0 0}
+  .bar{padding:0 14px;height:auto;min-height:48px;flex-wrap:wrap;gap:4px 12px;padding-top:10px;padding-bottom:10px}
+  .bar-sub{display:none}
+  .bar-steps span{display:none}
+  .brief>*{padding-left:16px;padding-right:16px}
+  .brief h2{padding-top:20px}
+  .brief>p{display:none}
+  .brief .steps{margin-top:16px;padding-bottom:20px}
+  .brief h2{font-size:21px}
+  .ide-bar{padding:8px 8px 8px 14px}
+  .hint{display:none}
+  .run{margin-left:auto}
+  .ln::before{width:34px;padding-right:12px}
+  .term{padding:12px 14px 16px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="index.html" aria-label="SparkWrist Workshops home">sparkwrist</a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">What we teach</a>
+      <a href="food.html">Food drive</a>
+      <a href="parents.html">Parents</a>
+    </nav>
+    <div class="top-actions">
+      <a class="login" href="login.html">Log in</a>
+      <a class="btn btn-sm" href="order.html">Sign up</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+  </div>
+  <nav class="menu" id="menu" aria-label="Main">
+    <a href="learn.html">What we teach</a>
+    <a href="food.html">Food drive</a>
+    <a href="parents.html">Parents</a>
+    <a href="login.html">Log in</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title" class="enter"><span class="l">Learn to code.</span><span class="l l2">Stay <span class="mark">safe</span> online.</span></h1>
+      <p class="lede enter d1">Free Python and cybersecurity workshops for 6th to 8th graders.</p>
+      <div class="actions enter d2">
+        <a class="btn btn-lg" href="order.html">Sign up for free <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M9.5 4.5 14 9l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="quiet" href="learn.html">See the 6 weeks</a>
+      </div>
+      <p class="facts enter d3"><span><strong>Mondays and Tuesdays</strong>, 3:10 to 4:05 PM</span><span>Bridgeland High School</span><span>Free with 3 canned goods for MESA Outreach</span></p>
+    </div>
+
+    <div class="stage enter d4">
+      <div class="lab" role="region" aria-label="Try the Week 3 code lab">
+        <div class="bar">
+          <span class="bar-title">Week 3: Secret Codes</span>
+          <span class="bar-sub">Code lab</span>
+          <span class="bar-steps" aria-label="Week 3 of 6"><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i><span>Week 3 of 6</span></span>
+        </div>
+        <div class="lab-body">
+          <div class="brief">
+            <h2>Build a Caesar cipher</h2>
+            <p>Move every letter along the alphabet by a secret number, the key. Only someone who knows the key can read it back.</p>
+            <ol class="steps">
+              <li><span>Read the code. <code>caesar()</code> moves each letter by <code>key</code>.</span></li>
+              <li><span>Keep the key at 3, or type your own message.</span></li>
+              <li><span>Press Run and read the secret.</span></li>
+            </ol>
+            <div class="result" aria-live="polite">
+              <p class="got" id="got" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 8 14.5 16 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>You wrote a secret message.</p>
+              <p class="try" id="try" hidden>Now paste the secret in and set the key to 23. It turns back into the message.</p>
+            </div>
+          </div>
+          <div class="ide">
+            <div class="ide-bar">
+              <span class="file">caesar.py</span>
+              <span class="hint">Ctrl + Enter runs it</span>
+              <button class="btn run" id="run" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.8v10.4L12 7z" fill="currentColor"/></svg>Run</button>
+            </div>
+            <div class="code" tabindex="-1">
+<pre aria-label="Python code"><span class="ln" data-n="1"><span class="k">def</span> <span class="f">caesar</span>(text, key):</span><span class="ln" data-n="2">    secret = <span class="s">""</span></span><span class="ln" data-n="3">    <span class="k">for</span> ch <span class="k">in</span> text.upper():</span><span class="ln" data-n="4">        <span class="k">if</span> ch.isalpha():</span><span class="ln" data-n="5">            moved = (<span class="k">ord</span>(ch) - <span class="n">65</span> + key) % <span class="n">26</span></span><span class="ln" data-n="6">            secret += <span class="k">chr</span>(moved + <span class="n">65</span>)</span><span class="ln" data-n="7">        <span class="k">else</span>:</span><span class="ln" data-n="8">            secret += ch</span><span class="ln" data-n="9">    <span class="k">return</span> secret</span><span class="ln" data-n="10"> </span><span class="ln" data-n="11">message = <span class="s">"</span><input class="edit" id="msg" type="text" value="Meet at noon" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Message to encode"><span class="s">"</span></span><span class="ln" data-n="12">key = <input class="edit" id="key" type="text" inputmode="numeric" value="3" maxlength="2" autocomplete="off" aria-label="Key, a number from 0 to 25"></span><span class="ln" data-n="13"><span class="k">print</span>(<span class="s">"Secret:"</span>, caesar(message, key))</span></pre>
+            </div>
+            <div class="term" aria-live="polite"><span class="p">$ python caesar.py</span><span class="out" id="out"></span><span id="idle"><span class="caret" aria-hidden="true"></span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement, still=root.classList.contains('still');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!still&&!reduce){root.classList.add('js');requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.add('ready')})})}
+
+  var btn=document.querySelector('.menu-btn'), menu=document.getElementById('menu');
+  btn.addEventListener('click',function(){var o=menu.classList.toggle('open');btn.setAttribute('aria-expanded',o);btn.textContent=o?'Close':'Menu'});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.classList.contains('open')){menu.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='Menu';btn.focus()}});
+
+  var msg=document.getElementById('msg'), key=document.getElementById('key'), out=document.getElementById('out'),
+      idle=document.getElementById('idle'), got=document.getElementById('got'), tryIt=document.getElementById('try'), run=document.getElementById('run');
+
+  function fit(){msg.style.width=Math.max(4,msg.value.length+0.2)+'ch';key.style.width=Math.max(1.2,key.value.length+0.4)+'ch'}
+  msg.addEventListener('input',fit);key.addEventListener('input',function(){key.value=key.value.replace(/[^0-9-]/g,'');fit()});
+  fit();
+
+  // The same steps as the Python on the left.
+  function caesar(text,k){var s='';text=text.toUpperCase();for(var i=0;i<text.length;i++){var ch=text[i];if(/[A-Z]/.test(ch)){var m=(((ch.charCodeAt(0)-65+k)%26)+26)%26;s+=String.fromCharCode(m+65)}else s+=ch}return s}
+  function esc(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  function show(line,ok){
+    out.classList.remove('on');out.innerHTML=line;idle.hidden=true;
+    got.hidden=!ok;tryIt.hidden=!ok;got.classList.remove('on');tryIt.classList.remove('on');
+    void out.offsetWidth;
+    requestAnimationFrame(function(){out.classList.add('on');if(ok){got.classList.add('on');tryIt.classList.add('on')}});
+  }
+  function go(){
+    var raw=key.value.trim(), k=parseInt(raw,10);
+    if(raw===''||isNaN(k)){show('<span style="color:#FFB4A8">The key needs to be a number, like 3.</span>',false);return}
+    show('Secret: <b>'+esc(caesar(msg.value,k))+'</b>',true);
+  }
+  run.addEventListener('click',go);
+  [msg,key].forEach(function(el){el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})});
+  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go()}});
+
+  if(still){go()}
+})();
+</script>
+</body>
+</html>

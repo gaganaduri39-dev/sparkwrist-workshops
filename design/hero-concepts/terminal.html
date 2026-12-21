@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Still switch: ?still=1 or reduced motion shows the finished state with no motion.
+  (function () {
+    var still = /[?&]still=1\b/.test(location.search) ||
+      (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    document.documentElement.className = still ? 'js still' : 'js';
+  })();
+</script>
+<title>SparkWrist: Learn to code. Stay safe online.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2F6FEB;
+    --white: #FFFFFF;
+    --yellow: #FFD23F;
+    --pale: #EAF2FF;
+    --navy: #13294B;
+    /* Shades and tints of the five theme colours, nothing new */
+    --navy-deep: #0D1E3A;          /* terminal glass: navy, darker */
+    --navy-line: rgba(234, 242, 255, .14);
+    --navy-line-strong: rgba(234, 242, 255, .26);
+    --text-soft: rgba(234, 242, 255, .78);
+    --text-mute: rgba(234, 242, 255, .58);
+    --blue-tint: #8DB0F5;          /* blue mixed with white, readable on navy */
+
+    --font: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+    --ease-out: cubic-bezier(.2, .7, .2, 1);
+    --t-fast: 150ms;
+    --t: 200ms;
+    --t-slow: 300ms;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--navy);
+    background: var(--navy);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    background: var(--white);
+    border-bottom: 1px solid #DCE6F7;
+    position: relative;
+    z-index: 2;
+  }
+  .bar {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 40px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .logo {
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: -.03em;
+    color: var(--blue);
+    text-decoration: none;
+    border-radius: 6px;
+  }
+  .nav { display: flex; align-items: center; gap: 4px; margin-left: 8px; }
+  .nav a, .login {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--navy);
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background-color var(--t-fast) var(--ease-out);
+  }
+  .nav a:hover, .login:hover { background: var(--pale); }
+  .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .btn-head {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    background: var(--blue);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    transition: background-color var(--t-fast) var(--ease-out);
+  }
+  .btn-head:hover { background: #2560D4; }
+  .menu-btn {
+    display: none;
+    font: 600 16px var(--font);
+    color: var(--navy);
+    background: none;
+    border: 1px solid #DCE6F7;
+    border-radius: 10px;
+    height: 44px;
+    padding: 0 14px;
+    cursor: pointer;
+  }
+  .site-header :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background: var(--navy);
+    color: var(--white);
+    padding: clamp(24px, 4.5vh, 48px) 40px clamp(32px, 6vh, 64px);
+  }
+  .term {
+    max-width: 1280px;
+    margin: 0 auto;
+    background: var(--navy-deep);
+    border: 1px solid var(--navy-line-strong);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  /* Title bar */
+  .term-top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 46px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--navy-line);
+  }
+  .dots { display: flex; gap: 8px; }
+  .tabs { display: flex; gap: 4px; align-self: stretch; align-items: flex-end; }
+  .tab {
+    position: relative;
+    font: 500 14px/1 var(--font);
+    color: var(--text-mute);
+    background: none;
+    border: 0;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+  }
+  .tab:hover { color: var(--pale); }
+  .tab[aria-selected="true"] { color: var(--white); font-weight: 600; background: rgba(234, 242, 255, .06); }
+  .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; background: var(--yellow); border-radius: 2px; }
+  .tab-note { color: var(--text-mute); font-weight: 500; margin-left: 4px; }
+  .term-where { justify-self: end; font-size: 14px; font-weight: 500; color: var(--text-mute); }
+  .panels { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .panels > .panel { grid-area: 1 / 1; min-width: 0; }
+  .panels > .panel[hidden] { display: block; visibility: hidden; }
+  .code-intro { margin: 0 0 24px; font-size: 18px; line-height: 1.45; color: var(--text-soft); max-width: 46ch; }
+  .code.src { color: var(--pale); line-height: 1.7; white-space: pre; overflow-x: auto; padding-bottom: 4px; border-radius: 6px; }
+  .src .kw { color: var(--blue-tint); }
+  .src .fn { color: var(--white); font-weight: 500; }
+  .src .str { color: var(--yellow); }
+  .src .num { color: var(--yellow); }
+  .code.run { margin-top: 28px; }
+  .run .val { color: var(--white); }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--navy-line-strong); }
+
+  /* Body */
+  .term-body {
+    padding: clamp(24px, 4vh, 40px) clamp(20px, 4.4vw, 64px) clamp(24px, 4vh, 40px);
+  }
+  .code {
+    font-family: var(--mono);
+    font-size: 17px;
+    line-height: 1.6;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .prompt { color: var(--blue-tint); }
+  .prompt .host { color: var(--text-mute); }
+  .cmd { color: var(--white); }
+  .out { color: var(--text-soft); }
+  .out .val { color: var(--pale); }
+  .out .key { color: var(--text-mute); }
+  .caret {
+    display: inline-block;
+    width: .6em;
+    height: 1.15em;
+    margin-left: 2px;
+    vertical-align: -.2em;
+    background: var(--yellow);
+  }
+
+  .readout { margin-top: 10px; }
+
+  h1 {
+    margin: clamp(20px, 3.4vh, 34px) 0 0;
+    font-weight: 800;
+    font-size: clamp(2.6rem, 8.6vw, 8.25rem);
+    line-height: .98;
+    letter-spacing: -.045em;
+    color: var(--white);
+  }
+  h1 .line { display: block; }
+  h1 .line + .line { margin-top: .04em; }
+
+  .lede {
+    margin: clamp(20px, 3.2vh, 32px) 0 0;
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--text-soft);
+    max-width: 34ch;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    margin-top: clamp(22px, 3.4vh, 34px);
+  }
+  .btn-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    padding: 0 26px;
+    border-radius: 12px;
+    background: var(--yellow);
+    color: var(--navy);
+    font-size: 18px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+  }
+  .btn-main svg { transition: transform var(--t) var(--ease-out); }
+  .btn-main:hover { background: #FFDB66; }
+  .btn-main:hover svg { transform: translateX(3px); }
+  .btn-main:active { transform: translateY(1px); }
+  .btn-quiet {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--white);
+    text-decoration: underline;
+    text-decoration-color: var(--navy-line-strong);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    padding: 6px 2px;
+    border-radius: 6px;
+    transition: text-decoration-color var(--t-fast) var(--ease-out);
+  }
+  .btn-quiet:hover { text-decoration-color: var(--white); }
+
+  .after { margin-top: clamp(22px, 3.4vh, 34px); }
+
+  /* Status bar: the small facts */
+  .term-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 28px;
+    padding: 12px clamp(20px, 4.4vw, 64px);
+    border-top: 1px solid var(--navy-line);
+    background: rgba(234, 242, 255, .04);
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--text-soft);
+  }
+  .term-status span { white-space: nowrap; }
+  .term-status .food { margin-left: auto; }
+  .term-status .food a { color: var(--white); text-underline-offset: 3px; text-decoration-color: var(--navy-line-strong); }
+  .term-status .food a:hover { text-decoration-color: var(--white); }
+
+  .hero :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .btn-main:focus-visible { outline-color: var(--white); }
+
+  /* ---------- Motion (only when JS runs and not still) ---------- */
+  .js:not(.still) .step { opacity: 0; transform: translateY(10px); }
+  .js:not(.still) .step.in {
+    opacity: 1; transform: none;
+    transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out);
+  }
+  .js:not(.still) .fade { opacity: 0; }
+  .js:not(.still) .fade.in { opacity: 1; transition: opacity var(--t) var(--ease-out); }
+  .js:not(.still) .typing .caret, .caret.blink { animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .still .caret { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* ---------- Phone ---------- */
+  @media (max-width: 980px) {
+    .nav, .login { display: none; }
+    .menu-btn { display: inline-flex; align-items: center; }
+    .bar { padding: 0 16px; gap: 12px; height: 64px; }
+    .nav.open {
+      display: flex; flex-direction: column; align-items: stretch;
+      position: absolute; top: 64px; left: 0; right: 0;
+      background: var(--white); border-bottom: 1px solid #DCE6F7;
+      padding: 8px 16px 16px; margin: 0;
+    }
+    .nav.open a { padding: 12px; }
+  }
+  @media (max-width: 640px) {
+    .hero { padding: 16px 12px 28px; }
+    .term { border-radius: 14px; }
+    .term-top { padding: 0 10px 0 14px; grid-template-columns: auto 1fr; gap: 10px; }
+    .tabs { justify-content: flex-end; }
+    .tab { padding: 0 10px; }
+    .tab[aria-selected="true"]::after { left: 10px; right: 10px; }
+    .tab-note, .term-where { display: none; }
+    .lbl { display: none; }
+    .code-intro { font-size: 17px; }
+    .code.src { font-size: 16px; margin-right: -20px; padding-right: 20px; }
+    .prompt .host { display: none; }
+    .code { font-size: 16px; }
+    h1 { font-size: clamp(2.5rem, 12.6vw, 3.4rem); letter-spacing: -.04em; line-height: 1; }
+    .lede { font-size: 1.125rem; }
+    .actions { flex-direction: column; align-items: stretch; gap: 14px; }
+    .btn-main { justify-content: center; height: 56px; }
+    .btn-quiet { align-self: center; }
+    .term-status { flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 20px 16px; }
+    .term-status span { white-space: normal; }
+    .term-status .food { margin-left: 0; }
+    .term-status .sep { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="logo" href="../../index.html">sparkwrist</a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../learn.html">What we teach</a>
+      <a href="../../food.html">Food drive</a>
+      <a href="../../parents.html">Parents</a>
+    </nav>
+    <div class="right">
+      <a class="login" href="../../app.html">Log in</a>
+      <a class="btn-head" href="../../order.html">Sign up</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="term">
+      <div class="term-top">
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="tabs" role="tablist" aria-label="Terminal tabs">
+          <button class="tab" role="tab" id="tab-run" aria-selected="true" aria-controls="panel-run">sparkwrist.py</button>
+          <button class="tab" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" tabindex="-1">caesar.py <span class="tab-note">week 3</span></button>
+        </div>
+        <div class="term-where" aria-hidden="true">Room 2008</div>
+      </div>
+
+      <div class="panels">
+      <div class="term-body panel" id="panel-run" role="tabpanel" aria-labelledby="tab-run">
+        <p class="code" aria-hidden="true"><span class="prompt"><span class="host">student@room-2008 </span>~ $ </span><span class="cmd" id="cmd">python3 sparkwrist.py</span><span class="typing-slot"></span></p>
+
+        <div class="readout fade" id="readout" aria-hidden="true">
+          <p class="code out"><span class="key lbl">secret: </span><span class="val">Ohduq wr frgh. Vwdb vdih rqolqh.</span></p>
+          <p class="code out"><span class="key">key:</span><span class="key lbl">   </span> <span class="val">3</span></p>
+        </div>
+
+        <h1 id="hero-title">
+          <span class="line step" id="l1">Learn to code.</span>
+          <span class="line step" id="l2">Stay safe online.</span>
+        </h1>
+
+        <p class="lede step" id="lede">Free Python and cybersecurity workshops for 6th to 8th graders.</p>
+
+        <div class="actions step" id="actions">
+          <a class="btn-main" href="../../order.html">Sign up for free
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn-quiet" href="../../learn.html">See the 6 weeks</a>
+        </div>
+
+        <p class="code after fade" id="after" aria-hidden="true"><span class="prompt"><span class="host">student@room-2008 </span>~ $ </span><span class="caret blink"></span></p>
+      </div>
+
+      <div class="term-body panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden>
+        <p class="code-intro">In week 3 you build this: a Caesar cipher that shifts each letter by the key.</p>
+<pre class="code src" tabindex="0" aria-label="caesar.py, Python code"><span class="kw">def</span> <span class="fn">caesar</span>(text, key):
+    result = <span class="str">""</span>
+    <span class="kw">for</span> letter <span class="kw">in</span> text.upper():
+        <span class="kw">if</span> letter.isalpha():
+            shifted = (ord(letter) - <span class="num">65</span> + key) % <span class="num">26</span>
+            result += chr(shifted + <span class="num">65</span>)
+        <span class="kw">else</span>:
+            result += letter
+    <span class="kw">return</span> result
+
+print(caesar(<span class="str">"Meet at noon"</span>, <span class="num">3</span>))</pre>
+        <p class="code run"><span class="prompt"><span class="host">student@room-2008 </span>~ $ </span><span class="cmd">python3 caesar.py</span>
+<span class="val">PHHW DW QRRQ</span></p>
+      </div>
+      </div>
+
+      <div class="term-status">
+        <span>Mondays and Tuesdays, 3:10 to 4:05 PM</span>
+        <span>Bridgeland High School</span>
+        <span class="food">Free with 3 canned goods for <a href="../../food.html">MESA Outreach</a></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  // Mobile menu
+  var btn = document.querySelector('.menu-btn'), nav = document.getElementById('nav');
+  btn.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.focus();
+    }
+  });
+
+  // Terminal tabs (arrow keys move between them)
+  var tabs = [].slice.call(document.querySelectorAll('.tab'));
+  function select(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, n) {
+    t.addEventListener('click', function () { select(t); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        var next = tabs[(n + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        select(next); next.focus(); e.preventDefault();
+      }
+    });
+  });
+
+  var root = document.documentElement;
+  if (root.classList.contains('still')) return;
+
+  // Typing the command, then the program "prints" the hero, step by step.
+  var cmd = document.getElementById('cmd');
+  var text = cmd.textContent;
+  var line = cmd.parentNode;
+  var caret = document.createElement('span');
+  caret.className = 'caret';
+  line.classList.add('typing');
+  cmd.textContent = '';
+  line.appendChild(caret);
+
+  function show(id, at) { setTimeout(function () { document.getElementById(id).classList.add('in'); }, at); }
+
+  var i = 0, start = 450, per = 42;
+  setTimeout(function type() {
+    i++;
+    cmd.textContent = text.slice(0, i);
+    if (i < text.length) { setTimeout(type, per); }
+    else {
+      setTimeout(function () {
+        caret.remove(); line.classList.remove('typing');
+        var t = 0;
+        show('readout', t += 120);
+        show('l1', t += 420);
+        show('l2', t += 160);
+        show('lede', t += 220);
+        show('actions', t += 140);
+        show('after', t += 220);
+      }, 260);
+    }
+  }, start);
+})();
+</script>
+</body>
+</html>
