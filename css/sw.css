@@ -907,19 +907,22 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sparky-fab:active { transform: scale(0.96); }
 .sparky-fab:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
 .sparky-fab .ic { width: 28px; height: 28px; transition: transform 200ms ease-out, opacity 150ms ease-out; }
+/* The owner's Sparky head (UI.sparky, head only) fills the round launcher like a chat widget's agent picture. */
+.sparky-fab .sparky-fab-head { display: block; width: 48px; height: auto; pointer-events: none; transition: transform 200ms ease-out, opacity 150ms ease-out; }
+.sparky-fab .sparky-fab-head[hidden] { display: none; }
 .sparky-fab > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .sparky-fab::before { content: "Ask Sparky"; position: absolute; right: calc(100% + 12px); top: 50%; padding: 6px 10px; border-radius: 8px; background: var(--navy); color: var(--white); font: var(--fw-bold) var(--fs-14)/1.2 var(--font-sans); white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(4px, -50%); transition: opacity 150ms ease-out, transform 150ms ease-out; }
 .sparky-fab:hover::before, .sparky-fab:focus-visible::before { opacity: 1; transform: translate(0, -50%); }
 .sparky-fab::after { content: ""; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat; opacity: 0; transform: rotate(-90deg) scale(0.6); transition: transform 200ms ease-out, opacity 150ms ease-out; }
-.sparky.is-open .sparky-fab .ic { opacity: 0; transform: rotate(90deg) scale(0.6); }
+.sparky.is-open .sparky-fab .ic, .sparky.is-open .sparky-fab .sparky-fab-head { opacity: 0; transform: rotate(90deg) scale(0.6); }
 .sparky.is-open .sparky-fab::after { opacity: 1; transform: none; }
 .sparky.is-open .sparky-fab::before { content: none; }
-@media (prefers-reduced-motion: reduce) { .sparky-fab, .sparky-fab .ic, .sparky-fab::before, .sparky-fab::after { transition: none; } }
-.still .sparky-fab, .still .sparky-fab .ic, .still .sparky-fab::before, .still .sparky-fab::after { transition: none; }
+@media (prefers-reduced-motion: reduce) { .sparky-fab, .sparky-fab .ic, .sparky-fab .sparky-fab-head, .sparky-fab::before, .sparky-fab::after { transition: none; } }
+.still .sparky-fab, .still .sparky-fab .ic, .still .sparky-fab .sparky-fab-head, .still .sparky-fab::before, .still .sparky-fab::after { transition: none; }
 .sparky-panel { display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 100px)); overflow: hidden; border: var(--bw) solid var(--line-strong); border-radius: var(--r-panel); background: var(--white); color: var(--ink); box-shadow: var(--shadow-float); }
 .sparky-head { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: var(--bw) solid var(--line); }
-.sparky-avatar { flex: none; width: 32px; height: 28px; padding: 2px; border-radius: var(--r-control); background: var(--navy); }
-.sparky-avatar .sparky-bot { width: 28px; height: auto; }
+.sparky-avatar { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); }
+.sparky-avatar .sparky-bot { width: 32px; height: auto; }
 .sparky-head h2 { font-size: var(--fs-20); line-height: var(--lh-20); }
 .sparky-head p { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--ink-2); }
 .sparky-close { display: grid; place-items: center; width: var(--h-md); height: var(--h-md); margin-left: auto; border: 0; border-radius: var(--r-control); background: transparent; color: var(--ink); }

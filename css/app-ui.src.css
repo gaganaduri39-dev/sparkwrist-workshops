@@ -107,6 +107,9 @@
   .app-head { @apply flex flex-col gap-1; }
   .page-title { @apply text-2xl font-bold tracking-tight md:text-3xl; }
   .page-sub { @apply text-sm text-muted-foreground md:text-base; }
+  /* shadcn new-york CardTitle: "font-semibold leading-none tracking-tight" (Basecoat's Vega card uses medium). */
+  .card > header > :is(h2, h3, h4, h5, h6, [data-title], .card-title) { @apply text-base leading-normal font-semibold tracking-tight; }
+  .card[data-size='sm'] > header > :is(h2, h3, h4, h5, h6, [data-title], .card-title) { @apply text-sm; }
   .app-crumb { @apply inline-flex w-fit items-center gap-1 text-sm font-medium text-muted-foreground no-underline transition-colors hover:text-primary [&_svg]:size-4; }
 }
 
@@ -125,4 +128,68 @@
   [aria-invalid="true"]:focus-visible { --tw-ring-color: var(--destructive); }
   .btn:is(:not([data-variant]), [data-variant="primary"]):hover { background-color: #2459C4; }
   [role="menu"]:focus-visible :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]).active { box-shadow: inset 0 0 0 2px var(--ring); }
+}
+
+
+/* =====================================================================
+   Screen rules: the little that the Tailwind classes in the markup cannot say.
+   These used to be css/app-week.css, css/app-lab.css and css/app-leader.css.
+   They are unlayered, so they beat every layer: keep them to layout and print,
+   and never restyle a Basecoat component here.
+   ===================================================================== */
+
+/* ---------- Week page, lesson steps (week(), stepBody() in js/app.js) ---------- */
+/* The lesson's "All 11 steps" list folds inside a Basecoat Accordion: keep the
+   ghost-button links flush with the summary text. */
+.wk-steps > section > ol { margin: 0; padding: 0; list-style: none; }
+
+/* week() moves focus to the open task's heading (or the lesson step's title) for screen readers, as render()
+   does with the h1. A heading is not a control, so no ring (css/app.css does the same for the h1). */
+.app-view :is(#wk-task-h, .wt-title)[tabindex="-1"]:focus { outline: none; }
+
+/* ---------- Code editor, code lab, drill, Sparky panel (js/pyrun.js, js/activities.js, js/drills.js, js/sparky.js).
+   The editor is CodeMirror 6 (vendor/codemirror/cm.js), themed in tools/codemirror/sw-editor.js through the CSSOM. ---------- */
+/* 1. Code editor (js/pyrun.js): the CodeMirror box takes the column's width. */
+.sw-cm { min-width: 0; }
+.sw-cm > .cm-editor { min-width: 0; }
+
+/* 2. Example editors inside Step by step (app.js mountCode) */
+.wt-code { margin-block: 1rem; }
+
+/* 3. Drill (js/drills.js): the right answer keeps a green edge once checked; the student's other pick stays
+      grey (never red). Basecoat's choice card draws the edge and the checked fill. */
+.drl-opts.is-answered label { pointer-events: none; }
+.drl-opts.is-answered label:has(> .field) { opacity: 1; }
+.drl-opt.right:has(> .field) { border-color: var(--color-success, #17703D); background-color: var(--color-success-soft, #E3F3E8); }
+.drl-opt.wrong:has(> .field) { border-color: var(--color-muted-foreground, #4B5B74); background-color: var(--color-muted, #F4F6FA); }
+
+/* 4. Sparky's panel (js/sparky.js): a non-modal <dialog> that floats above the round launcher, so the
+      page stays usable beside it (Intercom and Crisp put their chat there). The card inside is shadcn's
+      chat card. From 1200px the page makes room for it (sparky.js sets body.has-sparky-open). */
+body.app .sparky-dock {
+  position: fixed; inset: auto 1rem calc(1rem + 60px + 0.75rem) auto; z-index: 60;
+  width: min(400px, calc(100vw - 2rem)); height: min(620px, calc(100dvh - 4rem - 60px - 3rem));
+  margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible;
+}
+body.app .sparky-dock:not([open]) { display: none; }
+body.app .sparky-dock > .card { height: 100%; overflow: hidden; }
+@media (min-width: 1200px) {
+  body.app.has-sparky-open .app-main, body.app.has-sparky-open .app-foot { padding-right: calc(400px + 2rem); }
+}
+@media (max-width: 599px) {
+  body.app .sparky-dock { inset: 0.75rem 0.75rem calc(1.5rem + 60px) 0.75rem; width: auto; height: auto; }
+}
+
+/* ---------- Leader tools: what to print (js/hub.js, teach() in js/app.js) ---------- */
+@media print {
+  /* Run sheet: every tab's content, no buttons, no menus. */
+  body.print-only-this .hub-sheet [role="tabpanel"] { display: block !important; margin-bottom: 1rem; }
+  body.print-only-this .hub-sheet :is(.dropdown-menu, .btn, [role="tablist"]) { display: none !important; }
+  body.print-only-this .hub-sheet .card { break-inside: avoid; box-shadow: none; }
+  /* One student: print just the skills card. */
+  body.print-kid .hub-kid > :not(.hub-print), body.print-kid .breadcrumb { display: none !important; }
+  body.print-kid .hub-print { border: 0; box-shadow: none; padding: 0; }
+  body.print-kid .hub-print > header { display: none; }
+  /* Teach mode: just the step. */
+  .teach :is([role="tablist"], .dropdown-menu, [data-prev], [data-next-step]) { display: none !important; }
 }

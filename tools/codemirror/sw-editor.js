@@ -9,6 +9,9 @@
  *   ed.clearMark()
  *   ed.view             the CodeMirror EditorView, for anything else
  *
+ *   SWEditor.highlight(code)  HTML for a code sample that is shown, not edited (quiz and drill questions):
+ *                             the same Lezer Python parser and the same colours as the editor, as spans.
+ *
  * What the editor does: line numbers, Python highlighting, bracket matching and closing, undo/redo
  * (Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y), Tab types spaces up to the next multiple of 4 (Shift+Tab takes them
  * away; with a selection Tab indents the lines), Enter keeps the indent and adds 4 after a colon,
@@ -27,7 +30,9 @@ import { defaultKeymap, history, historyKeymap, indentMore, indentLess } from "@
 import { indentUnit, indentOnInput, bracketMatching, syntaxHighlighting, HighlightStyle } from "@codemirror/language";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { python } from "@codemirror/lang-python";
-import { tags as t } from "@lezer/highlight";
+import { tags as t, highlightCode } from "@lezer/highlight";
+import { pythonLanguage } from "@codemirror/lang-python";
+import { StyleModule } from "style-mod";
 
 /* Colours. The editor is navy #13294B; every token colour below is 4.5:1 or more on navy, on the
    active-line navy #1B3561 and on the selection #2E4C80 (tools/build-editor.sh prints the ratios). */
@@ -97,6 +102,9 @@ const tabSpaces = (view) => {
   return true;
 };
 
+const still = () => document.documentElement.classList.contains("still")
+  || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
 function create(parent, opts = {}) {
   const readOnly = !!opts.readOnly;
   const ro = new Compartment();
@@ -111,7 +119,8 @@ function create(parent, opts = {}) {
         highlightActiveLineGutter(),
         highlightSpecialChars(),
         history(),
-        drawSelection(),
+        // ?still=1 and reduced motion: a steady cursor (no blinking).
+        drawSelection({ cursorBlinkRate: still() ? 0 : 1200 }),
         EditorState.allowMultipleSelections.of(false),
         indentOnInput(),
         syntaxHighlighting(highlight),
@@ -169,4 +178,18 @@ function create(parent, opts = {}) {
   };
 }
 
-window.SWEditor = { create, version: "codemirror 6 (view 6.44.2, state 6.7.6, lang-python 6.2.1)" };
+/* A code sample in a question: parsed by Lezer's Python grammar, coloured by the editor's own highlight
+   style. The caller puts the result inside <pre class="sw-code">; the colour classes come from the
+   style module, mounted here through the CSSOM. */
+const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function highlightHtml(code) {
+  code = String(code == null ? "" : code);
+  StyleModule.mount(document, highlight.module);
+  let out = "";
+  highlightCode(code, pythonLanguage.parser.parse(code), highlight,
+    (text, classes) => { out += classes ? `<span class="${classes}">${escHtml(text)}</span>` : escHtml(text); },
+    () => { out += "\n"; });
+  return out;
+}
+
+window.SWEditor = { create, highlight: highlightHtml, version: "codemirror 6 (view 6.44.2, state 6.7.6, lang-python 6.2.1)" };

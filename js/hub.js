@@ -1,17 +1,26 @@
 /* Leader screens: run sheets, grading, the class list and parent sign-ups.
    Routes: #/hub  #/hub/week/2  #/hub/grade  #/hub/grade/week/2  #/hub/grade/<nickname>/<week>
            #/hub/class  #/hub/class/week/2  #/hub/kid/<nickname>  #/hub/signups
-   Every control comes from a library (design/APP-NOTES.md "Which component for which control"):
-     Shoelace 2.20.1   tabs (sl-tab-group), filters with live counts (sl-tab + sl-badge), buttons, cards,
-                       sl-details, sl-checkbox, sl-input, sl-textarea, sl-radio-group, sl-alert, sl-dialog,
-                       sl-avatar, sl-icon, sl-relative-time, sl-breadcrumb, sl-copy-button, sl-spinner
-     Grid.js 6.2.0     every data table: sort, search and pages
-   Layouts:
-     grading queue      Exercism's mentoring queue in a sortable table
-     grading screen     Google Classroom's grading tool (work left, grade panel right)
-     class progress     code.org's teacher progress table (one row per student, one column per week, key on top)
-   css/app-leader.css lays the pages out and themes the libraries through --sl-* and ::part() only.
-   Only the markup changed in the redesign: every API call, form field name and route is as before. */
+   Every screen is a port of a shadcn/ui example (shadcn@2.1.0, MIT; the JSX is in
+   design/research/github/raw/shadcn-examples/), rebuilt with Basecoat 1.3.0 markup and Tailwind classes
+   (design/APP-UI.md):
+     Tables (grading queue, class, progress by week, parent sign-ups)
+                    tasks/: data-table.tsx (toolbar, bordered Table, pagination), data-table-toolbar.tsx (filter
+                    Input, faceted filters, Reset, View), data-table-faceted-filter.tsx (Popover + Command with
+                    checkbox rows and counts), data-table-column-header.tsx (sort menu per column),
+                    data-table-pagination.tsx, data-table-view-options.tsx, data-table-row-actions.tsx, and
+                    data/data.tsx's statuses (an icon + a word per status). Grid.js is no longer used here.
+     Run sheet      dashboard/page.tsx: heading row with the actions on the right, Tabs, then the
+                    "grid gap-4 md:grid-cols-2 lg:grid-cols-7" of Cards (col-span-4 + col-span-3);
+                    recent-sales.tsx rows for the plan; team-switcher.tsx's outline button for the week.
+     Grading        cards/: a Card around the student's code (our CodeMirror window, read only), a Card form
+                    with the rubric as Checkboxes (cookie-settings.tsx rows), a Textarea (report-an-issue.tsx)
+                    and the footer Buttons Save grade / Send back to fix.
+     One student    cards/team-members.tsx header (Avatar + name + muted line), Tables, Cards.
+     Class sub-nav  forms/components/sidebar-nav.tsx (ghost links, the current one bg-muted).
+     Confirmations  Basecoat alert-dialog (shadcn AlertDialog).
+   Icons: Lucide (UI.lucide, plus the few below copied unchanged from lucide-static 1.94.0, ISC).
+   Only the look changed: every API call, form field name and route is as before. */
 const Hub = (() => {
   const { esc, ph, weekDate, thisWeek } = UI;
   const A = () => window.App;
@@ -24,289 +33,541 @@ const Hub = (() => {
   const byName = (a, b) => a.name.localeCompare(b.name);
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
   const enc = encodeURIComponent;
-  // Shoelace form controls are not in form.elements: read each one by its name (APP-NOTES "Form data gotchas").
   const field = (f, name) => f.querySelector(`[name="${name}"]`);
   const val = (f, name) => { const el = field(f, name); return el ? String(el.value ?? "") : ""; };
 
-  /* ---------- Small pieces, all Shoelace ---------- */
-  const ICON = { danger: "warn", success: "circle-check", primary: "info", warning: "warn", neutral: "info" };
-  const note = (variant, html, cls = "") => `<sl-alert class="hub-alert ${cls}" variant="${variant}" open><sl-icon slot="icon" name="${ICON[variant]}"></sl-icon>${html}</sl-alert>`;
-  const fail = (e) => note("danger", esc(e && e.message ? e.message : "Something went wrong. Try again in a moment."));
-  const loading = (what) => `<p class="hub-loading" role="status"><sl-spinner></sl-spinner><span>Loading ${esc(what)}...</span></p>`;
-  const avatar = (name, size = "") => `<sl-avatar class="hub-av ${size}" initials="${esc((name || "?").trim().charAt(0).toUpperCase())}" label="" aria-hidden="true"></sl-avatar>`;
-  const ago = (iso) => iso ? `<sl-relative-time date="${esc(iso)}" sync></sl-relative-time>` : "";
+  /* Lucide icons (ISC License, https://lucide.dev), inner paths copied unchanged from lucide-static 1.94.0
+     icons/<name>.svg. The rest come from UI.lucide (js/ui.js). */
+  // Lucide icons all come from UI.lucide (js/ui.js, lucide-static 1.94.0).
 
-  /* A project's state as an icon and a word (never colour alone, never a pill). */
+  const lu = (name, cls = "") => UI.lucide(name, cls);
+
+  /* ---------- Small pieces ---------- */
+  // Basecoat alert (shadcn Alert). kind: "info" | "success" | "warning" | "error".
+  const ALERT_ICON = { info: "info", success: "circle-check", warning: "triangle-alert", error: "circle-alert" };
+  const note = (kind, title, body = "", cls = "") => `<div class="alert ${cls}"${kind === "error" ? ' data-variant="destructive"' : ""}>${lu(ALERT_ICON[kind], kind === "success" ? "text-success" : "")}<h2 class="text-sm">${title}</h2>${body ? `<section>${body}</section>` : ""}</div>`;
+  const fail = (e) => note("error", esc(e && e.message ? e.message : "Something went wrong. Try again in a moment."));
+  const loading = (what) => `<p class="flex items-center gap-2 text-sm text-muted-foreground" role="status">${lu("loader-circle", "animate-spin")}<span>Loading ${esc(what)}…</span></p>`;
+  const initials = (name) => esc((name || "?").trim().charAt(0).toUpperCase());
+  const avatar = (name, size = "") => `<span class="avatar"${size ? ` data-size="${size}"` : ""} aria-hidden="true"><span>${initials(name)}</span></span>`;
+  // "2 hours ago" from the browser's own Intl.RelativeTimeFormat, with the exact date on hover.
+  const RTF = typeof Intl !== "undefined" && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat("en", { numeric: "auto" }) : null;
+  const UNITS = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
+  function ago(iso) {
+    const t = new Date(iso).getTime();
+    if (!t) return "";
+    const s = (t - Date.now()) / 1000;
+    let text = "just now";
+    if (RTF) { const u = UNITS.find(([, n]) => Math.abs(s) >= n); if (u) text = RTF.format(Math.round(s / u[1]), u[0]); }
+    else text = new Date(t).toLocaleDateString();
+    return `<time datetime="${esc(new Date(t).toISOString())}" title="${esc(new Date(t).toLocaleString())}">${esc(text)}</time>`;
+  }
+  const head = (title, sub, right = "") => `<div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1"><h1 class="page-title">${title}</h1>${sub ? `<p class="text-muted-foreground">${sub}</p>` : ""}</div>
+      ${right ? `<div class="flex flex-wrap items-center gap-2">${right}</div>` : ""}
+    </div>`;
+  const crumbs = (items) => `<nav class="breadcrumb" aria-label="Breadcrumb"><ol>${items.map(([href, text], i) => i < items.length - 1
+    ? `<li><a class="transition-colors hover:text-foreground" href="${href}">${esc(text)}</a></li><li aria-hidden="true">${lu("chevron-right")}</li>`
+    : `<li><span class="font-normal text-foreground" aria-current="page">${esc(text)}</span></li>`).join("")}</ol></nav>`;
+  const empty = (title, text, foot = "") => `<section class="empty rounded-md border border-dashed p-8"><header><figure class="mb-2 text-muted-foreground">${lu("clipboard-list", "size-6")}</figure><h2 class="text-lg font-semibold">${title}</h2><p class="text-sm text-muted-foreground">${text}</p></header>${foot ? `<footer class="mt-4">${foot}</footer>` : ""}</section>`;
+
+  /* A project's state, as data.tsx's statuses: an icon and a word (never colour alone, never a pill). */
   const subKey = (sub) => !sub ? "none" : sub.status === "graded" ? "graded" : sub.status === "returned" ? "back" : "wait";
-  const ST = { wait: ["clock", "Needs grading"], back: ["back", "Sent back to fix"], graded: ["circle-check", "Graded"], none: ["minus", "Not turned in"] };
-  const subWord = (sub) => { const k = subKey(sub); return k === "graded" ? `Graded ${sub.score} of ${sub.max}` : ST[k][1]; };
-  const subChip = (sub) => { const k = subKey(sub); return `<span class="hub-st hub-st--${k}"><sl-icon name="${ST[k][0]}"></sl-icon><span>${esc(subWord(sub))}</span></span>`; };
+  const STATUS = [
+    { value: "wait", label: "Needs grading", icon: "timer" },
+    { value: "back", label: "Sent back", icon: "undo-2" },
+    { value: "graded", label: "Graded", icon: "circle-check" },
+    { value: "none", label: "Not turned in", icon: "circle-dashed" }
+  ];
+  const ST = Object.fromEntries(STATUS.map((x) => [x.value, x]));
+  const subWord = (sub) => { const k = subKey(sub); return k === "graded" ? `Graded, ${sub.score} of ${sub.max}` : k === "back" ? "Sent back to fix" : ST[k].label; };
+  const subChip = (sub) => { const k = subKey(sub); return `<span class="inline-flex items-center whitespace-nowrap">${lu(ST[k].icon, "mr-2 h-4 w-4 text-muted-foreground")}<span>${esc(subWord(sub))}</span></span>`; };
 
-  /* Confirm a step that can't be undone: an sl-dialog instead of the browser's confirm(). Resolves true or false. */
+  /* Confirm a step that can't be undone: Basecoat alert-dialog (shadcn AlertDialog). Resolves true or false. */
+  let askSeq = 0;
   function ask(label, text, yes, danger) {
     return new Promise((resolve) => {
-      const d = document.createElement("sl-dialog");
-      d.className = "hub-dialog";
-      d.label = label;
-      d.innerHTML = `<p>${esc(text)}</p>
-        <sl-button slot="footer" variant="default" data-no>Cancel</sl-button>
-        <sl-button slot="footer" variant="${danger ? "danger" : "primary"}" data-yes>${esc(yes)}</sl-button>`;
+      const id = "hub-ask-" + (++askSeq);
+      const d = document.createElement("dialog");
+      d.className = "alert-dialog";
+      d.id = id;
+      d.setAttribute("role", "alertdialog");
+      d.setAttribute("aria-labelledby", id + "-t");
+      d.setAttribute("aria-describedby", id + "-d");
+      d.innerHTML = `<div>
+          <header><h2 id="${id}-t">${esc(label)}</h2><p id="${id}-d">${esc(text)}</p></header>
+          <footer>
+            <button type="button" class="btn" data-variant="outline" data-no>Cancel</button>
+            <button type="button" class="btn"${danger ? ' data-variant="destructive"' : ""} data-yes>${esc(yes)}</button>
+          </footer>
+        </div>`;
       let answer = false;
       const back = document.activeElement;
-      d.querySelector("[data-yes]").addEventListener("click", () => { answer = true; d.hide(); });
-      d.querySelector("[data-no]").addEventListener("click", () => d.hide());
-      d.addEventListener("sl-after-hide", (e) => { if (e.target !== d) return; d.remove(); if (back && back.focus) back.focus(); resolve(answer); });
+      d.querySelector("[data-yes]").addEventListener("click", () => { answer = true; d.close(); });
+      d.querySelector("[data-no]").addEventListener("click", () => d.close());
+      d.addEventListener("close", () => { d.remove(); if (back && back.isConnected && back.focus) back.focus(); resolve(answer); });
       document.body.appendChild(d);
-      customElements.whenDefined("sl-dialog").then(() => d.show());
+      d.showModal();
+      d.querySelector("[data-no]").focus();
     });
   }
 
-  /* Navigation tabs (GitHub UnderlineNav as sl-tab-group). Each tab carries the route it opens; Enter or
-     a click goes there. activation="manual" so the arrow keys only move focus. After the new page draws,
-     focus goes back to the tab that was picked. */
-  let refocus = "";
-  const navTabs = (id, label, items) => `<sl-tab-group class="hub-tabs" id="${id}" activation="manual" data-nav aria-label="${esc(label)}">
-      ${items.map(([href, text, on, extra]) => `<sl-tab slot="nav" panel="${esc(href)}" ${on ? "active" : ""}>${text}${extra || ""}</sl-tab>`).join("")}
-    </sl-tab-group>`;
-  function wireNav() {
-    $$("sl-tab-group[data-nav]").forEach((g) => g.addEventListener("sl-tab-show", (e) => { refocus = g.id; location.hash = e.detail.name; }));
-    if (refocus) {
-      const g = $("#" + refocus);
-      refocus = "";
-      const pickOf = () => g.localName === "sl-radio-group" ? g.querySelector(`sl-radio-button[value="${g.value}"]`) : g.querySelector("sl-tab[active]");
-      // Wait until Shoelace has drawn the new tabs (they only become focusable after their first update).
-      if (g) customElements.whenDefined(g.localName === "sl-radio-group" ? "sl-radio-button" : "sl-tab")
-        .then(() => g.updateComplete).then(() => { const t = pickOf(); return t && t.updateComplete.then(() => requestAnimationFrame(() => t.focus())); });
-    }
-  }
-  const tw = () => thisWeek().index + 1;
-  const nowBadge = (n) => (n === tw() && thisWeek().started ? ' <sl-badge class="hub-now" variant="warning">This week</sl-badge>' : "");
-  const weekTabs = (id, label, href, on, all) => navTabs(id, label, [
-    ...(all ? [[all, "All weeks", !on]] : []),
-    ...S.weeks.map((w) => [href(w.n), `Week ${w.n}`, w.n === on, nowBadge(w.n)])
-  ]);
-  // Filter tabs with live counts (GitHub issues list header "Open 1  Closed 524"), no route change.
-  const filterTabs = (id, label, items, on) => `<sl-tab-group class="hub-tabs hub-filters" id="${id}" aria-label="${esc(label)}">
-      ${items.map(([k, l, n]) => `<sl-tab slot="nav" panel="${k}" ${k === on ? "active" : ""}>${esc(l)} <sl-badge variant="${k === on ? "primary" : "neutral"}" class="hub-count">${n}</sl-badge></sl-tab>`).join("")}
-    </sl-tab-group>`;
-  function wireFilter(id, onPick) {
-    const g = $("#" + id);
-    if (!g) return;
-    g.addEventListener("sl-tab-show", (e) => {
-      g.querySelectorAll("sl-tab").forEach((t) => { const b = t.querySelector("sl-badge"); if (b) b.variant = t.panel === e.detail.name ? "primary" : "neutral"; });
-      onPick(e.detail.name);
-    });
-  }
+  /* Basecoat dropdown-menu (shadcn DropdownMenu). items: HTML of menu rows. */
+  const menuBox = (id, trigger, items, popCls = "w-56", align = "end") => `<div class="dropdown-menu" id="${id}">
+      ${trigger.replace("<button", `<button id="${id}-trigger" aria-haspopup="menu" aria-controls="${id}-menu" aria-expanded="false"`)}
+      <div id="${id}-popover" data-popover aria-hidden="true" data-align="${align}" class="${popCls}">
+        <div role="menu" id="${id}-menu" aria-labelledby="${id}-trigger">${items}</div>
+      </div>
+    </div>`;
+  // data-table-row-actions.tsx: a ghost 8x8 button with the dots icon and a screen-reader label.
+  const rowMenu = (id, label, items) => menuBox(id,
+    `<button type="button" class="btn flex h-8 w-8 p-0 aria-expanded:bg-muted" data-variant="ghost">${lu("ellipsis", "h-4 w-4")}<span class="sr-only">${esc(label)}</span></button>`,
+    items, "w-[200px]");
+  const check = lu("check", "size-4");
 
-  /* ---------- Grid.js tables ----------
-     Each cell is { h: html shown, v: value to sort by, t: text to search }. gridjs.html() puts raw HTML in,
-     so every piece of text in h has been through esc() already. */
-  const C = (h, v, t) => ({ h, v: v === undefined ? h : v, t: t === undefined ? (typeof v === "string" ? v : "") : t });
+  /* ---------- Data table: port of the shadcn/ui Tasks example ----------
+     cfg = {
+       id, rows, columns: [{ key, title, cell(row) -> html, sort(row) -> value | undefined (not sortable),
+                             asc, desc (menu words), hide: false (always shown), th, td (classes) }],
+       text(row) -> string for the filter input, placeholder,
+       facets: [{ key, title, options: [{ value, label, icon }], get(row) -> value, selected: [values] }],
+       sort: { key, desc }, size, empty, count(list, all) -> html (left of the pagination), onDraw(list) }
+     Sorting, filtering, faceted counts, column hiding and paging work like TanStack Table in the example. */
   const cmp = (a, b) => (typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true }));
-  function table(el, cols, rows, opts = {}) {
-    const g = new gridjs.Grid({
-      columns: cols.map((c) => ({
-        name: c.name,
-        sort: c.sort === false ? false : { compare: (a, b) => cmp(a && a.v, b && b.v) },
-        formatter: (cell) => gridjs.html(cell ? cell.h : "")
-      })),
-      data: rows,
-      sort: true,
-      search: opts.search ? { selector: (cell) => (cell && cell.t) || "" } : false,
-      pagination: opts.limit && rows.length > opts.limit ? { limit: opts.limit, summary: true } : false,
-      autoWidth: false,
-      className: { container: `hub-grid ${opts.cls || ""}` },
-      language: {
-        search: { placeholder: opts.search || "Search" },
-        sort: { sortAsc: "Sort this column, lowest first", sortDesc: "Sort this column, highest first" },
-        pagination: { previous: "Back", next: "Next", navigate: (p, ps) => `Page ${p} of ${ps}`, page: (p) => `Page ${p}`, showing: "Showing", of: "of", to: "to", results: opts.noun || "rows" },
-        noRecordsFound: opts.empty || "Nothing here yet.",
-        loading: "Loading...",
-        error: "The table couldn't load. Refresh the page to try again."
+  function dataTable(root, cfg) {
+    const id = cfg.id;
+    const cols = cfg.columns;
+    const facets = cfg.facets || [];
+    const st = { q: "", f: {}, sort: cfg.sort || null, hidden: new Set(cfg.hidden || []), page: 0, size: cfg.size || 10 };
+    facets.forEach((fc) => { st.f[fc.key] = new Set((fc.selected || []).map(String)); });
+    const passQ = (r) => !st.q || cfg.text(r).toLowerCase().includes(st.q);
+    const passF = (r, skip) => facets.every((fc) => fc.key === skip || !st.f[fc.key].size || st.f[fc.key].has(String(fc.get(r))));
+    const rowsNow = () => {
+      let list = cfg.rows.filter((r) => passQ(r) && passF(r));
+      const c = st.sort && cols.find((x) => x.key === st.sort.key);
+      if (c && c.sort) { const m = st.sort.desc ? -1 : 1; list = list.slice().sort((a, b) => cmp(c.sort(a), c.sort(b)) * m); }
+      return list;
+    };
+    const filtered = () => !!st.q || facets.some((fc) => st.f[fc.key].size);
+    const fid = (fc) => `${id}-f-${fc.key}`;
+
+    // data-table-faceted-filter.tsx: outline sm h-8 border-dashed button; a Popover with a Command inside.
+    const facetSel = (fc) => {
+      const sel = fc.options.filter((o) => st.f[fc.key].has(String(o.value)));
+      if (!sel.length) return "";
+      const badge = (t) => `<span class="badge rounded-sm px-1 font-normal" data-variant="secondary">${esc(t)}</span>`;
+      return `<span class="mx-2 h-4 w-px shrink-0 bg-border" aria-hidden="true"></span>
+        <span class="badge rounded-sm px-1 font-normal lg:hidden" data-variant="secondary">${sel.length}<span class="sr-only"> selected</span></span>
+        <span class="hidden space-x-1 lg:flex">${sel.length > 2 ? badge(`${sel.length} selected`) : sel.map((o) => badge(o.label)).join("")}</span>`;
+    };
+    const optBox = (on) => `<span class="flex h-4 w-4 items-center justify-center rounded-sm border ${on ? "border-primary bg-primary text-primary-foreground" : "border-input [&_svg]:invisible"}" aria-hidden="true">${lu("check", "h-4 w-4")}</span>`;
+    const facetHtml = (fc) => `<div class="popover" id="${fid(fc)}">
+        <button type="button" class="btn h-8 border-dashed" data-variant="outline" data-size="sm" id="${fid(fc)}-trigger" aria-expanded="false" aria-controls="${fid(fc)}-pop">
+          ${lu("circle-plus", "h-4 w-4")}${esc(fc.title)}<span class="flex items-center" data-facet-sel>${facetSel(fc)}</span>
+        </button>
+        <div id="${fid(fc)}-pop" data-popover aria-hidden="true" data-align="start" class="w-[220px] p-0">
+          <div class="command" id="${fid(fc)}-cmd" aria-label="Filter by ${esc(fc.title)}">
+            <header>${lu("search")}<input type="text" id="${fid(fc)}-in" placeholder="${esc(fc.title)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-autocomplete="list" role="combobox" aria-expanded="true" aria-controls="${fid(fc)}-menu" aria-label="Find a ${esc(fc.title.toLowerCase())}" autofocus></header>
+            <div role="menu" id="${fid(fc)}-menu" aria-orientation="vertical" data-empty="No results found." aria-label="${esc(fc.title)}">
+              <div role="group">
+                ${fc.options.map((o, i) => { const on = st.f[fc.key].has(String(o.value)); return `<div role="menuitem" id="${fid(fc)}-o${i}" data-opt="${esc(o.value)}" data-filter="${esc(o.label)}" aria-label="${esc(o.label)}${on ? ", selected" : ""}">
+                  ${optBox(on)}${o.icon ? lu(o.icon, "h-4 w-4 text-muted-foreground") : ""}<span>${esc(o.label)}</span>
+                  <span class="ml-auto flex h-4 min-w-4 items-center justify-center text-xs tabular-nums" data-count></span>
+                </div>`; }).join("")}
+              </div>
+              <hr role="separator">
+              <div role="group">
+                <div role="menuitem" id="${fid(fc)}-clear" data-clear data-filter="Clear filters" class="justify-center text-center">Clear filters</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    // data-table-view-options.tsx: outline sm "View" button, a menu of column checkboxes.
+    const viewHtml = () => menuBox(`${id}-view`,
+      `<button type="button" class="btn ml-auto h-8" data-variant="outline" data-size="sm">${lu("sliders-horizontal", "h-4 w-4")}View</button>`,
+      `<div role="heading">Toggle columns</div><hr role="separator">${cols.filter((c) => c.hide !== false).map((c) => `<div role="menuitemcheckbox" aria-checked="${!st.hidden.has(c.key)}" data-view-col="${c.key}">${esc(c.title)}<span data-indicator>${check}</span></div>`).join("")}`,
+      "w-[170px]");
+
+    root.innerHTML = `<div class="space-y-4" id="${id}">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-1 flex-wrap items-center gap-2">
+            <input class="input h-8 w-[150px] lg:w-[250px]" type="text" id="${id}-q" placeholder="${esc(cfg.placeholder || "Filter…")}" aria-label="${esc(cfg.placeholder || "Filter")}" autocomplete="off">
+            ${facets.map(facetHtml).join("")}
+            <button type="button" class="btn h-8 px-2 lg:px-3" data-variant="ghost" data-reset-filters hidden>Reset${lu("x", "ml-2 h-4 w-4")}</button>
+          </div>
+          ${cols.some((c) => c.hide !== false) ? viewHtml() : ""}
+        </div>
+        <div class="rounded-md border" data-dt-table></div>
+        <div data-dt-pages></div>
+      </div>`;
+    const box = root.querySelector("#" + id);
+    const tableEl = box.querySelector("[data-dt-table]");
+    const pagesEl = box.querySelector("[data-dt-pages]");
+    const resetBtn = box.querySelector("[data-reset-filters]");
+
+    // data-table-column-header.tsx: a ghost sm button with the title and the sort icon, opening Asc / Desc / Hide.
+    const th = (c) => {
+      const on = st.sort && st.sort.key === c.key ? (st.sort.desc ? "desc" : "asc") : "";
+      const aria = on ? ` aria-sort="${on === "asc" ? "ascending" : "descending"}"` : "";
+      if (!c.sort) return `<th class="${c.th || ""}"${aria}>${c.head || esc(c.title)}</th>`;
+      const icon = on === "desc" ? lu("arrow-down", "h-4 w-4") : on === "asc" ? lu("arrow-up", "h-4 w-4") : lu("chevrons-up-down", "h-4 w-4");
+      const said = on === "asc" ? `, sorted ${c.asc || "ascending"}` : on === "desc" ? `, sorted ${c.desc || "descending"}` : "";
+      return `<th class="${c.th || ""}"${aria}><div class="flex items-center space-x-2" data-col="${c.key}">${menuBox(`${id}-h-${c.key}`,
+        `<button type="button" class="btn -ml-3 h-8 aria-expanded:bg-accent" data-variant="ghost" data-size="sm"><span>${esc(c.title)}</span><span class="sr-only">${esc(said)}. Sort or hide this column</span>${icon}</button>`,
+        `<div role="menuitem" data-sort="asc">${lu("arrow-up", "h-3.5 w-3.5 text-muted-foreground")}${esc(c.asc || "Ascending")}</div>
+         <div role="menuitem" data-sort="desc">${lu("arrow-down", "h-3.5 w-3.5 text-muted-foreground")}${esc(c.desc || "Descending")}</div>
+         ${c.hide !== false ? `<hr role="separator"><div role="menuitem" data-hide>${lu("eye-off", "h-3.5 w-3.5 text-muted-foreground")}Hide</div>` : ""}`,
+        "w-44", "start")}</div></th>`;
+    };
+
+    function draw(focusSel) {
+      const list = rowsNow();
+      const pages = Math.max(1, Math.ceil(list.length / st.size));
+      if (st.page >= pages) st.page = pages - 1;
+      const vis = cols.filter((c) => !st.hidden.has(c.key));
+      const shown = list.slice(st.page * st.size, (st.page + 1) * st.size);
+      tableEl.innerHTML = `<div class="table-container"><table class="table">
+          ${cfg.caption ? `<caption class="sr-only">${esc(cfg.caption)}</caption>` : ""}
+          <thead><tr>${vis.map(th).join("")}</tr></thead>
+          <tbody>${shown.length ? shown.map((r) => `<tr>${vis.map((c) => `<td class="${c.td || ""}">${c.cell(r)}</td>`).join("")}</tr>`).join("")
+            : `<tr><td colspan="${vis.length}" class="h-24 text-center">${esc(filtered() ? "No results. Press Reset to see everything." : cfg.empty || "No results.")}</td></tr>`}</tbody>
+        </table></div>`;
+      // data-table-pagination.tsx
+      const nav = (what, icon, label, off, cls = "") => `<button type="button" class="btn h-8 w-8 p-0 ${cls}" data-variant="outline" data-page="${what}"${off ? " disabled" : ""}><span class="sr-only">${label}</span>${lu(icon, "h-4 w-4")}</button>`;
+      const first = st.page === 0, last = st.page >= pages - 1;
+      pagesEl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-2">
+          <div class="flex-1 text-sm whitespace-nowrap text-muted-foreground" aria-live="polite">${cfg.count ? cfg.count(list, cfg.rows) : `${list.length} of ${cfg.rows.length} rows.`}</div>
+          <div class="flex items-center space-x-6 lg:space-x-8">
+            <div class="hidden items-center space-x-2 sm:flex">
+              <label class="text-sm font-medium whitespace-nowrap" for="${id}-size">Rows per page</label>
+              <select class="select h-8 w-[70px]" id="${id}-size">${[10, 20, 30, 40, 50].map((n) => `<option value="${n}"${n === st.size ? " selected" : ""}>${n}</option>`).join("")}</select>
+            </div>
+            <div class="flex w-[100px] items-center justify-center text-sm font-medium whitespace-nowrap">Page ${st.page + 1} of ${pages}</div>
+            <div class="flex items-center space-x-2">
+              ${nav("first", "chevrons-left", "Go to first page", first, "hidden lg:flex")}
+              ${nav("prev", "chevron-left", "Go to previous page", first)}
+              ${nav("next", "chevron-right", "Go to next page", last)}
+              ${nav("last", "chevrons-right", "Go to last page", last, "hidden lg:flex")}
+            </div>
+          </div>
+        </div>`;
+      // Faceted counts, as getFacetedUniqueValues: rows that pass the filter text and the OTHER facets.
+      facets.forEach((fc) => {
+        const n = new Map();
+        cfg.rows.forEach((r) => { if (passQ(r) && passF(r, fc.key)) { const v = String(fc.get(r)); n.set(v, (n.get(v) || 0) + 1); } });
+        box.querySelectorAll(`#${fid(fc)}-menu [data-opt]`).forEach((o) => { o.querySelector("[data-count]").textContent = n.get(o.dataset.opt) || ""; });
+      });
+      resetBtn.hidden = !filtered();
+      tableEl.querySelectorAll("[data-w]").forEach((el) => { el.style.width = el.dataset.w + "%"; });
+      if (cfg.onDraw) cfg.onDraw(list);
+      if (focusSel) setTimeout(() => {
+        let el = box.querySelector(focusSel);
+        if (el && el.disabled) el = box.querySelector("[data-page]:not([disabled])");
+        if (el) el.focus();
+      }, 0);
+    }
+    const facetOf = (el) => facets.find((fc) => el.closest("#" + fid(fc)));
+    function paintFacet(fc) {
+      const pop = box.querySelector("#" + fid(fc));
+      pop.querySelector("[data-facet-sel]").innerHTML = facetSel(fc);
+      pop.querySelectorAll("[data-opt]").forEach((o) => {
+        const on = st.f[fc.key].has(o.dataset.opt);
+        o.querySelector("span").outerHTML = optBox(on);
+        o.setAttribute("aria-label", o.dataset.filter + (on ? ", selected" : ""));
+      });
+      const clear = pop.querySelector("[data-clear]");
+      clear.setAttribute("aria-disabled", String(!st.f[fc.key].size));
+    }
+    facets.forEach(paintFacet);
+
+    box.addEventListener("input", (e) => {
+      if (e.target.id !== id + "-q") return;
+      st.q = e.target.value.trim().toLowerCase();
+      st.page = 0;
+      draw();
+    });
+    box.addEventListener("change", (e) => {
+      if (e.target.id !== id + "-size") return;
+      st.size = +e.target.value || 10;
+      st.page = 0;
+      draw("#" + id + "-size");
+    });
+    box.addEventListener("click", (e) => {
+      const t = e.target;
+      const sortItem = t.closest("[data-sort]"), hideItem = t.closest("[data-hide]");
+      if (sortItem || hideItem) {
+        const key = t.closest("[data-col]").dataset.col;
+        if (sortItem) { st.sort = { key, desc: sortItem.dataset.sort === "desc" }; draw(`#${id}-h-${key}-trigger`); }
+        else { st.hidden.add(key); const v = box.querySelector(`[data-view-col="${key}"]`); if (v) v.setAttribute("aria-checked", "false"); draw(`#${id}-view-trigger`); }
+        return;
+      }
+      const viewItem = t.closest("[data-view-col]");
+      if (viewItem) {
+        // Basecoat has already flipped aria-checked.
+        if (viewItem.getAttribute("aria-checked") === "true") st.hidden.delete(viewItem.dataset.viewCol); else st.hidden.add(viewItem.dataset.viewCol);
+        draw();
+        return;
+      }
+      const opt = t.closest("[data-opt]"), clear = t.closest("[data-clear]");
+      if (opt || clear) {
+        const fc = facetOf(t);
+        if (clear) { if (clear.getAttribute("aria-disabled") === "true") return; st.f[fc.key].clear(); }
+        else if (st.f[fc.key].has(opt.dataset.opt)) st.f[fc.key].delete(opt.dataset.opt);
+        else st.f[fc.key].add(opt.dataset.opt);
+        st.page = 0;
+        paintFacet(fc);
+        draw();
+        if (clear) box.querySelector(`#${fid(fc)}-in`).focus();
+        return;
+      }
+      if (t.closest("[data-reset-filters]")) {
+        st.q = ""; box.querySelector(`#${id}-q`).value = "";
+        facets.forEach((fc) => { st.f[fc.key].clear(); paintFacet(fc); });
+        st.page = 0;
+        draw();
+        box.querySelector(`#${id}-q`).focus();
+        return;
+      }
+      const pg = t.closest("[data-page]");
+      if (pg && !pg.disabled) {
+        const pages = Math.max(1, Math.ceil(rowsNow().length / st.size));
+        st.page = pg.dataset.page === "first" ? 0 : pg.dataset.page === "prev" ? st.page - 1 : pg.dataset.page === "next" ? st.page + 1 : pages - 1;
+        st.page = Math.max(0, Math.min(pages - 1, st.page));
+        draw(`[data-page="${pg.dataset.page}"]`);
       }
     });
-    g.render(el);
-    return {
-      grid: g,
-      // Show a different set of rows (a filter tab) in the same table.
-      show(next, empty) { g.updateConfig({ data: next, language: Object.assign({}, g.config.language, { noRecordsFound: empty || opts.empty }) }).forceRender(); }
-    };
+    draw();
+    return { draw, state: st };
   }
 
-  /* ---------- Run sheet for one week ---------- */
+  /* ---------- Run sheet for one week ----------
+     dashboard/page.tsx: the heading row with the actions on the right (team-switcher.tsx's outline button picks
+     the week), Tabs, then the card grid. */
+  const tw = () => thisWeek().index + 1;
+  const weekPicker = (id, on, href, all) => menuBox(id,
+    `<button type="button" class="btn w-[250px] justify-between" data-variant="outline" aria-label="Week: ${on ? `Week ${on}, ${esc(WK(on).title)}` : "All weeks"}. Pick a week"><span class="truncate">${on ? `Week ${on}: ${esc(WK(on).title)}` : "All weeks"}</span>${lu("chevrons-up-down", "ml-auto h-4 w-4 shrink-0 opacity-70")}</button>`,
+    `<div role="heading">Weeks</div>
+     ${all ? `<a role="menuitemradio" aria-checked="${!on}" href="${all}">All weeks<span data-indicator>${check}</span></a>` : ""}
+     ${S.weeks.map((w) => `<a role="menuitemradio" aria-checked="${w.n === on}" href="${href(w.n)}"><span class="truncate">Week ${w.n}: ${esc(w.title)}</span>${w.n === tw() && thisWeek().started ? '<span class="sr-only"> (this week)</span><span class="ms-auto text-xs text-muted-foreground" aria-hidden="true">This week</span>' : ""}<span data-indicator>${check}</span></a>`).join("")}`,
+    "w-[280px]", "end");
+
   function sheet(u, n) {
     const W = WK(n || tw()) || S.weeks[0];
     const total = W.plan.steps.reduce((s, x) => s + x.min, 0);
     let at = 0;
     const clock = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
     const date = weekDate(W.n - 1);
+    const tab = (k, label, on) => `<button type="button" role="tab" id="rs-tab-${k}" aria-controls="rs-${k}" aria-selected="${on}" tabindex="${on ? 0 : -1}">${label}</button>`;
     A().render(`
-      <div class="hub hub-sheet-page">
-      ${weekTabs("sheet-weeks", "Pick a week", (k) => `#/hub/week/${k}`, W.n)}
-      <header class="app-head hub-head">
-        <h1 class="page-title">Week ${W.n}: ${esc(W.title)}</h1>
-        <p class="page-sub">Your run sheet: the plan, the script, the answer key and the rubric for this week.</p>
-        <dl class="hub-lines">
-          ${date ? `<div><dt>Date</dt><dd>${esc(date)}</dd></div>` : ""}
-          <div><dt>Length</dt><dd>About ${total} minutes</dd></div>
-        </dl>
-      </header>
-      <div class="hub-sheet">
-        <article class="hub-doc keep" aria-labelledby="rs">
-          <sl-card class="hub-start no-print">
-            <div class="hub-start-in">
-              <div class="hub-start-text">
-                <h2 id="rs" class="hub-start-title">Ready to teach Week ${W.n}?</h2>
-                <p>Teach mode puts one step at a time on the projector, with the example code ready to run.</p>
-              </div>
-              <div class="hub-start-acts">
-                <sl-button variant="primary" size="large" href="#/teach/${W.n}/1"><sl-icon slot="prefix" name="play"></sl-icon>Start teaching Week ${W.n}</sl-button>
-                <sl-button variant="default" data-print><sl-icon slot="prefix" name="print"></sl-icon>Print run sheet</sl-button>
-                <sl-button variant="text" href="#/week/${W.n}">Preview what students see</sl-button>
-              </div>
+      <div class="hub-sheet space-y-4">
+      ${head(`Week ${W.n}: ${esc(W.title)}`, `Your run sheet: the plan, the script, the answer key and the rubric.${date ? ` Week ${W.n} is on ${esc(date)}.` : ""}`,
+        `${weekPicker("rs-week", W.n, (k) => `#/hub/week/${k}`)}
+         <button type="button" class="btn no-print" data-variant="outline" data-print>${lu("printer")}Print</button>
+         <a class="btn no-print" href="#/teach/${W.n}/1">${lu("presentation")}Start teaching</a>`)}
+      <div class="tabs space-y-4" id="rs-tabs">
+        <nav role="tablist" aria-label="Run sheet" class="no-print max-w-full overflow-x-auto">
+          ${tab("overview", "Overview", true)}${tab("script", "Script", false)}${tab("project", "Project and quiz", false)}${tab("key", "Answer key", false)}
+        </nav>
+        <div role="tabpanel" id="rs-overview" aria-labelledby="rs-tab-overview" tabindex="0" class="space-y-4">
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            <div class="card md:col-span-2 lg:col-span-4">
+              <header><h2>Plan</h2><p>About ${total} minutes. Teach mode shows the script one step at a time, with the example code ready to run.</p></header>
+              <section><ol class="space-y-6">${W.plan.steps.map((s) => { const start = at; at += s.min; return `<li class="flex items-start gap-4">
+                  <div class="min-w-0 space-y-1"><p class="text-sm leading-snug font-medium">${ph(s.what)}</p><p class="text-sm text-muted-foreground">${s.min} minutes</p></div>
+                  <p class="ml-auto shrink-0 text-sm font-medium tabular-nums">Starts at ${clock(start)}</p>
+                </li>`; }).join("")}</ol></section>
             </div>
-          </sl-card>
-          <dl class="hub-facts">
-            <div><dt>Goal</dt><dd>${ph(W.learn)}</dd></div>
-            <div><dt>Students will be able to say</dt><dd>${W.skills.map((k) => esc(S.skills[k].can)).join(" ")}</dd></div>
-            <div><dt>Standards</dt><dd class="hub-quiet">${W.standards.map(esc).join("; ")} (CSTA K-12 CS Standards, Level 2)</dd></div>
-          </dl>
-          <h3 class="hub-rule-title">Bring</h3>
-          <ul class="hub-bring">${W.plan.materials.map((m) => `<li>${ph(m)}</li>`).join("")}</ul>
-          <h3 class="hub-rule-title">Plan</h3>
-          <ol class="hub-plan">${W.plan.steps.map((s) => { const start = at; at += s.min; return `<li><span class="hub-plan-time"><span class="hub-plan-at">${clock(start)}</span><span class="hub-plan-min">${s.min} min</span></span><span class="hub-plan-what">${ph(s.what)}</span></li>`; }).join("")}</ol>
-          <h3 class="hub-rule-title">Step-by-step script</h3>
-          <p class="hub-quiet">Teach mode shows these one at a time on the projector, with the example code ready to run.</p>
-          <ol class="hub-script">${W.walkthrough.map((x) => `<li><p class="hub-script-title">${esc(x.title)}</p><p>${ph(x.say || "")}</p>${x.tip ? `<p class="hub-tip"><sl-icon name="lightbulb"></sl-icon><span><strong>Tip:</strong> ${ph(x.tip)}</span></p>` : ""}</li>`).join("")}</ol>
-          <h3 class="hub-rule-title">Project: ${esc(W.task.title)}</h3>
-          <p>${ph(W.task.prompt)}</p>
-          <p class="hub-label">Rubric, 1 point each</p>
-          <ol class="hub-numbered">${W.task.rubric.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>
-          <h3 class="hub-rule-title">Quiz answers</h3>
-          <ol class="hub-numbered">${W.quiz.map((q) => `<li>${esc(q.q)} <strong class="hub-answer">${esc(q.options[q.answer])}</strong></li>`).join("")}</ol>
+            <div class="card md:col-span-2 lg:col-span-3 no-print" id="logbox">
+              <header><h2>Session log</h2><p>Saved for all leaders. Use it for the FBLA report.</p></header>
+              <section>${loading("the log")}</section>
+            </div>
+          </div>
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            <div class="card md:col-span-1 lg:col-span-4">
+              <header><h2>What students learn</h2><p>${ph(W.learn)}</p></header>
+              <section class="space-y-4 text-sm">
+                <div class="space-y-2"><h3 class="text-sm font-medium">Students will be able to say</h3><ul class="ml-6 list-disc space-y-1">${W.skills.map((k) => `<li>${esc(S.skills[k].can)}</li>`).join("")}</ul></div>
+                <p class="text-muted-foreground">Standards: ${W.standards.map(esc).join("; ")} (CSTA K-12 CS Standards, Level 2).</p>
+              </section>
+            </div>
+            <div class="card md:col-span-1 lg:col-span-3">
+              <header><h2>Before class</h2><p>Bring these, and get the room ready.</p></header>
+              <section class="space-y-4 text-sm">
+                <ul class="ml-6 list-disc space-y-1">${W.plan.materials.map((m) => `<li>${ph(m)}</li>`).join("")}</ul>
+                <ol class="ml-6 list-decimal space-y-1">
+                  <li>Write the class code on the board. It's on the <a href="#/hub/class">Class</a> page.</li>
+                  <li>Open Teach mode on the projector.</li>
+                  <li>Run through the project yourself once.</li>
+                </ol>
+              </section>
+            </div>
+          </div>
+        </div>
+        <div role="tabpanel" id="rs-script" aria-labelledby="rs-tab-script" tabindex="0" hidden>
+          <div class="card">
+            <header><h2>Step-by-step script</h2><p>What to say at each step. Teach mode shows these one at a time on the projector.</p></header>
+            <section><ol class="space-y-6">${W.walkthrough.map((x, i) => `<li class="grid gap-2">
+                <h3 class="text-base font-semibold">${i + 1}. ${esc(x.title)}</h3>
+                <p class="text-sm">${ph(x.say || "")}</p>
+                ${x.tip ? `<div class="alert">${lu("lightbulb")}<h2 class="text-sm">Tip</h2><section><p>${ph(x.tip)}</p></section></div>` : ""}
+              </li>`).join("")}</ol></section>
+          </div>
+        </div>
+        <div role="tabpanel" id="rs-project" aria-labelledby="rs-tab-project" tabindex="0" hidden>
+          <div class="grid gap-4 lg:grid-cols-2">
+            <div class="card">
+              <header><h2>Project: ${esc(W.task.title)}</h2><p>Students turn this in on the Project task. You grade it on the Grade page.</p></header>
+              <section class="space-y-4 text-sm">
+                <p>${ph(W.task.prompt)}</p>
+                <div class="space-y-2"><h3 class="text-sm font-medium">Rubric, 1 point each</h3><ol class="ml-6 list-decimal space-y-1">${W.task.rubric.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>
+              </section>
+              <footer><a class="btn" data-variant="outline" href="#/hub/grade/week/${W.n}">See Week ${W.n} projects</a></footer>
+            </div>
+            <div class="card">
+              <header><h2>Quiz answers</h2><p>The right answer is in bold.</p></header>
+              <section><ol class="ml-6 list-decimal space-y-3 text-sm">${W.quiz.map((q) => `<li>${esc(q.q)}<br><strong class="font-semibold">${esc(q.options[q.answer])}</strong></li>`).join("")}</ol></section>
+            </div>
+          </div>
+        </div>
+        <div role="tabpanel" id="rs-key" aria-labelledby="rs-tab-key" tabindex="0" hidden>
           <div id="key">${loading("the answer key")}</div>
-        </article>
-        <aside class="hub-side no-print" aria-label="Session log and checklist">
-          <sl-card class="hub-card" id="logbox"><h2 slot="header" class="hub-card-title">Session log</h2>${loading("the log")}</sl-card>
-          <sl-card class="hub-card">
-            <h2 slot="header" class="hub-card-title">Before class</h2>
-            <ol class="hub-todo">
-              <li>Write the class code on the board. It's on the <a href="#/hub/class">Class</a> page.</li>
-              <li>Open Teach mode on the projector.</li>
-              <li>Run through the project yourself once.</li>
-            </ol>
-          </sl-card>
-        </aside>
+        </div>
       </div>
-      <sl-details class="hub-sources no-print" summary="Where our curriculum comes from"><ul>${S.sources.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></sl-details>
+      <section class="accordion no-print max-w-2xl">
+        <details>
+          <summary>Where our curriculum comes from${UI.lucide("chevron-down")}</summary>
+          <section><ul class="ml-6 list-disc space-y-1 text-muted-foreground">${S.sources.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
+        </details>
+      </section>
       </div>`, "Leader hub");
-    wireNav();
-    $("[data-print]").addEventListener("click", () => {
-      const k = $("#key sl-details"), was = k && k.open;
-      if (k) k.open = true;
-      document.body.classList.add("print-only-this"); window.print(); document.body.classList.remove("print-only-this");
-      if (k) k.open = was;
-    });
     const mine = location.hash;
+    $("[data-print]").addEventListener("click", () => {
+      // Print every tab, not only the open one.
+      const panels = [...$$("#rs-tabs [role=tabpanel]")], was = panels.map((p) => p.hidden);
+      panels.forEach((p) => { p.hidden = false; });
+      document.body.classList.add("print-only-this"); window.print(); document.body.classList.remove("print-only-this");
+      panels.forEach((p, i) => { p.hidden = was[i]; });
+    });
 
     Auth.api("GET", "/api/class/answers").then((k) => {
       if (location.hash !== mine) return;
       const key = (k.weeks || {})[W.n];
-      if (!key) { $("#key").innerHTML = ""; return; }
-      const labs = (W.activity.challenges || []).map((c, i) => `<h4 class="hub-key-title">Code lab ${i + 1}: ${esc(c.title)}</h4><pre class="hub-pre">${esc(key.lab[i] || "")}</pre>`).join("");
-      $("#key").innerHTML = `
-        <h3 class="hub-rule-title">Watch for</h3>
-        <ul class="hub-bring">${key.watch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-        <sl-details class="hub-key">
-          <span slot="summary" class="hub-key-sum"><sl-icon name="key"></sl-icon><span><strong>Answer key</strong> <span class="hub-quiet">Only leaders can see this.</span></span></span>
-          ${labs}
-          <h4 class="hub-key-title">Project: ${esc(W.task.title)}</h4><pre class="hub-pre">${esc(key.project)}</pre>
-        </sl-details>`;
-    }).catch(() => { if (location.hash === mine) $("#key").innerHTML = ""; });
+      if (!key) { $("#key").innerHTML = empty("No answer key for this week.", "This week has no code to check."); return; }
+      const labs = W.activity.challenges || [];
+      $("#key").innerHTML = `<div class="space-y-4">
+          ${note("info", "Only leaders can see this.", "<p>Keep it off the projector.</p>")}
+          <div class="card"><header><h2>Watch for</h2><p>Where students usually get stuck.</p></header>
+            <section><ul class="ml-6 list-disc space-y-1 text-sm">${key.watch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section></div>
+          ${labs.map((c, i) => `<div class="card"><header><h2>Code lab ${i + 1}: ${esc(c.title)}</h2><p>One way to solve it.</p></header><section><div data-key-code="${i}"></div></section></div>`).join("")}
+          <div class="card"><header><h2>Project: ${esc(W.task.title)}</h2><p>One way to solve it.</p></header><section><div data-key-code="p"></div></section></div>
+        </div>`;
+      $$("[data-key-code]").forEach((el) => {
+        const i = el.dataset.keyCode;
+        const code = i === "p" ? key.project : key.lab[+i] || "";
+        PyRun.editor(el, { code, readOnly: true, file: i === "p" ? "project.py" : `lab${+i + 1}.py`, maxRows: 30 });
+      });
+    }).catch(() => { if (location.hash === mine) $("#key").innerHTML = empty("The answer key didn't load.", "Refresh the page to try again."); });
 
-    load().then((d) => { if (location.hash === mine) logBox(W, d); }).catch((e) => { if (location.hash === mine) $("#logbox").innerHTML = `<h2 slot="header" class="hub-card-title">Session log</h2>${fail(e)}`; });
+    load().then((d) => { if (location.hash === mine) logBox(W, d); }).catch((e) => { if (location.hash === mine) $("#logbox section").innerHTML = fail(e); });
   }
   function logBox(W, d, saved) {
     const L = d.log[W.n] || {};
     const items = Object.values(d.log).reduce((s, x) => s + (+x.items || 0), 0);
     const num = (v) => esc(v === 0 ? "0" : v || "");
-    $("#logbox").innerHTML = `
-      <h2 slot="header" class="hub-card-title">Session log</h2>
-      <form id="log" class="hub-log" novalidate>
-        <p class="hub-quiet">Saved for all leaders. Use it for the FBLA report.</p>
-        <sl-input name="kids" type="number" min="0" max="500" inputmode="numeric" label="Students at Week ${W.n}" value="${num(L.kids)}"></sl-input>
-        <sl-input name="items" type="number" min="0" max="5000" inputmode="numeric" label="Canned goods collected at Week ${W.n}" value="${num(L.items)}"></sl-input>
-        <sl-textarea name="notes" rows="3" maxlength="500" label="Notes" resize="auto" value="${esc(L.notes || "")}"></sl-textarea>
-        <div class="hub-log-msg" role="status">${saved ? note("success", "Saved.") : ""}</div>
-        <sl-button type="submit" variant="default">Save log</sl-button>
-      </form>
-      <div class="hub-log-total">
-        <p><strong>${items}</strong> canned goods logged so far, all weeks together, for ${ph(S.foodBank)}.</p>
-        <p>${plural((L.here || []).length, "student")} marked here for Week ${W.n} on the <a href="#/hub/class/week/${W.n}">Class page</a>.</p>
-      </div>`;
+    const box = $("#logbox");
+    if (!box) return;
+    box.innerHTML = `
+      <header><h2>Session log</h2><p>Saved for all leaders. Use it for the FBLA report.</p></header>
+      <section class="space-y-4">
+        <form id="log" class="grid gap-4" novalidate>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-2"><label class="label" for="log-kids">Students at Week ${W.n}</label><input class="input" id="log-kids" name="kids" type="number" min="0" max="500" inputmode="numeric" value="${num(L.kids)}"></div>
+            <div class="grid gap-2"><label class="label" for="log-items">Canned goods collected</label><input class="input" id="log-items" name="items" type="number" min="0" max="5000" inputmode="numeric" value="${num(L.items)}"></div>
+          </div>
+          <div class="grid gap-2"><label class="label" for="log-notes">Notes</label><textarea class="textarea" id="log-notes" name="notes" rows="3" maxlength="500">${esc(L.notes || "")}</textarea></div>
+          <div class="hub-log-msg empty:hidden" role="status">${saved ? note("success", "Saved.") : ""}</div>
+          <div><button type="submit" class="btn" data-variant="outline">Save log</button></div>
+        </form>
+        <p class="text-sm text-muted-foreground"><strong class="font-semibold text-foreground">${items}</strong> canned goods logged so far, all weeks together, for ${ph(S.foodBank)}. ${plural((L.here || []).length, "student")} marked here for Week ${W.n} on the <a href="#/hub/class/week/${W.n}">Class page</a>.</p>
+      </section>`;
     $("#log").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const f = e.target, btn = f.querySelector("sl-button[type=submit]");
-      btn.loading = true;
-      try { const r = await post("/api/class/log", { week: W.n, kids: val(f, "kids"), items: val(f, "items"), notes: val(f, "notes") }); logBox(W, Object.assign(d, { log: r.log }), true); }
-      catch (ex) { btn.loading = false; f.querySelector(".hub-log-msg").innerHTML = fail(ex); }
+      const f = e.target, btn = f.querySelector("button[type=submit]");
+      btn.disabled = true;
+      btn.innerHTML = `${lu("loader-circle", "animate-spin")}Saving…`;
+      try {
+        const r = await post("/api/class/log", { week: W.n, kids: val(f, "kids"), items: val(f, "items"), notes: val(f, "notes") });
+        logBox(W, Object.assign(d, { log: r.log }), true);
+        const b = $("#log button[type=submit]"); if (b) b.focus();
+      } catch (ex) { btn.disabled = false; btn.textContent = "Save log"; f.querySelector(".hub-log-msg").innerHTML = fail(ex); }
     });
   }
 
-  /* ---------- Grading queue ----------
-     Exercism's mentoring queue (who, what, when, status, one button) in a Grid.js table, with
-     filter tabs and live counts over it. */
+  /* ---------- Grading queue: the Tasks example ---------- */
   async function grade(u, filter) {
     const wk = parseInt(filter, 10) || 0;
-    A().render(`<div class="hub">
-      <header class="app-head hub-head"><h1 class="page-title">Grade projects</h1><p class="page-sub">Every project students turn in lands here. The oldest one waiting for a grade is at the top.</p></header>
-      ${weekTabs("grade-weeks", "Filter by week", (k) => `#/hub/grade/week/${k}`, wk, "#/hub/grade")}
+    A().render(`<div class="space-y-8">
+      <div id="gh">${head("Grade projects", "Every project students turn in lands here.")}</div>
       <div id="q">${loading("projects")}</div></div>`, "Grade projects");
-    wireNav();
     const mine = location.hash;
     let d;
     try { d = await load(); } catch (e) { if (location.hash === mine) $("#q").innerHTML = fail(e); return; }
     if (location.hash !== mine) return;
     const rows = [];
-    d.students.forEach((k) => Object.keys(k.subs || {}).forEach((n) => rows.push({ k, n: +n, sub: k.subs[n] })));
+    d.students.forEach((k) => Object.keys(k.subs || {}).forEach((n) => { if (WK(+n)) rows.push({ k, n: +n, sub: k.subs[n] }); }));
     const rank = { submitted: 0, returned: 1, graded: 2 };
+    // Default order: waiting first (oldest at the top), then sent back, then graded (newest first).
     rows.sort((a, b) => (rank[a.sub.status] - rank[b.sub.status]) || (a.sub.status === "submitted" ? new Date(a.sub.at) - new Date(b.sub.at) : new Date(b.sub.at) - new Date(a.sub.at)));
-    const shown = wk ? rows.filter((r) => r.n === wk) : rows;
-    const waiting = rows.filter((r) => r.sub.status === "submitted").length;
-    const of = (k) => shown.filter((r) => subKey(r.sub) === k);
-    // One main button on the page: the oldest project waiting. Every other row gets the outlined button.
-    const firstWait = shown.find((r) => r.sub.status === "submitted");
-    const cells = (list) => list.map((r) => [
-      C(`<span class="hub-who">${avatar(r.k.name)}<span class="hub-who-text"><a class="hub-who-name" href="#/hub/kid/${enc(r.k.name)}">${esc(r.k.name)}</a><span class="hub-quiet">${esc(r.k.grade)}</span></span></span>`, r.k.name, r.k.name),
-      C(`<span class="hub-cell-main">Week ${r.n}</span><span class="hub-quiet hub-sub">${esc(WK(r.n).task.title)}</span>`, r.n, `Week ${r.n} ${WK(r.n).task.title}`),
-      C(`${ago(r.sub.at)}${r.sub.tries > 1 ? `<span class="hub-quiet hub-sub">Try ${r.sub.tries}</span>` : ""}`, new Date(r.sub.at).getTime(), ""),
-      C(r.sub.auto ? `${r.sub.auto.pass} of ${r.sub.auto.total} passed` : '<span class="hub-quiet">Not run</span>', r.sub.auto ? r.sub.auto.pass / (r.sub.auto.total || 1) : -1, ""),
-      C(subChip(r.sub), rank[r.sub.status], subWord(r.sub)),
-      C(`<sl-button size="small" variant="${r === firstWait ? "primary" : "default"}" href="#/hub/grade/${enc(r.k.name)}/${r.n}">${r.sub.status === "submitted" ? "Grade" : "Open"}<span class="sr"> ${esc(r.k.name)}, Week ${r.n}</span></sl-button>`, 0, "")
-    ]);
-    const on = of("wait").length ? "wait" : "all";
-    const EMPTY = { wait: "No projects need grading. You're all caught up.", back: "No projects are sent back right now.", graded: "No graded projects yet.", all: "Nothing turned in yet." };
-    $("#q").innerHTML = `
-      <p class="hub-summary">${waiting ? `<strong>${plural(waiting, "project")} waiting for a grade.</strong>` : "<strong>Nothing is waiting for a grade.</strong>"} ${plural(rows.length, "project")} turned in so far.</p>
-      ${shown.length ? `
-        ${filterTabs("grade-filter", "Show projects", [["wait", "Needs grading", of("wait").length], ["back", "Sent back", of("back").length], ["graded", "Graded", of("graded").length], ["all", "All", shown.length]], on)}
-        <div id="queue"></div>` : `
-        <sl-card class="hub-empty"><p class="hub-empty-title">Nothing turned in ${wk ? "for Week " + wk + " " : ""}yet.</p><p class="hub-quiet">Students press Turn in on each week's Project task. Their work shows up here.</p></sl-card>`}
-      <p class="hub-foot-link"><sl-button variant="text" href="/api/class/grades.csv" download="grades.csv"><sl-icon slot="prefix" name="list"></sl-icon>Download all grades as a spreadsheet (CSV)</sl-button></p>`;
-    if (!shown.length) return;
-    const pick = (k) => cells(k === "all" ? shown : of(k));
-    const T = table($("#queue"), [{ name: "Student", cls: "hub-col-who" }, { name: "Project" }, { name: "Turned in" }, { name: "Auto checks" }, { name: "Status" }, { name: "Action", sort: false, cls: "hub-col-act" }],
-      pick(on), { search: "Find a student or project", limit: 20, noun: "projects", empty: EMPTY[on], cls: "hub-queue" });
-    wireFilter("grade-filter", (k) => T.show(pick(k), EMPTY[k]));
+    const waiting = rows.filter((r) => r.sub.status === "submitted");
+    const next = (wk && waiting.find((r) => r.n === wk)) || waiting[0];
+    $("#gh").innerHTML = head("Grade projects",
+      waiting.length ? `${plural(waiting.length, "project")} waiting for a grade. The oldest is at the top.` : "Nothing is waiting for a grade. You're all caught up.",
+      `<a class="btn" data-variant="outline" href="/api/class/grades.csv" download="grades.csv">${lu("download")}Download grades (CSV)</a>
+       ${next ? `<a class="btn" href="#/hub/grade/${enc(next.k.name)}/${next.n}">Grade next: ${esc(next.k.name)}, Week ${next.n}</a>` : ""}`);
+    if (!rows.length) {
+      $("#q").innerHTML = empty("Nothing turned in yet.", "Students press Turn in on each week's Project task. Their work shows up here.");
+      return;
+    }
+    const gradeHref = (r) => `#/hub/grade/${enc(r.k.name)}/${r.n}`;
+    dataTable($("#q"), {
+      id: "queue",
+      caption: "Projects turned in",
+      rows,
+      placeholder: "Filter projects…",
+      text: (r) => `${r.k.name} ${r.k.grade} Week ${r.n} ${WK(r.n).task.title}`,
+      facets: [
+        { key: "week", title: "Week", options: S.weeks.map((w) => ({ value: w.n, label: `Week ${w.n}` })), get: (r) => r.n, selected: wk ? [wk] : [] },
+        { key: "status", title: "Status", options: STATUS.filter((x) => x.value !== "none"), get: (r) => subKey(r.sub) }
+      ],
+      columns: [
+        { key: "week", title: "Week", sort: (r) => r.n, asc: "Week 1 first", desc: "Week 6 first", hide: false, cell: (r) => `<div class="w-[64px]">Week ${r.n}</div>` },
+        { key: "student", title: "Student", sort: (r) => r.k.name.toLowerCase(), asc: "A to Z", desc: "Z to A", hide: false,
+          cell: (r) => `<div class="flex items-center space-x-2"><a class="max-w-[220px] truncate font-medium underline-offset-4 hover:underline" href="${gradeHref(r)}">${esc(r.k.name)}<span class="sr-only">, Week ${r.n} project. ${r.sub.status === "submitted" ? "Grade it" : "Open it"}</span></a><span class="text-muted-foreground">${esc(r.k.grade || "")}</span></div>` },
+        { key: "project", title: "Project", sort: (r) => WK(r.n).task.title, asc: "A to Z", desc: "Z to A", cell: (r) => `<span class="max-w-[260px] truncate">${esc(WK(r.n).task.title)}</span>` },
+        { key: "at", title: "Turned in", sort: (r) => new Date(r.sub.at).getTime() || 0, asc: "Oldest first", desc: "Newest first",
+          cell: (r) => `${ago(r.sub.at)}${r.sub.tries > 1 ? `<span class="text-muted-foreground">, try ${r.sub.tries}</span>` : ""}` },
+        { key: "checks", title: "Auto checks", sort: (r) => r.sub.auto ? r.sub.auto.pass / (r.sub.auto.total || 1) : -1, asc: "Fewest passed first", desc: "Most passed first",
+          cell: (r) => r.sub.auto ? `${r.sub.auto.pass} of ${r.sub.auto.total} passed` : '<span class="text-muted-foreground">Not run</span>' },
+        { key: "status", title: "Status", sort: (r) => rank[r.sub.status], asc: "Needs grading first", desc: "Graded first", cell: (r) => subChip(r.sub) },
+        { key: "actions", title: "Actions", head: '<span class="sr-only">Actions</span>', hide: false, td: "w-[52px]",
+          cell: (r) => rowMenu(`queue-m-${rows.indexOf(r)}`, `More for ${r.k.name}, Week ${r.n}`,
+            `<a role="menuitem" href="${gradeHref(r)}">${r.sub.status === "submitted" ? "Grade this project" : "Open this project"}</a>
+             <a role="menuitem" href="#/hub/kid/${enc(r.k.name)}">See ${esc(r.k.name)}'s progress</a>
+             <hr role="separator">
+             <a role="menuitem" href="#/hub/class/week/${r.n}">Week ${r.n} attendance</a>`) }
+      ],
+      count: (list, all) => list.length === all.length ? `${plural(all.length, "project")} turned in.` : `Showing ${list.length} of ${plural(all.length, "project")}.`,
+      empty: "No projects."
+    });
   }
 
-  /* ---------- Grade one project ----------
-     Google Classroom's grading tool: the student's work on the left, the grade panel on the right. */
+  /* ---------- Grade one project: Cards ---------- */
   async function gradeOne(u, name, n) {
     const W = WK(n);
     if (!W) return A().go("#/hub/grade");
-    A().render(`<div class="hub">
-      <sl-breadcrumb class="hub-crumbs" label="You are here"><sl-breadcrumb-item href="#/hub/grade">Grade projects</sl-breadcrumb-item><sl-breadcrumb-item>${esc(name)}, Week ${n}</sl-breadcrumb-item></sl-breadcrumb>
+    A().render(`<div class="space-y-6">
+      ${crumbs([["#/hub/grade", "Grade projects"], ["", `${name}, Week ${n}`]])}
       <div id="g">${loading("the project")}</div></div>`, "Grade");
     const mine = location.hash;
     let d, key = null;
@@ -314,109 +575,130 @@ const Hub = (() => {
     if (location.hash !== mine) return;
     const k = d.students.find((x) => x.name.toLowerCase() === name.toLowerCase());
     const sub = k && (k.subs || {})[n];
-    if (!sub) { $("#g").innerHTML = `<sl-card class="hub-empty"><p class="hub-empty-title">${esc(name)} hasn't turned in the Week ${n} project.</p><p><sl-button variant="default" href="#/hub/grade">Back to all projects</sl-button></p></sl-card>`; return; }
+    if (!sub) { $("#g").innerHTML = empty(`${esc(name)} hasn't turned in the Week ${n} project.`, "It shows up here once they press Turn in.", '<a class="btn" data-variant="outline" href="#/hub/grade">Back to all projects</a>'); return; }
     const T = W.task;
     const queue = [];
-    d.students.forEach((x) => Object.keys(x.subs || {}).forEach((m) => { if (x.subs[m].status === "submitted" && !(x.name === k.name && +m === n)) queue.push([x.name, +m, x.subs[m].at]); }));
+    d.students.forEach((x) => Object.keys(x.subs || {}).forEach((m) => { if (WK(+m) && x.subs[m].status === "submitted" && !(x.name === k.name && +m === n)) queue.push([x.name, +m, x.subs[m].at]); }));
     queue.sort((a, b) => new Date(a[2]) - new Date(b[2]));
     const sol = key && key.weeks && key.weeks[n] ? key.weeks[n].project : "";
     const nx0 = queue[0];
     const nextHref = (x) => `#/hub/grade/${enc(x[0])}/${x[1]}`;
-    $("#g").innerHTML = `
-      <header class="hub-grade-head">
-        <div class="hub-grade-who">
-          ${avatar(k.name, "hub-av--lg")}
-          <h1 class="page-title hub-grade-title">${esc(k.name)}: ${esc(T.title)}</h1>
-        </div>
-        <dl class="hub-lines hub-lines--row">
-          <div><dt>Project</dt><dd>Week ${n}</dd></div>
-          <div><dt>Grade</dt><dd>${esc(k.grade || "Not given")}</dd></div>
-          <div><dt>Turned in</dt><dd>${ago(sub.at)}${sub.tries > 1 ? `, try ${sub.tries}` : ""}</dd></div>
-          <div><dt>Status</dt><dd id="gst">${subChip(sub)}</dd></div>
-        </dl>
-        <div class="hub-grade-queue">
-          <p>${nx0 ? `${plural(queue.length, "more project")} waiting after this one.` : "This is the only project waiting."}</p>
-          ${nx0 ? `<sl-button variant="default" size="small" href="${nextHref(nx0)}">Skip to ${esc(nx0[0])}, Week ${nx0[1]}<sl-icon slot="suffix" name="arrow"></sl-icon></sl-button>` : ""}
-        </div>
-      </header>
-      <div class="hub-grade">
-        <section class="hub-work" aria-label="The student's code">
-          <div id="code"></div>
-          <div class="hub-checks-row">
-            <sl-button variant="default" size="small" data-check><sl-icon slot="prefix" name="play"></sl-icon>Run the automatic checks</sl-button>
-            ${sub.auto ? `<span class="hub-quiet">When turned in, ${sub.auto.pass} of ${sub.auto.total} passed.</span>` : ""}
+    $("#g").innerHTML = `<div class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          ${avatar(k.name, "lg")}
+          <div class="space-y-1">
+            <h1 class="page-title">${esc(k.name)}: ${esc(T.title)}</h1>
+            <p class="text-muted-foreground">Week ${n} project. ${esc(k.grade || "Grade not given")}. Turned in ${ago(sub.at)}${sub.tries > 1 ? `, try ${sub.tries}` : ""}.</p>
           </div>
-          <ul class="hub-checks" aria-live="polite"></ul>
-          <sl-card class="hub-note">
-            <div slot="header" class="hub-note-head">${avatar(k.name)}<h2 class="hub-note-title">${esc(k.name)}'s note</h2></div>
-            <p class="hub-note-text">${sub.note ? esc(sub.note) : '<span class="hub-quiet">No note this time.</span>'}</p>
-          </sl-card>
-          ${sol ? `<sl-details class="hub-key"><span slot="summary" class="hub-key-sum"><sl-icon name="key"></sl-icon><span><strong>Answer key</strong> <span class="hub-quiet">One way to solve it.</span></span></span><pre class="hub-pre">${esc(sol)}</pre></sl-details>` : ""}
-        </section>
-        <sl-card class="hub-gradebox">
-          <div slot="header" class="hub-gradebox-head">
-            <h2 id="gf-h" class="hub-card-title">Rubric</h2>
-            <p class="hub-score" aria-live="polite">Score: <strong><span id="sc">0</span> out of ${T.rubric.length}</strong></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <p class="text-sm" id="gst">${subChip(sub)}</p>
+          ${nx0 ? `<a class="btn" data-variant="outline" href="${nextHref(nx0)}">Skip to ${esc(nx0[0])}, Week ${nx0[1]}${lu("arrow-right")}</a>` : ""}
+        </div>
+      </div>
+      <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div class="min-w-0 space-y-4">
+          <div class="card">
+            <header><h2>Code</h2><p>${esc(k.name)}'s program, read only. Press Run to try it.</p></header>
+            <section><div id="code"></div></section>
+            <footer class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button type="button" class="btn" data-variant="outline" data-check>${lu("list-checks")}Run the automatic checks</button>
+              ${sub.auto ? `<p class="text-sm text-muted-foreground">When turned in, ${sub.auto.pass} of ${sub.auto.total} passed.</p>` : ""}
+            </footer>
+            <section class="empty:hidden" aria-live="polite"><ul class="hub-checks grid gap-2 text-sm empty:hidden"></ul></section>
           </div>
-          <form id="gf" class="hub-gradeform" aria-labelledby="gf-h" novalidate>
-            <p class="hub-quiet">Tick each one the project earns. 1 point each. Press Run on the code to try the program yourself.</p>
-            <div class="hub-rubric">${T.rubric.map((r, i) => `<sl-checkbox name="m${i}" ${sub.marks && sub.marks[i] ? "checked" : ""}>${i + 1}. ${esc(r)}</sl-checkbox>`).join("")}</div>
-            <sl-textarea name="comment" rows="4" maxlength="600" resize="auto" label="Feedback for the student" help-text="One thing they did well, and one thing to try next." value="${esc(sub.comment || "")}"></sl-textarea>
-            ${sub.prev ? `<p class="hub-prev"><strong>Earlier grade:</strong> ${sub.prev.score} of ${sub.prev.max}.${sub.prev.comment ? ` Your feedback then: "${esc(sub.prev.comment)}"` : ""}</p>` : ""}
-            <div class="hub-form-msg" role="alert"></div>
-            <div class="hub-gradebox-acts">
-              <sl-button type="submit" variant="primary" value="graded" data-status="graded">Save grade</sl-button>
-              <sl-button type="submit" variant="default" value="returned" data-status="returned">Send back to fix</sl-button>
+          <div class="card">
+            <header><h2 class="flex items-center gap-3">${avatar(k.name, "sm")}<span>${esc(k.name)}'s note</span></h2><p>What ${esc(k.name)} wrote when turning it in.</p></header>
+            <section><p class="text-sm">${sub.note ? esc(sub.note) : '<span class="text-muted-foreground">No note this time.</span>'}</p></section>
+          </div>
+          ${sol ? `<div class="card">
+            <header><h2>Answer key</h2><p>One way to solve it. Only leaders can see this.</p></header>
+            <section><details id="sol"><summary class="btn" data-variant="outline" data-size="sm">Show the answer key</summary><div class="mt-4" id="sol-code"></div></details></section>
+          </div>` : ""}
+        </div>
+        <form id="gf" class="card lg:sticky lg:top-6" aria-labelledby="gf-h" novalidate>
+          <header>
+            <h2 id="gf-h">Rubric</h2>
+            <p>Tick each one the project earns. 1 point each.</p>
+            <p class="card-action text-sm font-medium tabular-nums" aria-live="polite">Score: <span id="sc">0</span> of ${T.rubric.length}</p>
+          </header>
+          <section class="grid gap-6">
+            <div role="group" class="grid gap-4" aria-labelledby="gf-h">${T.rubric.map((r, i) => `<div class="field" role="group" data-orientation="horizontal">
+                <input type="checkbox" class="input" id="gf-m${i}" name="m${i}"${sub.marks && sub.marks[i] ? " checked" : ""}>
+                <label class="label font-normal leading-snug" for="gf-m${i}">${i + 1}. ${esc(r)}</label>
+              </div>`).join("")}</div>
+            <div class="grid gap-2">
+              <label class="label" for="gf-comment">Feedback for the student</label>
+              <textarea class="textarea" id="gf-comment" name="comment" rows="4" maxlength="600" aria-describedby="gf-comment-help gf-comment-err">${esc(sub.comment || "")}</textarea>
+              <p id="gf-comment-help" class="text-sm text-muted-foreground">One thing they did well, and one thing to try next.</p>
+              <p id="gf-comment-err" class="text-sm font-medium text-destructive" hidden></p>
             </div>
-          </form>
-          <div class="hub-saved" role="status"></div>
-        </sl-card>
-      </div>`;
+            ${sub.prev ? `<p class="text-sm text-muted-foreground"><strong class="font-medium text-foreground">Earlier grade:</strong> ${sub.prev.score} of ${sub.prev.max}.${sub.prev.comment ? ` Your feedback then: "${esc(sub.prev.comment)}"` : ""}</p>` : ""}
+            <div class="hub-form-msg empty:hidden" role="alert"></div>
+          </section>
+          <footer class="flex flex-wrap gap-2">
+            <button type="submit" class="btn" value="graded" data-status="graded">Save grade</button>
+            <button type="submit" class="btn" data-variant="outline" value="returned" data-status="returned">Send back to fix</button>
+          </footer>
+          <section class="hub-saved grid gap-4 empty:hidden" role="status"></section>
+        </form>
+      </div></div>`;
     const ed = PyRun.editor($("#code"), { code: sub.code, readOnly: true, file: `${k.name}.py`, maxRows: 34 });
-    // Run as a Shoelace button, errors in an sl-alert, input() in an sl-input (js/activities.js tools()).
-    if (typeof Activities !== "undefined" && Activities.tools) Activities.tools($("#code"), ed, { label: "Run the student's code" });
+    const sd = $("#sol");
+    if (sd) sd.addEventListener("toggle", () => {
+      if (!sd.open || sd.dataset.done) return;
+      sd.dataset.done = "1";
+      PyRun.editor($("#sol-code"), { code: sol, readOnly: true, file: "answer.py", maxRows: 30 });
+    });
     const list = $(".hub-checks");
     const checkBtn = $("[data-check]");
     checkBtn.addEventListener("click", async () => {
-      checkBtn.loading = true;
-      list.innerHTML = `<li class="hub-check"><sl-spinner></sl-spinner><span>Checking...</span></li>`;
-      const res = await PyRun.check(ed.get(), T.checks);
-      list.innerHTML = res.map((r) => `<li class="hub-check ${r.ok ? "is-ok" : "is-no"}"><sl-icon name="${r.ok ? "circle-check" : "minus"}"></sl-icon><span><span class="sr">${r.ok ? "Passed: " : "Not yet: "}</span>${esc(r.say)}</span></li>`).join("");
-      checkBtn.loading = false;
+      checkBtn.disabled = true;
+      list.innerHTML = `<li class="flex items-center gap-2 text-muted-foreground">${lu("loader-circle", "animate-spin")}<span>Checking…</span></li>`;
+      try {
+        const res = await PyRun.check(ed.get(), T.checks);
+        list.innerHTML = res.map((r) => `<li class="flex items-start gap-2">${r.ok ? lu("circle-check", "mt-0.5 size-4 shrink-0 text-success") : lu("circle-x", "mt-0.5 size-4 shrink-0 text-muted-foreground")}<span><span class="sr-only">${r.ok ? "Passed: " : "Not yet: "}</span>${esc(r.say)}</span></li>`).join("");
+      } catch (e) { list.innerHTML = `<li>${fail(e)}</li>`; }
+      checkBtn.disabled = false;
     });
     const f = $("#gf"), marks = () => T.rubric.map((_, i) => !!field(f, "m" + i).checked);
     const tally = () => { $("#sc").textContent = marks().filter(Boolean).length; };
-    f.addEventListener("sl-change", tally);
-    customElements.whenDefined("sl-checkbox").then(tally);
-    // Which button was pressed: Shoelace submits through a stand-in button, so keep the choice from the click too.
+    f.addEventListener("change", tally);
+    tally();
     let picked = "graded";
     f.querySelectorAll("[data-status]").forEach((b) => b.addEventListener("click", () => { picked = b.dataset.status; }));
+    const comment = field(f, "comment"), err = $("#gf-comment-err");
+    comment.addEventListener("input", () => { if (comment.getAttribute("aria-invalid")) { comment.removeAttribute("aria-invalid"); err.hidden = true; } });
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const status = (e.submitter && (e.submitter.value === "graded" || e.submitter.value === "returned") && e.submitter.value) || picked || "graded";
       picked = "graded";
-      const msg = f.querySelector(".hub-form-msg"), ok = $(".hub-saved"), comment = field(f, "comment");
+      const msg = f.querySelector(".hub-form-msg"), ok = f.querySelector(".hub-saved");
       msg.innerHTML = ""; ok.innerHTML = "";
-      comment.removeAttribute("aria-invalid");
+      comment.removeAttribute("aria-invalid"); err.hidden = true;
       if (status === "returned" && val(f, "comment").trim().length < 5) {
-        msg.innerHTML = note("danger", "Tell the student what to fix before you send it back.");
+        err.textContent = "Tell the student what to fix before you send it back.";
+        err.hidden = false;
         comment.setAttribute("aria-invalid", "true");
         comment.focus();
         return;
       }
-      const btn = f.querySelector(`[data-status="${status}"]`);
-      btn.loading = true;
+      const btn = f.querySelector(`[data-status="${status}"]`), was = btn.innerHTML;
+      f.querySelectorAll("[data-status]").forEach((b) => { b.disabled = true; });
+      btn.innerHTML = `${lu("loader-circle", "animate-spin")}Saving…`;
       try {
         await post("/api/class/grade", { name: k.name, week: n, marks: marks(), comment: val(f, "comment").trim(), status });
         const nx = queue[0];
-        // freeCodeCamp's "Submit and continue": after a save, the next student becomes the one main button and takes focus.
-        ok.innerHTML = `${note("success", `<strong>${status === "returned" ? "Sent back to the student." : "Grade saved."}</strong> ${status === "returned" ? `${esc(k.name)} will see your feedback and can turn it in again.` : `${esc(k.name)} can see the score and your feedback now.`}`)}
-          ${nx ? `<sl-button class="hub-next" variant="primary" href="${nextHref(nx)}">Next student: ${esc(nx[0])}, Week ${nx[1]}<sl-icon slot="suffix" name="arrow"></sl-icon></sl-button>` : `<sl-button class="hub-next" variant="default" href="#/hub/grade">That was the last one. Back to all projects</sl-button>`}`;
+        // freeCodeCamp's "Submit and continue": after a save, the next student is one button away and takes focus.
+        ok.innerHTML = `${note("success", status === "returned" ? "Sent back to the student." : "Grade saved.", `<p>${status === "returned" ? `${esc(k.name)} will see your feedback and can turn it in again.` : `${esc(k.name)} can see the score and your feedback now.`}</p>`)}
+          ${nx ? `<a class="btn hub-next w-full" href="${nextHref(nx)}">Next student: ${esc(nx[0])}, Week ${nx[1]}${lu("arrow-right")}</a>` : `<a class="btn hub-next w-full" data-variant="outline" href="#/hub/grade">That was the last one. Back to all projects</a>`}`;
         $("#gst").innerHTML = subChip({ status, score: marks().filter(Boolean).length, max: T.rubric.length });
         const go = ok.querySelector(".hub-next");
-        if (go) customElements.whenDefined("sl-button").then(() => go.focus());
+        if (go) go.focus();
       } catch (ex) { msg.innerHTML = fail(ex); }
-      btn.loading = false;
+      btn.innerHTML = was;
+      f.querySelectorAll("[data-status]").forEach((b) => { b.disabled = false; });
     });
   }
 
@@ -439,25 +721,23 @@ const Hub = (() => {
     const seen = Math.max(0, ...times);
     return { done, all, week: w ? w.n : 0, next: next ? tabName(w, next[0]) : "", last, pick, started: done > 0 || subs.length > 0, seen, joined: k.createdAt };
   }
-  /* Per week, code.org style: how many of the 5 tasks are done, and the project's state. */
+  /* Per week: how many of the 5 tasks are done (an icon and a word), and a Grade link when the project waits. */
   function weekCell(k, w) {
     const { prog, stepDone, STEPS } = A();
     const got = STEPS.filter(([key]) => stepDone(prog(k, w.n), key)).length;
     const sub = (k.subs || {})[w.n];
-    const [ic, word, cls] = got === STEPS.length ? ["circle-check", "Done", "done"] : got ? ["play", `${got} of ${STEPS.length}`, "part"] : ["minus", "Not started", "none"];
-    const flag = sub && sub.status === "submitted" ? `<a class="hub-wk-flag" href="#/hub/grade/${enc(k.name)}/${w.n}"><sl-icon name="clock"></sl-icon>Grade</a>` : "";
-    return C(`<span class="hub-wk hub-wk--${cls}"><sl-icon name="${ic}"></sl-icon><span>${word}</span></span>${flag}`, got * 10 + (flag ? 5 : 0), "");
+    const [ic, word] = got === STEPS.length ? ["circle-check", "Done"] : got ? ["circle-dot", `${got} of ${STEPS.length}`] : ["circle", "Not started"];
+    const flag = sub && sub.status === "submitted" ? `<a class="ml-3 inline-flex items-center font-medium text-primary underline-offset-4 hover:underline" href="#/hub/grade/${enc(k.name)}/${w.n}">Grade<span class="sr-only"> ${esc(k.name)}'s Week ${w.n} project</span></a>` : "";
+    return { html: `<div class="flex items-center"><span class="inline-flex items-center whitespace-nowrap">${lu(ic, "mr-2 h-4 w-4 text-muted-foreground")}<span>${word}</span></span>${flag}</div>`, v: got * 10 + (flag ? 5 : 0) };
   }
 
-  /* ---------- Class ----------
-     The attendance and progress table (one row per student, as code.org's teacher progress view),
-     then the by-week table with its key, as code.org prints its key above the table. */
-  const classTabs = (on, kids, signups) => navTabs("class-tabs", "Class", [
-    ["#/hub/class", "Students", on === "kids", ` <sl-badge variant="neutral" class="hub-count">${kids}</sl-badge>`],
-    ["#/hub/signups", "Parent sign-ups", on === "signups", ` <sl-badge variant="neutral" class="hub-count">${signups}</sl-badge>`]
-  ]);
+  /* ---------- Class ---------- */
+  // forms/components/sidebar-nav.tsx, laid out in a row: ghost links, the current one bg-muted.
+  const classNav = (on, kids, signups) => `<nav class="flex flex-wrap gap-2" aria-label="Class pages">
+      ${[["#/hub/class", "Students", "kids", kids], ["#/hub/signups", "Parent sign-ups", "signups", signups]].map(([href, text, k, n]) => `<a class="btn justify-start ${on === k ? "bg-muted hover:bg-muted" : "hover:bg-transparent hover:underline"}" data-variant="ghost" href="${href}"${on === k ? ' aria-current="page"' : ""}>${text}${n === "" || n == null ? "" : `<span class="text-muted-foreground tabular-nums">${n}</span>`}</a>`).join("")}
+    </nav>`;
   async function klass(u, wkArg) {
-    A().render(`<div class="hub"><header class="app-head hub-head"><h1 class="page-title">Class</h1><p class="page-sub">Everyone signed up for the workshops: who is here, where they are and their project grades.</p></header><div id="c">${loading("the class")}</div></div>`, "Class");
+    A().render(`<div class="space-y-6">${head("Class", "Everyone signed up for the workshops: who is here, where they are and their project grades.")}<div id="c">${loading("the class")}</div></div>`, "Class");
     const mine = location.hash;
     let d;
     try { d = await load(); } catch (e) { if (location.hash === mine) $("#c").innerHTML = fail(e); return; }
@@ -468,123 +748,163 @@ const Hub = (() => {
     const keyOf = (name) => name.trim().toLowerCase().replace(/\s+/g, " ");
     const info = new Map(kids.map((k) => [k.name, whereIs(k)]));
     const projKey = (k) => subKey(info.get(k.name).pick);
-    const groups = {
-      all: kids,
-      wait: kids.filter((k) => Object.values(k.subs || {}).some((s) => s.status === "submitted")),
-      graded: kids.filter((k) => projKey(k) === "graded"),
-      new: kids.filter((k) => !info.get(k.name).started)
-    };
-    const codeField = (id, label, help, value, which) => `<div class="hub-code">
-        <sl-input id="${id}" class="hub-code-input" label="${label}" type="password" password-toggle readonly autocomplete="off" value="${esc(value)}" help-text="${esc(help)}">
-          <sl-copy-button slot="suffix" id="${id}-copy" value="${esc(value)}" copy-label="Copy the ${which} code" success-label="Copied" error-label="Couldn't copy. Select it and copy instead."></sl-copy-button>
-        </sl-input>
-        <sl-button variant="text" size="small" data-new="${which}">Make a new ${which} code</sl-button>
-      </div>`;
-    const rank = { wait: 0, back: 1, graded: 2, none: 3 };
-    const rowCells = (list) => list.map((k) => {
-      const I = info.get(k.name);
-      return [
-        C(`<sl-checkbox class="hub-here-box" data-name="${esc(k.name)}" ${present.has(keyOf(k.name)) ? "checked" : ""}><span class="sr">${esc(k.name)} is here for Week ${n}</span></sl-checkbox>`, k.name, ""),
-        C(`<span class="hub-who">${avatar(k.name)}<span class="hub-who-text"><a class="hub-who-name" href="#/hub/kid/${enc(k.name)}">${esc(k.name)}</a><span class="hub-quiet">${esc(k.grade)}</span></span></span>`, k.name.toLowerCase(), `${k.name} ${k.grade} ${k.band}`),
-        C(I.week ? `<span class="hub-cell-main">Week ${I.week}</span><span class="hub-quiet hub-sub">Next: ${esc(I.next)}</span>` : `<span class="hub-st hub-st--graded"><sl-icon name="circle-check"></sl-icon><span>All 6 weeks done</span></span>`, I.week || 99, I.week ? `Week ${I.week}` : "done"),
-        C(`<span class="hub-tasks"><span>${I.done} of ${I.all}</span><sl-progress-bar value="${I.all ? Math.round((I.done / I.all) * 100) : 0}" label="${I.done} of ${I.all} tasks done"></sl-progress-bar></span>`, I.done, ""),
-        C(I.seen ? ago(new Date(I.seen).toISOString()) : `<span class="hub-quiet">Signed up ${ago(I.joined)}</span>`, I.seen || 0, ""),
-        C(I.pick ? `<a class="hub-st-link" href="#/hub/grade/${enc(k.name)}/${I.pick.n}">${subChip(I.pick)}<span class="sr">, Week ${I.pick.n}</span></a><span class="hub-quiet hub-sub">Week ${I.pick.n}</span>` : subChip(null), rank[subKey(I.pick)], subWord(I.pick)),
-        C(`<sl-button variant="text" size="small" data-reset="${esc(k.name)}">Reset password<span class="sr"> for ${esc(k.name)}</span></sl-button>`, 0, "")
-      ];
-    });
-    const EMPTY = { all: "No students yet.", wait: "No students have a project waiting for a grade.", graded: "No graded projects yet.", new: "Everyone has started. Nice." };
-    $("#c").innerHTML = `
-      ${classTabs("kids", kids.length, d.signups)}
-      <div id="flash" role="status"></div>
-      <section class="hub-section" aria-labelledby="kd">
-        <div class="hub-section-head">
-          <div>
-            <h2 id="kd" class="hub-section-title">Attendance and progress</h2>
-            <p class="hub-quiet"><strong class="hub-strong"><span id="hc">${present.size}</span> of ${kids.length}</strong> marked here for Week ${n}. Tick Here as students arrive.</p>
-          </div>
-          <sl-radio-group class="hub-weekpick" id="att-week" label="Attendance for week" value="${n}">
-            ${S.weeks.map((w) => `<sl-radio-button size="small" value="${w.n}"><span class="sr">Week </span>${w.n}</sl-radio-button>`).join("")}
-          </sl-radio-group>
+    const idx = new Map(kids.map((k, i) => [k.name, i]));
+    const codeField = (id, label, help, value, which) => `<div class="grid content-start gap-2">
+        <label class="label" for="${id}">${label}</label>
+        <div class="input-group">
+          <input id="${id}" type="password" readonly autocomplete="off" value="${esc(value)}" aria-describedby="${id}-help">
+          <button type="button" class="btn" data-variant="ghost" data-size="xs" data-align="end" aria-controls="${id}" aria-pressed="false" data-show="${id}" aria-label="Show the ${which} code">Show</button>
+          <button type="button" class="btn" data-variant="ghost" data-size="xs" data-align="end" data-copy="${id}" aria-label="Copy the ${which} code">${lu("copy")}</button>
         </div>
-        ${kids.length ? `
-          ${filterTabs("class-filter", "Show students", [["all", "All", kids.length], ["wait", "Needs grading", groups.wait.length], ["graded", "Graded", groups.graded.length], ["new", "Not started", groups.new.length]], "all")}
-          <div id="roster"></div>` : `<sl-card class="hub-empty"><p class="hub-empty-title">No students yet.</p><p class="hub-quiet">They make an account at the start of Week 1 with the class code above.</p></sl-card>`}
+        <p id="${id}-help" class="text-sm text-muted-foreground">${esc(help)}</p>
+        <div><button type="button" class="btn" data-variant="link" data-size="sm" data-new="${which}">Make a new ${which} code</button></div>
+      </div>`;
+    $("#c").innerHTML = `<div class="space-y-8">
+      ${classNav("kids", kids.length, d.signups)}
+      <div id="flash" class="empty:hidden" role="status"></div>
+      <section class="space-y-4" aria-labelledby="kd">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-1">
+            <h2 id="kd" class="text-xl font-semibold tracking-tight">Attendance and progress</h2>
+            <p class="text-sm text-muted-foreground"><strong class="font-semibold text-foreground"><span id="hc">${present.size}</span> of ${kids.length}</strong> marked here for Week ${n}. Tick Here as students arrive.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium" for="att-week">Attendance for</label>
+            <select class="select h-8 w-[120px]" id="att-week">${S.weeks.map((w) => `<option value="${w.n}"${w.n === n ? " selected" : ""}>Week ${w.n}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div id="roster">${kids.length ? "" : empty("No students yet.", "They make an account at the start of Week 1 with the class code below.")}</div>
       </section>
       ${kids.length ? `
-      <section class="hub-section" aria-labelledby="bw">
-        <div class="hub-section-head"><div>
-          <h2 id="bw" class="hub-section-title">Progress by week</h2>
-          <p class="hub-quiet">Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project.</p>
-        </div></div>
-        <ul class="hub-legend" aria-label="Key">
-          <li><span class="hub-wk hub-wk--done"><sl-icon name="circle-check"></sl-icon><span>Done</span></span> All 5 tasks finished.</li>
-          <li><span class="hub-wk hub-wk--part"><sl-icon name="play"></sl-icon><span>2 of 5</span></span> Started. The number says how many tasks are done.</li>
-          <li><span class="hub-wk hub-wk--none"><sl-icon name="minus"></sl-icon><span>Not started</span></span> No tasks done yet.</li>
-          <li><span class="hub-wk-flag"><sl-icon name="clock"></sl-icon>Grade</span> The project is turned in and waiting for you.</li>
-        </ul>
-        <div id="byweek"></div>
-      </section>
-      <p class="hub-key-line">Skills learned and the Week ${inboxWeek} practice inbox score are on each student's page.</p>` : ""}
-      <sl-card class="hub-codes">
-        <h2 slot="header" class="hub-card-title">Sign-up codes</h2>
-        <div class="hub-codes-in">
-          ${codeField("cc", "Class code", "Students type it once, when they make their account. It stays hidden so it never shows on the projector.", d.classCode, "class")}
-          ${d.leaderCode ? codeField("lc", "Leader code", "Only for Gagan, Krishay and Woody.", d.leaderCode, "leader") : ""}
+      <section class="space-y-4" aria-labelledby="bw">
+        <div class="space-y-1">
+          <h2 id="bw" class="text-xl font-semibold tracking-tight">Progress by week</h2>
+          <p class="text-sm text-muted-foreground">Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project. A Grade link means that week's project is waiting for you. Skills and the Week ${inboxWeek} practice inbox score are on each student's page.</p>
         </div>
-        <p class="hub-leaders" slot="footer"><strong>Leaders:</strong> ${d.leaders.map((l) => esc(l.name) + (l.admin ? " (admin)" : "")).join(", ")}</p>
-      </sl-card>
-      <p class="hub-foot-link"><sl-button variant="text" href="/api/class/grades.csv" download="grades.csv"><sl-icon slot="prefix" name="list"></sl-icon>Download attendance and grades as a spreadsheet (CSV)</sl-button></p>`;
-    wireNav();
+        <div id="byweek"></div>
+      </section>` : ""}
+      <div class="card">
+        <header><h2>Sign-up codes</h2><p>The codes stay hidden so they never show on the projector. Press Show to see one.</p></header>
+        <section class="grid gap-6 md:grid-cols-2">
+          ${codeField("cc", "Class code", "Students type it once, when they make their account.", d.classCode, "class")}
+          ${d.leaderCode ? codeField("lc", "Leader code", "Only for Gagan, Krishay and Woody.", d.leaderCode, "leader") : ""}
+        </section>
+        <footer><p class="text-sm text-muted-foreground"><strong class="font-medium text-foreground">Leaders:</strong> ${d.leaders.map((l) => esc(l.name) + (l.admin ? " (admin)" : "")).join(", ")}</p></footer>
+      </div>
+      <p><a class="btn" data-variant="outline" href="/api/class/grades.csv" download="grades.csv">${lu("download")}Download attendance and grades (CSV)</a></p>
+      </div>`;
     const flash = (html) => { $("#flash").innerHTML = html; };
-    $("#att-week").addEventListener("sl-change", (e) => { refocus = "att-week"; location.hash = `#/hub/class/week/${e.target.value}`; });
+    $("#att-week").addEventListener("change", (e) => { refocus = "#att-week"; location.hash = `#/hub/class/week/${e.target.value}`; });
+    if (refocus) { const el = $(refocus); refocus = ""; if (el) el.focus(); }
+    const weeksOpt = [...S.weeks.map((w) => ({ value: w.n, label: `Week ${w.n}` })), { value: 99, label: "All weeks done", icon: "circle-check" }];
     if (kids.length) {
-      const T = table($("#roster"), [{ name: `Here for Week ${n}`, sort: false, cls: "hub-col-here" }, { name: "Nickname", cls: "hub-col-who" }, { name: "Current week" }, { name: "Tasks done" }, { name: "Last active" }, { name: "Project" }, { name: "Account", sort: false, cls: "hub-col-act" }],
-        rowCells(kids), { search: "Find a student", limit: 20, noun: "students", empty: EMPTY.all, cls: "hub-roster" });
-      wireFilter("class-filter", (k) => T.show(rowCells(groups[k]), EMPTY[k]));
-      table($("#byweek"), [{ name: "Nickname", cls: "hub-col-who" }, ...S.weeks.map((w) => ({ name: `Week ${w.n}` }))],
-        kids.map((k) => [C(`<a class="hub-who-name" href="#/hub/kid/${enc(k.name)}">${esc(k.name)}</a>`, k.name.toLowerCase(), k.name), ...S.weeks.map((w) => weekCell(k, w))]),
-        { search: "Find a student", limit: 20, noun: "students", cls: "hub-byweek" });
+      dataTable($("#roster"), {
+        id: "roster-t",
+        caption: `Students, with attendance for Week ${n}`,
+        rows: kids,
+        placeholder: "Filter students…",
+        text: (k) => `${k.name} ${k.grade} ${k.band || ""}`,
+        facets: [
+          { key: "now", title: "Now on", options: weeksOpt, get: (k) => info.get(k.name).week || 99 },
+          { key: "project", title: "Project", options: STATUS, get: (k) => projKey(k) }
+        ],
+        columns: [
+          { key: "here", title: `Here for Week ${n}`, head: `Here<span class="sr-only"> for Week ${n}</span>`, hide: false, th: "w-[60px]",
+            cell: (k) => `<input type="checkbox" class="input hub-here-box" data-name="${esc(k.name)}" aria-label="${esc(k.name)} is here for Week ${n}"${present.has(keyOf(k.name)) ? " checked" : ""}>` },
+          { key: "name", title: "Nickname", sort: (k) => k.name.toLowerCase(), asc: "A to Z", desc: "Z to A", hide: false,
+            cell: (k) => `<div class="flex space-x-2"><a class="max-w-[220px] truncate font-medium underline-offset-4 hover:underline" href="#/hub/kid/${enc(k.name)}">${esc(k.name)}</a></div>` },
+          { key: "grade", title: "Grade", sort: (k) => k.grade || "", asc: "6th first", desc: "8th first", cell: (k) => esc(k.grade || "") },
+          { key: "now", title: "Now on", sort: (k) => info.get(k.name).week || 99, asc: "Week 1 first", desc: "Done first",
+            cell: (k) => { const I = info.get(k.name); return I.week ? `Week ${I.week}<span class="text-muted-foreground">, ${esc(I.next)} next</span>` : `<span class="inline-flex items-center">${lu("circle-check", "mr-2 h-4 w-4 text-muted-foreground")}All weeks done</span>`; } },
+          { key: "tasks", title: "Tasks done", sort: (k) => info.get(k.name).done, asc: "Fewest first", desc: "Most first",
+            cell: (k) => { const I = info.get(k.name), pc = I.all ? Math.round((I.done / I.all) * 100) : 0; return `<div class="flex items-center gap-3"><span class="w-[60px] tabular-nums">${I.done} of ${I.all}</span><div class="progress w-[80px]" role="progressbar" aria-label="${esc(k.name)}: ${I.done} of ${I.all} tasks done" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><span data-w="${pc}"></span></div></div>`; } },
+          { key: "seen", title: "Last active", sort: (k) => info.get(k.name).seen || 0, asc: "Longest ago first", desc: "Most recent first",
+            cell: (k) => { const I = info.get(k.name); return I.seen ? ago(new Date(I.seen).toISOString()) : `<span class="text-muted-foreground">Signed up ${ago(I.joined)}</span>`; } },
+          { key: "project", title: "Project", sort: (k) => ({ wait: 0, back: 1, graded: 2, none: 3 })[projKey(k)], asc: "Needs grading first", desc: "Not turned in first",
+            cell: (k) => { const I = info.get(k.name); return I.pick ? `<a class="inline-flex items-center gap-1 underline-offset-4 hover:underline" href="#/hub/grade/${enc(k.name)}/${I.pick.n}">${subChip(I.pick)}<span class="text-muted-foreground">Week ${I.pick.n}</span></a>` : subChip(null); } },
+          { key: "actions", title: "Actions", head: '<span class="sr-only">Actions</span>', hide: false, td: "w-[52px]",
+            cell: (k) => { const I = info.get(k.name); return rowMenu(`roster-m-${idx.get(k.name)}`, `More for ${k.name}`,
+              `<a role="menuitem" href="#/hub/kid/${enc(k.name)}">See ${esc(k.name)}'s progress</a>
+               ${I.pick ? `<a role="menuitem" href="#/hub/grade/${enc(k.name)}/${I.pick.n}">Open the Week ${I.pick.n} project</a>` : ""}
+               <hr role="separator">
+               <div role="menuitem" data-reset="${esc(k.name)}">Reset password</div>`); } }
+        ],
+        count: (list, all) => list.length === all.length ? `${plural(all.length, "student")}.` : `Showing ${list.length} of ${plural(all.length, "student")}.`,
+        empty: "No students yet."
+      });
+      dataTable($("#byweek"), {
+        id: "byweek-t",
+        caption: "Progress by week",
+        rows: kids,
+        placeholder: "Filter students…",
+        text: (k) => k.name,
+        columns: [
+          { key: "name", title: "Nickname", sort: (k) => k.name.toLowerCase(), asc: "A to Z", desc: "Z to A", hide: false,
+            cell: (k) => `<a class="font-medium underline-offset-4 hover:underline" href="#/hub/kid/${enc(k.name)}">${esc(k.name)}</a>` },
+          ...S.weeks.map((w) => ({ key: "w" + w.n, title: `Week ${w.n}`, sort: (k) => weekCell(k, w).v, asc: "Fewest done first", desc: "Most done first", cell: (k) => weekCell(k, w).html }))
+        ],
+        count: (list, all) => list.length === all.length ? `${plural(all.length, "student")}.` : `Showing ${list.length} of ${plural(all.length, "student")}.`
+      });
     }
-    // Attendance ticks: one listener on this page's box (Grid.js redraws rows on sort, search and paging).
+    // Attendance ticks: one listener on this page (the table redraws its rows on sort, filter and paging).
     const box = $("#c");
-    box.addEventListener("sl-change", async (e) => {
-      const box = e.target.closest && e.target.closest(".hub-here-box");
-      if (!box) return;
-      const name = box.dataset.name, here = box.checked;
+    box.addEventListener("change", async (e) => {
+      const cb = e.target.closest && e.target.closest(".hub-here-box");
+      if (!cb) return;
+      const name = cb.dataset.name, here = cb.checked;
+      cb.disabled = true;
       try {
         const r = await post("/api/class/attendance", { week: n, name, here });
         if (here) present.add(keyOf(name)); else present.delete(keyOf(name));
         $("#hc").textContent = r.here;
-      } catch (err) { box.checked = !here; flash(fail(err)); }
+      } catch (err) { cb.checked = !here; flash(fail(err)); }
+      cb.disabled = false;
     });
     box.addEventListener("click", async (e) => {
       const b = e.target.closest && e.target.closest("[data-reset]");
       if (!b) return;
       const who = b.dataset.reset;
       if (!(await ask("Reset password?", `Reset the password for ${who}? Their old password will stop working.`, "Reset password"))) return;
-      try { const r = await post("/api/class/reset", { name: who }); flash(newPw(who, r.password, "Tell them in person, and have them change it under My account.")); }
+      try { const r = await post("/api/class/reset", { name: who }); flash(newPw(who, r.password, "Tell them in person, and have them change it under Account.")); }
       catch (err) { flash(fail(err)); }
     });
+    wireCodes(flash);
+  }
+  // Show / Copy / Make a new code on the sign-up codes card.
+  function wireCodes(flash) {
+    $$("[data-show]").forEach((b) => b.addEventListener("click", () => {
+      const i = $("#" + b.dataset.show), on = i.type === "password";
+      i.type = on ? "text" : "password";
+      b.textContent = on ? "Hide" : "Show";
+      b.setAttribute("aria-pressed", String(on));
+    }));
+    $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+      const i = $("#" + b.dataset.copy), label = b.getAttribute("aria-label");
+      try { await navigator.clipboard.writeText(i.value); b.innerHTML = lu("check"); b.setAttribute("aria-label", "Copied"); }
+      catch { flash(note("error", "Couldn't copy.", "<p>Press Show, then select the code and copy it.</p>")); }
+      setTimeout(() => { b.innerHTML = lu("copy"); b.setAttribute("aria-label", label); }, 2000);
+    }));
     $$("[data-new]").forEach((b) => b.addEventListener("click", async () => {
       const which = b.dataset.new;
       if (!(await ask(which === "leader" ? "Make a new leader code?" : "Make a new class code?",
         which === "leader" ? "The old leader code stops working for new leader sign-ups." : "Students who haven't signed up yet will need the new one.", "Make a new code"))) return;
       try {
         const r = await post("/api/class/codes", { which });
-        const set = (id, v) => { const i = $("#" + id), c = $("#" + id + "-copy"); if (i) i.value = v; if (c) c.value = v; };
+        const set = (id, v) => { const i = $("#" + id); if (i) i.value = v; };
         set("cc", r.classCode);
         if (r.leaderCode) set("lc", r.leaderCode);
-        flash(note("success", `New ${which} code made. Press the eye in the field to see it.`));
+        flash(note("success", `New ${which} code made.`, "<p>Press Show in the field to see it.</p>"));
       } catch (err) { flash(fail(err)); }
     }));
   }
-  const newPw = (who, pw, how) => note("success", `New password for <strong>${esc(who)}</strong>: <code class="hub-pw">${esc(pw)}</code> <sl-copy-button value="${esc(pw)}" copy-label="Copy the new password" success-label="Copied"></sl-copy-button> ${esc(how)}`);
+  let refocus = "";
+  const newPw = (who, pw, how) => note("success", `New password for ${esc(who)}`,
+    `<p><code class="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-base text-foreground">${esc(pw)}</code></p><p>${esc(how)}</p>`);
 
   /* ---------- One student ---------- */
   async function kid(u, name) {
-    A().render(`<div class="hub">
-      <sl-breadcrumb class="hub-crumbs" label="You are here"><sl-breadcrumb-item href="#/hub/class">Class</sl-breadcrumb-item><sl-breadcrumb-item>${esc(name)}</sl-breadcrumb-item></sl-breadcrumb>
+    A().render(`<div class="space-y-6">
+      ${crumbs([["#/hub/class", "Class"], ["", name]])}
       <div id="k">${loading("this student")}</div></div>`, name);
     const mine = location.hash;
     let d;
@@ -596,75 +916,74 @@ const Hub = (() => {
     const weak = Object.keys(S.skills).filter((key) => { const st = skill(k, key); return !S.skills[key].noDrill && st.t >= 3 && st.acc < 0.6; });
     const keyOf = (x) => x.trim().toLowerCase().replace(/\s+/g, " ");
     const I = whereIs(k), L = level(k);
-    const yes = (on, word) => `<span class="hub-wk hub-wk--${on ? "done" : "none"}"><sl-icon name="${on ? "circle-check" : "minus"}"></sl-icon><span>${word || (on ? "Done" : "Not yet")}</span></span>`;
+    const yes = (on, word) => `<span class="inline-flex items-center whitespace-nowrap">${lu(on ? "circle-check" : "circle", "mr-2 h-4 w-4 text-muted-foreground")}<span>${word || (on ? "Done" : "Not yet")}</span></span>`;
+    const fact = (t, v) => `<div class="space-y-1"><dt class="text-sm text-muted-foreground">${t}</dt><dd class="font-medium">${v}</dd></div>`;
     $("#k").innerHTML = `
-      <div class="hub-kid">
-      <header class="hub-grade-head hub-kid-head">
-        <div class="hub-grade-who">${avatar(k.name, "hub-av--lg")}<h1 class="page-title hub-grade-title">${esc(k.name)}</h1></div>
-        <dl class="hub-lines hub-lines--row">
-          <div><dt>Grade</dt><dd>${esc(k.grade || "Not given")}</dd></div>
-          ${k.band ? `<div><dt>Wristband</dt><dd>${esc(k.band)}</dd></div>` : ""}
-          <div><dt>Level</dt><dd>Level ${L.n}, ${esc(L.name)}</dd></div>
-          <div><dt>XP</dt><dd>${L.xp}</dd></div>
-          <div><dt>Last active</dt><dd>${I.seen ? ago(new Date(I.seen).toISOString()) : "Not yet"}</dd></div>
-        </dl>
-      </header>
-      <dl class="hub-stats">
-        <div><dt>Now on</dt><dd>${I.week ? `Week ${I.week}. Next: ${esc(I.next)}` : "All 6 weeks done"}</dd></div>
-        <div><dt>Weeks done</dt><dd>${punches(k).filter(Boolean).length} of 6</dd></div>
-        <div><dt>Tasks done</dt><dd>${I.done} of ${I.all}</dd></div>
-        <div><dt>Skills learned</dt><dd>${masteredCount(k)} of ${Object.keys(S.skills).length}</dd></div>
-      </dl>
-      ${weak.length ? note("warning", `<strong>Needs help with:</strong> ${weak.map((key) => `${esc(S.skills[key].name)} (${Math.round(skill(k, key).acc * 100)}% right)`).join(", ")}. Try a quick one-on-one and redo that week's drill together.`, "hub-help") : ""}
-      <section class="hub-section keep" aria-labelledby="kw">
-        <div class="hub-section-head"><h2 id="kw" class="hub-section-title">Weeks and projects</h2></div>
-        <div id="kweeks"></div>
-        <p class="hub-key-line inbox-score"><strong>Week ${inboxWeek} practice inbox:</strong> ${inboxOf(k) ? `${inboxOf(k).first} of ${inboxOf(k).total} emails right on the first try.` : "Not sorted yet."}</p>
-      </section>
-      <section class="hub-section keep" aria-labelledby="ks">
-        <div class="hub-section-head"><h2 id="ks" class="hub-section-title">Skills</h2></div>
-        <div id="kskills"></div>
-      </section>
-      <sl-card class="hub-print">
-        <div slot="header" class="hub-print-head no-print">
-          <div><h2 class="hub-card-title">Printable skills card</h2><p class="hub-quiet">A one-page card of the skills ${esc(k.name)} learned, to take home.</p></div>
-          <sl-button variant="default" size="small" data-print><sl-icon slot="prefix" name="print"></sl-icon>Print skills card</sl-button>
+      <div class="hub-kid space-y-6">
+      <div class="flex items-center gap-4">
+        ${avatar(k.name, "lg")}
+        <div class="space-y-1">
+          <h1 class="page-title">${esc(k.name)}</h1>
+          <p class="text-muted-foreground">${esc(k.grade || "Grade not given")}${k.band ? `. Wristband ${esc(k.band)}` : ""}. Level ${L.n}, ${esc(L.name)}, ${L.xp} XP.</p>
         </div>
-        <sl-details class="hub-print-card" summary="See the card">${skillsCard(k, esc(k.name))}</sl-details>
-      </sl-card>
-      <sl-card class="hub-danger no-print">
-        <h2 slot="header" class="hub-card-title">Account</h2>
-        <p class="hub-quiet">Reset the password if ${esc(k.name)} forgot it. Removing a student deletes all their work.</p>
-        <div class="hub-acts">
-          <sl-button variant="default" data-reset>Reset password</sl-button>
-          <sl-button variant="danger" outline data-remove>Remove this student</sl-button>
-        </div>
-        <div id="flash" role="status"></div>
-      </sl-card>
+      </div>
+      <div class="card no-print">
+        <header><h2>Where ${esc(k.name)} is</h2><p>Last active ${I.seen ? ago(new Date(I.seen).toISOString()) : "not yet"}.</p></header>
+        <section><dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          ${fact("Now on", I.week ? `Week ${I.week}, ${esc(I.next)} next` : "All 6 weeks done")}
+          ${fact("Weeks done", `${punches(k).filter(Boolean).length} of 6`)}
+          ${fact("Tasks done", `${I.done} of ${I.all}`)}
+          ${fact("Skills learned", `${masteredCount(k)} of ${Object.keys(S.skills).length}`)}
+        </dl></section>
+      </div>
+      ${weak.length ? note("warning", `${esc(k.name)} needs help with ${weak.map((key) => esc(S.skills[key].name)).join(", ")}.`, `<p>${weak.map((key) => `${esc(S.skills[key].name)}: ${Math.round(skill(k, key).acc * 100)}% right`).join(". ")}. Try a quick one-on-one and redo that week's drill together.</p>`, "no-print") : ""}
+      <section class="space-y-4 no-print" aria-labelledby="kw">
+        <div class="space-y-1"><h2 id="kw" class="text-xl font-semibold tracking-tight">Weeks and projects</h2>
+          <p class="text-sm text-muted-foreground">Week ${inboxWeek} practice inbox: ${inboxOf(k) ? `${inboxOf(k).first} of ${inboxOf(k).total} emails right on the first try.` : "not sorted yet."}</p></div>
+        <div class="rounded-md border"><div class="table-container"><table class="table">
+          <caption class="sr-only">${esc(k.name)}'s weeks</caption>
+          <thead><tr><th>Week</th><th>Here</th>${STEPS.map(([key]) => `<th>${esc(tabName(null, key))}</th>`).join("")}<th>Project grade</th></tr></thead>
+          <tbody>${S.weeks.map((w) => {
+            const p = prog(k, w.n), sub = (k.subs || {})[w.n], hereNow = ((d.log[w.n] || {}).here || []).includes(keyOf(k.name));
+            return `<tr><td class="font-medium">Week ${w.n}<span class="text-muted-foreground">: ${esc(w.title)}</span></td>
+              <td>${yes(hereNow, hereNow ? "Here" : "Not marked")}</td>
+              ${STEPS.map(([key]) => `<td>${yes(stepDone(p, key))}</td>`).join("")}
+              <td>${sub ? `<a class="underline-offset-4 hover:underline" href="#/hub/grade/${enc(k.name)}/${w.n}">${subChip(sub)}</a>` : subChip(null)}</td></tr>`;
+          }).join("")}</tbody>
+        </table></div></div>
+      </section>
+      <section class="space-y-4 no-print" aria-labelledby="ks">
+        <h2 id="ks" class="text-xl font-semibold tracking-tight">Skills</h2>
+        <div class="rounded-md border"><div class="table-container"><table class="table">
+          <caption class="sr-only">${esc(k.name)}'s skills</caption>
+          <thead><tr><th>Skill</th><th>Week</th><th class="text-end">Right</th><th class="text-end">Tries</th><th class="text-end">Accuracy</th><th>Status</th></tr></thead>
+          <tbody>${Object.keys(S.skills).map((key) => {
+            const st = skill(k, key), nd = S.skills[key].noDrill;
+            const status = st.status === "mastered" ? ["circle-check", "Learned"] : st.status === "practicing" ? ["circle-dot", "Practicing"] : ["circle", "Not started"];
+            return `<tr><td class="font-medium">${esc(S.skills[key].name)}</td><td>Week ${S.skills[key].week}</td>
+              <td class="text-end tabular-nums">${nd ? "None" : st.r}</td><td class="text-end tabular-nums">${nd ? "None" : st.t}</td>
+              <td class="text-end tabular-nums">${st.t && !nd ? Math.round(st.acc * 100) + "%" : "None"}</td>
+              <td><span class="inline-flex items-center whitespace-nowrap">${lu(status[0], "mr-2 h-4 w-4 text-muted-foreground")}${status[1]}</span></td></tr>`;
+          }).join("")}</tbody>
+        </table></div></div>
+      </section>
+      <div class="card hub-print">
+        <header class="no-print">
+          <h2>Printable skills card</h2>
+          <p>A one-page card of the skills ${esc(k.name)} learned, to take home.</p>
+          <div class="card-action"><button type="button" class="btn" data-variant="outline" data-size="sm" data-print>${lu("printer")}Print</button></div>
+        </header>
+        <section><details class="hub-print-card"><summary class="btn no-print" data-variant="ghost" data-size="sm">See the card</summary><div class="mt-4">${skillsCard(k, esc(k.name))}</div></details></section>
+      </div>
+      <div class="card no-print">
+        <header><h2>Account</h2><p>Reset the password if ${esc(k.name)} forgot it. Removing a student deletes all their work.</p></header>
+        <section id="flash" class="empty:hidden" role="status"></section>
+        <footer class="flex flex-wrap gap-2">
+          <button type="button" class="btn" data-variant="outline" data-reset>Reset password</button>
+          <button type="button" class="btn" data-variant="destructive" data-remove>Remove this student</button>
+        </footer>
+      </div>
       </div>`;
-    table($("#kweeks"), [{ name: "Week", cls: "hub-col-who" }, { name: "Here" }, ...STEPS.map(([key]) => ({ name: tabName(null, key) })), { name: "Project grade" }],
-      S.weeks.map((w) => {
-        const p = prog(k, w.n), sub = (k.subs || {})[w.n], hereNow = ((d.log[w.n] || {}).here || []).includes(keyOf(k.name));
-        return [
-          C(`<span class="hub-cell-main">Week ${w.n}</span><span class="hub-quiet hub-sub">${esc(w.title)}</span>`, w.n, w.title),
-          C(yes(hereNow, hereNow ? "Here" : "Not marked"), hereNow ? 1 : 0),
-          ...STEPS.map(([key]) => C(yes(stepDone(p, key)), stepDone(p, key) ? 1 : 0)),
-          C(sub ? `<a class="hub-st-link" href="#/hub/grade/${enc(k.name)}/${w.n}">${subChip(sub)}</a>` : subChip(null), sub ? ({ submitted: 0, returned: 1, graded: 2 })[sub.status] : 3)
-        ];
-      }), { cls: "hub-weeks" });
-    table($("#kskills"), [{ name: "Skill", cls: "hub-col-who" }, { name: "Week" }, { name: "Right" }, { name: "Tries" }, { name: "Accuracy" }, { name: "Status" }],
-      Object.keys(S.skills).map((key) => {
-        const st = skill(k, key), nd = S.skills[key].noDrill;
-        const status = st.status === "mastered" ? ["done", "circle-check", "Learned", 2] : st.status === "practicing" ? ["part", "play", "Practicing", 1] : ["none", "minus", "Not started", 0];
-        return [
-          C(`<span class="hub-cell-main">${esc(S.skills[key].name)}</span>`, S.skills[key].name),
-          C(String(S.skills[key].week), S.skills[key].week),
-          C(nd ? "None" : String(st.r), nd ? -1 : st.r),
-          C(nd ? "None" : String(st.t), nd ? -1 : st.t),
-          C(st.t && !nd ? Math.round(st.acc * 100) + "%" : "None", st.t && !nd ? st.acc : -1),
-          C(`<span class="hub-wk hub-wk--${status[0]}"><sl-icon name="${status[1]}"></sl-icon><span>${status[2]}</span></span>`, status[3])
-        ];
-      }), { cls: "hub-skills" });
     $("[data-print]").addEventListener("click", () => { const c = $(".hub-print-card"), was = c.open; c.open = true; document.body.classList.add("print-kid"); window.print(); document.body.classList.remove("print-kid"); c.open = was; });
     $("[data-reset]").addEventListener("click", async () => {
       if (!(await ask("Reset password?", `Reset the password for ${k.name}? Their old password will stop working.`, "Reset password"))) return;
@@ -678,30 +997,38 @@ const Hub = (() => {
 
   /* ---------- Parent sign-ups from the homepage form ---------- */
   async function signups() {
-    A().render(`<div class="hub"><header class="app-head hub-head"><h1 class="page-title">Parent sign-ups</h1><p class="page-sub">Families who filled in the sign-up form on the website. Only leaders can see this.</p></header><div id="s">${loading("sign-ups")}</div></div>`, "Parent sign-ups");
+    A().render(`<div class="space-y-6">${head("Parent sign-ups", "Families who filled in the sign-up form on the website. Only leaders can see this.")}<div id="s">${loading("sign-ups")}</div></div>`, "Parent sign-ups");
     const mine = location.hash;
     let d, kids = null;
     try { [d, kids] = await Promise.all([Auth.api("GET", "/api/class/signups"), load().then((x) => x.students.length).catch(() => null)]); } catch (e) { if (location.hash === mine) $("#s").innerHTML = fail(e); return; }
     if (location.hash !== mine) return;
     const rows = d.signups.slice().reverse();
     const total = rows.reduce((s, r) => s + (+r.qty || 1), 0);
-    $("#s").innerHTML = `${classTabs("signups", kids == null ? "" : kids, rows.length)}<div id="flash" role="status"></div>` + (rows.length ? `
-      <p class="hub-summary"><strong>${rows.length} famil${rows.length === 1 ? "y" : "ies"}</strong> signed up <strong>${plural(total, "student")}</strong>.</p>
-      <div id="sgrid"></div>
-      <p class="hub-foot-link hub-quiet">Use these emails only to contact families about the workshops.</p>` : `<sl-card class="hub-empty"><p class="hub-empty-title">No sign-ups yet.</p><p class="hub-quiet">They appear here when a parent fills in the form on the Sign up page.</p></sl-card>`);
-    wireNav();
-    if (kids == null) { const b = $("#class-tabs sl-tab sl-badge"); if (b) b.remove(); }
+    $("#s").innerHTML = `<div class="space-y-6">${classNav("signups", kids == null ? "" : kids, rows.length)}<div id="flash" class="empty:hidden" role="status"></div>` + (rows.length ? `
+      <p class="text-sm text-muted-foreground"><strong class="font-semibold text-foreground">${rows.length} famil${rows.length === 1 ? "y" : "ies"}</strong> signed up <strong class="font-semibold text-foreground">${plural(total, "student")}</strong>. Use these emails only to contact families about the workshops.</p>
+      <div id="sgrid"></div>` : empty("No sign-ups yet.", "They appear here when a parent fills in the form on the Sign up page.")) + "</div>";
     if (!rows.length) return;
-    table($("#sgrid"), [{ name: "Parent", cls: "hub-col-who" }, { name: "Student" }, { name: "Grade" }, { name: "Email" }, { name: "Students" }, { name: "Signed up" }, { name: "Remove", sort: false, cls: "hub-col-act" }],
-      rows.map((r) => [
-        C(`<span class="hub-cell-main">${esc(r.parent)}</span>`, String(r.parent || "").toLowerCase(), r.parent),
-        C(esc(r.kid), String(r.kid || "").toLowerCase(), r.kid),
-        C(esc(r.grade), String(r.grade || ""), r.grade),
-        C(`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`, String(r.email || ""), r.email),
-        C(esc(r.qty), +r.qty || 1),
-        C(ago(r.at), new Date(r.at).getTime() || 0),
-        C(`<sl-button variant="text" size="small" data-id="${esc(r.id)}">Remove<span class="sr"> ${esc(r.parent)}'s sign-up</span></sl-button>`, 0)
-      ]), { search: "Find a family", limit: 20, noun: "sign-ups", cls: "hub-signups" });
+    const grades = [...new Set(rows.map((r) => String(r.grade || "")).filter(Boolean))].sort();
+    dataTable($("#sgrid"), {
+      id: "signups-t",
+      caption: "Parent sign-ups",
+      rows,
+      placeholder: "Filter families…",
+      text: (r) => `${r.parent} ${r.kid} ${r.email} ${r.grade}`,
+      facets: grades.length ? [{ key: "grade", title: "Grade", options: grades.map((g) => ({ value: g, label: g })), get: (r) => String(r.grade || "") }] : [],
+      columns: [
+        { key: "parent", title: "Parent", sort: (r) => String(r.parent || "").toLowerCase(), asc: "A to Z", desc: "Z to A", hide: false, cell: (r) => `<span class="font-medium">${esc(r.parent)}</span>` },
+        { key: "kid", title: "Student", sort: (r) => String(r.kid || "").toLowerCase(), asc: "A to Z", desc: "Z to A", cell: (r) => esc(r.kid) },
+        { key: "grade", title: "Grade", sort: (r) => String(r.grade || ""), asc: "6th first", desc: "8th first", cell: (r) => esc(r.grade) },
+        { key: "email", title: "Email", sort: (r) => String(r.email || ""), asc: "A to Z", desc: "Z to A", cell: (r) => `<a class="underline-offset-4 hover:underline" href="mailto:${esc(r.email)}">${esc(r.email)}</a>` },
+        { key: "qty", title: "Students", sort: (r) => +r.qty || 1, asc: "Fewest first", desc: "Most first", td: "tabular-nums", cell: (r) => esc(r.qty) },
+        { key: "at", title: "Signed up", sort: (r) => new Date(r.at).getTime() || 0, asc: "Oldest first", desc: "Newest first", cell: (r) => ago(r.at) },
+        { key: "actions", title: "Actions", head: '<span class="sr-only">Actions</span>', hide: false, td: "w-[52px]",
+          cell: (r) => rowMenu(`signups-m-${rows.indexOf(r)}`, `More for ${r.parent}'s sign-up`,
+            `<a role="menuitem" href="mailto:${esc(r.email)}">Email ${esc(r.parent)}</a><hr role="separator"><div role="menuitem" data-variant="destructive" data-id="${esc(r.id)}">Remove sign-up</div>`) }
+      ],
+      count: (list, all) => list.length === all.length ? `${plural(all.length, "sign-up")}.` : `Showing ${list.length} of ${plural(all.length, "sign-up")}.`
+    });
     $("#s").addEventListener("click", async (e) => {
       const b = e.target.closest && e.target.closest("[data-id]");
       if (!b) return;
@@ -719,5 +1046,6 @@ const Hub = (() => {
     if (a === "signups") return signups();
     return sheet(u, a === "week" ? parseInt(b, 10) : 0);
   }
-  return { route };
+  // icon(name, cls): the Lucide icons above, for teach mode in js/app.js.
+  return { route, icon: lu };
 })();

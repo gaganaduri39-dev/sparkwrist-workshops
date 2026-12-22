@@ -18,8 +18,12 @@ const Drills = (() => {
     const options = shuffle([String(right), ...uniq]);
     return { q, options, answer: options.indexOf(String(right)), why, art };
   };
-  // A block of Python inside a question.
-  const py = (code) => `<pre class="drl-pre">${esc(code)}</pre>`;
+  // A block of Python inside a question: coloured by CodeMirror's Lezer Python parser (SWEditor.highlight),
+  // the same colours as the code editor, on the editor's navy.
+  const py = (code) => `<pre class="drl-pre sw-code my-3 overflow-x-auto rounded-md bg-brand-navy px-4 py-3 font-mono text-base leading-relaxed font-normal text-white">${window.SWEditor && SWEditor.highlight ? SWEditor.highlight(code) : esc(code)}</pre>`;
+  // Inline code (shadcn typography's inline code) and a message to judge (a muted bordered block).
+  const CODE = "drl-code rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-base font-semibold break-all";
+  const MSG = "drl-msg my-3 block rounded-lg border bg-muted p-4 text-base font-normal";
   const shiftWord = (w, k) => w.replace(/[A-Z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 65 + k + 26) % 26) + 65));
 
   const GEN = {
@@ -67,8 +71,8 @@ const Drills = (() => {
       () => { const w = pick(B.names).toLowerCase(); return mc(`What does this print?${py(`print("${w}".upper())`)}`, w.toUpperCase(), [w, w[0].toUpperCase() + w.slice(1)], ".upper() gives back the text in capital letters."); }
     ],
     caesar: [
-      () => { const w = pick(B.words), k = 1 + rnd(4), c = shiftWord(w, k); const same = B.words.filter((x) => x.length === w.length && x !== w); return mc(`Crack it! The key is ${k}. <span class="drl-code">${c}</span> Shift each letter back ${k}.`, w, shuffle(same).slice(0, 2).concat([shiftWord(w, 1)]), `${c.split("").map((ch, i) => `${ch}→${w[i]}`).join(", ")}. The word is ${w}.`); },
-      () => { const w = pick(B.words), k = 1 + rnd(3); return mc(`Encrypt <span class="drl-code">${w}</span> with a key of ${k}. (Move each letter forward ${k}.)`, shiftWord(w, k), [shiftWord(w, -k), shiftWord(w, k + 1)], `${w.split("").map((ch) => `${ch}→${shiftWord(ch, k)}`).join(", ")}.`); },
+      () => { const w = pick(B.words), k = 1 + rnd(4), c = shiftWord(w, k); const same = B.words.filter((x) => x.length === w.length && x !== w); return mc(`Crack it! The key is ${k}. <span class="${CODE}">${c}</span> Shift each letter back ${k}.`, w, shuffle(same).slice(0, 2).concat([shiftWord(w, 1)]), `${c.split("").map((ch, i) => `${ch}→${w[i]}`).join(", ")}. The word is ${w}.`); },
+      () => { const w = pick(B.words), k = 1 + rnd(3); return mc(`Encrypt <span class="${CODE}">${w}</span> with a key of ${k}. (Move each letter forward ${k}.)`, shiftWord(w, k), [shiftWord(w, -k), shiftWord(w, k + 1)], `${w.split("").map((ch) => `${ch}→${shiftWord(ch, k)}`).join(", ")}.`); },
       () => { const spot = 22 + rnd(4), k = 3 + rnd(4); return mc(`A letter is at spot ${spot} and the key is ${k}. What is the new spot?${py(`new_spot = (${spot} + ${k}) % 26`)}`, (spot + k) % 26, [spot + k, (spot + k) % 26 + 1, 26], `${spot} + ${k} = ${spot + k}, which is past 25. % 26 wraps it around to ${(spot + k) % 26}.`); },
       () => mc("You encrypted a message with key 5. Which key decrypts it?", "-5", ["5", "26"], "Decrypting shifts the letters back the other way."),
       () => mc("Why is a Caesar cipher easy to crack?", "There are only 25 keys, so you can try them all", ["It uses capital letters", "Nobody knows about it"], "Only 25 shifts. Real encryption has far too many keys to try."),
@@ -100,11 +104,11 @@ const Drills = (() => {
       () => mc("Two lists line up: messages and answers. Which answer goes with messages[2]?", "answers[2]", ["answers[3]", "answers[0]"], "Lists that are kept in the same order share the same position numbers.")
     ],
     phishing: [
-      () => { const m = pick(B.messages); return mc(`<span class="drl-msg"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> Real or fake?`, m.fake ? "Fake" : "Real", [m.fake ? "Real" : "Fake"], m.fake ? `Fake. Red flag: ${m.flag.toLowerCase()}.` : "Real. It's from someone you know and doesn't ask for anything private."); },
-      () => { const m = pick(B.messages.filter((x) => x.fake)); const other = shuffle(B.messages.filter((x) => x.fake && x.flag !== m.flag)).map((x) => x.flag); return mc(`<span class="drl-msg"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> What's the biggest red flag?`, m.flag, other.concat(["It uses capital letters"]), `Red flag: ${m.flag.toLowerCase()}.`); },
+      () => { const m = pick(B.messages); return mc(`<span class="${MSG}"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> Real or fake?`, m.fake ? "Fake" : "Real", [m.fake ? "Real" : "Fake"], m.fake ? `Fake. Red flag: ${m.flag.toLowerCase()}.` : "Real. It's from someone you know and doesn't ask for anything private."); },
+      () => { const m = pick(B.messages.filter((x) => x.fake)); const other = shuffle(B.messages.filter((x) => x.fake && x.flag !== m.flag)).map((x) => x.flag); return mc(`<span class="${MSG}"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> What's the biggest red flag?`, m.flag, other.concat(["It uses capital letters"]), `Red flag: ${m.flag.toLowerCase()}.`); },
       () => mc("You get a message with a red flag. What do you do?", "Don't click. Go to the real site yourself and tell an adult", ["Click to see what happens", "Reply and ask if it's real"], "Never use the link in the message. Type the real address yourself."),
       () => { const [site, real, fakes] = pick(B.links); return mc(`Which link really goes to <strong>${esc(site)}</strong>?`, real, shuffle(fakes), `The real site is the two parts just before the first single slash. Only ${real} has ${site} there.`); },
-      () => { const [site, , fakes] = pick(B.links); const f = fakes[0]; const actual = f.replace(/^https:\/\//, "").split("/")[0].split(".").slice(-2).join("."); return mc(`Where does this link really go? <span class="drl-code">${esc(f)}</span>`, actual, [site, "It's impossible to tell"], `Read the two parts before the first single slash: ${actual}. The ${site} at the front is bait.`); },
+      () => { const [site, , fakes] = pick(B.links); const f = fakes[0]; const actual = f.replace(/^https:\/\//, "").split("/")[0].split(".").slice(-2).join("."); return mc(`Where does this link really go? <span class="${CODE}">${esc(f)}</span>`, actual, [site, "It's impossible to tell"], `Read the two parts before the first single slash: ${actual}. The ${site} at the front is bait.`); },
       () => mc("Why is phishing so common?", "Tricking a person is easier than breaking a password", ["It needs a very fast computer", "It only works on old phones"], "Most stolen accounts were handed over by someone who was tricked."),
       () => mc("Someone asks you to send them a login code that was texted to you. What is it?", "A phishing trick: never share login codes", ["A normal request from support", "A way to earn rewards"], "Nobody real needs your login code. It's the second lock on your account.")
     ],
@@ -135,29 +139,31 @@ const Drills = (() => {
     return () => (earlier.length && Math.random() < (week.n === 6 ? 0.6 : 0.34) ? pick(earlier) : pick(pool));
   }
 
-  /* Layout: Duolingo's lesson screen (progress across the top, one question, the answers stacked,
-     then the explanation and one Continue button) with Khan Academy's "3 of 8 right" next to the bar.
-     Built from Shoelace: sl-progress-bar, sl-card, sl-tag for the skill, an sl-button per answer,
-     sl-alert for the explanation. */
-  // A Shoelace element draws its inside a moment after it is added, so wait for that before focusing it.
-  const focusSl = (e) => { if (e) customElements.whenDefined(e.localName).then(() => e.updateComplete).then(() => e.focus()).catch(() => {}); };
+  /* Layout: shadcn's forms/notifications-form.tsx (a RadioGroup and one Button) inside a Card
+     (cards examples): the question as the card's content, the answers as Basecoat's choice-card radios
+     (label > .field > text + radio), Check my answer, then an Alert with why and Next question.
+     Over the card: a Progress bar with "Right answers: 3 of 8" beside it (Khan Academy's practice).
+     Keys 1, 2 and 3 pick an answer and check it at once. */
   function run(root, week, onAnswer, onDone) {
     const nextSkill = plan(week);
     const retry = []; // skills to bring back after a miss: [{skill, due}]
     let right = 0, tries = 0, streak = 0, best = 0, cur = null, answered = false;
+    const lu = UI.lucide;
 
     root.innerHTML = `
-      <div class="drl">
-        <div class="drl-top">
-          <sl-progress-bar class="drl-bar" value="0" label="Right answers so far"></sl-progress-bar>
-          <div class="drl-stats" aria-live="polite">
-            <p>Right answers: <strong id="dr">0</strong> of ${GOAL}</p>
-            <p>In a row: <strong id="ds">0</strong></p>
+      <div class="drl max-w-2xl space-y-4">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div class="drl-bar progress min-w-48 flex-1" role="progressbar" aria-label="Right answers so far" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+          <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground" aria-live="polite">
+            <p>Right answers: <strong class="text-foreground" id="dr">0</strong> of ${GOAL}</p>
+            <p>In a row: <strong class="text-foreground" id="ds">0</strong></p>
           </div>
         </div>
-        <sl-card class="drl-card" id="dc"></sl-card>
+        <div class="card drl-card" id="dc"></div>
       </div>`;
     const card = root.querySelector("#dc");
+    const fill = root.querySelector(".drl-bar > span");
+    fill.style.width = "0%";
 
     function next() {
       tries++;
@@ -165,58 +171,88 @@ const Drills = (() => {
       const skill = due >= 0 ? retry.splice(due, 1)[0].skill : nextSkill();
       cur = make(skill);
       answered = false;
-      const kind = due >= 0 ? "Try again" : S.skills[skill].week < week.n && week.n !== 6 ? "Review" : "";
+      const kind = due >= 0 ? "You missed this kind before, so here it is again." : S.skills[skill].week < week.n && week.n !== 6 ? "A review from an earlier week." : "";
       card.innerHTML = `
-        <div class="drl-tags"><sl-tag size="small" variant="neutral">${esc(S.skills[skill].name)}</sl-tag>${kind ? `<sl-tag size="small" variant="primary">${kind}</sl-tag>` : ""}</div>
-        <div class="drl-q-wrap">${cur.art ? `<div class="drl-art">${cur.art}</div>` : ""}<div class="drl-q" id="dq">${cur.q}</div></div>
-        <div class="drl-opts" role="group" aria-labelledby="dq">${cur.options.map((o, i) => `<sl-button class="drl-opt" data-i="${i}"><span slot="prefix" class="drl-key" aria-hidden="true">${i + 1}</span><span class="drl-opt-text">${esc(o)}</span></sl-button>`).join("")}</div>
-        <div class="drl-fb" role="status"></div>`;
-      card.querySelectorAll(".drl-opt").forEach((b) => b.addEventListener("click", () => answer(+b.dataset.i)));
-      focusSl(card.querySelector(".drl-opt"));
+        <header>
+          <h2>Question ${tries}</h2>
+          <p>Skill: ${esc(S.skills[skill].name)}.${kind ? " " + kind : ""}</p>
+        </header>
+        <section class="grid gap-6">
+          <div class="drl-q text-lg font-semibold leading-7 [overflow-wrap:anywhere]" id="dq-${tries}">${cur.q}</div>
+          <div role="radiogroup" aria-labelledby="dq-${tries}" class="drl-opts grid gap-3">${cur.options.map((o, i) => `
+            <label for="drl-${tries}-${i}" class="drl-opt" data-i="${i}">
+              <span class="field" data-orientation="horizontal">
+                <kbd class="kbd" aria-hidden="true">${i + 1}</kbd>
+                <span class="flex-1 text-base font-medium [overflow-wrap:anywhere]" id="drl-${tries}-${i}-t">${esc(o)}</span>
+                <span class="drl-tag hidden items-center gap-1 text-sm font-semibold" data-tag></span>
+                <input type="radio" class="input" id="drl-${tries}-${i}" name="drl-${tries}" value="${i}" aria-labelledby="drl-${tries}-${i}-t">
+              </span>
+            </label>`).join("")}</div>
+        </section>
+        <footer class="drl-fb flex flex-col items-stretch gap-4 sm:items-start">
+          <button type="button" class="btn" id="dcheck" disabled>Check my answer</button>
+        </footer>`;
+      const check = card.querySelector("#dcheck");
+      card.querySelectorAll('input[type="radio"]').forEach((r) => r.addEventListener("change", () => { check.disabled = false; }));
+      check.addEventListener("click", () => {
+        const picked = card.querySelector('input[type="radio"]:checked');
+        if (picked) answer(+picked.value);
+      });
+      setTimeout(() => { const r = card.querySelector('input[type="radio"]'); if (r) r.focus(); }, 0);
     }
 
     function answer(i) {
       if (answered) return;
       answered = true;
       const ok = i === cur.answer;
-      const btns = card.querySelectorAll(".drl-opt");
+      const radios = card.querySelectorAll('input[type="radio"]');
+      radios.forEach((r) => { r.checked = +r.value === i; r.disabled = true; });
       card.querySelector(".drl-opts").classList.add("is-answered");
-      btns.forEach((b, j) => {
-        if (j === cur.answer) { b.classList.add("right"); b.setAttribute("variant", "success"); b.setAttribute("outline", ""); b.insertAdjacentHTML("beforeend", '<span slot="suffix" class="drl-tag"><sl-icon name="check"></sl-icon>Right answer</span>'); }
-        else if (j === i) { b.classList.add("wrong"); b.insertAdjacentHTML("beforeend", '<span slot="suffix" class="drl-tag">Your answer</span>'); }
+      card.querySelectorAll(".drl-opt").forEach((b, j) => {
+        const tag = b.querySelector("[data-tag]");
+        if (j === cur.answer) { b.classList.add("right"); tag.className = "drl-tag inline-flex items-center gap-1 text-sm font-semibold text-success"; tag.innerHTML = `${lu("check", "size-4")}Right answer`; }
+        else if (j === i) { b.classList.add("wrong"); tag.className = "drl-tag inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground"; tag.textContent = "Your answer"; }
       });
       onAnswer(cur.skill, ok);
       if (ok) { right++; streak++; best = Math.max(best, streak); }
       else { streak = 0; retry.push({ skill: cur.skill, due: tries + 2 }); }
-      root.querySelector(".drl-bar").value = Math.round((Math.min(right, GOAL) / GOAL) * 100);
+      const pct = Math.round((Math.min(right, GOAL) / GOAL) * 100);
+      root.querySelector(".drl-bar").setAttribute("aria-valuenow", pct);
+      fill.style.width = pct + "%";
       root.querySelector("#dr").textContent = right;
       root.querySelector("#ds").textContent = streak;
       const fb = card.querySelector(".drl-fb");
       const done = right >= GOAL;
-      fb.innerHTML = `<sl-alert variant="${ok ? "success" : "primary"}" open><sl-icon slot="icon" name="${ok ? "circle-check" : "lightbulb"}"></sl-icon>
-          <p class="drl-fb-title">${ok ? pick(["Yes!", "Nice!", "You got it!", "Correct!"]) : "Not quite."}</p>
-          <p>${cur.why}${ok ? "" : " This kind of question will come back so you can try again."}</p></sl-alert>
-        <sl-button variant="primary" id="dn">${done ? "Finish" : "Next question"}<sl-icon slot="suffix" name="arrow"></sl-icon></sl-button>`;
+      fb.innerHTML = `<div class="alert" role="status">${lu(ok ? "circle-check" : "lightbulb", ok ? "text-success" : "")}
+          <h2 class="drl-fb-title">${ok ? pick(["Yes!", "Nice!", "You got it!", "Correct!"]) : "Not quite."}</h2>
+          <section><p>${cur.why}${ok ? "" : " This kind of question will come back so you can try again."}</p></section></div>
+        <button type="button" class="btn" id="dn">${done ? "Finish" : "Next question"}${lu("arrow-right")}</button>`;
       const nb = fb.querySelector("#dn");
-      focusSl(nb);
+      nb.focus();
       nb.addEventListener("click", () => {
         if (!done) return next();
-        card.innerHTML = `<div class="drl-done"><h3>Drill complete!</h3>
-          <p>${GOAL} right in ${tries} tries.</p>
-          <p>Most in a row: ${best}.</p>
-          <p>${tries <= GOAL + 1 ? "That's almost perfect!" : "Every miss you fixed made your brain stronger."}</p>
-          <div class="drl-done-act"><sl-button variant="default" id="again"><sl-icon slot="prefix" name="loop"></sl-icon>Drill again</sl-button></div></div>`;
+        card.innerHTML = `<header><h2 class="drl-done" tabindex="-1">Drill complete!</h2><p>${GOAL} right in ${tries} tries.</p></header>
+          <section class="drl-done grid gap-1 text-base">
+            <p>Most in a row: ${best}.</p>
+            <p>${tries <= GOAL + 1 ? "That's almost perfect!" : "Every miss you fixed made your brain stronger."}</p>
+          </section>
+          <footer><button type="button" class="btn" data-variant="outline" id="again">${lu("rotate-ccw")}Drill again</button></footer>`;
         card.querySelector("#again").addEventListener("click", () => run(root, week, onAnswer, onDone));
+        card.querySelector("h2").focus();
         onDone({ tries, best });
       });
     }
-    // Keys 1, 2, 3 answer while focus is anywhere in the drill's task (the week page may focus the task's header).
-    (root.closest("sl-details") || root).addEventListener("keydown", (e) => {
-      if (!root.isConnected || !card.isConnected) return;
-      if (answered || !/^[1-3]$/.test(e.key) || e.target.closest("input, textarea, sl-input, sl-textarea")) return;
+    // Keys 1, 2, 3 answer while the drill is on screen, unless the student is typing somewhere else
+    // (a field, Sparky's panel). Listening on the document also catches a key pressed while the page
+    // still has focus on the body, between one question and the next.
+    const onKey = (e) => {
+      if (!root.isConnected || !card.isConnected) { document.removeEventListener("keydown", onKey); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (answered || !/^[1-3]$/.test(e.key) || e.target.closest("input:not([type=radio]), textarea, select, [contenteditable], .sparky, dialog")) return;
       const b = card.querySelector(`.drl-opt[data-i="${+e.key - 1}"]`);
       if (b) { e.preventDefault(); answer(+e.key - 1); }
-    });
+    };
+    document.addEventListener("keydown", onKey);
     next();
   }
 

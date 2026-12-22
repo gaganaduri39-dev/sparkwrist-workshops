@@ -19,13 +19,14 @@ if [ ! -x "$CM_BUILD/node_modules/.bin/esbuild" ] || [ ! -d "$CM_BUILD/node_modu
   (cd "$CM_BUILD" && npm install --save-exact --no-audit --no-fund $PKGS)
 fi
 
-# esbuild resolves the packages from the entry file's folder, so the entry is copied next to them.
+# esbuild resolves the packages from the entry file's folder, so the entry and the build script are
+# copied next to them. tools/codemirror/build.mjs also patches style-mod so its styles go through the
+# CSSOM (adoptedStyleSheets) instead of a <style> element that the Content-Security-Policy blocks.
 cp "$ROOT/tools/codemirror/sw-editor.js" "$CM_BUILD/sw-editor.entry.js"
 mkdir -p "$ROOT/vendor/codemirror"
-"$CM_BUILD/node_modules/.bin/esbuild" "$CM_BUILD/sw-editor.entry.js" --bundle --format=iife --minify \
-  --target=es2019 --legal-comments=none \
-  --banner:js="/* CodeMirror 6 (MIT, (c) Marijn Haverbeke and others, https://codemirror.net) + Lezer (MIT) + style-mod (MIT) + crelt (MIT) + w3c-keyname (MIT), bundled for SparkWrist by tools/build-editor.sh. Licences: vendor/codemirror/LICENSE */" \
-  --outfile="$ROOT/vendor/codemirror/cm.js"
+cp "$ROOT/tools/codemirror/build.mjs" "$CM_BUILD/build.mjs"
+(cd "$CM_BUILD" && node build.mjs "$CM_BUILD/sw-editor.entry.js" "$ROOT/vendor/codemirror/cm.js" \
+  "/* CodeMirror 6 (MIT, (c) Marijn Haverbeke and others, https://codemirror.net) + Lezer (MIT) + style-mod (MIT) + crelt (MIT) + w3c-keyname (MIT), bundled for SparkWrist by tools/build-editor.sh. Licences: vendor/codemirror/LICENSE */")
 
 # Licence texts of everything in the bundle.
 {

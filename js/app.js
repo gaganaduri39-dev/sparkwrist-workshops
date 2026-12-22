@@ -3,7 +3,7 @@
    Hash routes: #/login  #/signup  #/signup/leader  #/week/3/quiz  #/play  #/certificate  #/account  #/hub/... */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, sparky, art, island, thisWeek, weekDate } = UI;
+  const { esc, ph, icon, sparky, thisWeek, weekDate } = UI;
   const view = document.getElementById("view");
   const STEPS = [["lesson", "Step by step"], ["activity", "Code lab"], ["drill", "Drill"], ["quiz", "Quiz"], ["takehome", "Project"]];
   // A week can rename a task in content.js with tabs: { activity: "Plan your talk" }.
@@ -35,7 +35,7 @@
       <span class="stamp-can">${esc(def.can)}</span>
       ${dots}
       ${st.status === "mastered" ? '<span class="stamp-mark" aria-hidden="true">LEARNED</span>' : ""}
-      <span class="sr">Status: ${label}</span>
+      <span class="sr-only">Status: ${label}</span>
     </li>`;
   }
   function recordAnswer(key, ok) {
@@ -58,18 +58,12 @@
     const next = S.levels[i + 1];
     return { n: i + 1, name: S.levels[i].name, xp, next: next ? next.at : null, nextName: next ? next.name : "", pct: next ? Math.round(((xp - S.levels[i].at) / (next.at - S.levels[i].at)) * 100) : 100 };
   }
-  /* A short message that goes away by itself: Shoelace's toast (an <sl-alert> moved into Shoelace's toast
-     stack by alert.toast()). The alert is put in the page first so the autoloader defines it. */
+  /* A short message that goes away by itself: Basecoat's toaster (shadcn's Sonner look; the <ol id="toaster"> is in
+     app.html, basecoatui.com/components/toast). XP and a new level are "success", a problem is "warning". */
   function toast(text, big, variant) {
-    const al = document.createElement("sl-alert");
-    al.className = "app-toast";
-    al.variant = variant || (big ? "success" : "primary");
-    al.setAttribute("variant", al.variant);
-    al.closable = true; al.setAttribute("closable", "");
-    al.duration = big ? 5000 : 3000; al.setAttribute("duration", String(al.duration));
-    al.innerHTML = `<sl-icon slot="icon" name="${variant === "warning" ? "warn" : big ? "star" : "plus"}"></sl-icon>${esc(text)}`;
-    document.body.append(al);
-    customElements.whenDefined("sl-alert").then(() => al.updateComplete).then(() => al.toast()).catch(() => al.remove());
+    const t = document.getElementById("toaster");
+    if (!t || typeof t.toast !== "function") return;
+    t.toast({ category: variant === "warning" ? "warning" : big ? "success" : "info", title: String(text), duration: big ? 5000 : 3000 });
   }
   // Run a change, then cheer if it earned XP or a new level.
   function gain(fn) {
@@ -383,14 +377,9 @@
 
   // Lucide icons (lucide-static 1.94.0, ISC) these screens use that UI.lucide does not list yet. Inner paths copied
   // unchanged from node_modules/lucide-static/icons/<name>.svg; same <svg> wrapper as UI.lucide.
-  const LX = {
-    "map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" />',
-    printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /><rect x="6" y="14" width="12" height="8" rx="1" />',
-    sparkles: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" />',
-  };
-  const lx = (name, cls = "") => (UI.lucide(name, cls) || (LX[name]
-    ? `<svg class="lucide lucide-${name}${cls ? " " + esc(cls) : ""}" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LX[name]}</svg>`
-    : ""));
+  // Lucide icons all come from UI.lucide (js/ui.js, lucide-static 1.94.0).
+
+  const lx = (name, cls = "") => UI.lucide(name, cls);
   // shadcn new-york CardTitle: "font-semibold leading-none tracking-tight" (Basecoat's header sets the size).
   const CARD_T = "font-semibold leading-none tracking-tight";
   // A back link above a page heading (the shell's .app-crumb).
@@ -416,7 +405,7 @@
     const next = kid ? S.weeks.find((w) => !punched(u, w.n)) : null;
     return `<ul class="grid gap-1" aria-label="The 6 weeks">${S.weeks.map((w) => {
       const done = kid && punched(u, w.n), here = !!(next && next.n === w.n), c = kid ? doneCount(u, w.n) : 0;
-      const started = done || here || c || (u.subs || {})[w.n];
+      const started = done || c || (u.subs || {})[w.n] || Object.keys(prog(u, w.n)).length > 0;
       const line = !kid ? `${STEPS.length} tasks. About ${minutes(w)} minutes.`
         : started ? `${c} of ${STEPS.length} tasks done. ${projWord(u, w.n)}` : "Not started yet.";
       const badge = !kid ? ""
@@ -500,7 +489,7 @@
           <p class="text-sm text-muted-foreground">${dc} of ${STEPS.length} tasks done this week.</p>
         </section>
         <footer>
-          <a class="btn w-full sm:w-auto" data-size="lg" href="#/week/${next.n}/${nt[0]}">${started ? "Continue" : "Start"}<span class="sr"> Week ${next.n}: ${esc(tabName(next, nt[0]))}</span>${UI.lucide("arrow-right")}</a>
+          <a class="btn w-full sm:w-auto" data-size="lg" href="#/week/${next.n}/${nt[0]}">${started ? "Continue" : "Start"}<span class="sr-only"> Week ${next.n}: ${esc(tabName(next, nt[0]))}</span>${UI.lucide("arrow-right")}</a>
         </footer>
       </div>` : `
       <div class="card" id="home-continue">
@@ -538,7 +527,7 @@
       return `<div class="grid gap-2">
           <div class="flex items-center justify-between gap-4 text-sm">
             <a class="font-medium underline-offset-4 hover:text-primary hover:underline" href="${href}">${text}</a>
-            ${met ? `<span class="inline-flex shrink-0 items-center gap-1 font-medium text-success">${UI.lucide("circle-check", "size-4")}${have} of ${of}<span class="sr">, done</span></span>`
+            ${met ? `<span class="inline-flex shrink-0 items-center gap-1 font-medium text-success">${UI.lucide("circle-check", "size-4")}${have} of ${of}<span class="sr-only">, done</span></span>`
               : `<span class="shrink-0 text-muted-foreground">${have} of ${of}</span>`}
           </div>
           ${bar((Math.min(have, of) / of) * 100)}
@@ -655,7 +644,7 @@
       <div class="tabs space-y-2" id="home-tabs">
         <nav role="tablist" aria-orientation="horizontal" aria-label="Home">
           <button type="button" role="tab" id="home-tabs-tab-1" aria-controls="home-tabs-panel-1" aria-selected="true" tabindex="0" class="text-muted-foreground aria-selected:text-foreground">Overview</button>
-          <button type="button" role="tab" id="home-tabs-tab-2" aria-controls="home-tabs-panel-2" aria-selected="false" tabindex="-1" class="text-muted-foreground aria-selected:text-foreground">Projects${nProj ? ` <span class="badge" data-variant="secondary">${nProj}<span class="sr"> turned in</span></span>` : ""}</button>
+          <button type="button" role="tab" id="home-tabs-tab-2" aria-controls="home-tabs-panel-2" aria-selected="false" tabindex="-1" class="text-muted-foreground aria-selected:text-foreground">Projects${nProj ? ` <span class="badge" data-variant="secondary">${nProj}<span class="sr-only"> turned in</span></span>` : ""}</button>
         </nav>
         <div role="tabpanel" id="home-tabs-panel-1" aria-labelledby="home-tabs-tab-1" tabindex="-1">
           <div class="grid gap-4 lg:grid-cols-7">
@@ -741,7 +730,7 @@
       const st = !kid ? "" : s.status === "mastered" ? '<span class="badge shrink-0">Learned</span>'
         : s.status === "practicing" ? '<span class="badge shrink-0" data-variant="secondary">Practicing</span>'
         : '<span class="badge shrink-0" data-variant="outline">Not started</span>';
-      const how = kid && s.status === "practicing" ? `<p class="text-sm text-muted-foreground">${right} of your last ${Math.min(4, s.h.length)} drill answers were right.</p>` : "";
+      const how = kid && s.status === "practicing" ? `<p class="text-sm text-muted-foreground">${right ? `${right} of your last ${Math.min(4, s.h.length)} drill answers were right.` : "Keep going in the drill. Every try counts."}</p>` : "";
       return `<li class="flex items-center justify-between gap-4">
         <div class="min-w-0 space-y-1"><p class="text-sm font-medium leading-none">${esc(d.name)}</p><p class="text-sm text-muted-foreground">${esc(d.can)}</p>${how}</div>${st}</li>`;
     }).join("");
@@ -755,7 +744,14 @@
     return `<a href="#/week/${n}/${k}" data-k="${k}" class="btn justify-start ${cur ? "bg-muted hover:bg-muted" : "hover:bg-transparent hover:underline"}" data-variant="ghost"${cur ? ' aria-current="page"' : ""}>${kid ? statusIcon(dn, info.started) : ""}<span>${i + 1}. ${esc(tabName(W, k))}</span>${kid ? `<span class="sr-only">, ${statusWord(dn, info.started)}</span>` : ""}</a>`;
   }
   // The Next button turns from outline to filled (Basecoat's default button) when this task is done.
-  const nextOn = () => { const nx = view.querySelector("[data-next]"); if (nx) nx.removeAttribute("data-variant"); };
+  // If the task already shows its own filled link to the same place (the code lab's "Next: Drill" after the last
+  // challenge), this one stays outline so the screen keeps one main button.
+  const nextOn = () => {
+    const nx = view.querySelector("[data-next]");
+    if (!nx) return;
+    const twin = [...view.querySelectorAll("a.btn:not([data-variant])")].some((a) => a !== nx && a.getAttribute("href") === nx.getAttribute("href"));
+    if (twin) nx.setAttribute("data-variant", "outline"); else nx.removeAttribute("data-variant");
+  };
   // The week's progress in words: "2 of 5 tasks done. Next: Quiz."
   function weekWords(u, W, n) {
     const p = prog(u, n), dc = doneCount(u, n), N = STEPS.length;
@@ -818,7 +814,7 @@
           <details class="wk-steps">
             <summary>All ${M} steps${UI.lucide("chevron-down")}</summary>
             <section>
-              <ol class="grid gap-1">${WT.map((x, j) => {
+              <ol class="grid">${WT.map((x, j) => {
                 const done = !!p.lesson || j < i;
                 return `<li><a class="btn w-full justify-start whitespace-normal text-start ${j === i ? "bg-muted hover:bg-muted" : "hover:bg-transparent hover:underline"}" data-variant="ghost" href="#/week/${n}/lesson/${j + 1}"${j === i ? ' aria-current="step"' : ""}>${done && j !== i ? UI.lucide("circle-check", "text-success") : UI.lucide("circle", "text-muted-foreground")}<span>${j + 1}. ${esc(x.title)}</span>${done && j !== i ? '<span class="sr-only">, read</span>' : ""}</a></li>`;
               }).join("")}</ol>
@@ -883,11 +879,11 @@
         <div class="space-y-4">
           <nav class="breadcrumb" aria-label="Where you are">
             <ol>
-              <li><a class="hover:text-foreground" href="${leader ? "#/hub" : "#/"}">${leader ? "Run sheets" : "Home"}</a></li>
-              <li aria-hidden="true">${UI.lucide("chevron-right")}</li>
-              <li><a class="hover:text-foreground" href="#/week/${n}">Week ${n}</a></li>
-              <li aria-hidden="true">${UI.lucide("chevron-right")}</li>
-              <li><span aria-current="page">${esc(tabName(W, step))}</span></li>
+              <li class="inline-flex items-center"><a class="hover:text-foreground" href="${leader ? "#/hub" : "#/"}">${leader ? "Run sheets" : "Home"}</a></li>
+              <li class="inline-flex items-center" aria-hidden="true">${UI.lucide("chevron-right")}</li>
+              <li class="inline-flex items-center"><a class="hover:text-foreground" href="#/week/${n}">Week ${n}</a></li>
+              <li class="inline-flex items-center" aria-hidden="true">${UI.lucide("chevron-right")}</li>
+              <li class="inline-flex items-center"><span aria-current="page">${esc(tabName(W, step))}</span></li>
             </ol>
           </nav>
           <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -963,23 +959,22 @@
 
   /* One walkthrough step: what kids see on their screens (the week page and the teach projector). The text and the
      example code, then the "do" lines in a Basecoat Card ("Your turn"), and a link to the task it leads to.
-     The wt-* class names stay: teach mode (css/app-leader.css) sizes them up for the projector. */
+     The wt-* class names stay: teach mode can find them. */
   function stepBody(W, n, st, h = 2) {
     const L = st.lesson != null ? W.lesson[st.lesson] : null;
     return `<h${h} class="wt-title text-xl font-semibold tracking-tight">${esc(st.title)}</h${h}>
       ${L ? `<p class="wt-text leading-7">${ph(L.p)}</p>` : st.kids ? `<p class="wt-text leading-7">${ph(st.kids)}</p>` : ""}
       ${st.code ? `<div class="wt-code" data-code="${esc(st.code)}"></div>` : ""}
-      ${st.do ? `<div class="card wt-do-card"><header><h${Math.min(6, h + 1)}>Your turn</h${Math.min(6, h + 1)}></header><section><ol class="wt-do ml-6 grid list-decimal gap-2 leading-7">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol></section></div>` : ""}
+      ${st.do ? `<div class="card wt-do-card"><header><h${Math.min(6, h + 1)}>Your turn</h${Math.min(6, h + 1)}></header><section><ol class="wt-do ml-6 list-decimal leading-6">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol></section></div>` : ""}
       ${st.go ? `<p class="wt-go"><a class="btn" data-variant="outline" href="#/week/${n}/${st.go}">Open the ${esc(tabName(W, st.go))} task${UI.lucide("arrow-right")}</a></p>` : ""}`;
   }
   // Turn each example in a step into a small editor students (and the projector) can run and change.
+  // The editor is CodeMirror 6 with Run, Start over and the output beside it (js/pyrun.js, shadcn's Playground layout).
   function mountCode(root) {
     root.querySelectorAll("[data-code]").forEach((el) => {
       const code = el.dataset.code;
-      const ed = PyRun.editor(el, { code, starter: code, file: "example.py", minRows: 3, maxRows: 14, label: "Example code. You can change it and run it." });
-      // Run and Start over as a Shoelace button group, errors in an sl-alert (js/activities.js tools()).
-      if (typeof Activities !== "undefined" && Activities.tools) Activities.tools(el, ed, { starter: code, label: "Run the example" });
-      el.insertAdjacentHTML("beforeend", '<p class="wt-code-note">Change anything and press Run. Start over brings the example back.</p>');
+      PyRun.editor(el, { code, starter: code, file: "example.py", minRows: 3, maxRows: 14, label: "Example code. You can change it and run it." });
+      el.insertAdjacentHTML("beforeend", '<p class="wt-code-note mt-2 text-sm text-muted-foreground">Change anything and press Run. Start over brings the example back.</p>');
     });
   }
 
@@ -1012,76 +1007,94 @@
     const mins = W.plan.steps.reduce((a, x) => a + x.min, 0);
     const mode = teachView();
     const L = st.lesson != null ? W.lesson[st.lesson] : null;
-    /* Teach mode (css/app-leader.css .teach-*): a presenter view, every control from Shoelace.
-       Top row: the exit button over where you are (TryHackMe room banner); "Step 3 of 8" with an
-       sl-progress-bar and an sl-dropdown menu of all steps (Khan Academy's "Step 1/2"); the view switch is
-       an sl-radio-group of sl-radio-buttons; Back and Next (sl-button) are pinned to the bottom of the screen. */
-    const notes = `<h2 class="teach-notes-h">You say</h2>
-            <p>${ph(st.say || "")}</p>
-            ${st.tip ? `<h3 class="teach-notes-h">Tip</h3><p>${ph(st.tip)}</p>` : ""}`;
+    const lu = (name, cls) => (window.Hub && Hub.icon ? Hub.icon(name, cls) : UI.lucide(name, cls));
+    /* Teach mode: a presenter view built from shadcn/ui pieces (Basecoat markup):
+       dashboard/page.tsx's heading row (title on the left, actions on the right); a Tabs list that switches what
+       this screen shows (Projector, My script, Both) over one shared panel; a Progress bar with "Step 3 of 8";
+       a DropdownMenu of all steps (radio items); Cards for the student screen and the script; Back (outline) and
+       Next (the one filled button) at the bottom of the screen. */
+    const VIEWS = [["screen", "Projector", " (no script)"], ["notes", "My script", ""], ["both", "Both", ""]];
+    const notes = (big) => `<div class="space-y-2"><h3 class="text-base font-semibold">You say</h3><p class="${big ? "text-xl leading-relaxed" : "text-sm"}">${ph(st.say || "")}</p></div>
+            ${st.tip ? `<div class="alert">${lu("lightbulb")}<h2 class="text-sm">Tip</h2><section><p class="${big ? "text-lg" : ""}">${ph(st.tip)}</p></section></div>` : ""}`;
+    const pc = Math.round(((i + 1) / M) * 100);
     render(`
-      <div class="teach is-${mode}">
-        <div class="teach-top">
-          <div class="teach-where">
-            <sl-button variant="text" size="small" class="teach-exit" href="#/hub/week/${n}"><sl-icon slot="prefix" name="back"></sl-icon>Exit teach mode</sl-button>
-            <p class="teach-meta"><strong>Week ${n}: ${esc(W.title)}</strong></p>
-            <p class="teach-meta">About ${mins} minutes.${mode === "notes" ? "" : " The arrow keys move between steps."}</p>
+      <div class="teach space-y-4 is-${mode}">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <a class="btn -ml-3" data-variant="ghost" data-size="sm" href="#/hub/week/${n}">${lu("arrow-left")}Exit teach mode</a>
+          <div class="tabs" id="teach-view-tabs">
+            <nav role="tablist" aria-label="This screen shows">
+              ${VIEWS.map(([v, label, sr]) => `<button type="button" role="tab" id="teach-tab-${v}" data-view="${v}" aria-controls="teach-panel" aria-selected="${v === mode}" tabindex="${v === mode ? 0 : -1}">${label}${sr ? `<span class="sr-only">${sr}</span>` : ""}</button>`).join("")}
+            </nav>
           </div>
-          <sl-radio-group class="teach-view" id="teach-view" label="This screen shows" value="${mode}">
-            <sl-radio-button value="screen">Projector<span class="sr"> (no script)</span></sl-radio-button>
-            <sl-radio-button value="notes">My script</sl-radio-button>
-            <sl-radio-button value="both">Both</sl-radio-button>
-          </sl-radio-group>
         </div>
-        ${mode === "both" ? `<sl-alert class="teach-hint" variant="primary" open><sl-icon slot="icon" name="info"></sl-icon>Teaching a class? Choose <strong>Projector</strong> on the laptop that's on the big screen, and open Teach mode on your phone with <strong>My script</strong>. Press Next on your phone and the projector follows.</sl-alert>` : ""}
-        <div class="teach-steps">
-          <div class="teach-steps-text">
-            <p class="teach-now">Step ${i + 1} of ${M}</p>
-            <sl-progress-bar value="${Math.round(((i + 1) / M) * 100)}" label="Step ${i + 1} of ${M}"></sl-progress-bar>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-1">
+            <h1 class="page-title">Week ${n}: ${esc(W.title)}</h1>
+            <p class="text-muted-foreground">About ${mins} minutes.${mode === "notes" ? "" : " The arrow keys move between steps."}</p>
           </div>
-          <sl-dropdown class="teach-jump" placement="bottom-end">
-            <sl-button slot="trigger" variant="default" size="small" caret>All steps</sl-button>
-            <sl-menu class="teach-menu">${WT.map((x, j) => `<sl-menu-item value="${j + 1}" type="checkbox" ${j === i ? "checked" : ""}>${j + 1}. ${esc(x.title)}</sl-menu-item>`).join("")}</sl-menu>
-          </sl-dropdown>
+          <div class="dropdown-menu" id="teach-jump">
+            <button type="button" id="teach-jump-trigger" class="btn" data-variant="outline" data-size="sm" aria-haspopup="menu" aria-controls="teach-jump-menu" aria-expanded="false">All steps${lu("chevron-down")}</button>
+            <div id="teach-jump-popover" data-popover aria-hidden="true" data-align="end" class="w-72">
+              <div role="menu" id="teach-jump-menu" aria-labelledby="teach-jump-trigger">
+                <div role="heading">Week ${n} steps</div>
+                ${WT.map((x, j) => `<a role="menuitemradio" aria-checked="${j === i}" href="#/teach/${n}/${j + 1}"><span class="truncate">${j + 1}. ${esc(x.title)}</span><span data-indicator>${lu("check")}</span></a>`).join("")}
+              </div>
+            </div>
+          </div>
         </div>
+        <div class="flex items-center gap-4">
+          <p class="shrink-0 text-sm font-medium tabular-nums" id="teach-now">Step ${i + 1} of ${M}</p>
+          <div class="progress" role="progressbar" aria-labelledby="teach-now" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><span data-w="${pc}"></span></div>
+        </div>
+        ${mode === "both" ? `<div class="alert">${lu("info")}<h2 class="text-sm">Teaching a class?</h2><section><p>Choose <strong>Projector</strong> on the laptop that's on the big screen, and open Teach mode on your phone with <strong>My script</strong>. Press Next on your phone and the projector follows.</p></section></div>` : ""}
+        <div role="tabpanel" id="teach-panel" aria-labelledby="teach-tab-${mode}">
         ${mode === "notes" ? `
-        <sl-card class="teach-notes teach-notes-big" aria-label="Leader notes">
-          <h1 class="teach-notes-title">${esc(st.title)}</h1>
-          ${notes}
-          <h3 class="teach-notes-h">On the big screen</h3>
-          <p>${ph(L ? L.p : st.kids || "")}</p>
-          ${st.code ? `<p>There is example code to run${st.do ? ":" : "."}</p>` : ""}
-          ${st.do ? `<ol class="teach-do">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol>` : ""}
-        </sl-card>` : `
-        <div class="teach-grid">
-          <section class="teach-screen" aria-label="What students see">
-            <p class="teach-step"><sl-icon name="pin"></sl-icon><span>Students: go to <strong>step ${i + 1}</strong> of ${M}</span></p>
-            ${stepBody(W, n, st, 1)}
-          </section>
-          ${mode === "both" ? `<sl-card class="teach-notes" aria-label="Leader notes"><p slot="header" class="teach-notes-kind">Only on your screen</p>${notes}</sl-card>` : ""}
-        </div>`}
-        <div class="teach-nav">
-          ${i > 0 ? `<sl-button variant="default" size="large" href="#/teach/${n}/${i}" data-prev><sl-icon slot="prefix" name="back"></sl-icon>Back</sl-button>` : "<span></span>"}
-          ${i < M - 1 ? `<sl-button variant="primary" size="large" class="teach-next" href="#/teach/${n}/${i + 2}" data-next-step>Next: ${esc(WT[i + 1].title)}<sl-icon slot="suffix" name="arrow"></sl-icon></sl-button>` : n < 6 ? `<sl-button variant="primary" size="large" href="#/hub/week/${n}">Finish Week ${n}</sl-button>` : `<sl-button variant="primary" size="large" href="#/hub">Finish the workshops</sl-button>`}
+          <div class="card" aria-label="Leader notes">
+            <header><h2 class="text-2xl">${i + 1}. ${esc(st.title)}</h2><p>Your script, only on your screen. The projector shows step ${i + 1}.</p></header>
+            <section class="space-y-6">
+              ${notes(true)}
+              <div class="space-y-2"><h3 class="text-base font-semibold">On the big screen</h3>
+                <p class="text-lg leading-relaxed">${ph(L ? L.p : st.kids || "")}</p>
+                ${st.code ? `<p class="text-lg">There is example code to run${st.do ? ":" : "."}</p>` : ""}
+                ${st.do ? `<ol class="ml-6 list-decimal space-y-1 text-lg">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol>` : ""}
+              </div>
+            </section>
+          </div>` : `
+          <div class="grid items-start gap-4 ${mode === "both" ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : ""}">
+            <div class="card teach-screen min-w-0" aria-label="What students see">
+              <header><p class="flex items-center gap-2 text-sm font-medium">${lu("presentation", "size-4 text-muted-foreground")}<span>Students: go to <strong>step ${i + 1}</strong> of ${M}</span></p></header>
+              <section>${stepBody(W, n, st, 2)}</section>
+            </div>
+            ${mode === "both" ? `<div class="card lg:sticky lg:top-6" aria-label="Leader notes"><header><h2>Your script</h2><p>Only on your screen.</p></header><section class="space-y-4">${notes(false)}</section></div>` : ""}
+          </div>`}
+        </div>
+        <div class="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-2 border-t bg-background px-4 py-3 pe-24 md:-mx-8 md:px-8 md:pe-28">
+          ${i > 0 ? `<a class="btn" data-variant="outline" data-size="lg" href="#/teach/${n}/${i}" data-prev>${lu("arrow-left")}Back</a>` : "<span></span>"}
+          ${i < M - 1 ? `<a class="btn min-w-0" data-size="lg" href="#/teach/${n}/${i + 2}" data-next-step><span class="truncate">Next: ${esc(WT[i + 1].title)}</span>${lu("arrow-right")}</a>` : n < 6 ? `<a class="btn" data-size="lg" href="#/hub/week/${n}">Finish Week ${n}</a>` : `<a class="btn" data-size="lg" href="#/hub">Finish the workshops</a>`}
         </div>
       </div>`, `Teach Week ${n}`);
     mountCode(view);
-    view.querySelector("#teach-view").addEventListener("sl-change", (e) => {
-      const v = e.target.value;
+    // The view tabs share one panel: picking a tab (click, or the arrow keys Basecoat handles) redraws the screen.
+    const tabs = view.querySelector("#teach-view-tabs");
+    const pick = () => {
+      const t = tabs.querySelector('[role="tab"][aria-selected="true"]');
+      const v = t && t.dataset.view;
+      if (!v || v === mode) return;
       try { localStorage.setItem(TV, v); } catch { /* storage blocked */ }
       following = true; // same step, new layout: nothing to tell the other screens
       teach(u, n, i + 1);
-      customElements.whenDefined("sl-radio-button").then(() => { const b = view.querySelector(`#teach-view sl-radio-button[value="${v}"]`); if (b) b.focus(); });
-    });
-    view.querySelector(".teach-jump").addEventListener("sl-select", (e) => { location.hash = `#/teach/${n}/${e.detail.item.value}`; });
+      const b = view.querySelector(`#teach-tab-${v}`); if (b) b.focus();
+    };
+    tabs.addEventListener("click", () => setTimeout(pick, 0));
+    tabs.addEventListener("keydown", () => setTimeout(pick, 0));
     // Tell the leaders' other screens which step we're on (unless we got here by following one of them).
     if (following) following = false;
     else Auth.api("POST", "/api/class/teach", { week: n, step: i + 1 }).then((t) => { teachRev = Math.max(teachRev, t.rev); }).catch(() => {});
     if (!teachTimer) teachTimer = setInterval(teachPoll, 2000);
   }
   document.addEventListener("keydown", (e) => {
-    // Arrow keys move between steps, except inside a field, the code editor or a Shoelace control that uses them itself.
-    if (!location.hash.startsWith("#/teach/") || e.target.closest("input, textarea, select, sl-radio-group, sl-dropdown, sl-menu, sl-input, sl-textarea, sl-select")) return;
+    // Arrow keys move between steps, except inside a field, the code editor, the view tabs or a menu that use them itself.
+    if (!location.hash.startsWith("#/teach/") || e.target.closest("input, textarea, select, [contenteditable], [role=tablist], .dropdown-menu, .cm-editor")) return;
     const a = view.querySelector(e.key === "ArrowRight" ? "[data-next-step]" : e.key === "ArrowLeft" ? "[data-prev]" : null);
     if (a) { e.preventDefault(); location.hash = a.getAttribute("href"); }
   });
@@ -1216,11 +1229,11 @@
       <div id="grade">${leader ? "" : gradeBox(W, sub)}</div>
       <div class="space-y-3">
         <h3 class="text-base font-semibold">What to build</h3>
-        <ol class="ml-6 grid list-decimal gap-2 leading-7">${T.steps.map((x) => `<li>${ph(x)}</li>`).join("")}</ol>
+        <ol class="ml-6 list-decimal leading-7">${T.steps.map((x) => `<li>${ph(x)}</li>`).join("")}</ol>
         ${T.stretch ? `<section class="accordion">
           <details>
             <summary>Finished early? Stretch goals${UI.lucide("chevron-down")}</summary>
-            <section><ul class="ml-6 grid list-disc gap-2">${T.stretch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
+            <section><ul class="ml-6 list-disc">${T.stretch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
           </details>
         </section>` : ""}
       </div>
@@ -1258,7 +1271,7 @@
     });
     // Run and Start over come from js/activities.js tools(); Check my code goes at the end of that row.
     const projHost = box.querySelector("#proj-ed");
-    const tb = typeof Activities !== "undefined" && Activities.tools ? Activities.tools(projHost, ed, { starter: T.starter, label: "Run your project" }) : null;
+    const tb = typeof Activities !== "undefined" && Activities.tools ? Activities.tools(projHost, ed, { starter: T.starter, label: "Run your project", main: leader ? undefined : false }) : null;
     const checkLabel = `${UI.lucide("check")}Check my code`;
     const checkHtml = `<button type="button" class="btn" data-variant="outline" data-check>${checkLabel}</button>`;
     if (tb) tb.end.innerHTML = checkHtml; else projHost.insertAdjacentHTML("afterend", `<div class="mt-2 flex">${checkHtml}</div>`);
@@ -1269,7 +1282,7 @@
       sum.innerHTML = "";
       const res = await PyRun.check(ed.get(), T.checks);
       last = { pass: res.filter((r) => r.ok).length, total: res.length, code: ed.get() };
-      list.innerHTML = res.map((r) => `<li class="flex items-start gap-3 text-sm">${r.ok ? UI.lucide("circle-check", "size-4 mt-0.5 shrink-0 text-success") : UI.lucide("circle", "size-4 mt-0.5 shrink-0 text-muted-foreground")}<span class="flex-1">${esc(r.say)}</span><span class="shrink-0 ${r.ok ? "font-medium text-success" : "text-muted-foreground"}">${r.ok ? "Passed" : "Not yet"}</span></li>`).join("");
+      list.innerHTML = res.map((r) => `<li class="flex items-start gap-3 text-sm">${r.ok ? UI.lucide("circle-check", "size-4 mt-0.5 shrink-0 text-success") : UI.lucide("circle", "size-4 mt-0.5 shrink-0 text-muted-foreground")}<span class="flex-1">${esc(r.say)}</span>${r.ok ? '<span class="badge shrink-0">Passed</span>' : '<span class="badge shrink-0" data-variant="outline">Not yet</span>'}</li>`).join("");
       const all = last.pass === last.total;
       sum.innerHTML = `<div class="alert mt-2">${all ? UI.lucide("circle-check", "text-success") : UI.lucide("lightbulb")}<h2>${all ? "All checks passed. Nice work." : `${last.pass} of ${last.total} checks passed`}</h2>${all ? "" : "<p>You can still turn it in, but try to fix the rest first.</p>"}</div>`;
       return last;
@@ -1322,7 +1335,8 @@
 
   /* Certificate: a Card. Locked: the weeks finished in words and a Progress, and one Button on. Unlocked: the
      certificate itself as a printable Card (header with the logo, content, footer), then one Print button. */
-  const listWords = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
+  // Skill names can hold "and" themselves ("Variables and types"), so the last one is set off with a comma.
+  const listWords = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")}, and ${a[a.length - 1]}`);
   const printBtn = (words) => `<div class="no-print print:hidden"><button type="button" class="btn" data-size="lg" data-print>${lx("printer")}${words}</button></div>`;
   function certificate(u) {
     const pun = punches(u);
@@ -1346,7 +1360,7 @@
     const d = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
     const learned = Object.keys(S.skills).filter((k) => skill(u, k).status === "mastered").map((k) => esc(S.skills[k].name));
     render(`${crumb("#/", "Home", " no-print print:hidden")}
-      <div class="card printable cert max-w-3xl text-center print:shadow-none">
+      <div class="card printable cert max-w-3xl text-center print:shadow-none print:ring-2 print:ring-foreground">
         <header class="justify-items-center gap-6">
           <a class="logo" href="#/" tabindex="-1" aria-hidden="true">${UI.logo()}</a>
           <h1 class="text-2xl font-bold tracking-tight md:text-4xl">Certificate of completion</h1>
@@ -1375,7 +1389,7 @@
     const got = keys.filter((k) => skill(u, k).status === "mastered");
     const d = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
     const H = who === "You" ? "h1" : "h2";
-    return `<div class="card printable skills-card max-w-3xl print:shadow-none">
+    return `<div class="card printable skills-card max-w-3xl print:shadow-none print:ring-2 print:ring-foreground">
         <header>
           <${H} class="text-xl font-semibold leading-tight tracking-tight">${esc(u.name)}'s skills card</${H}>
           <p>${who} learned ${got.length} of ${keys.length} skills and finished ${punches(u).filter(Boolean).length} of 6 weeks.</p>
@@ -1391,7 +1405,7 @@
               <div class="min-w-0 space-y-1">
                 <p class="text-sm font-medium leading-snug">${esc(S.skills[k].name)}</p>
                 <p class="text-sm text-muted-foreground">Week ${S.skills[k].week}: ${esc(S.skills[k].can)}</p>
-                ${st.status === "practicing" && last.length ? `<p class="text-sm text-muted-foreground">${right} of your last ${last.length} drill answers right.</p>` : ""}
+                ${st.status === "practicing" && last.length ? `<p class="text-sm text-muted-foreground">${right ? `${right} of ${who === "You" ? "your" : "the"} last ${last.length} drill answers right.` : "Keep going in the drill. Every try counts."}</p>` : ""}
               </div>
               <div class="shrink-0">${badge}</div>
             </li>`;

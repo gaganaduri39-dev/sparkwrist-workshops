@@ -17,7 +17,7 @@
    2. Links inside the app (shadcn: inherit colour, no underline)
    3. Frame: logged out, focus on the h1, the logo size
    4. Log in and sign up: the error line under a field
-   5. Toast (Shoelace's stack, until toast() in js/app.js moves to Basecoat)
+   5. Dialogs and toasts (plain dimmed backdrop, toaster above the Sparky launcher)
    6. Print
    ===================================================================== */
 
@@ -40,12 +40,22 @@
      wins every property it sets; these lines drop the sw.css properties Basecoat does not set (48px minimum
      heights, padding, hover edges, the 3px focus outline, field gaps), so a Basecoat control looks exactly
      like Basecoat. revert-layer = "as if sw.css had said nothing". */
-  :is(.btn, .input, .select, .textarea) { min-height: revert-layer; padding-block: revert-layer; }
+  :is(.btn, .input, .select, .textarea) { min-height: revert-layer; padding: revert-layer; }
+  .btn:is(:disabled, [aria-disabled="true"]) { background: revert-layer; border-color: revert-layer; color: revert-layer; }
   :is(.input, .select, .textarea):hover { border-color: revert-layer; }
+  :is(.input, .select, .textarea):disabled { background: revert-layer; border-color: revert-layer; color: revert-layer; }
+  :is(.input, .select, .textarea)[aria-invalid="true"] { border-color: revert-layer; border-width: revert-layer; }
+  .textarea { resize: revert-layer; }
   :is(.input, .select, .textarea, .input-group > input, .input-group > textarea):focus { outline: revert-layer; outline-offset: revert-layer; box-shadow: revert-layer; border-color: revert-layer; }
   .input:is([type="radio"], [type="checkbox"]) { display: revert-layer; width: revert-layer; height: revert-layer; margin: revert-layer; padding: revert-layer; }
   .field { gap: revert-layer; }
   .field + .field { margin-top: revert-layer; }
+
+  /* sw.css sizes every h2/h3 for the public site (24px/20px). shadcn's preflight lets a heading take its
+     component's size: Basecoat gives card titles, dialog titles and toasts their own size and leaves an
+     alert's, a field's or an empty state's title at the component's text size. Same layer as sw.css and later,
+     so Basecoat's rules and the Tailwind classes still win. */
+  :where(.alert, .dialog, .alert-dialog, .sheet, .field, .item, .empty, .popover, .toast, .card, .sparky-dock) :is(h2, h3, h4) { font-size: inherit; line-height: inherit; font-weight: inherit; }
 }
 
 /* 3. Frame */
@@ -63,14 +73,16 @@
 /* 4. Log in and sign up: the error line under a field (hidden until there is a message) */
 .auth-err[hidden] { display: none; }
 
-/* 5. Toast: Shoelace's stack (toast() in js/app.js still makes an <sl-alert>) */
-.sl-toast-stack { top: 4.5rem; }
-.app-toast::part(base) { border-color: var(--border); box-shadow: 0 4px 6px -1px rgb(19 41 75 / 0.1), 0 2px 4px -2px rgb(19 41 75 / 0.1); }
-.app-toast::part(message) { font-weight: 500; }
+/* 5. Dialogs and toasts.
+   Basecoat blurs the page behind a dialog (backdrop-blur); shadcn's Dialog dims it with a plain overlay, and
+   glass is not allowed here. The toaster sits above the round Sparky launcher (60px + 16px) so a toast never
+   hides under it. */
+.dialog::backdrop, .alert-dialog::backdrop, .command-dialog::backdrop, .sheet::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgb(19 41 75 / 0.5); }
+.toaster { bottom: calc(60px + 1.5rem) !important; }
 
 /* 6. Print */
 @media print {
-  .app-bar, .app-foot, .skip-link, .no-print, .sparky, .sl-toast-stack, .app-crumb { display: none !important; }
+  .app-bar, .app-foot, .skip-link, .no-print, .sparky, .toaster, .app-crumb { display: none !important; }
   .app-view { padding: 0 !important; }
   body.app { display: block; }
 }

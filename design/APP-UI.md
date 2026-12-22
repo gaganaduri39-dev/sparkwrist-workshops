@@ -290,10 +290,11 @@ Fields are unchanged: `name`, `password`, `grade` (radio values "6th grade", "7t
 | Log in, sign up, leader sign up | authentication: page.tsx, user-auth-form.tsx |
 | Student home | dashboard: page.tsx (heading row, Tabs, the card grid) and recent-sales.tsx (the weeks as rows) |
 | Week page and its five tasks | forms: layout.tsx + sidebar-nav.tsx (tasks on the left, the task on the right) |
-| Quiz, drill | forms: notifications-form.tsx (RadioGroup + Button), Alert for the result |
+| Quiz, drill | forms: notifications-form.tsx (RadioGroup + Button), one Card per question, Alert for the reason and the result |
 | Code lab, playground | cards (Card + Tabs) around a CodeMirror 6 editor; resizable panes from the mail example |
 | Practice inbox (Week 5) | mail (`js/inbox.js`, `design/harvest/inbox.md`) |
-| Talk planner, project turn-in | forms: profile-form.tsx (inputs, textareas, Button) |
+| Talk planner | forms: profile-form.tsx (inputs, textareas, Button) |
+| Project turn-in and grade | cards: report-an-issue.tsx (Card + Label + Textarea, Button in the footer); the grade is a Card |
 | Password and cipher labs | cards: create-account.tsx / cookie-settings.tsx (fields and switches in a Card) |
 | My skills | cards: team-members.tsx (rows with a status at the end) |
 | Certificate | cards: a Card with header, content, footer button |

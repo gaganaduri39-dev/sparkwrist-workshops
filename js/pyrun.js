@@ -124,7 +124,7 @@ const PyRun = (() => {
     const first = opts.code != null ? opts.code : saved != null ? saved : starter;
     const canReset = !opts.readOnly && !!starter;
     root.innerHTML = `
-      <div class="py sw-ed @container" data-ed>
+      <div class="sw-ed @container" data-ed>
         <div class="grid gap-6 @3xl:grid-cols-2">
           <div class="flex min-w-0 flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
@@ -143,15 +143,15 @@ const PyRun = (() => {
           </div>
           <div class="flex min-w-0 flex-col gap-2">
             <p class="label" id="py-out-${n}">Output</p>
-            <pre class="py-console min-h-24 max-h-[28rem] flex-1 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted p-4 font-mono text-base leading-relaxed text-foreground" role="log" aria-live="polite" aria-labelledby="py-out-${n}" tabindex="0"></pre>
-            <form class="py-ask grid gap-2" autocomplete="off" hidden>
+            <pre class="sw-ed-console min-h-24 max-h-[28rem] flex-1 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted p-4 font-mono text-base leading-relaxed text-foreground" role="log" aria-live="polite" aria-labelledby="py-out-${n}" tabindex="0"></pre>
+            <form class="sw-ed-ask grid gap-2" autocomplete="off" hidden>
               <label class="label" for="py-in-${n}">Your program is asking. Type your answer, then press Enter.</label>
               <div class="flex gap-2">
                 <input class="input min-w-0 flex-1 font-mono text-base" id="py-in-${n}" autocomplete="off" autocapitalize="off" spellcheck="false">
                 <button type="submit" class="btn">Enter</button>
               </div>
             </form>
-            <div class="py-err" hidden></div>
+            <div class="sw-ed-err" hidden></div>
           </div>
         </div>
         ${canReset ? `
@@ -168,8 +168,8 @@ const PyRun = (() => {
           </div>
         </dialog>` : ""}
       </div>`;
-    const box = root.querySelector(".py"), con = root.querySelector(".py-console");
-    const ask = root.querySelector(".py-ask"), askIn = ask.querySelector("input"), errBox = root.querySelector(".py-err");
+    const box = root.querySelector(".sw-ed"), con = root.querySelector(".sw-ed-console");
+    const ask = root.querySelector(".sw-ed-ask"), askIn = ask.querySelector("input"), errBox = root.querySelector(".sw-ed-err");
     const runBtn = root.querySelector("[data-run]"), runLabel = root.querySelector("[data-run-label]");
     const bar = root.querySelector("[data-ed-bar]"), end = root.querySelector("[data-ed-end]");
     let job = null, main = opts.main !== false;
@@ -187,8 +187,8 @@ const PyRun = (() => {
 
     const write = (text, cls) => {
       const span = document.createElement("span");
-      if (cls === "py-dim") span.className = "py-dim text-muted-foreground";
-      else if (cls === "py-typed") span.className = "py-typed font-semibold text-primary";
+      if (cls === "py-dim") span.className = "sw-ed-dim text-muted-foreground";
+      else if (cls === "py-typed") span.className = "sw-ed-typed font-semibold text-primary";
       else if (cls) span.className = cls;
       span.textContent = text;
       con.append(span);
@@ -211,9 +211,9 @@ const PyRun = (() => {
       // A program that was stopped (too long, too much output, no more answers): a plain alert.
       errBox.innerHTML = ex.raw
         ? `<div class="alert" data-variant="destructive">${lu("circle-alert")}<h2>Something to fix</h2>
-            <section><p class="font-medium">What Python said:</p><pre class="py-raw whitespace-pre-wrap break-words font-mono text-base">${esc(ex.raw)}</pre>
-            <p class="font-medium">What it means:</p><p class="py-hint">${esc(ex.hint)}</p></section></div>`
-        : `<div class="alert">${lu("info")}<h2>Your program was stopped</h2><section><p class="py-hint">${esc(ex.hint)}</p></section></div>`;
+            <section class="grid gap-1"><p class="font-medium">What Python said:</p><pre class="sw-ed-raw m-0 whitespace-pre-wrap break-words font-mono text-base leading-snug">${esc(ex.raw)}</pre>
+            <p class="mt-2 font-medium">What it means:</p><p class="sw-ed-hint">${esc(ex.hint)}</p></section></div>`
+        : `<div class="alert">${lu("info")}<h2>Your program was stopped</h2><section><p class="sw-ed-hint">${esc(ex.hint)}</p></section></div>`;
       if (error.line) cm.markLine(error.line);
     }
     async function start() {
