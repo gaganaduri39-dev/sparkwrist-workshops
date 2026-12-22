@@ -68,14 +68,13 @@
           </div>
           ${skills.length ? `<div class="learn-week-can">
             <h3 class="learn-sub">By the end of the week</h3>
-            <ul class="checklist">${skills.map((k) => `<li><span>${can(k.can)}</span></li>`).join("")}</ul>
+            <ul class="item-group" role="list">${skills.map((k) => `<li class="item" data-size="xs"><figure class="item-mark">${SW.icon("check", 20)}</figure><section><span>${can(k.can)}</span></section></li>`).join("")}</ul>
           </div>` : ""}
         </div>
         <div class="learn-week-build">
           ${s ? `<div class="learn-week-code">${codeWindow(w, s)}</div>` : ""}
-          ${w.task ? `<div class="learn-project">
-            <h3 class="learn-sub">Project: ${esc(w.task.title)}</h3>
-            <p>${ph(w.task.prompt)}</p>
+          ${w.task ? `<div class="card learn-project" data-size="sm">
+            <header><h3>Project: ${esc(w.task.title)}</h3><p>${ph(w.task.prompt)}</p></header>
           </div>` : ""}
         </div>
       </section>`;

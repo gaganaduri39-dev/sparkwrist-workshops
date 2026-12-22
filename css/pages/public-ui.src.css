@@ -1,0 +1,131 @@
+/* =====================================================================
+   SparkWrist public pages (index, learn, order, food, parents): the Tailwind
+   input for css/pages/public-ui.css. Do not link this file.
+
+   The same visual system as the app (design/APP-UI.md): Tailwind CSS 4.3.5
+   + Basecoat 1.3.0 (shadcn/ui's components as plain HTML, default "vega"
+   style) + the shadcn new-york theme variables mapped to our brand, copied
+   from css/app-ui.src.css. Build it (the app's packages, its build folder):
+
+     B=${UI_BUILD:-<scratchpad>/build/ui-build}
+     printf '@layer theme, base, components, utilities;\n@import "tailwindcss/theme.css" layer(theme);\n@import "tailwindcss/utilities.css" layer(utilities) source(none);\n@import "basecoat-css";\n@import "%s/css/pages/public-ui.src.css";\n' "$PWD" > $B/public-ui.entry.css
+     $B/node_modules/.bin/tailwindcss -i $B/public-ui.entry.css -o css/pages/public-ui.css --minify
+
+   Differences from the app build, on purpose:
+   - No preflight. css/sw.css stays the base of the public pages (it is not
+     in a layer here), so the pages keep their type, links and lists.
+   - Use only these Basecoat components on the public pages: .card, .item /
+     .item-group, .table. sw.css still owns .btn, .input and .field (the
+     sign-up form), so do not use Basecoat's versions of those here.
+   ===================================================================== */
+
+@source "../../index.html";
+@source "../../learn.html";
+@source "../../order.html";
+@source "../../food.html";
+@source "../../parents.html";
+@source "../../js/pages/home.js";
+@source "../../js/pages/learn.js";
+@source "../../js/pages/food.js";
+@source "../../js/pages/parents.js";
+@source "../../js/order.js";
+
+/* Theme: shadcn/ui new-york variables, our colours (copied from css/app-ui.src.css). */
+:root {
+  --radius: 0.5rem;
+  --background: #FFFFFF;
+  --foreground: #13294B;
+  --card: #FFFFFF;
+  --card-foreground: #13294B;
+  --popover: #FFFFFF;
+  --popover-foreground: #13294B;
+  --primary: #2F6FEB;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EAF2FF;
+  --secondary-foreground: #13294B;
+  --muted: #F4F6FA;
+  --muted-foreground: #4B5B74;
+  --accent: #EAF2FF;
+  --accent-foreground: #13294B;
+  --destructive: #B42318;
+  --destructive-foreground: #FFFFFF;
+  --border: #D6DDE7;
+  --input: #7F8CA2;
+  --ring: #2F6FEB;
+  --chart-1: #2F6FEB;
+  --chart-2: #13294B;
+  --chart-3: #9DBBFF;
+  --chart-4: #17703D;
+  --chart-5: #FFD23F;
+  --sidebar: #F4F6FA;
+  --sidebar-foreground: #13294B;
+  --sidebar-primary: #2F6FEB;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EAF2FF;
+  --sidebar-accent-foreground: #13294B;
+  --sidebar-border: #D6DDE7;
+  --sidebar-ring: #2F6FEB;
+  /* Basecoat's select and checkbox marks, re-coloured to our muted-foreground */
+  --chevron-down-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
+  --chevron-down-icon-50: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
+  --check-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>');
+}
+
+@theme {
+  --font-sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;   /* code only, 16px and up */
+  --color-brand-yellow: #FFD23F;   /* fill behind navy words only */
+  --color-brand-navy: #13294B;     /* the editor and the auth side panel */
+  --color-success: #17703D;        /* 6.3:1 on white */
+  --color-success-soft: #E3F3E8;
+}
+
+/* Readability (a later layer than Basecoat, so it wins):
+   - Basecoat's Item cuts titles to 1 line and text to 2 (line-clamp). Our
+     words are facts parents need, so never cut them.
+   - Focus rings in the full blue (4.6:1), as in the app. */
+@layer utilities {
+  .item :is(h2, h3, h4), .item p { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; }
+  :focus-visible { --tw-ring-color: var(--ring); }
+}
+
+/* ---------------------------------------------------------------------
+   Public pages only, not in a layer (so they sit on top of css/sw.css,
+   which is not layered on these pages either). Sizes for the copied
+   shadcn/ui pieces in our type scale; nothing here draws a new control.
+   --------------------------------------------------------------------- */
+/* Lists that are Item groups: no bullets, no indent. */
+.page-public ul.item-group, .page-public ol.item-group { margin: 0; padding: 0; list-style: none; }
+
+/* shadcn/ui ItemMedia variant="icon" (item.tsx: "size-8 rounded-sm border bg-muted"):
+   a small bordered box holding one of OUR icons (js/sw-icons.js). */
+.item-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0; border: var(--bw) solid var(--line); border-radius: var(--r-control); background: var(--surface-2); color: var(--blue-ink); }
+.item[data-size="sm"] > .item-icon { width: 36px; height: 36px; }
+/* shadcn/ui ItemMedia variant="default": the icon alone (here our check or cross). */
+.item-mark { display: inline-flex; flex: none; align-items: center; margin: 0; color: var(--check, var(--blue-ink)); }
+.item-mark--no { color: var(--ink-2); }
+/* Our icons at their drawn size (Basecoat shrinks a lone svg to 16px), and the mark on the first line of text. */
+.item > :is(.item-icon, .item-mark) > svg, .item > :is(.item-icon, .item-mark) > [data-icon] > svg { width: 20px; height: 20px; }
+.item > .item-mark { align-self: flex-start; height: var(--lh-18); transform: none; }
+.item:has(p) > .item-icon { align-self: flex-start; transform: none; }
+
+/* ItemTitle and ItemDescription in our scale (Basecoat's are 14px). */
+.page-public .item :is(h3, h4) { color: var(--text); font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-bold); }
+.page-public .item p { color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); }
+.page-public .item[data-size="xs"] p, .page-public .item[data-size="xs"] > section > span { color: var(--text); font-size: var(--fs-18); line-height: var(--lh-18); }
+.page-public .item[data-size="xs"] { padding-inline: 0; }
+.page-public .item code { font-size: 0.9em; }
+
+/* Card header in our scale (CardTitle / CardDescription). */
+.page-public .card { color: var(--text); }
+.page-public .card > header > :is(h2, h3) { color: var(--text); font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-heavy); }
+.page-public .card > header > p { color: var(--text-2); font-size: var(--fs-18); line-height: var(--lh-18); }
+.page-public .card[data-size="sm"] > header > :is(h2, h3) { font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
+.page-public .card[data-size="sm"] > header > p { font-size: var(--fs-16); line-height: var(--lh-16); }
+
+/* shadcn/ui Table in our scale. */
+.page-public .table { font-size: var(--fs-18); line-height: var(--lh-18); }
+.page-public .table th, .page-public .table td { padding: var(--s-4) var(--s-3); white-space: normal; vertical-align: top; }
+.page-public .table th { height: auto; color: var(--text-2); font-weight: var(--fw-semibold); }
+.page-public .table td { color: var(--text); font-weight: var(--fw-bold); }
+.page-public .table tr:hover { background: transparent; }

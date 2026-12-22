@@ -43,17 +43,20 @@
       if (busy || typeof PyRun === "undefined") return;
       busy = true;
       run.setAttribute("aria-disabled", "true");
-      lab.classList.add("is-running");
       out.textContent = ""; errBox.hidden = true; got.hidden = true; tryIt.hidden = true;
       idle.hidden = false; idleT.textContent = "Running";
-      if (ed && ed.clearMark) ed.clearMark();
-      const code = ed ? ed.get() : starter;
-      const job = PyRun.run(code, { inputs: [], limitMs: 5000, onOut: (t) => { idle.hidden = true; out.textContent += t; } });
-      const r = await job.done;
-      busy = false;
-      run.removeAttribute("aria-disabled");
-      lab.classList.remove("is-running");
-      idle.hidden = true;
+      let r;
+      try {
+        if (ed && ed.clearMark) ed.clearMark();
+        const code = ed ? ed.get() : starter;
+        r = await PyRun.run(code, { inputs: [], limitMs: 5000, onOut: (t) => { idle.hidden = true; out.textContent += t; } }).done;
+      } catch (e) {
+        r = { ok: false, out: "", error: { kind: "error", type: "Error", msg: String((e && e.message) || e) } };
+      } finally {
+        busy = false;
+        run.removeAttribute("aria-disabled");
+        idle.hidden = true; idleT.textContent = "";
+      }
       fresh(out);
       if (r.error) {
         const ex = PyRun.explain(r.error);
@@ -115,7 +118,7 @@
         <p class="home-wk-do">${esc(w.do || "")}</p>
         <div class="home-wk-grid">
           ${w.learn ? `<div><h4 class="home-wk-sub">What they learn</h4><p>${esc(w.learn)}</p></div>` : ""}
-          ${skills.length ? `<div><h4 class="home-wk-sub">By the end of the week</h4><ul class="checklist">${skills.map((k) => `<li><span>${esc(k.can)}</span></li>`).join("")}</ul></div>` : ""}
+          ${skills.length ? `<div><h4 class="home-wk-sub">By the end of the week</h4><ul class="item-group" role="list">${skills.map((k) => `<li class="item" data-size="xs"><figure class="item-mark"><span data-icon="check" aria-hidden="true"></span></figure><section><span>${esc(k.can)}</span></section></li>`).join("")}</ul></div>` : ""}
         </div>
         ${w.task && w.task.title ? `<p class="home-wk-project"><strong>Project:</strong> ${esc(w.task.title)}</p>` : ""}
       </div>`;
@@ -128,7 +131,8 @@
 
   /* ---- Who runs it ---- */
   const team = document.getElementById("home-team");
-  if (team) team.innerHTML = (S.team || []).map((p) => `<li>${esc(p.name)}</li>`).join("");
+  // shadcn/ui Item (Basecoat .item): ItemMedia icon, ItemTitle, ItemDescription. Icon from our set (js/sw-icons.js).
+  if (team) team.innerHTML = (S.team || []).map((p) => `<li class="item" data-size="sm"><figure class="item-icon"><span data-icon="graduation" aria-hidden="true"></span></figure><section><h3>${esc(p.name)}</h3><p>${esc(p.role || "Workshop leader")}, Bridgeland High School</p></section></li>`).join("");
 
   /* ---- Four questions, answers from js/content.js ---- */
   const ASK = ["Does it cost anything?", "Do students need any coding experience?", "Do they need a laptop?", "What if my student misses a week?"];

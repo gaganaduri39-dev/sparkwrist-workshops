@@ -7,8 +7,8 @@
   const { ph, fill, py } = UI;
   const icon = (name, size) => SW.icon(name, size);   // our own icons (js/sw-icons.js)
 
-  // Element from: Baserow (baserow.io/16-section). Each row: a 20px mark on the left, the words after it.
-  const row = (t, ic) => `<li><span class="food-mark">${icon(ic, 20)}</span><span>${ph(fill(t))}</span></li>`;
+  // shadcn/ui Item (Basecoat .item, size xs): ItemMedia with our check or cross icon, then the words.
+  const row = (t, ic) => `<li class="item" data-size="xs"><figure class="item-mark${ic === "xmark" ? " item-mark--no" : ""}">${icon(ic, 20)}</figure><section><span>${ph(fill(t))}</span></section></li>`;
   const yes = document.getElementById("food-yes");
   if (yes) yes.innerHTML = S.food.bring.map((t) => row(t, "check")).join("");
   // dontBring is one sentence ("Glass jars, expired or opened food, homemade food."): one row per item.

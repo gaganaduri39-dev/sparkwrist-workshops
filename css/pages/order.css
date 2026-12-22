@@ -20,21 +20,14 @@
 
 .order-intro .lead { margin-top: var(--s-5); color: var(--text-2); }
 
-.order-card {
-  width: 100%;
-  max-width: var(--w-form);
-  justify-self: center;
-  padding: var(--s-6) var(--s-5);
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r-panel);
-  background: var(--surface);
-}
-.order-card-head { margin-bottom: var(--s-5); text-align: center; }
-.order-card-head h2 { font-size: var(--fs-24); line-height: var(--lh-24); letter-spacing: -0.01em; }
-.order-card-head p { margin-top: var(--s-2); font-size: var(--fs-16); line-height: var(--lh-16); color: var(--text-2); }
-
+/* The card itself is the shadcn/ui Card (Basecoat .card > header, section; css/pages/public-ui.css).
+   Here only its width in the grid, a roomier inset on wider screens and the centred head. */
+.order-card { width: 100%; max-width: var(--w-form); justify-self: center; }
+.order-card-head { text-align: center; }
+.page-public .order-card-head p { font-size: var(--fs-16); line-height: var(--lh-16); }
 @media (min-width: 600px) {
-  .order-card { padding: var(--s-8); }
+  .order-card.card { padding-block: var(--s-7); }
+  .order-card > :is(header, section) { padding-inline: var(--s-7); }
 }
 
 @media (min-width: 1000px) {
@@ -79,44 +72,28 @@
 .order-step:active { transform: translateY(1px); }
 .order-step:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-/* Element from: Calendly scheduling feature list (calendly.com/04-section)
-   A hairline under the block, then one row per item with a hairline under it: a 20px icon 12px
-   before a 20/28 title, and a grey 16px line 8px under it. Kept: rows, hairlines, icon + title,
-   muted line. Dropped: the scroll-driven dimming, the arrow buttons, the animated pictures. */
-.order-facts { border-top: var(--bw) solid var(--line-strong); }
-.order-facts > li { padding: var(--s-5) 0; border-bottom: var(--bw) solid var(--line); }
-.order-facts h3 {
-  display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: var(--s-3);
-  font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold);
-}
-.order-facts h3 .ic { flex: none; width: 20px; height: 20px; margin-top: calc((var(--lh-20) - 20px) / 2); color: var(--blue-ink); }
-.order-facts p {
-  margin-top: var(--s-2);
-  padding-left: calc(20px + var(--s-3));
-  font-size: var(--fs-16); line-height: var(--lh-16);
-  color: var(--text-2);
-}
+/* What you're signing up for: a shadcn/ui Item group of outline Items (Basecoat .item-group / .item,
+   css/pages/public-ui.css), our icons (js/sw-icons.js). */
+.order-facts { display: grid; gap: var(--s-3); }
+.order-facts .item { background: var(--surface); }
 @media (min-width: 1000px) {
   .order-details { max-width: 36rem; }
 }
 
-/* Success: the same Leapsome card, one column, read top to bottom */
-.order-done {
-  max-width: 40rem;
-  margin-inline: auto;
-  padding: var(--s-6) var(--s-5);
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r-panel);
-  background: var(--surface);
-}
+/* Success: a shadcn/ui Card (Basecoat .card), one column, read top to bottom; the cans line is a
+   shadcn/ui Alert (Basecoat .alert); the next steps are the same Item group. */
+.order-done { max-width: 40rem; margin-inline: auto; padding: var(--s-6) var(--s-5); }
 .order-done-mark { display: inline-flex; color: var(--green); }
 .order-done-mark .ic { width: 28px; height: 28px; }
 .order-done h1 { margin-top: var(--s-3); font-size: var(--fs-36); line-height: var(--lh-36); }
 .order-done h1:focus { outline: none; }
 .order-done h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .order-done .lead { margin-top: var(--s-3); color: var(--text-2); }
-.order-done-cans { margin-top: var(--s-5); padding: var(--s-4); border-radius: var(--r-control); background: var(--sky); font-size: var(--fs-16); line-height: var(--lh-16); }
-.order-done > h2 { margin-top: var(--s-7); margin-bottom: var(--s-4); font-size: var(--fs-24); line-height: var(--lh-24); }
+.order-done-cans.alert { margin-top: var(--s-5); background: var(--sky); border-color: var(--sky); color: var(--text); }
+.page-public .order-done-cans > h2 { margin: 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
+.order-done-cans > section { color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); }
+.order-done-cans > .ic { color: var(--blue-ink); }
+.page-public .order-done > h2 { margin-top: var(--s-7); margin-bottom: var(--s-4); font-size: var(--fs-24); line-height: var(--lh-24); }
 .order-done-help { margin-top: var(--s-5); font-size: var(--fs-16); line-height: var(--lh-16); }
 .order-done .actions { margin-top: var(--s-6); }
 @media (min-width: 600px) {

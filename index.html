@@ -13,7 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/sw.css?v=37">
-  <link rel="stylesheet" href="css/pages/home.css?v=38">
+  <link rel="stylesheet" href="css/pages/public-ui.css?v=39">
+  <link rel="stylesheet" href="css/pages/home.css?v=39">
 </head>
 <body class="page-public page-home">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -46,7 +47,7 @@
     <section class="home-hero" aria-labelledby="hero-title">
       <div class="wrap">
         <div class="home-hero-copy">
-          <h1 id="hero-title" class="home-title fade-up"><span class="home-title-l">Learn to code.</span> <span class="home-title-l home-title-l2">Stay <span class="home-mark">safe</span> online.</span></h1>
+          <h1 id="hero-title" class="home-title fade-up"><span class="home-title-l">Learn to code.</span> <span class="home-title-l home-title-l2">Stay safe online.</span></h1>
           <p class="home-lede fade-up i-1">Free Python and cybersecurity workshops for 6th to 8th graders.</p>
           <div class="home-act fade-up i-2" id="hero-actions">
             <a class="sw-btn sw-btn--primary sw-btn--lg home-cta" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
@@ -72,7 +73,7 @@
                 </ol>
                 <div class="home-result" aria-live="polite">
                   <p class="home-got" id="lab-got" hidden><span data-icon="check" aria-hidden="true"></span>You wrote a secret message.</p>
-                  <p class="home-try" id="lab-try" hidden>Now paste the secret in and set the key to 23. It turns back into the message.</p>
+                  <p class="home-try" id="lab-try" hidden>Now put the secret on line 11 and set the key on line 12 to 23. It turns back into the message.</p>
                 </div>
               </div>
               <div class="home-ide">
@@ -112,25 +113,29 @@ print("Secret:", caesar(message, key))</code></pre>
       </div>
     </section>
 
-    <!-- 2. When and where. Element from: ESLint hero "versions" list (eslint.org/02-section): each fact a short
-         label over a hairline, then the value with a small icon 8px before it. Ours: five facts in a row. -->
+    <!-- 2. When and where. shadcn/ui Item (ui.shadcn.com/docs/components/item: ItemGroup of outline Items, each
+         ItemMedia icon + ItemTitle + ItemDescription; the last one an Item with ItemActions), as Basecoat 1.3.0 markup
+         (.item-group, .item[data-variant=outline], figure, section, aside) laid out with Tailwind grid utilities.
+         Icons: our own set (js/sw-icons.js, [data-icon]). Built into css/pages/public-ui.css. -->
     <section class="sw-section home-when" aria-labelledby="when-title">
       <div class="wrap">
         <div class="sw-section-head">
           <h2 class="sw-h2" id="when-title">When and where</h2>
-          <p>55 minutes after school, twice a week, for 6 weeks. Middle school lets out at 3:05 PM, so drop-off is at 3:10.</p>
+          <p>55 minutes after school, twice a week, for 6 weeks.</p>
         </div>
-        <dl class="home-facts">
-          <div class="home-fact"><dt>Days</dt><dd><span data-icon="calendar" aria-hidden="true"></span><span>Every Monday and Tuesday</span></dd></div>
-          <div class="home-fact"><dt>Drop-off</dt><dd><span data-icon="clock" aria-hidden="true"></span><span>3:10 PM</span></dd></div>
-          <div class="home-fact"><dt>Pick-up</dt><dd><span data-icon="clock" aria-hidden="true"></span><span>4:05 PM</span></dd></div>
-          <div class="home-fact"><dt>Where</dt><dd><span data-icon="pin" aria-hidden="true"></span><span>Room 2008, Bridgeland High School</span></dd></div>
-          <div class="home-fact home-fact--wide"><dt>Who is in the room</dt>
-            <dd><span data-icon="people" aria-hidden="true"></span><span>Mr. Thomas Mosley, FBLA adviser</span></dd>
-            <dd><span data-icon="people" aria-hidden="true"></span><span>Mr. Rayvan Watson, computer science teacher</span></dd>
-          </div>
-        </dl>
-        <p class="home-cans">Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach. <a href="food.html">About the food drive</a></p>
+        <ul class="item-group grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="calendar" aria-hidden="true"></span></figure><section><h3>Every Monday and Tuesday</h3><p>For 6 weeks, after school.</p></section></li>
+          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="clock" aria-hidden="true"></span></figure><section><h3>Drop-off at 3:10 PM</h3><p>Middle school lets out at 3:05 PM.</p></section></li>
+          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="clock" aria-hidden="true"></span></figure><section><h3>Pick-up at 4:05 PM</h3><p>Each session is 55 minutes.</p></section></li>
+          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="pin" aria-hidden="true"></span></figure><section><h3>Room 2008</h3><p>Bridgeland High School.</p></section></li>
+          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="people" aria-hidden="true"></span></figure><section><h3>Mr. Thomas Mosley</h3><p>FBLA adviser, in the room every session.</p></section></li>
+          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="people" aria-hidden="true"></span></figure><section><h3>Mr. Rayvan Watson</h3><p>Computer science teacher, in the room every session.</p></section></li>
+        </ul>
+        <div class="item mt-4" data-variant="muted">
+          <figure class="item-icon"><span data-icon="can" aria-hidden="true"></span></figure>
+          <section><h3>Bring 3 canned goods to get a wristband</h3><p>Every can goes to MESA Outreach.</p></section>
+          <aside><a class="sw-btn sw-btn--secondary sw-btn--sm" href="food.html">About the food drive</a></aside>
+        </div>
       </div>
     </section>
 
@@ -146,25 +151,37 @@ print("Secret:", caesar(message, key))</code></pre>
       </div>
     </section>
 
-    <!-- 4. For parents. Element from: UptimeRobot "quick setup" card (uptimerobot.com/07-section): one hairline card,
-         45/55 columns, heading with a coloured second line, a short list, one button. Ours: the left side holds who runs it. -->
+    <!-- 4. For parents. shadcn/ui Card (ui.shadcn.com/docs/components/card: CardHeader with CardTitle and
+         CardDescription, CardContent, CardFooter) twice, side by side, as Basecoat 1.3.0 markup (.card > header,
+         section, footer). The four points are a shadcn/ui Item group (ItemMedia icon, ItemTitle, ItemDescription). -->
     <section class="sw-section home-parents" aria-labelledby="parents-title">
       <div class="wrap">
-        <div class="home-parents-card">
-          <div class="home-parents-side tint-blue">
-            <h3 class="home-side-title" id="team-title">Who runs it</h3>
-            <ul class="home-team" aria-labelledby="team-title" id="home-team"></ul>
-            <p class="home-side-note">Bridgeland High School students. SparkWrist Workshops is their FBLA Event Planning project.</p>
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div class="card">
+            <header>
+              <h2 id="parents-title">For parents</h2>
+              <p>The short version.</p>
+            </header>
+            <section>
+              <ul class="item-group" role="list">
+                <li class="item" data-size="sm"><figure class="item-icon"><span data-icon="shield" aria-hidden="true"></span></figure><section><h3>A nickname, not a real name</h3><p>Students log in with a made-up nickname. The site never asks for an email, school, age or photo.</p></section></li>
+                <li class="item" data-size="sm"><figure class="item-icon"><span data-icon="people" aria-hidden="true"></span></figure><section><h3>Supervised</h3><p>Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher) are in the room.</p></section></li>
+                <li class="item" data-size="sm"><figure class="item-icon"><span data-icon="can" aria-hidden="true"></span></figure><section><h3>Free</h3><p>Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</p></section></li>
+                <li class="item" data-size="sm"><figure class="item-icon"><span data-icon="clock" aria-hidden="true"></span></figure><section><h3>Pick-up at 4:05 PM</h3><p>Room 2008, Bridgeland High School, every Monday and Tuesday.</p></section></li>
+              </ul>
+            </section>
+            <footer>
+              <a class="sw-btn sw-btn--primary" href="parents.html">Read the parent guide <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+            </footer>
           </div>
-          <div class="home-parents-body">
-            <h2 class="home-parents-title" id="parents-title">For parents.<br><span>The short version.</span></h2>
-            <ul class="home-points">
-              <li><span class="home-point" data-icon="check" aria-hidden="true"></span><span><strong>A nickname, not a real name.</strong> Students log in with a made-up nickname. The site never asks for an email, school, age or photo.</span></li>
-              <li><span class="home-point" data-icon="check" aria-hidden="true"></span><span><strong>Supervised.</strong> Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher) are in the room.</span></li>
-              <li><span class="home-point" data-icon="check" aria-hidden="true"></span><span><strong>Free.</strong> Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</span></li>
-              <li><span class="home-point" data-icon="check" aria-hidden="true"></span><span><strong>Pick-up at 4:05 PM.</strong> Room 2008, Bridgeland High School, every Monday and Tuesday.</span></li>
-            </ul>
-            <a class="sw-btn sw-btn--primary" href="parents.html">Read the parent guide <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+          <div class="card">
+            <header>
+              <h2 id="team-title">Who runs it</h2>
+              <p>Bridgeland High School students. SparkWrist Workshops is their FBLA Event Planning project.</p>
+            </header>
+            <section>
+              <ul class="item-group" role="list" aria-labelledby="team-title" id="home-team"></ul>
+            </section>
           </div>
         </div>
       </div>
@@ -243,10 +260,10 @@ print("Secret:", caesar(message, key))</code></pre>
   <script src="js/sw-icons.js?v=36"></script>
   <script src="js/ui.js?v=32"></script>
   <script src="js/auth.js?v=32"></script>
-  <script src="vendor/codemirror/cm.js"></script>
+  <script src="vendor/codemirror/cm.js?v=38"></script>
   <script src="js/pyrun.js?v=38"></script>
   <script src="js/site.js?v=34"></script>
-  <script src="js/pages/home.js?v=38"></script>
+  <script src="js/pages/home.js?v=39"></script>
   <script src="js/sparky.js?v=32"></script>
 </body>
 </html>

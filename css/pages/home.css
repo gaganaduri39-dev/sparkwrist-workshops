@@ -4,7 +4,7 @@
    1. Hero: centred product hero + a working mini code lab
    Source: design/hero-concepts/centered-product.html (the concept the
    owner chose), built from real 21st.dev site heroes: a big centred
-   two-line headline (navy, then blue) with a short rule under one word,
+   two-line headline (navy, then blue),
    one sentence, a pill and a quiet underlined link, then the product in
    a pale stage right under it, its frame cut off by the stage's bottom.
    Ours: the Week 3 code lab: CodeMirror 6 + real Python (Skulpt), js/pages/home.js.
@@ -17,8 +17,6 @@
 @media (min-width: 600px) { .page-public .home-title { font-size: clamp(3.75rem, 6.6vw, 5.625rem); line-height: 0.98; } }
 .home-title-l { display: block; }
 .home-title-l2 { color: var(--blue); }
-.home-mark { position: relative; display: inline-block; white-space: nowrap; }
-.home-mark::after { content: ""; position: absolute; left: 0.02em; right: 0.02em; bottom: -0.06em; height: 0.085em; border-radius: 0.05em; background: var(--navy); transform-origin: left center; }
 .home-lede { max-width: 34ch; margin-top: var(--s-5); color: var(--text-2); font-size: var(--fs-18); line-height: 1.5; text-wrap: balance; }
 @media (min-width: 900px) { .home-lede { font-size: 1.3125rem; } }
 .home-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-4) var(--s-6); margin-top: var(--s-6); }
@@ -118,12 +116,10 @@ pre.home-out:empty { display: none; }
 .home-err-raw { margin-top: var(--s-1); font-family: var(--font-mono); }
 .home-run[aria-disabled="true"] { cursor: progress; }
 
-/* Motion: the rule under "safe" draws in once; the output and the yellow line rise in.
+/* Motion: the output and the yellow line rise in.
    Opacity and transform only, 200 to 300ms. Off with reduced motion and ?still=1. */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes home-draw { from { transform: scaleX(0); } }
   @keyframes home-rise { from { opacity: 0; transform: translateY(4px); } }
-  .js .home-mark::after { animation: home-draw var(--motion-300) var(--ease-out) var(--motion-300) backwards; }
   .js .home-out.is-fresh, .js .home-err.is-fresh, .js .home-got.is-fresh, .js .home-try.is-fresh { animation: home-rise var(--motion-200) var(--ease-out) backwards; }
   .js .home-try.is-fresh { animation-delay: var(--motion-100); }
   .home-run { transition: background-color var(--motion-150) var(--ease-out), transform var(--motion-100) var(--ease-out); }
@@ -135,28 +131,13 @@ pre.home-out:empty { display: none; }
 
 /* =====================================================================
    2. When and where
-   Element from: ESLint (eslint.org/02-section) hero "versions" list:
-   each fact is a short label with 4px 16px 4px 0 padding over a 1px
-   hairline, 8px gap, then the value with a small icon 8px before it and
-   16px under it. Ours: five facts across the page (two on tablets, one
-   on phones), the value in 20px bold navy, our own icons (js/sw-icons.js) in blue.
+   shadcn/ui Item (Basecoat .item-group / .item, css/pages/public-ui.css):
+   outline Items in a Tailwind grid (1, 2, then 3 columns), then one muted
+   Item with an action. Sizes and the icon box: css/pages/public-ui.src.css. Basecoat
+   draws the Item itself.
    ===================================================================== */
-.home-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6) var(--s-6); margin: 0; }
-@media (min-width: 600px) { .home-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .home-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.home-fact dt { padding: var(--s-1) var(--s-4) var(--s-1) 0; margin-bottom: var(--s-3); box-shadow: inset 0 -1px var(--line); color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); }
-.home-fact dd { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; color: var(--navy); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); }
-.home-fact dd + dd { margin-top: var(--s-2); }
-.home-fact dd > [data-icon] { display: inline-flex; align-items: center; flex: none; height: var(--lh-20); color: var(--blue); }
-.home-fact--wide { grid-column: 1 / -1; }
-@media (min-width: 1024px) {
-  .home-fact--wide { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--s-6); }
-  .home-fact--wide dt { grid-column: 1 / -1; }
-  .home-fact--wide dd + dd { margin-top: 0; }
-  .home-fact--wide dd:first-of-type { grid-column: 1 / span 2; }
-  .home-fact--wide dd:last-of-type { grid-column: 3 / span 2; }
-}
-.home-cans { max-width: var(--w-read); margin-top: var(--s-7); }
+.home-when .item[data-variant="muted"] { background: var(--sky); }
+@media (max-width: 599px) { .home-when .item > aside { flex-basis: 100%; } }
 
 
 /* =====================================================================
@@ -187,28 +168,8 @@ pre.home-out:empty { display: none; }
 
 /* =====================================================================
    4. For parents
-   Element from: UptimeRobot (uptimerobot.com/07-section) "quick setup"
-   card: one 1px card, 45fr / 55fr columns 48px apart, the art side with
-   64px 40px padding, the copy side 40px 40px 40px 24px; a 24/36 heading
-   whose second line is in the accent colour; list rows (16px marker
-   column, 12px gap, 28px lines); one pill button; on tablets and phones
-   the copy goes first and the card stacks.
-   Ours: 12px panel radius, the art side is a pale blue block with who
-   runs it, check marks instead of glowing dots, no glow.
+   Two shadcn/ui Cards (Basecoat .card > header, section, footer) in a
+   Tailwind grid (5fr / 7fr from 1024px), each holding a shadcn/ui Item
+   group. Card and Item sizes: css/pages/public-ui.src.css.
    ===================================================================== */
-.home-parents-card { display: grid; grid-template-columns: minmax(0, 1fr); border: var(--bw) solid var(--line); border-radius: var(--r-panel); overflow: hidden; background: var(--surface); }
-@media (min-width: 1024px) { .home-parents-card { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); column-gap: var(--s-8); } }
-.home-parents-body { padding: var(--s-6) var(--s-5); }
-@media (min-width: 1024px) { .home-parents-body { grid-column: 2; grid-row: 1; padding: var(--s-7) var(--s-7) var(--s-7) 0; } }
-.home-parents-side { display: flex; flex-direction: column; justify-content: center; padding: var(--s-6) var(--s-5); }
-@media (min-width: 1024px) { .home-parents-side { grid-column: 1; grid-row: 1; padding: var(--s-9) var(--s-7); } }
-@media (max-width: 1023px) { .home-parents-side { order: 2; } }
-.home-parents-title { margin-bottom: var(--s-5); }
-.home-parents-title span { color: var(--blue); }
-.home-parents-body .home-points { display: grid; gap: var(--s-3); margin: 0 0 var(--s-6); padding: 0; list-style: none; }
-.home-points li { display: flex; align-items: flex-start; gap: var(--s-3); }
-.home-point { display: inline-flex; align-items: center; flex: none; width: 16px; height: var(--lh-18); color: var(--check); }
-.home-points strong { font-weight: var(--fw-bold); }
-.home-side-title { font-size: var(--fs-20); line-height: var(--lh-20); }
-.home-parents-side .home-team { display: grid; gap: var(--s-1); margin: var(--s-4) 0 0; padding: 0; list-style: none; color: var(--navy); font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-bold); }
-.home-side-note { max-width: 26rem; margin-top: var(--s-5); color: var(--text-2); }
+.home-parents .card .item { padding-inline: 0; }

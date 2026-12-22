@@ -11,6 +11,8 @@
   const where = S.session.where;            // Room 2008, Bridgeland High School
   const adults = S.session.ratio;           // Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher)
   const cans = `Bring ${ph(S.foodItems)} canned goods to get a wristband. Every can goes to ${ph(S.foodBank)}.`;
+  // shadcn/ui Item (Basecoat .item, outline): ItemMedia variant="icon" with our icon, ItemTitle, ItemDescription.
+  const fact = (ic, title, text) => `<li class="item" data-variant="outline"><figure class="item-icon">${icon(ic, 20)}</figure><section><h3>${title}</h3><p>${text}</p></section></li>`;
 
   root.innerHTML = `
     <div class="order-grid">
@@ -19,11 +21,12 @@
         <p class="lead">Python and cybersecurity workshops for 6th to 8th graders. 6 weeks, 6 projects, ending with Showcase Day.</p>
       </div>
 
-      <section class="order-card fade-up i-1" aria-labelledby="form-h">
-        <div class="order-card-head">
+      <section class="card order-card fade-up i-1" aria-labelledby="form-h">
+        <header class="order-card-head">
           <h2 id="form-h">Parent sign-up</h2>
           <p>It takes about a minute. Only the workshop leaders can see what you send.</p>
-        </div>
+        </header>
+        <section>
         <form id="order" class="order-form" novalidate>
           <div class="sw-field">
             <label class="sw-label" for="f-parent">Parent or guardian name</label>
@@ -60,16 +63,17 @@
           <div class="notice notice-error form-error" role="alert" hidden><p data-err-text></p></div>
           <button class="sw-btn sw-btn--primary sw-btn--lg sw-btn--block order-submit" type="submit">Sign up for free</button>
         </form>
+        </section>
       </section>
 
       <section class="order-details fade-up i-2" aria-labelledby="sum">
         <h2 id="sum" class="sr-only">What you're signing up for</h2>
-        <ul class="order-facts">
-          <li><h3>${icon("calendar", 20)}<span>Every Monday and Tuesday</span></h3><p>For 6 weeks, after school.</p></li>
-          <li><h3>${icon("clock", 20)}<span>Drop-off <span class="nowrap">3:10 PM,</span> pick-up <span class="nowrap">4:05 PM</span></span></h3><p>A ${ph(S.session.minutes)}-minute session. Middle school lets out at <span class="nowrap">3:05 PM.</span></p></li>
-          <li><h3>${icon("pin", 20)}<span>${ph(where)}</span></h3><p>Students stay in the room the whole session.</p></li>
-          <li><h3>${icon("can", 20)}<span>${ph(S.foodItems)} canned goods for a wristband</span></h3><p>${cans}</p></li>
-          <li><h3>${icon("people", 20)}<span>Supervised by two teachers</span></h3><p>${ph(adults)}.</p></li>
+        <ul class="item-group order-facts">
+          ${fact("calendar", "Every Monday and Tuesday", "For 6 weeks, after school.")}
+          ${fact("clock", `Drop-off <span class="nowrap">3:10 PM,</span> pick-up <span class="nowrap">4:05 PM</span>`, `A ${ph(S.session.minutes)}-minute session. Middle school lets out at <span class="nowrap">3:05 PM.</span>`)}
+          ${fact("pin", ph(where), "Students stay in the room the whole session.")}
+          ${fact("can", `${ph(S.foodItems)} canned goods for a wristband`, cans)}
+          ${fact("people", "Supervised by two teachers", `${ph(adults)}.`)}
         </ul>
       </section>
     </div>`;
@@ -127,18 +131,18 @@
 
     const one = q > 1 ? "your students" : esc(signup.kid);
     root.innerHTML = `
-      <section class="order-done fade-up" role="status" aria-labelledby="done-h">
+      <section class="card order-done fade-up" role="status" aria-labelledby="done-h">
         <div class="order-done-head">
           <span class="order-done-mark" aria-hidden="true">${icon("check", 28)}</span>
           <h1 id="done-h" tabindex="-1">You're in, ${esc(signup.parent.split(" ")[0])}.</h1>
           <p class="lead">${kids(q)} signed up: ${esc(signup.kid)} (${esc(signup.grade)}).</p>
         </div>
-        <p class="order-done-cans"><strong>Bring ${ph(S.foodItems)} canned goods for each student on the first day</strong> to get a wristband. Every can goes to ${ph(S.foodBank)}.</p>
+        <div class="alert order-done-cans">${icon("can", 20)}<h2>Bring ${ph(S.foodItems)} canned goods for each student on the first day</h2><section>to get a wristband. Every can goes to ${ph(S.foodBank)}.</section></div>
         <h2>What happens next</h2>
-        <ul class="order-facts order-next">
-          <li><h3>${icon("clipboard", 20)}<span>Fill out the permission slip</span></h3><p>${isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`}</p></li>
-          <li><h3>${icon("calendar", 20)}<span>Come to the first workshop</span></h3><p>${ph(S.session.when)} ${ph(where)}.</p></li>
-          <li><h3>${icon("band", 20)}<span>At Week 1, ${one} make${q > 1 ? "" : "s"} a workshop account</span></h3><p>With a nickname only, and get${q > 1 ? "" : "s"} a wristband. Each finished week is ticked off on the learning site, and finishing all six earns a certificate.</p></li>
+        <ul class="item-group order-facts order-next">
+          ${fact("clipboard", "Fill out the permission slip", isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`)}
+          ${fact("calendar", "Come to the first workshop", `${ph(S.session.when)} ${ph(where)}.`)}
+          ${fact("band", `At Week 1, ${one} make${q > 1 ? "" : "s"} a workshop account`, `With a nickname only, and get${q > 1 ? "" : "s"} a wristband. Each finished week is ticked off on the learning site, and finishing all six earns a certificate.`)}
         </ul>
         <p class="order-done-help">Questions? Email <a href="mailto:${esc(S.email)}">${ph(S.email)}</a></p>
         <div class="actions"><a class="sw-btn sw-btn--secondary" href="parents.html">Read the parent guide</a><a class="sw-btn sw-btn--text" href="index.html">Back to the home page</a></div>

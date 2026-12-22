@@ -13,7 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/sw.css?v=37">
-  <link rel="stylesheet" href="css/pages/parents.css?v=36">
+  <link rel="stylesheet" href="css/pages/public-ui.css?v=39">
+  <link rel="stylesheet" href="css/pages/parents.css?v=39">
 </head>
 <body class="page-public page-parents">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -39,7 +40,8 @@
   </header>
 
   <main id="main">
-    <!-- Page head. Element from: StackBlitz (stackblitz.com/05-section): copy left, a hairline table right -->
+    <!-- Page head. Element from: StackBlitz (stackblitz.com/05-section): copy left, a table right. The table is the
+         shadcn/ui Table (ui.shadcn.com/docs/components/table) as Basecoat 1.3.0 markup (.table), in a shadcn/ui Card. -->
     <section class="parents-head" aria-labelledby="parents-title">
       <div class="wrap parents-cols">
         <div class="parents-head-copy">
@@ -50,32 +52,35 @@
             <a class="sw-more" href="#faq">Questions parents ask <span data-icon="angle-right" aria-hidden="true"></span></a>
           </div>
         </div>
-        <div class="parents-when fade-up i-2">
-          <h2 class="parents-when-title" id="when-title">When and where</h2>
-          <table class="parents-table" aria-labelledby="when-title">
-            <tbody id="when-rows"></tbody>
-          </table>
+        <div class="card parents-when fade-up i-2">
+          <header><h2 id="when-title">When and where</h2></header>
+          <section>
+            <table class="table" aria-labelledby="when-title">
+              <tbody id="when-rows"></tbody>
+            </table>
+          </section>
         </div>
       </div>
     </section>
 
-    <!-- Safety and privacy. Lists: Prezi check list (.checklist, prezi.com/06-section); headings: UptimeRobot (uptimerobot.com/08-section) -->
+    <!-- Safety and privacy. Headings: UptimeRobot (uptimerobot.com/08-section). Lists: shadcn/ui Item groups
+         (ui.shadcn.com/docs/components/item, Basecoat .item-group / .item) with our check icon. -->
     <section class="sw-section parents-safe" aria-label="Safety and privacy">
       <div class="wrap parents-pair">
         <div>
           <h2 class="sw-h2" id="safety-title">Who looks after them</h2>
           <p class="parents-intro">Adults are in charge from drop-off to pick-up.</p>
-          <ul class="checklist" id="safety"></ul>
+          <ul class="item-group" id="safety" aria-labelledby="safety-title"></ul>
         </div>
         <div>
           <h2 class="sw-h2" id="privacy-title">Privacy, in plain words</h2>
           <p class="parents-intro">The workshop site is built so students never share who they are.</p>
-          <ul class="checklist" id="privacy"></ul>
+          <ul class="item-group" id="privacy" aria-labelledby="privacy-title"></ul>
         </div>
       </div>
     </section>
 
-    <!-- What to bring. Element from: Baserow (baserow.io/16-section): one list in a 12px frame, a 20px mark set 32px in -->
+    <!-- What to bring. A shadcn/ui Card (Basecoat .card) holding a shadcn/ui Item group with our check icon. -->
     <section class="sw-section band-sky" id="bring" aria-labelledby="bring-title">
       <div class="wrap parents-bring">
         <div class="parents-bring-copy">
@@ -83,7 +88,9 @@
           <p class="parents-intro">Bring 3 canned goods to get a wristband. Every can goes to MESA Outreach.</p>
           <p class="parents-slip"><a class="sw-more" id="slip-link" href="#">Fill out the permission slip <span data-icon="angle-right" aria-hidden="true"></span></a></p>
         </div>
-        <ul class="parents-list" id="bring-list"></ul>
+        <div class="card">
+          <section><ul class="item-group" id="bring-list" aria-labelledby="bring-title"></ul></section>
+        </div>
       </div>
     </section>
 
@@ -160,7 +167,7 @@
   <script src="js/ui.js?v=32"></script>
   <script src="js/auth.js?v=32"></script>
   <script src="js/site.js?v=34"></script>
-  <script src="js/pages/parents.js?v=36"></script>
+  <script src="js/pages/parents.js?v=39"></script>
   <script src="js/sparky.js?v=32"></script>
 </body>
 </html>
