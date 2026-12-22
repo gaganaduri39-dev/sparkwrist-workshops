@@ -2,7 +2,7 @@
    and the Week 6 talk planner. Each calls done() once its goal is met.
    Every screen is a port of a shadcn/ui example (MIT, design/research/github/raw/), built from Basecoat
    1.3.0 components (btn, card, tabs, alert, badge, progress, accordion, label, select, textarea) and
-   Tailwind classes; icons are Lucide (UI.lucide). The code editor is CodeMirror 6 through js/pyrun.js.
+   Tailwind classes; icons are our own set through UI.lucide (CHROME in js/ui.js). The code editor is CodeMirror 6 through js/pyrun.js.
    - Code lab: the Playground example (header row, Separator, Tabs, instructions beside the editor and
      its output), the check list as Card rows (cards/team-members.tsx), hints in an Accordion.
    - Practice inbox: the Mail example (js/inbox.js, design/harvest/inbox.md).
@@ -16,7 +16,7 @@ const Activities = (() => {
   const note = (root, html, kind = "good") => {
     let n = $(".act-note", root);
     if (!n) { n = document.createElement("div"); root.append(n); }
-    n.className = "act-note alert mt-4";
+    n.className = "act-note alert mt-4 max-w-2xl";   // the form's reading width (max-w-2xl), not the whole column
     n.setAttribute("role", kind === "good" ? "status" : "alert");
     n.innerHTML = `${lu(kind === "good" ? "circle-check" : "circle-alert", kind === "good" ? "text-success" : "")}<h2>${html}</h2>`;
   };
@@ -149,11 +149,11 @@ const Activities = (() => {
                     <p class="text-base leading-7">${esc(c.prompt)}</p>
                   </div>
                   <div class="card gap-4 py-4">
-                    <header class="px-4"><h2 id="lab-checks-h">What Check my code looks for</h2><p>Press Check my code when you think it's right.</p></header>
+                    <header class="px-4"><h2 id="lab-checks-h" aria-level="5">What Check my code looks for</h2><p>Press Check my code when you think it's right.</p></header>
                     <section class="px-4"><ul class="sw-lab-checklist grid gap-4" aria-labelledby="lab-checks-h" aria-live="polite">${c.checks.map((k) => row(k.say, "todo")).join("")}</ul></section>
                   </div>
                   <div class="grid gap-2">
-                    <h4 class="text-base font-semibold" id="lab-hints-h">Stuck?</h4>
+                    <h5 class="text-base font-semibold" id="lab-hints-h">Stuck?</h5>
                     ${hints.length ? `<section class="accordion" aria-labelledby="lab-hints-h">${hints.map((h, k) => `
                       <details class="sw-lab-hint">
                         <summary>${hints.length > 1 ? `Hint ${k + 1} of ${hints.length}` : "Show a hint"}${lu("chevron-down")}</summary>
@@ -208,7 +208,7 @@ const Activities = (() => {
         if (pass && nx < 0 && wk) wk.setAttribute("data-variant", "outline");
         box.hidden = false;
         box.innerHTML = `<div class="alert" role="status">${lu(pass ? "circle-check" : "info", pass ? "text-success" : "")}
-          <h2 class="sw-lab-result-title" tabindex="-1">${title}</h2>
+          <h2 class="sw-lab-result-title" aria-level="5" tabindex="-1">${title}</h2>
           <section>${text ? `<p>${text}</p>` : ""}${action ? `<div class="mt-3 flex flex-wrap gap-3">${action}</div>` : ""}</section></div>`;
         const go = $("[data-go]", box);
         if (go) go.addEventListener("click", () => lab(+go.dataset.go, true));
@@ -222,6 +222,8 @@ const Activities = (() => {
       btn.addEventListener("click", async () => {
         if (checking) return;
         checking = true;
+        // A disabled button drops keyboard focus to the page, so remember it and hand it back after the check.
+        const hadFocus = document.activeElement === btn;
         btn.disabled = true;
         btn.innerHTML = `${lu("loader-circle", "animate-spin")}<span class="sw-lab-check-label">Checking…</span>`;
         list.innerHTML = c.checks.map((k) => row(k.say, "wait")).join("");
@@ -249,6 +251,7 @@ const Activities = (() => {
         } else {
           const n = res.filter((r) => r.ok).length;
           result("fail", `Not yet: ${n} of ${res.length} checks passed.`, "Press Run to see what your code prints. If Python shows an error, the note under Output says what to change. Then check again.", false);
+          if (hadFocus && (document.activeElement === document.body || !document.activeElement)) btn.focus();
         }
       });
     }

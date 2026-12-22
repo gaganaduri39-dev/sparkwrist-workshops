@@ -53,35 +53,29 @@
 /* The second half of the h1 in blue (blue-ink: 5.65:1 on the sky band), as on the home hero (no yellow box behind a headline) */
 .order-free { color: var(--blue-ink); }
 
-/* Number of students: the foundation field between two square steps of the same height and edge */
-.order-qty { display: flex; gap: var(--s-2); }
+/* Number of students. A port of the stepper in shadcn/ui's Cards example, components/activity-goal.tsx
+   (shadcn@2.1.0, MIT; design/research/github/raw/shadcn-examples/cards/components/activity-goal.tsx):
+   "flex items-center space-x-2" with a round outline icon Button ("shrink-0 rounded-full", Minus / Plus) on
+   each side of the number. Ours: the two Buttons are the site's outlined pill (.sw-btn--secondary) as 44px
+   circles with our minus and plus icons, and the number is the real form field (input#f-qty, the foundation
+   field), so the form still posts it. Their small uppercase unit line is left out (owner ban). */
+.order-qty-btn.sw-btn { width: var(--h-md); min-width: var(--h-md); height: var(--h-md); min-height: var(--h-md); padding: 0; }
+.order-qty-btn .ic { width: 20px; height: 20px; }
 .order-qty-input { width: 5.5rem; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 .order-qty-input::-webkit-outer-spin-button,
 .order-qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.order-step {
-  display: inline-flex; align-items: center; justify-content: center;
-  flex: none; width: var(--h-input); height: var(--h-input);
-  border: var(--bw-control) solid var(--line-strong);
-  border-radius: var(--r-control);
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-  transition: border-color var(--motion-150) var(--ease-out), background-color var(--motion-150) var(--ease-out);
-}
-.order-step:hover { border-color: var(--ink-2); background: var(--surface-2); }
-.order-step:active { transform: translateY(1px); }
-.order-step:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-/* What you're signing up for: a shadcn/ui Item group of outline Items (Basecoat .item-group / .item,
-   css/pages/public-ui.css), our icons (js/sw-icons.js). */
-.order-facts { display: grid; gap: var(--s-3); }
-.order-facts .item { background: var(--surface); }
+/* What you're signing up for: one shadcn/ui Card holding a shadcn/ui ItemGroup (plain Items with an
+   ItemSeparator between them: Basecoat .item-group > .item, hr; css/pages/public-ui.css), our icons
+   (js/sw-icons.js). One list, not a stack of cards. */
+.order-facts .item { padding-inline: 0; }
+.order-facts-card.card { padding-block: var(--s-3); }
 @media (min-width: 1000px) {
   .order-details { max-width: 36rem; }
 }
 
 /* Success: a shadcn/ui Card (Basecoat .card), one column, read top to bottom; the cans line is a
-   shadcn/ui Alert (Basecoat .alert); the next steps are the same Item group. */
+   shadcn/ui Alert (Basecoat .alert); the next steps are the same ItemGroup, straight in the card. */
 .order-done { max-width: 40rem; margin-inline: auto; padding: var(--s-6) var(--s-5); }
 .order-done-mark { display: inline-flex; color: var(--green); }
 .order-done-mark .ic { width: 28px; height: 28px; }

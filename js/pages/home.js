@@ -16,7 +16,7 @@
   /* ---- Hero: someone is logged in on this laptop ---- */
   const act = document.getElementById("hero-actions");
   if (me && act) {
-    act.innerHTML = `<a class="sw-btn sw-btn--primary sw-btn--lg home-cta" href="app.html">${me.role === "leader" ? "Open the leader hub" : "Go to my map"} <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+    act.innerHTML = `<a class="sw-btn sw-btn--primary sw-btn--lg home-cta" href="app.html">${me.role === "leader" ? "Open the run sheets" : "Go to my 6 weeks"} <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
       <button type="button" class="home-quiet" id="home-out">Log out ${esc(me.name)}</button>`;
     document.getElementById("home-out").addEventListener("click", () => { Auth.signOut().then(() => location.reload()); });
   }
@@ -37,7 +37,7 @@
   if (lab) {
     const $ = (id) => document.getElementById(id);
     const box = $("lab-code"), src = $("lab-src"), out = $("lab-out"), idle = $("lab-idle"),
-      note = $("lab-note"), run = $("lab-run"), reset = $("lab-reset");
+      note = $("lab-note"), run = $("lab-run"), reset = $("lab-reset"), outBox = out.parentElement;
     const still = html.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const starter = src ? src.textContent : "";
     const WAIT = "Press Run to see what Python prints.";
@@ -55,7 +55,7 @@
       let r;
       try {
         const code = ed ? ed.get() : starter;
-        r = await PyRun.run(code, { inputs: [], limitMs: 5000, onOut: (t) => { say(""); out.textContent += t; } }).done;
+        r = await PyRun.run(code, { inputs: [], limitMs: 5000, onOut: (t) => { say(""); out.textContent += t; outBox.scrollTop = outBox.scrollHeight; } }).done;
       } catch (err) {
         r = { ok: false, out: "", error: { kind: "error", type: "Error", msg: String((err && err.message) || err) } };
       } finally {
@@ -63,7 +63,11 @@
         out.removeAttribute("aria-busy");
         say("");
       }
-      if (r.error) {
+      if (r.error && r.error.kind === "noinput") {
+        // input() needs someone to answer it. This lab has no answer field (the workshop's code lab does).
+        note.innerHTML = alertBox("info", "This lab can't ask questions", `<p><code>input()</code> works in the workshop's code lab. Here, set the value on a line instead, like <code>name = "Sam"</code>.</p>`);
+        if (!out.textContent) say("Nothing was printed.");
+      } else if (r.error) {
         const ex = PyRun.explain(r.error);
         // A real Python error: what Python said (code type), then what it means. A stopped program: a plain alert.
         note.innerHTML = ex.raw
@@ -130,7 +134,7 @@
      already shows real code, so these panels don't repeat a code window. */
   const weeksBox = document.getElementById("home-weeks");
   if (weeksBox && S.weeks) {
-    const tabs = S.weeks.map((w, i) => `<button type="button" class="sw-tab" role="tab" id="wk-tab-${w.n}" aria-controls="wk-${w.n}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}><span class="home-wk-tab"><span class="home-wk-n">Week ${w.n}</span><span>${esc(w.title)}</span></span></button>`).join("");
+    const tabs = S.weeks.map((w, i) => `<button type="button" class="sw-tab" role="tab" id="wk-tab-${w.n}" aria-controls="wk-${w.n}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>Week ${w.n}: ${esc(w.title)}</button>`).join("");
     const panels = S.weeks.map((w) => {
       const skills = (w.skills || []).map((k) => S.skills && S.skills[k]).filter(Boolean);
       return `<div class="sw-tabs-panel home-wk-panel" role="tabpanel" id="wk-${w.n}" aria-labelledby="wk-tab-${w.n}" tabindex="0">

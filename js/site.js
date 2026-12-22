@@ -33,5 +33,6 @@
   const me = typeof Auth !== "undefined" && Auth.current();
   // If the server says the login changed (logged out elsewhere, or logged in on the app page), redraw.
   if (typeof Auth !== "undefined" && !document.getElementById("view")) window.addEventListener("spk-auth", () => location.reload());
-  all("[data-account-link]").forEach((a) => { if (me) a.textContent = me.role === "leader" ? "Leader hub" : "My map"; });
+  // The app's own names: a leader lands on "Run sheets"; a student's home shows their 6 weeks.
+  all("[data-account-link]").forEach((a) => { if (me) a.textContent = me.role === "leader" ? "Run sheets" : "My 6 weeks"; });
 })();

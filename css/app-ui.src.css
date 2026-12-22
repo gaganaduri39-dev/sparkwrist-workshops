@@ -213,8 +213,10 @@
   /* The button inside a field (Basecoat input-group: Show, Copy). sw.css ".sw-input-group .sw-btn":
      no pill, the field's small radius, 14px, 12px sides. */
   .input-group > .btn.btn { border-radius: calc(var(--radius) - 2px); }
-  /* A sort button in a table's heading row keeps the table's 14px (shadcn data-table-column-header). */
-  .table thead .btn { font-size: 0.875rem; line-height: 1.25rem; }
+  /* A sort button in a table's heading row keeps the table's 14px (shadcn data-table-column-header). It also
+     keeps its own width on a phone: the phone rule above lets a button shrink, and a heading button that is
+     wider than its column then spills out of both sides and stops lining up with the cells under it. */
+  .table thead .btn { font-size: 0.875rem; line-height: 1.25rem; flex-shrink: 0; min-width: auto; max-width: none; white-space: nowrap; text-align: start; }
 
   /* Browserbase's arrow: a trailing arrow steps 4px right while the button is hovered. */
   @media (prefers-reduced-motion: no-preference) {
@@ -224,13 +226,35 @@
 }
 
 /* ---------------------------------------------------------------------
+   Touch screens: the public pages give every control 44px for a finger
+   (css/sw.css, "@media (pointer: coarse)"). The same here, on Basecoat's own
+   controls: nothing changes for a mouse. Same layer as Basecoat and later, so
+   these replace only its heights; the leader tables add "pointer-coarse:h-11"
+   next to the Tasks example's "h-8" in their markup (js/hub.js).
+   --------------------------------------------------------------------- */
+@layer components {
+  @media (pointer: coarse) {
+    .input:not([type='radio'], [type='checkbox']), .select, .input-group:not(:has(> textarea)) { min-height: 2.75rem; }
+    .btn[data-size='xs'] { --btn-h: 2.5rem; min-width: 2.75rem; }                 /* Show, Hide, Copy inside a field */
+    .tabs > [role='tablist'] { height: auto; }
+    .tabs > [role='tablist'] > [role='tab'] { min-height: 2.5rem; }
+    [role='menu'] :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) { min-height: 2.75rem; }
+    .breadcrumb li > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  }
+}
+
+/* ---------------------------------------------------------------------
    Readability overrides (a later layer than Basecoat, so they win):
    - focus rings: Basecoat draws ring-ring/50 (about 2:1 on white); ours is
      the full blue (4.6:1) so keyboard users always see where they are.
    - a keyboard-highlighted menu row also gets a 2px blue inset edge
      (the pale accent alone is 1.1:1).
+   - a tab that is not picked: Basecoat's foreground at 60% is 3.96:1 on the
+     muted track; the theme's muted-foreground (#4B5B74) is 6.4:1 there.
    --------------------------------------------------------------------- */
 @layer utilities {
+  .tabs > [role="tablist"] > [role="tab"]:not([aria-selected="true"]) { color: var(--muted-foreground); }
+  .tabs > [role="tablist"] > [role="tab"]:not([aria-selected="true"]):hover { color: var(--foreground); }
   :focus-visible { --tw-ring-color: var(--ring); }
   .input-group:focus-within { --tw-ring-color: var(--ring); }
   [aria-invalid="true"]:focus-visible { --tw-ring-color: var(--destructive); }
@@ -268,12 +292,9 @@
 /* 2. Example editors inside Step by step (app.js mountCode) */
 .wt-code { margin-block: 1rem; }
 
-/* 3. Drill (js/drills.js): the right answer keeps a green edge once checked; the student's other pick stays
-      grey (never red). Basecoat's choice card draws the edge and the checked fill. */
-.drl-opts.is-answered label { pointer-events: none; }
-.drl-opts.is-answered label:has(> .field) { opacity: 1; }
-.drl-opt.right:has(> .field) { border-color: var(--color-success, #17703D); background-color: var(--color-success-soft, #E3F3E8); }
-.drl-opt.wrong:has(> .field) { border-color: var(--color-muted-foreground, #4B5B74); background-color: var(--color-muted, #F4F6FA); }
+/* 3. Drill (js/drills.js): no rules here any more. The answer rows are Basecoat's choice cards as they come;
+      after checking, js/drills.js puts a Basecoat Badge in the row ("Right answer", "Your answer") and adds the
+      utilities "pointer-events-none opacity-100" to the rows. */
 
 /* 4. Sparky's panel (js/sparky.js): a non-modal <dialog> that floats above the round launcher, so the
       page stays usable beside it (Intercom and Crisp put their chat there). The card inside is shadcn's
@@ -287,6 +308,8 @@ body.app .sparky-dock:not([open]) { display: none; }
 body.app .sparky-dock > .card { height: 100%; overflow: hidden; }
 @media (min-width: 1200px) {
   body.app.has-sparky-open .app-main, body.app.has-sparky-open .app-foot { padding-right: calc(400px + 2rem); }
+  /* The room #view keeps for the round launcher (md:pr-24 in app.html) is inside that space already. */
+  body.app.has-sparky-open .app-main:not(.sea) > .app-view { padding-right: 2rem; }
 }
 @media (max-width: 599px) {
   body.app .sparky-dock { inset: 0.75rem 0.75rem calc(1.5rem + 60px) 0.75rem; width: auto; height: auto; }
@@ -298,6 +321,14 @@ body.app .sparky-dock > .card { height: 100%; overflow: hidden; }
   body.print-only-this .hub-sheet [role="tabpanel"] { display: block !important; margin-bottom: 1rem; }
   body.print-only-this .hub-sheet :is(.dropdown-menu, .btn, [role="tablist"]) { display: none !important; }
   body.print-only-this .hub-sheet .card { break-inside: avoid; box-shadow: none; }
+  /* The answer key on paper: the code only. No empty Output box, no "keep it off the projector" note, and the
+     editor keeps its navy so the code prints as designed (light text on white paper is unreadable). */
+  body.print-only-this .hub-sheet :is(.sw-ed-out, #key .alert) { display: none !important; }
+  body.print-only-this .hub-sheet .sw-ed > .grid { display: block; }
+  body.print-only-this .hub-sheet .cm-editor, body.print-only-this .hub-sheet .cm-editor * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* A printed skills card or certificate keeps its status badges and progress bar filled (browsers leave
+     backgrounds out of a print by default, which left "Learned" as white words on white paper). */
+  .printable :is(.badge, .progress, .progress > span) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* One student: print just the skills card. */
   body.print-kid .hub-kid > :not(.hub-print), body.print-kid .breadcrumb { display: none !important; }
   body.print-kid .hub-print { border: 0; box-shadow: none; padding: 0; }

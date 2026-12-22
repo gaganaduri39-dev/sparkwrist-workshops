@@ -4,7 +4,7 @@
   <script src="js/sw.js?v=41"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learn to code. Stay safe online. · SparkWrist Workshops</title>
+  <title>SparkWrist Workshops: Learn to code. Stay safe online.</title>
   <meta name="description" content="Free Python and cybersecurity workshops for 6th to 8th graders. Every Monday and Tuesday, drop-off 3:10 PM, pick-up 4:05 PM, Room 2008, Bridgeland High School. Bring 3 canned goods to get a wristband.">
   <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" href="assets/favicon.svg?v=41" type="image/svg+xml">
@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=41">
-  <link rel="stylesheet" href="css/pages/public-ui.css?v=41">
-  <link rel="stylesheet" href="css/pages/home.css?v=41">
+  <link rel="stylesheet" href="css/sw.css?v=42">
+  <link rel="stylesheet" href="css/pages/public-ui.css?v=42">
+  <link rel="stylesheet" href="css/pages/home.css?v=42">
 </head>
 <body class="page-public page-home">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -57,9 +57,9 @@
 
         <!-- The code lab. A port of shadcn/ui's Playground example (shadcn@2.1.0, MIT;
              design/research/github/raw/shadcn-examples/playground/page.tsx): the bordered rounded frame, the top bar
-             (h2 on the left, the buttons on the right), the Separator, then the Playground grid: the main column
-             (a Label over the editor, a Label over the "rounded-md border bg-muted" result panel, as in its "edit"
-             mode) and the sidebar of Label + description blocks (temperature-selector.tsx: Label over a bar, here
+             (the h2), the Separator, then the Playground grid: the main column
+             (a Label over the editor, the action row "flex items-center space-x-2" right under it, a Label over the
+             "rounded-md border bg-muted" result panel, as in its "edit" mode) and the sidebar of Label + description blocks (temperature-selector.tsx: Label over a bar, here
              shadcn/ui Progress). Basecoat 1.3.0 markup (.label, .kbd, .progress, .alert) + Tailwind classes, built
              into css/pages/public-ui.css. The buttons are the site's pill buttons (css/sw.css .sw-btn), the icons
              are ours (js/sw-icons.js). The editor is CodeMirror 6 (vendor/codemirror/cm.js) and the code runs in
@@ -69,10 +69,6 @@
             <div class="flex h-full flex-col">
               <div class="flex flex-col items-start justify-between space-y-2 px-4 py-4 sm:flex-row sm:items-center sm:space-y-0 sm:px-6 md:h-16">
                 <h2 class="shrink-0 text-xl font-semibold" id="lab-title">Week 3: Secret Codes</h2>
-                <div class="home-lab-actions ml-auto flex w-full space-x-2 sm:justify-end">
-                  <button class="sw-btn sw-btn--primary sw-btn--sm" id="lab-run" type="button" aria-keyshortcuts="Control+Enter"><span data-icon="play" data-icon-size="16" aria-hidden="true"></span>Run<span class="hidden items-center gap-1 md:inline-flex" aria-hidden="true"><kbd class="kbd">Ctrl</kbd><kbd class="kbd">Enter</kbd></span></button>
-                  <button class="sw-btn sw-btn--secondary sw-btn--sm" id="lab-reset" type="button"><span data-icon="loop" data-icon-size="16" aria-hidden="true"></span>Start over</button>
-                </div>
               </div>
               <hr role="separator" class="shrink-0">
               <div class="flex-1">
@@ -122,10 +118,16 @@ key = 3
 print("Secret:", caesar(message, key))</code></pre>
                           </div>
                         </div>
-                        <!-- Output: what Python (Skulpt, js/pyrun.js) really printed. -->
+                        <!-- The Playground's action row, right under the text area ("flex items-center space-x-2": Submit and a
+                             secondary button). Ours: Run and Start over, the site's pill buttons. -->
+                        <div class="home-lab-actions flex items-center space-x-2">
+                          <button class="sw-btn sw-btn--primary sw-btn--sm" id="lab-run" type="button" aria-keyshortcuts="Control+Enter"><span data-icon="play" data-icon-size="16" aria-hidden="true"></span>Run<span class="hidden items-center gap-1 md:inline-flex" aria-hidden="true"><kbd class="kbd">Ctrl</kbd><kbd class="kbd">Enter</kbd></span></button>
+                          <button class="sw-btn sw-btn--secondary sw-btn--sm" id="lab-reset" type="button"><span data-icon="loop" data-icon-size="16" aria-hidden="true"></span>Start over</button>
+                        </div>
+                        <!-- Output: what Python (Skulpt, js/pyrun.js) really printed. Capped and scrolling, like the app's console. -->
                         <div class="flex flex-col space-y-2">
                           <span class="label text-base font-semibold" id="lab-out-label">Output</span>
-                          <div class="min-h-[3.625rem] scroll-mb-24 rounded-md border bg-muted p-4">
+                          <div class="max-h-[28rem] min-h-[3.625rem] scroll-mb-24 overflow-auto rounded-md border bg-muted p-4" id="lab-out-box" role="region" aria-labelledby="lab-out-label" tabindex="0">
                             <pre class="m-0 whitespace-pre-wrap break-words font-mono text-base text-foreground empty:hidden" id="lab-out" role="log" aria-live="polite" aria-labelledby="lab-out-label">Secret: PHHW DW QRRQ</pre>
                             <p class="text-base text-muted-foreground" id="lab-idle" role="status" hidden></p>
                           </div>
@@ -143,28 +145,37 @@ print("Secret:", caesar(message, key))</code></pre>
       </div>
     </section>
 
-    <!-- 2. When and where. shadcn/ui Item (ui.shadcn.com/docs/components/item: ItemGroup of outline Items, each
-         ItemMedia icon + ItemTitle + ItemDescription; the last one an Item with ItemActions), as Basecoat 1.3.0 markup
-         (.item-group, .item[data-variant=outline], figure, section, aside) laid out with Tailwind grid utilities.
-         Icons: our own set (js/sw-icons.js, [data-icon]). Built into css/pages/public-ui.css. -->
+    <!-- 2. When and where. The same piece parents.html uses for these facts: a shadcn/ui Table
+         (ui.shadcn.com/docs/components/table) inside a shadcn/ui Card, as Basecoat 1.3.0 markup (.card > section,
+         .table), one row per fact. Beside it the heading and one shadcn/ui Item (muted, ItemMedia icon, ItemTitle,
+         ItemDescription, ItemActions) for the food drive. Icon: our own set (js/sw-icons.js). Built into
+         css/pages/public-ui.css. -->
     <section class="sw-section home-when" aria-labelledby="when-title">
       <div class="wrap">
-        <div class="sw-section-head">
-          <h2 class="sw-h2" id="when-title">When and where</h2>
-          <p>55 minutes after school, twice a week, for 6 weeks.</p>
-        </div>
-        <ul class="item-group grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
-          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="calendar" aria-hidden="true"></span></figure><section><h3>Every Monday and Tuesday</h3><p>For 6 weeks, after school.</p></section></li>
-          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="clock" aria-hidden="true"></span></figure><section><h3>Drop-off at 3:10 PM</h3><p>Middle school lets out at 3:05 PM.</p></section></li>
-          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="clock" aria-hidden="true"></span></figure><section><h3>Pick-up at 4:05 PM</h3><p>Each session is 55 minutes.</p></section></li>
-          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="pin" aria-hidden="true"></span></figure><section><h3>Room 2008</h3><p>Bridgeland High School.</p></section></li>
-          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="people" aria-hidden="true"></span></figure><section><h3>Mr. Thomas Mosley</h3><p>FBLA adviser, in the room every session.</p></section></li>
-          <li class="item" data-variant="outline"><figure class="item-icon"><span data-icon="people" aria-hidden="true"></span></figure><section><h3>Mr. Rayvan Watson</h3><p>Computer science teacher, in the room every session.</p></section></li>
-        </ul>
-        <div class="item mt-4" data-variant="muted">
-          <figure class="item-icon"><span data-icon="can" aria-hidden="true"></span></figure>
-          <section><h3>Bring 3 canned goods to get a wristband</h3><p>Every can goes to MESA Outreach.</p></section>
-          <aside><a class="sw-btn sw-btn--secondary sw-btn--sm" href="food.html">About the food drive</a></aside>
+        <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16">
+          <div class="lg:col-start-1 lg:row-start-1">
+            <h2 class="sw-h2" id="when-title">When and where</h2>
+            <p class="home-when-lede">55 minutes after school, twice a week, for 6 weeks.</p>
+          </div>
+          <div class="card home-when-card lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <section>
+              <table class="table" aria-labelledby="when-title">
+                <tbody>
+                  <tr><th scope="row">Days</th><td>Every Monday and Tuesday</td></tr>
+                  <tr><th scope="row">Drop-off</th><td>3:10 PM <span class="block text-base font-normal text-muted-foreground">(middle school lets out at <span class="nowrap">3:05 PM</span>)</span></td></tr>
+                  <tr><th scope="row">Pick-up</th><td>4:05 PM</td></tr>
+                  <tr><th scope="row">Length</th><td>55 minutes a session, for 6 weeks</td></tr>
+                  <tr><th scope="row">Where</th><td>Room 2008, Bridgeland High School</td></tr>
+                  <tr><th scope="row">Supervised by</th><td>Mr. Thomas Mosley <span class="font-normal text-muted-foreground">(FBLA adviser)</span> and Mr. Rayvan Watson <span class="font-normal text-muted-foreground">(computer science teacher)</span></td></tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+          <div class="item lg:col-start-1 lg:row-start-2" data-variant="muted">
+            <figure class="item-icon"><span data-icon="can" aria-hidden="true"></span></figure>
+            <section><h3>Bring 3 canned goods to get a wristband</h3><p>Every can goes to MESA Outreach.</p></section>
+            <aside><a class="sw-btn sw-btn--secondary sw-btn--sm" href="food.html">About the food drive</a></aside>
+          </div>
         </div>
       </div>
     </section>
@@ -292,8 +303,8 @@ print("Secret:", caesar(message, key))</code></pre>
   <script src="js/auth.js?v=41"></script>
   <script src="vendor/codemirror/cm.js?v=41"></script>
   <script src="js/pyrun.js?v=41"></script>
-  <script src="js/site.js?v=41"></script>
-  <script src="js/pages/home.js?v=41"></script>
-  <script src="js/sparky.js?v=41"></script>
+  <script src="js/site.js?v=42"></script>
+  <script src="js/pages/home.js?v=42"></script>
+  <script src="js/sparky.js?v=42"></script>
 </body>
 </html>

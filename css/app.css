@@ -16,13 +16,14 @@
    1. Layers and sw.css
    2. Links inside the app (shadcn: inherit colour, no underline)
    3. Frame: logged out, focus on the h1, the logo size
-   4. Dialogs and toasts (plain dimmed backdrop, toaster above the Sparky launcher)
+   4. Dialogs and toasts (plain dimmed backdrop, toaster above the Sparky launcher, beside it on a phone
+      while Sparky's panel is open)
    5. Print
    ===================================================================== */
 
 /* 1. Layers and sw.css */
 @layer properties, theme, base, sw, components, utilities;
-@import url("sw.css?v=39") layer(sw);
+@import url("sw.css?v=42") layer(sw);
 
 /* 2. Links. sw.css underlines every link in blue; shadcn's preflight lets a link take its
    parent's colour and leaves the look to its classes (main-nav: "text-sm font-medium
@@ -58,6 +59,9 @@
 }
 
 /* 3. Frame */
+/* A control that takes keyboard focus near the bottom of the window stops clear of the round Sparky launcher
+   (60px + 16px, fixed at the bottom right), as sw.css's scroll-padding-top keeps it clear of the top bar. */
+html { scroll-padding-bottom: 6rem; }
 .app-main:focus { outline: none; }
 /* render() moves focus to the page's h1 for screen readers. It is not a control, so no ring. */
 .app-view h1[tabindex="-1"]:focus { outline: none; }
@@ -76,6 +80,11 @@
    which fills a phone screen. */
 .dialog::backdrop, .alert-dialog::backdrop, .command-dialog::backdrop, .sheet::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgb(19 41 75 / 0.5); }
 .toaster { bottom: calc(60px + 1.5rem) !important; z-index: 70 !important; }
+/* On a phone Sparky's open panel fills the screen down to that same line, so a toast would land on its text box
+   and Send button. While the panel is open the toast sits in the free strip under it, left of the launcher. */
+@media (max-width: 599px) {
+  body.has-sparky-open .toaster { bottom: 0.25rem !important; inset-inline: 1rem calc(60px + 2rem); margin-inline: 0; width: auto; }
+}
 
 /* 5. Print */
 @media print {

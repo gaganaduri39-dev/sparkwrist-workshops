@@ -15,9 +15,9 @@
   <!-- css/app.css first: it sets the cascade layers and imports css/sw.css into its own layer.
        css/app-ui.css: Tailwind CSS 4.3.5 + Basecoat 1.3.0 (shadcn/ui for plain HTML) + our theme, built by tools/build-ui.sh.
        See design/APP-UI.md. -->
-  <link rel="stylesheet" href="css/app.css?v=41">
-  <link rel="stylesheet" href="css/app-ui.css?v=41">
-  <link rel="stylesheet" href="css/app-inbox.css?v=41">
+  <link rel="stylesheet" href="css/app.css?v=42">
+  <link rel="stylesheet" href="css/app-ui.css?v=42">
+  <link rel="stylesheet" href="css/app-inbox.css?v=42">
 </head>
 <body class="app flex min-h-screen flex-col bg-background text-foreground">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -34,8 +34,10 @@
     </div>
   </header>
 
+  <!-- #view keeps clear of the round Sparky launcher (fixed, bottom right, 60px + 16px): 96px on the right from md,
+       as the footer does, and 96px at the bottom on phones so the last row of a screen can scroll above it. -->
   <main id="main" class="app-main flex flex-1 flex-col" tabindex="-1">
-    <div class="app-view flex-1 space-y-4 p-4 pt-6 md:p-8 md:pt-6" id="view"><p class="text-sm text-muted-foreground">Loading…</p><noscript><p>The learning site needs JavaScript turned on.</p></noscript></div>
+    <div class="app-view flex-1 space-y-4 p-4 pt-6 pb-24 md:p-8 md:pt-6 md:pr-24" id="view"><p class="text-sm text-muted-foreground">Loading…</p><noscript><p>The learning site needs JavaScript turned on.</p></noscript></div>
   </main>
 
   <!-- Footer: one muted line with a hairline on top (shadcn/ui site footer: "border-t py-6 text-sm text-muted-foreground") -->
@@ -43,10 +45,10 @@
     <div class="app-foot-inner flex flex-col gap-3 px-4 py-6 text-sm text-muted-foreground md:flex-row md:flex-wrap md:items-center md:justify-between md:px-8 md:pr-24">
       <p class="app-foot-about flex flex-wrap items-center gap-x-4 gap-y-2"><a class="logo app-foot-logo" href="index.html" data-logo></a><span>An FBLA Event Planning project at <span data-school></span>.</span></p>
       <nav class="app-foot-links flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Workshop site">
-        <a class="inline-flex min-h-8 items-center font-medium underline-offset-4 hover:text-primary hover:underline" href="index.html">Workshop site</a>
-        <a class="inline-flex min-h-8 items-center font-medium underline-offset-4 hover:text-primary hover:underline" href="learn.html">What we teach</a>
-        <a class="inline-flex min-h-8 items-center font-medium underline-offset-4 hover:text-primary hover:underline" href="parents.html">Parents</a>
-        <a class="inline-flex min-h-8 items-center font-medium underline-offset-4 hover:text-primary hover:underline" href="food.html">Food drive</a>
+        <a class="inline-flex min-h-8 items-center pointer-coarse:min-h-11 font-medium underline-offset-4 hover:text-primary hover:underline" href="index.html">Workshop site</a>
+        <a class="inline-flex min-h-8 items-center pointer-coarse:min-h-11 font-medium underline-offset-4 hover:text-primary hover:underline" href="learn.html">What we teach</a>
+        <a class="inline-flex min-h-8 items-center pointer-coarse:min-h-11 font-medium underline-offset-4 hover:text-primary hover:underline" href="parents.html">Parents</a>
+        <a class="inline-flex min-h-8 items-center pointer-coarse:min-h-11 font-medium underline-offset-4 hover:text-primary hover:underline" href="food.html">Food drive</a>
         <span id="footer-contact"></span>
       </nav>
       <p class="app-foot-slogan basis-full" data-slogan-plain></p>
@@ -61,16 +63,16 @@
   <script src="js/ui.js?v=41"></script>
   <script src="js/auth.js?v=41"></script>
   <script src="vendor/codemirror/cm.js?v=41"></script>
-  <script src="js/pyrun.js?v=41"></script>
-  <script src="js/inbox.js?v=41"></script>
-  <script src="js/activities.js?v=41"></script>
-  <script src="js/drills.js?v=41"></script>
+  <script src="js/pyrun.js?v=42"></script>
+  <script src="js/inbox.js?v=42"></script>
+  <script src="js/activities.js?v=42"></script>
+  <script src="js/drills.js?v=42"></script>
   <script src="js/site.js?v=41"></script>
   <!-- Basecoat 1.3.0 (MIT): behaviour for dropdown menus, tabs, select, popover, dialog, toast and sidebar.
        It starts on DOMContentLoaded and watches the page, so markup added later (every render()) works too. -->
   <script src="vendor/basecoat/basecoat.all.min.js"></script>
-  <script src="js/hub.js?v=41"></script>
-  <script src="js/app.js?v=41"></script>
+  <script src="js/hub.js?v=42"></script>
+  <script src="js/app.js?v=42"></script>
   <script src="js/sparky.js?v=41"></script>
 </body>
 </html>

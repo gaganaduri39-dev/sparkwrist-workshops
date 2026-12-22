@@ -4,7 +4,7 @@
   const S = window.SPARK;
   if (!S || !S.sparky) return;
   const P = S.sparky;
-  const { esc, icon } = UI;
+  const { esc, fill } = UI;
   const KEY = "spk_sparky_v1";
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch { history = []; }
@@ -13,20 +13,33 @@
 
   /* The round launcher (.sparky-fab, css/sw.css) shows the owner's own Sparky head (UI.sparky, head only)
      filling the circle, like a chat widget's agent picture; while the panel is open it turns into an X.
-     In the learning site (app.html) the panel is a port of shadcn/ui's chat card (MIT,
-     design/research/github/raw/shadcn-cards-chat/chat.tsx) in a non-modal <dialog> that floats above the
-     launcher (Intercom and Crisp put their chat there), so it never locks the page: a student can keep
-     reading the code while Sparky answers. Built from Basecoat: card, avatar, btn, input; the close X and the
-     send arrow are our own icons (UI.lucide answers from js/sw-icons.js).
-     The public pages keep their plain panel styled by css/sw.css (they do not load Basecoat). */
+     The panel is a port of shadcn/ui's chat card (MIT, design/research/github/raw/shadcn-cards-chat/chat.tsx)
+     in a non-modal <dialog> that floats above the launcher (Intercom and Crisp put their chat there), so it
+     never locks the page: a student can keep reading the code while Sparky answers. Built from Basecoat: card,
+     avatar, btn, input; the close X and the send arrow are our own icons (UI.lucide answers from js/sw-icons.js).
+     The same markup on every page: the learning site styles it from css/app-ui.css, the public pages from
+     css/pages/public-ui.css (the panel's place and the site's pill buttons: css/pages/public-ui.src.css).
+     APP only decides the words: on the learning site Sparky talks to a student about lessons; on a public
+     page a parent is asking, so the greeting, the ready-made questions and the built-in answers are about
+     the workshops (all from js/content.js: session, faq, email). */
   const APP = document.body.classList.contains("app");
+  const FAQ = S.faq || [];
+  const faqA = (q) => { const f = FAQ.find((x) => x.q === q); return f ? fill(f.a) : ""; };
+  // Public pages: what a parent asks, each answered from the facts in js/content.js.
+  const PUB = {
+    sub: "Ask about the workshops.",
+    hello: `Hi, I'm ${P.name}! Ask me about the workshops: when they are, where, and what to bring.`,
+    quick: ["When are the workshops?", "Where is it?", "Does it cost anything?", "Do they need a laptop?", "Is it safe?"].filter((q) => /^(When|Where)/.test(q) || faqA(q)),
+    stuck: `I'm not sure about that one. Email the workshop leaders at ${S.email} and they will help.`
+  };
+  const hello = APP ? P.hello : PUB.hello;
+  const quickList = APP ? P.quick : PUB.quick;
   const head = UI.sparky(48, { face: true, wave: false }).replace('class="sparky-bot', 'class="sparky-fab-head sparky-bot');
   const fabHtml = `<button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel">${head}<span>Ask ${esc(P.name)}</span></button>`;
-  const avatar = `<span class="sparky-avatar" aria-hidden="true">${UI.sparky(32, { face: true, dark: true, wave: false })}</span>`;
   const lu = UI.lucide || (() => "");
   const wrap = document.createElement("div");
   wrap.className = "sparky";
-  wrap.innerHTML = APP ? `
+  wrap.innerHTML = `
     <dialog class="sparky-dock" id="sparky-panel" aria-labelledby="sparky-title" aria-describedby="sparky-desc">
       <div class="card sparky-card h-full gap-0 py-0">
         <header class="flex flex-row items-center gap-4 border-b px-4 py-3">
@@ -34,7 +47,7 @@
             <span class="avatar size-10 shrink-0 rounded-full bg-brand-navy" aria-hidden="true">${UI.sparky(32, { face: true, dark: true, wave: false })}</span>
             <div class="min-w-0">
               <h2 id="sparky-title" class="text-base font-semibold leading-none">${esc(P.name)}</h2>
-              <p id="sparky-desc" class="mt-1 text-sm text-muted-foreground">Hints, not answers. You write the code.</p>
+              <p id="sparky-desc" class="mt-1 text-sm text-muted-foreground">${APP ? "Hints, not answers. You write the code." : PUB.sub}</p>
             </div>
           </div>
           <button type="button" data-sparky-close class="btn ms-auto rounded-full p-0" data-variant="outline" data-size="icon" aria-label="Close ${esc(P.name)}" data-tooltip="Close" data-side="left">${lu("x")}</button>
@@ -46,29 +59,13 @@
         <footer class="grid gap-2 border-t px-4 py-3">
           <form data-sparky-form class="sparky-app-form flex w-full items-center gap-2" autocomplete="off">
             <label class="sr-only" for="sparky-in">Ask ${esc(P.name)}</label>
-            <input id="sparky-in" class="input flex-1 text-base" maxlength="400" placeholder="Ask ${esc(P.name)} for help…" autocomplete="off">
+            <input id="sparky-in" class="input flex-1 text-base" maxlength="400" placeholder="${APP ? `Ask ${esc(P.name)} for help…` : `Ask ${esc(P.name)} a question…`}" autocomplete="off">
             <button type="submit" class="btn p-0" data-size="icon" aria-label="Send">${lu("arrow-up")}</button>
           </form>
           <p class="text-sm text-muted-foreground">${esc(P.privacy)}</p>
         </footer>
       </div>
     </dialog>
-    ${fabHtml}` : `
-    <section class="sparky-panel" id="sparky-panel" role="dialog" aria-modal="false" aria-labelledby="sparky-title" hidden>
-      <header class="sparky-head">
-        ${avatar}
-        <div><h2 id="sparky-title">${esc(P.name)}</h2><p>Hints, not answers. You write the code.</p></div>
-        <button type="button" class="sparky-close" data-sparky-close aria-label="Close ${esc(P.name)}">${icon("plus", 22)}</button>
-      </header>
-      <div class="sparky-log" data-sparky-log role="log" aria-live="polite"></div>
-      <div class="sparky-quick" data-sparky-quick></div>
-      <form class="sparky-form" data-sparky-form autocomplete="off">
-        <label class="sr" for="sparky-in">Ask ${esc(P.name)}</label>
-        <input id="sparky-in" maxlength="400" placeholder="Ask ${esc(P.name)} for help…">
-        <button type="submit" aria-label="Send">${icon("arrow", 20)}</button>
-      </form>
-      <p class="sparky-privacy">${esc(P.privacy)}</p>
-    </section>
     ${fabHtml}`;
   document.body.appendChild(wrap);
 
@@ -85,29 +82,26 @@
   // Messages: shadcn's chat card bubbles (the student's on the right in blue, Sparky's on the left in muted).
   const bubble = (role, text) => {
     const d = document.createElement("div");
-    d.className = APP ? "sparky-bubble flex w-max max-w-[85%] flex-col gap-2 rounded-lg px-3 py-2 text-base whitespace-pre-wrap [overflow-wrap:anywhere] " + (role === "user" ? "ms-auto bg-primary text-primary-foreground" : "bg-muted text-foreground")
-      : "sparky-msg " + (role === "user" ? "from-kid" : "from-bot");
+    d.className = "sparky-bubble flex w-max max-w-[85%] flex-col gap-2 rounded-lg px-3 py-2 text-base whitespace-pre-wrap [overflow-wrap:anywhere] " + (role === "user" ? "ms-auto bg-primary text-primary-foreground" : "bg-muted text-foreground");
     d.textContent = text;
     log.appendChild(d);
     scrollEnd();
     return d;
   };
-  const scrollEnd = () => { const sc = APP ? log.parentElement : log; sc.scrollTop = sc.scrollHeight; };
+  const scrollEnd = () => { const sc = log.parentElement; sc.scrollTop = sc.scrollHeight; };
   const render = () => {
     log.innerHTML = "";
-    bubble("assistant", P.hello);
+    bubble("assistant", hello);
     history.forEach((m) => bubble(m.role, m.content));
     quick.hidden = history.length > 0;
   };
-  quick.innerHTML = APP
-    ? P.quick.map((q) => `<button type="button" class="btn h-auto min-h-8 whitespace-normal py-1.5 text-start" data-variant="outline" data-size="sm" data-q="${esc(q)}">${esc(q)}</button>`).join("")
-    : P.quick.map((q) => `<button type="button">${esc(q)}</button>`).join("");
+  quick.innerHTML = quickList.map((q) => `<button type="button" class="btn h-auto min-h-8 whitespace-normal py-1.5 text-start" data-variant="outline" data-size="sm" data-q="${esc(q)}">${esc(q)}</button>`).join("");
   quick.addEventListener("click", (e) => {
     const b = e.target.closest("button");
-    if (b) ask(APP ? b.dataset.q : b.textContent, true);
+    if (b) ask(b.dataset.q, true);
   });
 
-  const isOpen = () => (APP ? panel.open : !panel.hidden);
+  const isOpen = () => panel.open;
   // The launcher's state (the round button turns into an X: the head hides, sw.css draws the X) and the
   // room the app page makes for the panel.
   const mark = (open) => {
@@ -118,14 +112,13 @@
   };
   const set = (open) => {
     if (open) render();
-    if (APP) { if (open && !panel.open) panel.show(); else if (!open && panel.open) panel.close(); }
-    else panel.hidden = !open;
+    if (open && !panel.open) panel.show(); else if (!open && panel.open) panel.close();
     mark(open);
     if (open) input.focus(); else fab.focus();
   };
   fab.addEventListener("click", () => set(!isOpen()));
   wrap.querySelector("[data-sparky-close]").addEventListener("click", () => set(false));
-  if (APP) panel.addEventListener("close", () => { if (wrap.classList.contains("is-open")) mark(false); });
+  panel.addEventListener("close", () => { if (wrap.classList.contains("is-open")) mark(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) set(false); });
 
   // Which week is the kid looking at? (app.html#/week/3/quiz, #/teach/3/…)
@@ -139,8 +132,32 @@
 
   // Offline brain: help topics, then code words, then skills and this week.
   const norm = (t) => " " + t.toLowerCase().replace(/[^a-z0-9'\s-]/g, " ").replace(/\s+/g, " ") + " ";
+  // A public page (not the learning site): a parent's question, answered from js/content.js (session, faq).
+  // publicFact gives the answer when the question is about a fact we hold, or "" when it is not.
+  function publicFact(t) {
+    const ses = S.session;
+    if (/\b(bring|cans?|canned|wristbands?|food drive|donat\w*)\b/.test(t)) return `Bring ${S.foodItems} canned goods to get a wristband. Every can goes to ${S.foodBank}.`;
+    if (/\b(when|what time|what day|which days?|days|schedule|drop-off|drop off|pick-up|pick up|pickup|mondays?|tuesdays?|how long|minutes)\b/.test(t)) return `${ses.when} Each session is ${ses.minutes} minutes.`;
+    if (/\b(where|room|address|location|which school|what school)\b/.test(t)) return `${ses.where}. Supervised by ${ses.ratio}.`;
+    if (/\b(sign up|signup|sign-up|register|enroll)\b/.test(t)) return `A parent or guardian fills out the sign-up form: press Sign up at the top of this page. ${faqA("Does it cost anything?")}`;
+    if (/\b(who (runs|is in charge|supervises|teaches|looks after)|teachers?|adults?|supervis\w*|in charge)\b/.test(t)) return `Supervised by ${ses.ratio}.`;
+    // Then the parents' questions (S.faq): the one that shares the most words with what was asked.
+    const words = (x) => norm(x).split(" ").filter((w) => w.length > 3 && !/^(what|does|they|that|this|with|have|need|your|from|their|students?)$/.test(w));
+    const asked = words(t);
+    let best = null, score = 0;
+    FAQ.forEach((f) => { const n = words(f.q).filter((w) => asked.includes(w)).length; if (n > score) { score = n; best = f; } });
+    return best ? fill(best.a) : "";
+  }
+  function localPublic(t) {
+    const fact = publicFact(t);
+    if (fact) return fact;
+    if (/^\s*(hi|hey|hello|yo|sup)\b/.test(t)) return PUB.hello;
+    if (/\b(thanks|thank you|thx)\b/.test(t)) return "You're welcome!";
+    return PUB.stuck;
+  }
   function local(q) {
     const t = norm(q);
+    if (!APP) return localPublic(t);
     const w = week();
     if (/\b(this week|lesson|help me|today)\b/.test(t)) {
       const W = S.weeks[(w || (UI.thisWeek().index + 1)) - 1];
@@ -161,7 +178,8 @@
 
   // Small models sometimes add markdown. Kids get plain text.
   const clean = (t) => t.replace(/\*\*|__|`/g, "").replace(/^#+\s*/gm, "").replace(/^\s*[-*]\s+/gm, "• ").trimStart();
-  const topicHit = (q) => { const t = norm(q); return P.topics.some((tp) => tp.k.some((k) => t.includes(k))); };
+  // A question our own checked answers cover: the help topics in the learning site, the workshop facts on a public page.
+  const topicHit = (q) => { const t = norm(q); return APP ? P.topics.some((tp) => tp.k.some((k) => t.includes(k))) : !!publicFact(t); };
 
   /* Where answers come from:
      - Quick buttons and common tech trouble: our own checked answers, instantly.
@@ -179,7 +197,7 @@
     send.disabled = true;
     const out = bubble("assistant", "");
     out.classList.add("is-typing");
-    out.innerHTML = APP ? lu("loader-circle", "size-5 animate-spin text-muted-foreground") : "<i></i><i></i><i></i>";
+    out.innerHTML = lu("loader-circle", "size-5 animate-spin text-muted-foreground");
     out.setAttribute("aria-label", `${P.name} is thinking`);
     log.setAttribute("aria-busy", "true");
     let reply = "";
@@ -218,6 +236,6 @@
     send.disabled = false;
     input.focus();
   }
-  document.addEventListener("click", (e) => { const b = e.target.closest("[data-ask-sparky]"); if (!b) return; e.preventDefault(); set(true); if (b.dataset.q) ask(b.dataset.q, P.quick.includes(b.dataset.q)); });
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-ask-sparky]"); if (!b) return; e.preventDefault(); set(true); if (b.dataset.q) ask(b.dataset.q, quickList.includes(b.dataset.q)); });
   form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
 })();

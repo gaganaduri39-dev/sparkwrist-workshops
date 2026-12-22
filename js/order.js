@@ -11,8 +11,11 @@
   const where = S.session.where;            // Room 2008, Bridgeland High School
   const adults = S.session.ratio;           // Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher)
   const cans = `Bring ${ph(S.foodItems)} canned goods to get a wristband. Every can goes to ${ph(S.foodBank)}.`;
-  // shadcn/ui Item (Basecoat .item, outline): ItemMedia variant="icon" with our icon, ItemTitle, ItemDescription.
-  const fact = (ic, title, text) => `<li class="item" data-variant="outline"><figure class="item-icon">${icon(ic, 20)}</figure><section><h3>${title}</h3><p>${text}</p></section></li>`;
+  // shadcn/ui Item (Basecoat .item, the plain kind): ItemMedia variant="icon" with our icon, ItemTitle, ItemDescription.
+  // A list of them is one shadcn/ui ItemGroup with an ItemSeparator between rows (ui.shadcn.com/docs/components/item,
+  // "Item Group"), so it reads as one list, not a stack of cards.
+  const fact = (ic, title, text) => `<div class="item" role="listitem"><figure class="item-icon">${icon(ic, 20)}</figure><section><h3>${title}</h3><p>${text}</p></section></div>`;
+  const facts = (...rows) => rows.join(`<hr role="separator">`);
 
   root.innerHTML = `
     <div class="order-grid">
@@ -54,10 +57,10 @@
           <div class="sw-field">
             <label class="sw-label" id="qty-l" for="f-qty">Number of students attending</label>
             <p class="sw-help" id="h-qty">Each student brings ${ph(S.foodItems)} canned goods and gets their own wristband.</p>
-            <div class="order-qty" role="group" aria-labelledby="qty-l">
-              <button class="order-step" type="button" data-d="-1" aria-label="One fewer student">${icon("minus", 20)}</button>
+            <div class="order-qty flex items-center space-x-2" role="group" aria-labelledby="qty-l">
+              <button class="sw-btn sw-btn--secondary order-qty-btn shrink-0 rounded-full" type="button" data-d="-1" aria-label="One fewer student">${icon("minus", 20)}</button>
               <input class="sw-input order-qty-input" id="f-qty" name="qty" type="number" min="1" max="10" value="1" inputmode="numeric" aria-describedby="h-qty">
-              <button class="order-step" type="button" data-d="1" aria-label="One more student">${icon("plus", 20)}</button>
+              <button class="sw-btn sw-btn--secondary order-qty-btn shrink-0 rounded-full" type="button" data-d="1" aria-label="One more student">${icon("plus", 20)}</button>
             </div>
           </div>
           <div class="notice notice-error form-error" role="alert" hidden><p data-err-text></p></div>
@@ -68,13 +71,19 @@
 
       <section class="order-details fade-up i-2" aria-labelledby="sum">
         <h2 id="sum" class="sr-only">What you're signing up for</h2>
-        <ul class="item-group order-facts">
-          ${fact("calendar", "Every Monday and Tuesday", "For 6 weeks, after school.")}
-          ${fact("clock", `Drop-off <span class="nowrap">3:10 PM,</span> pick-up <span class="nowrap">4:05 PM</span>`, `A ${ph(S.session.minutes)}-minute session. Middle school lets out at <span class="nowrap">3:05 PM.</span>`)}
-          ${fact("pin", ph(where), "Students stay in the room the whole session.")}
-          ${fact("can", `${ph(S.foodItems)} canned goods for a wristband`, cans)}
-          ${fact("people", "Supervised by two teachers", `${ph(adults)}.`)}
-        </ul>
+        <div class="card order-facts-card">
+          <section>
+            <div class="item-group order-facts" role="list" aria-labelledby="sum">
+              ${facts(
+                fact("calendar", "Every Monday and Tuesday", "For 6 weeks, after school."),
+                fact("clock", `<span class="nowrap">Drop-off 3:10 PM,</span> <span class="nowrap">pick-up 4:05 PM</span>`, `A ${ph(S.session.minutes)}-minute session. Middle school lets out at <span class="nowrap">3:05 PM.</span>`),
+                fact("pin", ph(where), "Students stay in the room the whole session."),
+                fact("can", `${ph(S.foodItems)} canned goods for a wristband`, cans),
+                fact("people", "Supervised by two teachers", `${ph(adults)}.`)
+              )}
+            </div>
+          </section>
+        </div>
       </section>
     </div>`;
 
@@ -138,12 +147,14 @@
           <p class="lead">${kids(q)} signed up: ${esc(signup.kid)} (${esc(signup.grade)}).</p>
         </div>
         <div class="alert order-done-cans">${icon("can", 20)}<h2>Bring ${ph(S.foodItems)} canned goods for each student on the first day</h2><section>to get a wristband. Every can goes to ${ph(S.foodBank)}.</section></div>
-        <h2>What happens next</h2>
-        <ul class="item-group order-facts order-next">
-          ${fact("clipboard", "Fill out the permission slip", isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`)}
-          ${fact("calendar", "Come to the first workshop", `${ph(S.session.when)} ${ph(where)}.`)}
-          ${fact("band", `At Week 1, ${one} make${q > 1 ? "" : "s"} a workshop account`, `With a nickname only, and get${q > 1 ? "" : "s"} a wristband. Each finished week is ticked off on the learning site, and finishing all six earns a certificate.`)}
-        </ul>
+        <h2 id="next-h">What happens next</h2>
+        <div class="item-group order-facts order-next" role="list" aria-labelledby="next-h">
+          ${facts(
+            fact("clipboard", "Fill out the permission slip", isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`),
+            fact("calendar", "Come to the first workshop", `${ph(S.session.when)} ${ph(where)}.`),
+            fact("band", `At Week 1, ${one} make${q > 1 ? "" : "s"} a workshop account`, `With a nickname only, and get${q > 1 ? "" : "s"} a wristband. Each finished week is ticked off on the learning site, and finishing all six earns a certificate.`)
+          )}
+        </div>
         <p class="order-done-help">Questions? Email <a href="mailto:${esc(S.email)}">${ph(S.email)}</a></p>
         <div class="actions"><a class="sw-btn sw-btn--secondary" href="parents.html">Read the parent guide</a><a class="sw-btn sw-btn--text" href="index.html">Back to the home page</a></div>
       </section>`;

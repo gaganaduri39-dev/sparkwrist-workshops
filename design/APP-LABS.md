@@ -60,9 +60,9 @@ when the code was changed. Classes are `sw-ed-*` (the old `.py-*` rules in sw.cs
 |---|---|---|
 | Code lab | playground/page.tsx (header row, Separator, Tabs; instructions beside the editor), cards/team-members.tsx rows for the checks, Basecoat Accordion for hints, Alert + Button for the result | `js/activities.js` `pylab()` |
 | Example editors in Step by step and teach mode | the same editor | `js/app.js` `mountCode()` |
-| Practice inbox (Week 5) | mail example | `js/inbox.js` (design/harvest/inbox.md), mounted by `realfake()` |
+| Practice inbox (Week 5) | mail example; the buttons a student presses are the app's pills (design/APP-UI.md, Buttons) | `js/inbox.js` (design/harvest/inbox.md), mounted by `realfake()` |
 | Talk planner (Week 6) | forms/profile-form.tsx | `js/activities.js` `showcase()` |
-| Drill | forms/notifications-form.tsx (RadioGroup + Button) in a Card; Basecoat choice-card radios; Alert for why; over the card Basecoat's field + Progress with the value at the end ("Right answers", "3 of 8"); code in a question is Basecoat's code-block (`figure.code-block > pre > code`, one `<span>` per line) coloured by `SWEditor.highlight` | `js/drills.js` `run()`, `py()` |
+| Drill | forms/notifications-form.tsx (RadioGroup + Button) in a Card; Basecoat choice-card radios, left as they come: after checking, a Basecoat Badge in the row says "Right answer" (and "Your answer" on a wrong pick), with no recolouring; a message to judge (Week 5) is a Basecoat Item, muted variant (sender as the title, the words as the description); Alert for why; over the card Basecoat's field + Progress with the value at the end ("Right answers", "3 of 8"); code in a question is Basecoat's code-block (`figure.code-block > pre > code`, one `<span>` per line) coloured by `SWEditor.highlight` | `js/drills.js` `run()`, `py()` |
 | Sparky's panel (app) | cards/chat.tsx (`design/research/github/raw/shadcn-cards-chat/`) in a non-modal `<dialog>` above the launcher | `js/sparky.js` |
 
 The round launcher (`.sparky-fab`, css/sw.css) shows the owner's own Sparky head (`UI.sparky(48, { face: true,
@@ -90,6 +90,11 @@ Rules these screens keep:
   "What Python said:"), or a sentence right above a Progress, takes `mb-0`.
 - A heading that only gets focus from a script (`tabindex="-1"`, the drill's "Drill complete!") takes
   `outline-none`: it is not a control, so it shows no ring.
+- Headings in the code lab run h3 (Challenge 1 of 3), h4 (the challenge's title), then level 5: Basecoat's card and
+  alert style their `h2`, so "What Check my code looks for" and the result title stay `h2` with `aria-level="5"`.
+- Check my code (code lab and project) hands keyboard focus back to itself after a check that did not move focus
+  on: a disabled button drops focus to the page.
+- The Week 5 lab keeps the practice inbox score (`actData.inbox`) when the lab state is rebuilt.
 - No live counters side by side. The drill shows one value ("3 of 8"); "Most in a row" is one sentence at the end.
 
 ## How the student screens were tested

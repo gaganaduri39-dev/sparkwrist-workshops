@@ -238,6 +238,9 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--focus); out
 }
 /* A [placeholder] the team has not filled in yet (js/ui.js ph()). Visible so it gets fixed. */
 .ph { padding: 0 0.2em; background: var(--surface-3); border: 1px dashed var(--ink-2); border-radius: 2px; color: var(--ink); }
+/* No scripts: js/sw.js fills every [data-icon], so without it an icon slot is empty. Hide the empty slots and
+   the boxes drawn round them (ItemMedia: .item-icon, .item-mark) instead of showing blank squares. */
+html:not(.js) [data-icon], html:not(.js) .item-icon, html:not(.js) .item-mark { display: none; }
 
 
 /* =====================================================================
@@ -575,7 +578,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   html:not(.js) .sw-header-inner { grid-template-columns: minmax(0, 1fr) max-content; padding-block: var(--s-2); }
   html:not(.js) .sw-nav { grid-row: 2; grid-column: 1 / -1; }
   html:not(.js) .sw-nav-mobile { display: block; }
-  html:not(.js) .sw-nav-list { flex-wrap: wrap; justify-content: flex-start; margin-inline: -18px; }
+  html:not(.js) .sw-nav-list { flex-wrap: wrap; justify-content: flex-start; margin-inline: max(-18px, calc(var(--gutter) * -1)); }   /* never wider than the page's own gutter (16px on phones) */
 }
 @media (max-width: 359px) { .sw-header .sw-btn--sm { padding-inline: var(--s-3); } }
 /* Lock the page behind the open phone menu */
@@ -590,7 +593,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
    full stop, roomy 18px links 16px apart, one column on phones.
    Bottom bar from Airtable (www.airtable.com/09-section): a hairline, then
    small text left and small links right, wrapping on phones.
-   Changed for us: navy, yellow full stops (yellow on navy is 10:1), our
+   Changed for us: navy, the full stops in the heading's white, our
    facts in the brand column, two link columns side by side on phones,
    no social icons, no pulsing dot.
    ===================================================================== */
@@ -599,7 +602,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sw-footer-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: var(--s-8); }
 .sw-footer-brand p { margin-top: var(--s-4); max-width: 18rem; font-size: var(--fs-18); line-height: 1.3; color: var(--on-dark-2); }
 .sw-footer .sw-footer-title { margin: 0 0 var(--s-4); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); color: var(--white); letter-spacing: 0; }
-.sw-footer .sw-footer-title::after { content: "."; color: var(--yellow); }
+.sw-footer .sw-footer-title::after { content: "."; }   /* UptimeRobot's full stop, in the heading's own white (yellow is only ever a fill behind navy words) */
 .sw-footer-links { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
 .sw-footer-links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--on-dark-2); font-size: var(--fs-18); line-height: var(--lh-16); text-decoration: none; }
 .sw-footer-links a:hover { color: var(--white); text-decoration: underline; text-underline-offset: 3px; }
@@ -715,7 +718,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
    editor at 8px radius set on a coloured stage with 40px padding and a
    12px radius (20px on phones).
    Changed for us: always dark navy (it is the students' editor), a 2px
-   yellow top edge on the tab, JetBrains Mono 16/26, a Copy button on the
+   blue top edge on the tab, JetBrains Mono 16/26, a Copy button on the
    right of the tab bar, an optional footer line, a flat sky stage.
    Old names still work: .cw .cw-titlebar .cw-tabs .cw-tab .cw-copy
    .cw-code .cw-foot .cw--raised
@@ -731,7 +734,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sw-code-tab, .cw-tab {
   display: inline-flex; align-items: center; gap: var(--s-1);
   padding: 4px var(--s-4);
-  border-top: 2px solid var(--yellow);
+  border-top: 2px solid var(--blue);   /* VS Code's active-tab edge is blue */
   box-shadow: inset -1px 0 var(--code-rule);
   background: var(--code-bg);
   font: var(--fw-regular) var(--fs-code)/1 var(--font-mono);
@@ -895,9 +898,11 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 
 
 /* =====================================================================
-   18. Sparky's floating helper (js/sparky.js draws it on public pages).
-   Flat: a small yellow button with a navy edge; the panel is white with
-   a hairline and the one soft shadow. Markup is owned by sparky.js.
+   18. Sparky's floating helper (js/sparky.js draws it on every page).
+   Here: only the round launcher. The panel it opens is a port of
+   shadcn/ui's chat card (Basecoat), styled by css/app-ui.css in the
+   learning site and css/pages/public-ui.css on the public pages.
+   Markup is owned by sparky.js.
    ===================================================================== */
 .sparky { position: fixed; right: var(--s-4); bottom: var(--s-4); z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-3); }
 /* Sparky launcher: a round chat-widget button (the Intercom / Crisp / Drift launcher pattern):
@@ -919,35 +924,11 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sparky.is-open .sparky-fab::before { content: none; }
 @media (prefers-reduced-motion: reduce) { .sparky-fab, .sparky-fab .ic, .sparky-fab .sparky-fab-head, .sparky-fab::before, .sparky-fab::after { transition: none; } }
 .still .sparky-fab, .still .sparky-fab .ic, .still .sparky-fab .sparky-fab-head, .still .sparky-fab::before, .still .sparky-fab::after { transition: none; }
-.sparky-panel { display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 100px)); overflow: hidden; border: var(--bw) solid var(--line-strong); border-radius: var(--r-panel); background: var(--white); color: var(--ink); box-shadow: var(--shadow-float); }
-.sparky-head { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: var(--bw) solid var(--line); }
-.sparky-avatar { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); }
-.sparky-avatar .sparky-bot { width: 32px; height: auto; }
-.sparky-head h2 { font-size: var(--fs-20); line-height: var(--lh-20); }
-.sparky-head p { font-size: var(--fs-14); line-height: var(--lh-14); color: var(--ink-2); }
-.sparky-close { display: grid; place-items: center; width: var(--h-md); height: var(--h-md); margin-left: auto; border: 0; border-radius: var(--r-control); background: transparent; color: var(--ink); }
-.sparky-close:hover { background: var(--surface-2); }
-.sparky-close .ic { transform: rotate(45deg); }
-.sparky-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); }
-.sparky-msg { max-width: 90%; padding: var(--s-2) var(--s-3); border-radius: var(--r-control); font-size: var(--fs-16); line-height: var(--lh-16); white-space: pre-wrap; overflow-wrap: anywhere; }
-.sparky-msg.from-bot { align-self: flex-start; background: var(--sky); }
-.sparky-msg.from-kid { align-self: flex-end; border: var(--bw) solid var(--line); background: var(--white); }
-.sparky-msg.is-typing i { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--ink-2); }
-.sparky-quick { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0 var(--s-4) var(--s-3); }
-.sparky-quick button { min-height: var(--h-sm); padding: 0 var(--s-3); border: var(--bw) solid var(--line-strong); border-radius: var(--r-control); background: var(--white); color: var(--ink); font-size: var(--fs-14); font-weight: var(--fw-medium); }
-.sparky-quick button:hover { background: var(--surface-2); }
-.sparky-form { display: flex; gap: var(--s-2); padding: var(--s-3) var(--s-4) var(--s-2); border-top: var(--bw) solid var(--line); }
-.sparky-form input { flex: 1; min-width: 0; min-height: var(--h-md); padding: 0 var(--s-3); border: var(--bw-control) solid var(--line-strong); border-radius: var(--r-control); font-size: var(--fs-16); }
-.sparky-form button { display: grid; place-items: center; flex: none; width: var(--h-md); border: 0; border-radius: var(--r-control); background: var(--blue); color: var(--white); }
-.sparky-form button:hover { background: var(--blue-ink); }
-.sparky-form button:disabled { background: var(--surface-3); color: var(--ink-disabled); cursor: wait; }
-.sparky-privacy { padding: 0 var(--s-4) var(--s-3); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--ink-2); }
 @media (max-width: 599px) {
   .sparky { right: var(--s-3); bottom: var(--s-3); }
   .sparky-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .sparky-fab { padding: 0 var(--s-2); }
 }
-@media (pointer: coarse) { .sparky-quick button { min-height: var(--h-md); } }
 
 
 /* =====================================================================
@@ -997,8 +978,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .sw-faq-item[open] > .sw-faq-a, .faq-item[open] > .faq-a { animation: sw-open var(--motion-200) var(--ease-out) backwards; }
   .sw-faq-icon, .faq-icon { transition: transform var(--motion-300) var(--ease-out), color var(--motion-300) var(--ease-out); }
   .sw-caret { animation: none; }
-
-  .sparky-panel:not([hidden]) { animation: sw-fade-up var(--motion-200) var(--ease-out) backwards; }
 }
 
 /* Stagger steps without style="" (the CSP blocks style attributes): class="fade-up i-2" waits 2 x 30ms */

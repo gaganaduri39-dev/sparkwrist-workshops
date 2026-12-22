@@ -288,14 +288,18 @@
 
   function signup(role) {
     const kid = role === "kid";
+    // Grade: Basecoat's choice-card radios (basecoatui.com/components/radio-group, "choice card": a label around a
+    // horizontal field with the words and the radio), so the whole row is the tap target. Same name, values and ids.
     const grade = `
             <div class="grid gap-2">
               <span class="label" id="f-grade-label" data-label="grade">Grade</span>
-              <div role="radiogroup" id="f-grade" class="flex flex-wrap gap-x-6 gap-y-3" aria-labelledby="f-grade-label" aria-describedby="f-grade-err" aria-required="true">
-                ${["6th grade", "7th grade", "8th grade"].map((g, i) => `<div class="flex items-center gap-2">
-                  <input type="radio" class="input" id="f-grade-${i + 6}" name="grade" value="${g}" required>
-                  <label class="label" for="f-grade-${i + 6}">${g}</label>
-                </div>`).join("")}
+              <div role="radiogroup" id="f-grade" class="grid gap-2" aria-labelledby="f-grade-label" aria-describedby="f-grade-err" aria-required="true">
+                ${["6th grade", "7th grade", "8th grade"].map((g, i) => `<label for="f-grade-${i + 6}">
+                  <span class="field" data-orientation="horizontal">
+                    <span class="flex-1 text-sm font-medium" id="f-grade-${i + 6}-t">${g}</span>
+                    <input type="radio" class="input" id="f-grade-${i + 6}" name="grade" value="${g}" required aria-labelledby="f-grade-${i + 6}-t">
+                  </span>
+                </label>`).join("")}
               </div>
               ${errLine("grade")}
             </div>`;
@@ -331,6 +335,12 @@
       if (kid && !val(f, "grade")) missing.push(form.show("grade", "Pick your grade."));
       if (!val(f, "code").trim()) missing.push(form.show("code", kid ? "Type the class code. It's on the board." : "Type the leader code."));
       if (!val(f, "password")) missing.push(form.show("password", "Make up a password."));
+      // The server's own rules and words (nickname: 3 to 20 letters, numbers, spaces, - or _; password: 8 or more,
+      // leaders 10), checked here first so a typo is not sent and does not count against the sign-up limit.
+      const nm = val(f, "name").trim(), pw = val(f, "password");
+      if (nm && (nm.length < 3 || nm.length > 20)) missing.push(form.show("name", kid ? "Your nickname needs 3 to 20 letters or numbers." : "Use 3 to 20 characters."));
+      else if (nm && !/^[A-Za-z0-9 _-]+$/.test(nm)) missing.push(form.show("name", "Use only letters, numbers, spaces, - or _."));
+      if (pw && pw.length < (kid ? 8 : 10)) missing.push(form.show("password", kid ? "Make your password at least 8 characters. Three random words stuck together work great." : "Leader passwords need at least 10 characters."));
       if (missing.length) { missing[0].focus(); return; }
       const btn = f.querySelector("button[type=submit]");
       busy(btn, true, "Making your account…");
@@ -363,11 +373,9 @@
        space-x-4" with a status at the end).
      - Certificate: a Card with header, content and footer.
      - Account: forms/layout.tsx + sidebar-nav.tsx + account/page.tsx + account-form.tsx; delete is a Dialog.
-     Badges only for live status (Up next, Finished, Learned...). Icons: Lucide (UI.lucide, or lx() below). */
-
-  // Lucide icons (lucide-static 1.94.0, ISC) these screens use that UI.lucide does not list yet. Inner paths copied
-  // unchanged from node_modules/lucide-static/icons/<name>.svg; same <svg> wrapper as UI.lucide.
-  // Lucide icons all come from UI.lucide (js/ui.js, lucide-static 1.94.0).
+     Badges only for live status (Up next, Finished, Learned...).
+     Icons: our own set (js/sw-icons.js). UI.lucide (and lx() below) takes the Lucide name the shadcn example uses
+     and returns our icon (CHROME in js/ui.js). */
 
   const lx = (name, cls = "") => UI.lucide(name, cls);
   // shadcn new-york CardTitle: "font-semibold leading-none tracking-tight" (Basecoat's header sets the size).
@@ -391,14 +399,16 @@
      with the title (h3) and a description (p), and at the end a chevron. The icon is the week's own icon from
      our set (js/sw-icons.js, content.js weeks[].icon), plain, with no disc behind it. Students also get a Badge
      for live status only (Up next, In progress, Finished); the week that is up next is the "muted" item
-     variant. Leaders: the tasks and the minutes. detail = true adds "what you learn" (#/path). */
+     variant. Leaders see the title and "what you learn" only. detail = true adds "what you learn" (#/path). */
   function map(u, detail) {
     const kid = u.role === "kid";
     const next = kid ? S.weeks.find((w) => !punched(u, w.n)) : null;
     return `<nav class="item-group" aria-label="The 6 weeks">${S.weeks.map((w) => {
       const done = kid && punched(u, w.n), here = !!(next && next.n === w.n), c = kid ? doneCount(u, w.n) : 0;
       const started = done || c || (u.subs || {})[w.n] || Object.keys(prog(u, w.n)).length > 0;
-      const line = !kid ? `${STEPS.length} tasks. About ${minutes(w)} minutes.`
+      // Leaders get no status line: the page's first sentence already says every week has five tasks, and the
+      // week's "what you learn" sentence is the description.
+      const line = !kid ? ""
         : started ? `${c} of ${STEPS.length} tasks done. ${projWord(u, w.n)}` : "Not started yet.";
       const badge = !kid ? ""
         : done ? '<span class="badge" data-variant="secondary">Finished</span>'
@@ -408,7 +418,7 @@
           <figure>${icon(w.icon, 20, "size-5")}</figure>
           <section>
             <h3>Week ${w.n}: ${esc(w.title)}</h3>
-            <p class="line-clamp-none">${line}</p>
+            ${line ? `<p class="line-clamp-none">${line}</p>` : ""}
             ${detail ? `<p class="line-clamp-none">${esc(w.learn)}</p>` : ""}
           </section>
           <div class="flex items-center gap-2">${badge}${UI.lucide("chevron-right", "size-4")}</div>
@@ -514,7 +524,7 @@
       const met = have >= of;
       return `<div class="field w-full gap-2">
           <div class="flex items-center gap-3 text-sm font-medium leading-none">
-            <a class="underline-offset-4 hover:text-primary hover:underline" href="${href}">${text}</a>
+            <a class="py-4 underline-offset-4 hover:text-primary hover:underline" href="${href}">${text}</a>
             <output class="ms-auto inline-flex shrink-0 items-center gap-1 tabular-nums${met ? " text-success" : " font-normal text-muted-foreground"}">${met ? UI.lucide("circle-check", "size-4") : ""}${have} of ${of}${met ? '<span class="sr-only">, done</span>' : ""}</output>
           </div>
           ${bar((Math.min(have, of) / of) * 100)}
@@ -823,8 +833,10 @@
         <div id="drill"></div>${foot(!!p.drill)}`;
     } else if (step === "quiz") {
       const passed = (p.quiz || 0) >= 2, N = W.quiz.length;
-      /* The quiz: shadcn's notifications-form.tsx RadioGroup (FormItem "space-y-3", items "flex items-center
-         space-x-3", FormLabel "font-normal", FormMessage "text-[0.8rem] font-medium text-destructive"), one question
+      /* The quiz: shadcn's notifications-form.tsx RadioGroup (FormItem "space-y-3", FormMessage "text-[0.8rem]
+         font-medium text-destructive"); each answer is Basecoat's choice-card radio, the same component as the
+         drill (js/drills.js: a label around a horizontal field with the words and the radio, full width, 50px
+         tall, so the whole row is the tap target), one question
          per Basecoat Card (header = the question and "Choose 1 answer."), the reason after checking in a Basecoat
          Alert inside the card, one "Check my answers" Button, and the result in an Alert with a Progress. */
       body = `<p class="leading-7">Get 2 right to pass. You can try again as many times as you like.</p>
@@ -838,10 +850,12 @@
             </header>
             <section class="space-y-3">
               <div role="radiogroup" id="q${qi}" aria-labelledby="q${qi}-h" aria-describedby="q${qi}-err" class="grid gap-3">
-                ${q.options.map((o, oi) => `<div class="flex flex-wrap items-center gap-3">
-                  <input type="radio" class="input" id="q${qi}-${oi}" name="q${qi}" value="${oi}">
-                  <label class="label font-normal" for="q${qi}-${oi}">${esc(o)}</label>
-                </div>`).join("")}
+                ${q.options.map((o, oi) => `<label for="q${qi}-${oi}" class="wk-opt">
+                  <span class="field" data-orientation="horizontal">
+                    <span class="flex-1 text-base font-medium [overflow-wrap:anywhere]" id="q${qi}-${oi}-t">${esc(o)}</span>
+                    <input type="radio" class="input" id="q${qi}-${oi}" name="q${qi}" value="${oi}" aria-labelledby="q${qi}-${oi}-t">
+                  </span>
+                </label>`).join("")}
               </div>
               <p id="q${qi}-err" class="text-[0.8rem] font-medium text-destructive" hidden>Pick one answer for this question.</p>
               <div class="wk-why" aria-live="polite"></div>
@@ -879,7 +893,7 @@
             <div class="max-w-2xl space-y-1">
               <h1 class="page-title">Week ${n}: ${esc(W.title)}</h1>
               <p class="text-muted-foreground">${esc(W.learn)}</p>
-              <p class="text-sm text-muted-foreground">This week takes about ${minutes(W)} minutes. It ends with a project: ${esc(W.task.title)}.</p>
+              <p class="text-sm text-muted-foreground">This week's workshop is ${esc(S.session.minutes)} minutes. It ends with a project: ${esc(W.task.title)}.</p>
             </div>
             ${leader ? "" : `<div class="field w-full gap-2 md:w-72 md:shrink-0">
               <div class="flex items-center gap-3 text-sm font-medium leading-snug"><span id="wk-progress-words">${esc(words)}</span></div>
@@ -975,7 +989,7 @@
        notes   your script only, in big text. Open this on your phone.
      Every leader screen in teach mode follows the same step: press Next on your phone and the projector moves too. */
   const TV = "spk_teach_view";
-  const teachView = () => { try { const v = localStorage.getItem(TV); return v === "screen" || v === "notes" ? v : "both"; } catch { return "both"; } };
+  const teachView = () => { try { const v = localStorage.getItem(TV); return v === "notes" || v === "both" ? v : "screen"; } catch { return "screen"; } };   // default: Projector, so the class never sees the script unless a leader picks it
   let teachRev = 0, teachTimer = null, following = false;
   async function teachPoll() {
     if (!location.hash.startsWith("#/teach/") || document.hidden) return;
@@ -994,14 +1008,14 @@
     const WT = W.walkthrough, M = WT.length;
     const i = Math.max(0, Math.min(M - 1, (sub || 1) - 1));
     const st = WT[i];
-    const mins = W.plan.steps.reduce((a, x) => a + x.min, 0);
     const mode = teachView();
     const L = st.lesson != null ? W.lesson[st.lesson] : null;
     const lu = (name, cls) => (window.Hub && Hub.icon ? Hub.icon(name, cls) : UI.lucide(name, cls));
     /* Teach mode: a presenter view built from shadcn/ui pieces (Basecoat markup):
        dashboard/page.tsx's heading row (title on the left, actions on the right); a Tabs list that switches what
        this screen shows (Projector, My script, Both) over one shared panel; a Progress bar with "Step 3 of 8";
-       a DropdownMenu of all steps (radio items); Cards for the student screen and the script; Back (outline) and
+       a DropdownMenu of all steps (radio items; pinned like the table menus in js/hub.js, so it opens inside the
+       screen on a phone, where its button sits at the left); Cards for the student screen and the script; Back (outline) and
        Next (the one filled button) at the bottom of the screen. */
     const VIEWS = [["screen", "Projector", " (no script)"], ["notes", "My script", ""], ["both", "Both", ""]];
     const notes = (big) => `<div class="space-y-2"><h3 class="text-base font-semibold">You say</h3><p class="${big ? "text-xl leading-relaxed" : "text-sm"}">${ph(st.say || "")}</p></div>
@@ -1020,11 +1034,11 @@
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div class="space-y-1">
             <h1 class="page-title">Week ${n}: ${esc(W.title)}</h1>
-            <p class="text-muted-foreground">About ${mins} minutes.${mode === "notes" ? "" : " The arrow keys move between steps."}</p>
+            <p class="text-muted-foreground">A ${esc(S.session.minutes)}-minute workshop.${mode === "notes" ? "" : " The arrow keys move between steps."}</p>
           </div>
-          <div class="dropdown-menu" id="teach-jump">
+          <div class="dropdown-menu" id="teach-jump" data-pin>
             <button type="button" id="teach-jump-trigger" class="btn" data-variant="outline" data-size="sm" aria-haspopup="menu" aria-controls="teach-jump-menu" aria-expanded="false">All steps${lu("chevron-down")}</button>
-            <div id="teach-jump-popover" data-popover aria-hidden="true" data-align="end" class="w-72">
+            <div id="teach-jump-popover" data-popover aria-hidden="true" data-align="end" class="fixed w-72 max-w-[calc(100vw-1rem)]">
               <div role="menu" id="teach-jump-menu" aria-labelledby="teach-jump-trigger">
                 <div role="heading">Week ${n} steps</div>
                 ${WT.map((x, j) => `<a role="menuitemradio" aria-checked="${j === i}" href="#/teach/${n}/${j + 1}"><span class="truncate">${j + 1}. ${esc(x.title)}</span><span data-indicator>${lu("check")}</span></a>`).join("")}
@@ -1053,12 +1067,12 @@
           <div class="grid items-start gap-4 ${mode === "both" ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : ""}">
             <div class="card teach-screen min-w-0" aria-label="What students see">
               <header><p class="flex items-center gap-2 text-sm font-medium">${lu("presentation", "size-4 text-muted-foreground")}<span>Students: go to <strong>step ${i + 1}</strong> of ${M}</span></p></header>
-              <section>${stepBody(W, n, st, 2)}</section>
+              <section${mode === "screen" ? ' class="space-y-4 text-xl leading-relaxed [&_.wt-text]:text-xl [&_.wt-text]:leading-relaxed [&_.wt-do]:text-xl [&_.wt-do]:leading-relaxed [&_.wt-title]:text-3xl [&_.wt-do-card_h3]:text-xl"' : ""}>${stepBody(W, n, st, 2)}</section>
             </div>
             ${mode === "both" ? `<div class="card lg:sticky lg:top-6" aria-label="Leader notes"><header><h2>Your script</h2><p>Only on your screen.</p></header><section class="space-y-4">${notes(false)}</section></div>` : ""}
           </div>`}
         </div>
-        <div class="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-2 border-t bg-background px-4 py-3 pe-24 md:-mx-8 md:px-8 md:pe-28">
+        <div class="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-2 border-t bg-background px-4 py-3 pe-24 md:-ml-8 md:-mr-24 md:px-8 md:pe-28">
           ${i > 0 ? `<a class="btn" data-variant="outline" data-size="lg" href="#/teach/${n}/${i}" data-prev>${lu("arrow-left")}Back</a>` : "<span></span>"}
           ${i < M - 1 ? `<a class="btn min-w-0" data-size="lg" href="#/teach/${n}/${i + 2}" data-next-step><span class="truncate">Next<span class="max-sm:sr-only">: ${esc(WT[i + 1].title)}</span></span>${lu("arrow-right")}</a>` : n < 6 ? `<a class="btn" data-size="lg" href="#/hub/week/${n}">Finish<span class="max-sm:sr-only"> Week ${n}</span></a>` : `<a class="btn" data-size="lg" href="#/hub">Finish<span class="max-sm:sr-only"> the workshops</span></a>`}
         </div>
@@ -1154,9 +1168,9 @@
         if (ok) score++;
         // The picked answer says "Right" or "Not this one" in words with an icon, not colour alone.
         const picked = c.querySelector(`input[value="${picks[i]}"]`);
-        if (picked) picked.parentElement.insertAdjacentHTML("beforeend", ok
-          ? `<span class="wk-mark inline-flex items-center gap-1 text-sm font-medium text-success">${UI.lucide("check", "size-4")}Right</span>`
-          : `<span class="wk-mark inline-flex items-center gap-1 text-sm font-medium text-muted-foreground">${UI.lucide("x", "size-4")}Not this one</span>`);
+        if (picked) picked.insertAdjacentHTML("beforebegin", ok
+          ? `<span class="wk-mark inline-flex shrink-0 items-center gap-1 text-sm font-medium text-success">${UI.lucide("check", "size-4")}Right</span>`
+          : `<span class="wk-mark inline-flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground">${UI.lucide("x", "size-4")}Not this one</span>`);
         // One plain reason under the question, kind either way.
         c.querySelector(".wk-why").innerHTML = `<div class="alert">${ok ? UI.lucide("circle-check", "text-success") : UI.lucide("lightbulb")}<h2>${ok ? "Yes!" : "Not quite."}</h2><p>${esc(q.why)}</p></div>`;
       });
@@ -1186,10 +1200,10 @@
      "grid gap-6" content of Label + Textarea, and the Button in the footer. */
   const when = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch { return ""; } };
   function gradeBox(W, sub) {
-    if (!sub) return `<div class="alert wk-status">${UI.lucide("info")}<h2>Not turned in yet</h2><p>Build it in the editor, press Check my code, then write a short note and press Turn in.</p></div>`;
-    if (sub.status === "submitted") return `<div class="alert wk-status">${UI.lucide("clock")}<h2>Turned in${sub.at && when(sub.at) ? ` on ${esc(when(sub.at))}` : ""}</h2><p>A leader will grade it soon. You can keep improving it and turn it in again.${sub.prev ? ` Your last grade was ${sub.prev.score} of ${sub.prev.max}.` : ""}</p></div>`;
+    if (!sub) return `<div class="alert wk-status max-w-2xl">${UI.lucide("info")}<h2>Not turned in yet</h2><p>Build it in the editor, press Check my code, then write a short note and press Turn in.</p></div>`;
+    if (sub.status === "submitted") return `<div class="alert wk-status max-w-2xl">${UI.lucide("clock")}<h2>Turned in</h2><p>A leader will grade it soon. You can keep improving it and turn it in again.${sub.prev ? ` Your last grade was ${sub.prev.score} of ${sub.prev.max}.` : ""}</p></div>`;
     const back = sub.status === "returned";
-    return `<div class="card wk-grade">
+    return `<div class="card wk-grade max-w-2xl">
         <header>
           <h3>${back ? "Sent back with notes" : "Graded"}</h3>
           <p>Your score: <strong class="font-semibold text-foreground">${sub.score} out of ${sub.max}</strong></p>
@@ -1231,11 +1245,15 @@
         <h3 class="text-base font-semibold">Your code</h3>
         <p class="text-sm text-muted-foreground">Your code saves by itself as you type. Check my code runs the checks on it. Nothing is sent to your leader until you turn it in.</p>
         <div id="proj-ed"></div>
-        <ul class="wk-checks grid max-w-2xl gap-2" aria-live="polite"></ul>
-        <div class="wk-check-sum max-w-2xl" aria-live="polite"></div>
+      </div>
+      <div class="max-w-2xl space-y-3">
+        <h3 class="text-base font-semibold" id="wk-checks-h">Checks</h3>
+        <p class="wk-checks-none text-sm text-muted-foreground">Press Check my code to see which checks your code passes.</p>
+        <ul class="wk-checks grid gap-2 empty:hidden" aria-labelledby="wk-checks-h" aria-live="polite"></ul>
+        <div class="wk-check-sum empty:hidden" aria-live="polite"></div>
       </div>
       ${leader ? `<div class="alert">${UI.lucide("info")}<h2>Only students turn projects in</h2><p>Leaders can try the project here.</p></div>` : `
-      <form id="turnin" class="card" novalidate>
+      <form id="turnin" class="card max-w-2xl" novalidate>
         <header>
           <h3>Turn it in</h3>
           <p>Your leader sees your code and this note.</p>
@@ -1268,20 +1286,27 @@
     const list = box.querySelector(".wk-checks"), sum = box.querySelector(".wk-check-sum");
     let last = null;
     async function runChecks() {
+      const none = box.querySelector(".wk-checks-none");
+      if (none) none.remove();
       list.innerHTML = `<li class="flex items-center gap-3 text-sm text-muted-foreground">${UI.lucide("loader-circle", "size-4 animate-spin")}<span>Checking your code…</span></li>`;
       sum.innerHTML = "";
       const res = await PyRun.check(ed.get(), T.checks);
       last = { pass: res.filter((r) => r.ok).length, total: res.length, code: ed.get() };
       list.innerHTML = res.map((r) => `<li class="flex items-start gap-3 text-sm">${r.ok ? UI.lucide("circle-check", "size-4 mt-0.5 shrink-0 text-success") : UI.lucide("circle", "size-4 mt-0.5 shrink-0 text-muted-foreground")}<span class="flex-1">${esc(r.say)}</span>${r.ok ? '<span class="badge shrink-0">Passed</span>' : '<span class="badge shrink-0" data-variant="outline">Not yet</span>'}</li>`).join("");
       const all = last.pass === last.total;
-      sum.innerHTML = `<div class="alert mt-2">${all ? UI.lucide("circle-check", "text-success") : UI.lucide("lightbulb")}<h2>${all ? "All checks passed. Nice work." : `${last.pass} of ${last.total} checks passed`}</h2>${all ? "" : "<p>You can still turn it in, but try to fix the rest first.</p>"}</div>`;
+      sum.innerHTML = `<div class="alert">${all ? UI.lucide("circle-check", "text-success") : UI.lucide("lightbulb")}<h2>${all ? "All checks passed. Nice work." : `${last.pass} of ${last.total} checks passed`}</h2>${all ? "" : "<p>You can still turn it in, but try to fix the rest first.</p>"}</div>`;
       return last;
     }
     const checkBtn = box.querySelector("[data-check]");
     checkBtn.addEventListener("click", async () => {
+      // A disabled button drops keyboard focus to the page, so remember it and hand it back after the check.
+      const hadFocus = document.activeElement === checkBtn;
       checkBtn.disabled = true;
       checkBtn.innerHTML = `${UI.lucide("loader-circle", "animate-spin")}Checking…`;
-      try { await runChecks(); } finally { checkBtn.disabled = false; checkBtn.innerHTML = checkLabel; }
+      try { await runChecks(); } finally {
+        checkBtn.disabled = false; checkBtn.innerHTML = checkLabel;
+        if (hadFocus && (document.activeElement === document.body || !document.activeElement)) checkBtn.focus();
+      }
     });
     const f = box.querySelector("#turnin");
     if (!f) return;
@@ -1347,7 +1372,6 @@
         </div>`, "Certificate");
       return;
     }
-    const d = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
     const learned = Object.keys(S.skills).filter((k) => skill(u, k).status === "mastered").map((k) => esc(S.skills[k].name));
     render(`${crumb("#/", "Home", " no-print print:hidden")}
       <div class="card printable cert max-w-3xl text-center print:shadow-none print:ring-2 print:ring-foreground">
@@ -1362,7 +1386,7 @@
           ${learned.length ? `<p class="max-w-xl text-muted-foreground">Skills learned: ${listWords(learned)}.</p>` : ""}
         </section>
         <footer class="flex-col gap-1 text-sm text-muted-foreground">
-          <p>Given on ${esc(d)} at ${esc(S.school)}.</p>
+          <p>Given at ${esc(S.school)}.</p>
           <p>${esc(S.slogan)}</p>
         </footer>
       </div>
@@ -1377,7 +1401,6 @@
   function skillsCard(u, who) {
     const keys = Object.keys(S.skills);
     const got = keys.filter((k) => skill(u, k).status === "mastered");
-    const d = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
     const H = who === "You" ? "h1" : "h2";
     return `<div class="card printable skills-card max-w-3xl print:shadow-none print:ring-2 print:ring-foreground">
         <header>
@@ -1401,7 +1424,7 @@
             </li>`;
           }).join("")}</ul>
         </section>
-        <footer class="text-sm text-muted-foreground"><p>${esc(S.school)}, ${esc(d)}</p></footer>
+        <footer class="text-sm text-muted-foreground"><p>${esc(S.school)}</p></footer>
       </div>`;
   }
   function skillsPage(u) {
@@ -1430,7 +1453,8 @@
   /* ---------- Account ----------
      Port of the shadcn Forms example: forms/layout.tsx (the "space-y-0.5" heading, a Separator, then
      "flex flex-col space-y-8 lg:flex-row lg:space-x-12 lg:space-y-0" with the sidebar-nav.tsx aside "-mx-4 lg:w-1/5"
-     and the content "flex-1 lg:max-w-2xl"), each section like forms/account/page.tsx (an "text-lg font-medium"
+     and the content "flex-1 lg:max-w-2xl"; written with gap here, as week() does, because Tailwind 4's space-x
+     puts its margin on the aside, where the aside's own -mx-4 cancels it), each section like forms/account/page.tsx (an "text-lg font-medium"
      heading, a muted line, a Separator) and account-form.tsx (form "space-y-8" of Label, Input, FormDescription,
      FormMessage, then the Button). The sidebar buttons jump to a section on this page (the router owns "#").
      Delete asks in a Basecoat Dialog (type the password to confirm). Our existing fields only: names old, next
@@ -1463,8 +1487,8 @@
         <p class="text-muted-foreground">Your profile, your password and logging out.</p>
       </div>
       <hr role="separator" class="my-6">
-      <div class="flex flex-col space-y-8 lg:flex-row lg:space-x-12 lg:space-y-0">
-        <aside class="-mx-4 lg:w-1/5">
+      <div class="flex flex-col gap-8 lg:flex-row lg:gap-12">
+        <aside class="lg:-mx-4 lg:w-1/5 lg:shrink-0">
           <nav class="flex space-x-2 overflow-x-auto px-0.5 py-0.5 lg:flex-col lg:space-x-0 lg:space-y-1" aria-label="Account sections">
             ${navItems.map(([id, t], i) => `<button type="button" class="btn justify-start ${i === 0 ? "bg-muted hover:bg-muted" : "hover:bg-transparent hover:underline"}" data-variant="ghost" data-jump="${id}"${i === 0 ? ' aria-current="true"' : ""}>${t}</button>`).join("")}
           </nav>

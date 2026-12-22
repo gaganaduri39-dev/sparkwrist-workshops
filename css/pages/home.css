@@ -53,13 +53,17 @@ html:not(.js) .home-lab-actions { display: none; }
 
 /* =====================================================================
    2. When and where
-   shadcn/ui Item (Basecoat .item-group / .item, css/pages/public-ui.css):
-   outline Items in a Tailwind grid (1, 2, then 3 columns), then one muted
-   Item with an action. Sizes and the icon box: css/pages/public-ui.src.css. Basecoat
-   draws the Item itself.
+   The piece parents.html uses for the same facts: a shadcn/ui Table inside
+   a shadcn/ui Card (Basecoat .card > section, .table), beside the heading
+   and one muted shadcn/ui Item with an action (the food drive). Sizes and
+   the icon box: css/pages/public-ui.src.css. Basecoat draws the pieces;
+   here only the heading's sentence and the table's first column.
    ===================================================================== */
+.home-when-lede { max-width: 30rem; margin-top: var(--s-3); color: var(--text-2); }
 .home-when .item[data-variant="muted"] { background: var(--sky); }
-@media (max-width: 599px) { .home-when .item > aside { flex-basis: 100%; } }
+.home-when .item > aside { flex-basis: 100%; }
+.home-when-card .table th { width: 34%; padding-left: 0; }
+.home-when-card .table td:last-child { padding-right: 0; }
 
 
 /* =====================================================================
@@ -67,9 +71,6 @@ html:not(.js) .home-lab-actions { display: none; }
    Words only (the hero already shows real code): what they do, what they
    learn beside the "I can" checks, then the project.
    ===================================================================== */
-.home-wk-tab { display: flex; flex-direction: column; gap: 2px; }
-.home-wk-n { color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); }
-.home-wk .sw-tab[aria-selected="true"] .home-wk-n { color: var(--blue-ink); }
 .home-wk-title { font-size: var(--fs-24); line-height: var(--lh-24); }
 @media (min-width: 900px) { .page-public .home-wk-title { font-size: var(--fs-28); line-height: var(--lh-28); letter-spacing: -0.01em; } }
 .home-wk-do { max-width: 38rem; margin-top: var(--s-3); font-size: var(--fs-20); line-height: var(--lh-20); }

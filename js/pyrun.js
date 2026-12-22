@@ -129,7 +129,7 @@ const PyRun = (() => {
           <div class="flex min-w-0 flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <p class="label" id="py-file-${n}">${esc(opts.file || "main.py")}</p>
-              ${opts.readOnly ? '<p class="text-sm text-muted-foreground">Read only</p>' : ""}
+              ${opts.readOnly ? '<p class="no-print text-sm text-muted-foreground">Read only</p>' : ""}
             </div>
             <div class="sw-cm" data-cm></div>
             <div class="flex flex-wrap items-center gap-2" data-ed-bar>
@@ -137,11 +137,11 @@ const PyRun = (() => {
               ${canReset ? `<button type="button" class="btn" data-variant="secondary" data-reset>${lu("rotate-ccw")}Start over</button>` : ""}
               <span class="ms-auto flex flex-wrap items-center gap-2 empty:hidden" data-ed-end></span>
             </div>
-            <p class="text-sm text-muted-foreground">${opts.readOnly
+            <p class="no-print text-sm text-muted-foreground">${opts.readOnly
               ? `<kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">Enter</kbd> runs the code.`
               : `Tab adds 4 spaces. <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">Enter</kbd> runs your code. Press <kbd class="kbd">Esc</kbd>, then <kbd class="kbd">Tab</kbd>, to leave the editor.`}</p>
           </div>
-          <div class="flex min-w-0 flex-col gap-2">
+          <div class="sw-ed-out flex min-w-0 flex-col gap-2">
             <p class="label" id="py-out-${n}">Output</p>
             <pre class="sw-ed-console min-h-24 max-h-[28rem] flex-1 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted p-4 font-mono text-base leading-relaxed text-foreground" role="log" aria-live="polite" aria-labelledby="py-out-${n}" tabindex="0"></pre>
             <form class="sw-ed-ask grid gap-2" autocomplete="off" hidden>

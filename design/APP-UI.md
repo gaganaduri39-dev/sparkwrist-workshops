@@ -41,7 +41,12 @@ bash tools/build-ui.sh --watch    # while you work
 - Write whole class names in your strings. Tailwind finds `"text-muted-foreground"` but not
   `"text-" + tone`. For a choice, write both: `ok ? "text-success" : "text-destructive"`.
 - **Rebuild after every change to classes**, then bump `?v=` on `css/app-ui.css` in `app.html` when you ship.
-- All files carry `?v=39` in `app.html` (and `css/sw.css?v=39` inside `css/app.css`). Basecoat's script has no `?v=`.
+- The app's own files carry `?v=42` in `app.html` (`css/app.css`, `css/app-ui.css`, `css/app-inbox.css`, `js/pyrun.js`,
+  `js/inbox.js`, `js/activities.js`, `js/drills.js`, `js/hub.js`, `js/app.js`); the files shared with the public pages
+  keep the public pages' number. `css/app.css` imports `sw.css?v=42`: **keep that number equal to the one the public
+  pages link**, or a visitor downloads sw.css twice and can keep an old copy inside the app. Basecoat's script has
+  no `?v=`.
+- `app.html` loads `js/hub.js` before `js/app.js`, so a leader route can never run before `Hub` exists.
 
 ## How the CSS fits together (cascade layers)
 
@@ -96,7 +101,12 @@ Never write a hex colour in a screen.
   animation off (sw.css, `!important`). Do not add your own animations.
 - Banned on screens: gradients, glows, glass, heavy shadows, emoji, mascots, cartoon maps, fake stats, big-number
   strips, eyebrow lines, UPPERCASE letter-spaced labels, mono for labels, coloured edge stripes, pill badges on
-  static text, confetti, rows of facts joined by dots, bullets, pipes or ticks.
+  static text, confetti, rows of facts joined by dots, bullets, pipes or ticks. That includes a muted line of
+  fragments joined by full stops under a title ("7th grade. Wristband 1042. Level 2."): write one real sentence, or
+  put the facts in a `<dl>` (the leader's student page).
+- Facts on screens come from `design/FACTS.md`: the session is `S.session.minutes` (55), never the sum of the run
+  sheet's steps, and no screen prints a calendar date (the certificate, the skills card and "Turned in" have none).
+- An inactive tab is `--muted-foreground` (6.4:1 on the muted track); Basecoat's own 60% foreground is 3.96:1.
 
 ## Buttons: the public site's pills
 
@@ -132,7 +142,39 @@ from the theme ("Buttons" in `css/app-ui.src.css`). Call sites do not change: ke
   long for its row wraps instead of running off the screen. That is the one place the app differs from the
   public pill, because the app's rows are tighter than the public pages'.
 - A sort button in a table's heading row keeps the table's 14px.
-- Not buttons, so unchanged: menu rows, tabs, the main nav links, and everything in the practice inbox.
+- Not buttons, so unchanged: menu rows, tabs, the main nav links, and the practice inbox's Mail toolbar (its
+  disabled icon buttons), tabs and folder rows.
+- The practice inbox has its own scoped Tailwind 3 build, so Basecoat's `.btn` does not reach it. The buttons a
+  student presses there (Report phishing, Not phishing keep it, the phone's Inbox back button, and the disabled
+  Send) carry the same pill as class lists in `js/inbox.js` (`PILL`, `PILL_SECONDARY`, `PILL_GHOST`, `PILL_PRIMARY`,
+  `PILL_DEFAULT` 44px, `PILL_SM` 36px and 44px on touch). Rebuild `css/app-inbox.css` after changing them
+  (`design/harvest/inbox.md`).
+
+## Touch screens (44px for a finger)
+
+The public pages grow every control to 44px for `@media (pointer: coarse)`; the app does the same and changes
+nothing for a mouse.
+
+- Theme (`css/app-ui.src.css`, "Touch screens"): text inputs, selects and input groups 44px; the button inside a
+  field (Show, Copy) 40px tall and at least 44px wide; tabs 40px; menu rows 44px; breadcrumb links 44px tall.
+  Small buttons were already 44px on touch.
+- Leader tables (`js/hub.js`): every `h-8` (the Tasks example's 32px) has `pointer-coarse:h-11` beside it, and the
+  icon buttons `pointer-coarse:w-11` too. Write both when you add a table control.
+- Attendance: the checkbox sits in a 44px `<label>`, so the whole cell toggles it.
+- Quiz answers and the sign-up grade are Basecoat choice-card radios (a label around a horizontal field), the
+  drill's component: full width and 46 to 50px tall, so the row is the target, not the 16px dot.
+- Footer links: `min-h-8 pointer-coarse:min-h-11`.
+
+## Room for the round Sparky launcher
+
+The launcher (`.sparky-fab`, the owner's piece) is fixed 16px from the bottom right and 60px wide. The page leaves
+room for it instead of changing it:
+
+- `#view` has `md:pr-24` (96px, as the footer has), so nothing at the right edge sits under it from 768px.
+  A full-bleed row inside `#view` uses `md:-ml-8 md:-mr-24` (teach mode's bottom bar).
+- On phones `#view` has `pb-24`, so the last row of any screen scrolls clear of it.
+- `html { scroll-padding-bottom: 6rem }` (`css/app.css`): a control that takes keyboard focus stops above it.
+- While Sparky's panel is open from 1200px the page already keeps 432px free, so `#view` goes back to 32px.
 
 ## Content-Security-Policy rules (do not loosen `server.js`)
 
@@ -214,7 +256,15 @@ custom select (`<div class="select">` with a listbox) exists too; prefer native 
   </div>
 </div>
 ```
-Bigger choice rows with a description: Basecoat's "choice card" (`<label><span class="field" data-orientation="horizontal">...`).
+Answers a student taps (quiz, drill, the sign-up grade) use Basecoat's "choice card", so the whole row is the target:
+```html
+<label for="q1-a">
+  <span class="field" data-orientation="horizontal">
+    <span class="flex-1 text-base font-medium" id="q1-a-t">print("Hi")</span>
+    <input type="radio" class="input" id="q1-a" name="q1" value="a" aria-labelledby="q1-a-t">
+  </span>
+</label>
+```
 
 **Checkbox / switch**: `<div role="group" class="field" data-orientation="horizontal"><input type="checkbox" class="input" id="c"><label for="c">I checked the link</label></div>`;
 a switch adds `role="switch"` to the checkbox.
@@ -312,14 +362,17 @@ Port of the **Dashboard** example (`dashboard/page.tsx`, `main-nav.tsx`, `user-n
   44px circle around the 32px avatar, id `user-nav-trigger`, `aria-label="Account menu for <nickname>"`) opening a `w-56` menu aligned to the end: the
   nickname and "Student account"/"Leader account" as the label, a separator, Home / My skills / Account (leaders:
   Run sheets / Account), a separator, Log out (`[data-out]`, signs out and goes to `#/login`).
-- `#view` (`.app-view`) = the dashboard's content area: `flex-1 space-y-4 p-4 pt-6 md:p-8 md:pt-6`, full width.
+- `#view` (`.app-view`) = the dashboard's content area: `flex-1 space-y-4 p-4 pt-6 md:p-8 md:pt-6`, full width,
+  plus `pb-24 md:pr-24` for the Sparky launcher (see "Room for the round Sparky launcher").
   Its direct children are spaced 16px apart (`space-y-4`). Put a max width on your own wrapper if the screen
   reads better narrower (shadcn's forms example uses `max-w-2xl`).
 - Page heading (dashboard's heading row): `<div class="app-head"><a class="app-crumb" href="#/">Home</a><h1 class="page-title">Week 3</h1><p class="page-sub">One line.</p></div>`
   (`page-title` = `text-2xl md:text-3xl font-bold tracking-tight`, `page-sub` = muted). `render()` focuses the h1.
 - Footer: one muted line with a hairline on top (from `md` it keeps 96px clear on the right for the Sparky launcher).
 - Toasts: Basecoat's toaster (`<ol id="toaster">` in `app.html`, `toast()` in `js/app.js`). `css/app.css` only moves
-  it: 84px up, so a toast never sits under the round Sparky launcher, and in front of Sparky's open panel.
+  it: 84px up, so a toast never sits under the round Sparky launcher, and in front of Sparky's open panel. On a
+  phone with Sparky's panel open it sits in the strip under the panel, left of the launcher, so it never covers
+  Sparky's text box.
 - Sparky: the round launcher (`.sparky-fab`, `css/sw.css`) shows the owner's drawn Sparky head; the panel is a
   Basecoat card in a non-modal `<dialog>` with the same head in an avatar in its header (`js/sparky.js`).
 
@@ -344,7 +397,7 @@ Fields are unchanged: `name`, `password`, `grade` (radio values "6th grade", "7t
 | Log in, sign up, leader sign up | authentication: page.tsx, user-auth-form.tsx |
 | Student home | dashboard: page.tsx (heading row, Tabs, the card grid) and recent-sales.tsx (the weeks as rows) |
 | Week page and its five tasks | forms: layout.tsx + sidebar-nav.tsx (tasks on the left, the task on the right) |
-| Quiz, drill | forms: notifications-form.tsx (RadioGroup + Button), one Card per question, Alert for the reason and the result |
+| Quiz, drill | forms: notifications-form.tsx (RadioGroup + Button), one Card per question, Basecoat choice-card radios for the answers, Alert for the reason and the result |
 | Code lab, playground | cards (Card + Tabs) around a CodeMirror 6 editor; resizable panes from the mail example |
 | Practice inbox (Week 5) | mail (`js/inbox.js`, `design/harvest/inbox.md`) |
 | Talk planner | forms: profile-form.tsx (inputs, textareas, Button) |

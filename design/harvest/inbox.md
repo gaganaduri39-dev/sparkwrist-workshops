@@ -70,8 +70,9 @@ Font Figtree (`font-sans`), JetBrains Mono (`font-mono`, unused here).
 ## What behaves exactly as before
 
 Same eight emails, same phishing answers, red flags and explanations (data is passed in, not copied
-into `js/inbox.js`); same two choices "Report phishing" / "Not phishing, keep it" (shadcn outline
-buttons, same weight so neither hints at the answer), placed right under the email header with the
+into `js/inbox.js`); same two choices "Report phishing" / "Not phishing, keep it" (the app's secondary
+pill, the public site's `.sw-btn--secondary`, written as the `PILL` class lists in `js/inbox.js`; same weight so
+neither hints at the answer), placed right under the email header with the
 line "Is this email phishing?"; same hint texts after a wrong pick; same verdict texts; the red flags in
 the body light up (yellow `mark`, navy words) only after the right answer; "Sorted n of 8"; same link
 peek (pointing at, focusing or tapping the link shows "This link really goes to: ..." in the status line
@@ -96,7 +97,8 @@ outline from `css/sw.css`.
 - **"Mute this thread" switch**: its place in the reply row now says "Replying is off in practice mode."
 - **`backdrop-blur` on the search strip**: the house rules ban blur; it is plain `bg-background`.
 - **Relative dates** ("about 2 hours ago", date-fns): the emails keep their clock times ("8:02 AM").
-- **Toolbar buttons and Send are `disabled`** (shadcn's own disabled state), the textarea too.
+- **Toolbar buttons and Send are `disabled`**, the textarea too. The toolbar icon buttons keep shadcn's own
+  disabled state; Send is the app's disabled pill (#E9EEF5 with #6B778A words).
   Drafts, Sent, Junk, Trash and Archive are shown but cannot be picked.
 - Small changes for the activity: the address line reads "From:" (the example says "Reply-To:") and
   wraps instead of clamping, because the address is a red flag the student must be able to read;

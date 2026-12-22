@@ -66,12 +66,22 @@
   // button.tsx: buttonVariants base + variants + sizes
   var BTN = "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
   var BTN_DEFAULT = "bg-primary text-primary-foreground shadow hover:bg-primary/90";
-  var BTN_OUTLINE = "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground";
   var BTN_GHOST = "hover:bg-accent hover:text-accent-foreground";
   var BTN_LINK = "text-primary underline-offset-4 hover:underline";
-  var SIZE_DEFAULT = "h-9 px-4 py-2";
   var SIZE_SM = "h-8 rounded-md px-3 text-xs";
   var SIZE_ICON = "h-9 w-9";
+  /* The buttons a student presses to do the lab are the app's own buttons, not the Mail example's small
+     rectangles: the public site's pill (css/sw.css ".sw-btn": 44px tall, 24px sides, 16/24 Figtree 600, 999px
+     radius, 8px gap, 18px icon, 3px blue focus outline 2px away; ".sw-btn--secondary": white with a navy edge,
+     hover #F4F6FA, pressed #E9EEF5; ".sw-btn--ghost": no edge; ".sw-btn--sm": 36px tall, 16px sides, 44px on
+     touch screens; ":disabled": #E9EEF5 with #6B778A words), written as Tailwind classes for this scoped build.
+     The Mail example's toolbar icon buttons, tabs and folder rows keep shadcn's classes above. */
+  var PILL = "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:border-[#E9EEF5] disabled:bg-[#E9EEF5] disabled:text-[#6B778A]";
+  var PILL_SECONDARY = "border-foreground bg-background text-foreground hover:bg-muted active:bg-[#E9EEF5]";
+  var PILL_PRIMARY = "border-primary bg-primary text-primary-foreground hover:bg-[#2459C4] active:bg-[#1D4AA6]";
+  var PILL_GHOST = "border-transparent text-foreground hover:bg-muted active:bg-[#E9EEF5]";
+  var PILL_DEFAULT = "h-11 px-6";
+  var PILL_SM = "h-9 px-4 [@media(pointer:coarse)]:h-11";
   // badge.tsx
   var BADGE = "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
   var BADGE_SECONDARY = "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80";
@@ -271,7 +281,7 @@
         '<div class="flex h-full flex-col">' +
           '<div class="flex items-center p-2">' +
             '<div class="flex items-center gap-2">' +
-              '<button type="button" data-back class="' + BTN + " " + BTN_GHOST + " " + SIZE_SM + ' @3xl:hidden">' + icon("arrow-left", "mr-2 h-4 w-4") + "Inbox</button>" +
+              '<button type="button" data-back class="' + PILL + " " + PILL_GHOST + " " + PILL_SM + ' @3xl:hidden">' + icon("arrow-left", "h-[18px] w-[18px]") + "Inbox</button>" +
               iconBtn("archive", "Archive") + iconBtn("archive-x", "Move to junk") + iconBtn("trash-2", "Move to trash") +
             "</div>" +
             '<div class="ml-auto flex items-center gap-2">' +
@@ -297,8 +307,8 @@
                 ? verdict(m)
                 : '<p class="text-sm font-medium" id="' + id + '-ask">Is this email phishing?</p>' +
                   '<div class="flex flex-wrap items-center gap-2" role="group" aria-labelledby="' + id + '-ask">' +
-                    '<button type="button" data-v="fake" class="' + BTN + " " + BTN_OUTLINE + " " + SIZE_DEFAULT + '">' + icon("flag", "mr-2 h-4 w-4") + "Report phishing</button>" +
-                    '<button type="button" data-v="real" class="' + BTN + " " + BTN_OUTLINE + " " + SIZE_DEFAULT + '">' + icon("circle-check", "mr-2 h-4 w-4") + "Not phishing, keep it</button>" +
+                    '<button type="button" data-v="fake" class="' + PILL + " " + PILL_SECONDARY + " " + PILL_DEFAULT + '">' + icon("flag", "h-[18px] w-[18px]") + "Report phishing</button>" +
+                    '<button type="button" data-v="real" class="' + PILL + " " + PILL_SECONDARY + " " + PILL_DEFAULT + '">' + icon("circle-check", "h-[18px] w-[18px]") + "Not phishing, keep it</button>" +
                   "</div>" +
                   '<div role="alert" class="' + ALERT + '" data-hint hidden>' + icon("lightbulb", "h-4 w-4") + '<div class="' + ALERT_DESC + '"><p data-hint-text></p></div></div>') +
             "</div>" +
@@ -313,7 +323,7 @@
                 '<textarea id="' + id + '-reply" class="' + cn(TEXTAREA, "p-4") + '" placeholder="Reply ' + esc(m.name) + '..." disabled></textarea>' +
                 '<div class="flex items-center gap-2">' +
                   '<p class="text-xs text-muted-foreground">Replying is off in practice mode.</p>' +
-                  '<button type="submit" class="' + BTN + " " + BTN_DEFAULT + " " + SIZE_SM + ' ml-auto" disabled>Send</button>' +
+                  '<button type="submit" class="' + PILL + " " + PILL_PRIMARY + " " + PILL_SM + ' ml-auto" disabled>Send</button>' +
                 "</div>" +
               "</div>" +
             "</form>" +

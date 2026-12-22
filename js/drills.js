@@ -23,9 +23,11 @@ const Drills = (() => {
   // colours as the code editor, on the editor's navy. Each line is one <span>, as the component expects.
   // No edge fade: the samples are a few short lines.
   const py = (code) => `<figure class="code-block drl-pre my-3 border-brand-navy bg-brand-navy text-base font-normal text-white"><pre class="[mask-image:none]"><code>${(window.SWEditor && SWEditor.highlight ? SWEditor.highlight(code) : esc(code)).split("\n").map((line) => `<span>${line}</span>`).join("\n")}</code></pre></figure>`;
-  // Inline code (shadcn typography's inline code) and a message to judge (a muted bordered block).
+  // Inline code (shadcn typography's inline code).
   const CODE = "drl-code rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-base font-semibold break-all [font-variant-ligatures:none]";
-  const MSG = "drl-msg my-3 block rounded-lg border bg-muted p-4 text-base font-normal";
+  // A message to judge: Basecoat's Item (basecoatui.com/components/item, the "muted" variant; the component Home
+  // uses for its rows): the sender as the title, the words as the description, shown in full at reading size.
+  const msg = (m) => `<article class="item drl-msg my-3" data-variant="muted"><section><h3 class="text-base">${esc(m.from)}</h3><p class="line-clamp-none text-base text-foreground">${esc(m.text)}</p></section></article>`;
   const shiftWord = (w, k) => w.replace(/[A-Z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 65 + k + 26) % 26) + 65));
 
   const GEN = {
@@ -106,8 +108,8 @@ const Drills = (() => {
       () => mc("Two lists line up: messages and answers. Which answer goes with messages[2]?", "answers[2]", ["answers[3]", "answers[0]"], "Lists that are kept in the same order share the same position numbers.")
     ],
     phishing: [
-      () => { const m = pick(B.messages); return mc(`<span class="${MSG}"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> Real or fake?`, m.fake ? "Fake" : "Real", [m.fake ? "Real" : "Fake"], m.fake ? `Fake. Red flag: ${m.flag.toLowerCase()}.` : "Real. It's from someone you know and doesn't ask for anything private."); },
-      () => { const m = pick(B.messages.filter((x) => x.fake)); const other = shuffle(B.messages.filter((x) => x.fake && x.flag !== m.flag)).map((x) => x.flag); return mc(`<span class="${MSG}"><strong>${esc(m.from)}</strong><br>${esc(m.text)}</span> What's the biggest red flag?`, m.flag, other.concat(["It uses capital letters"]), `Red flag: ${m.flag.toLowerCase()}.`); },
+      () => { const m = pick(B.messages); return mc(`${msg(m)} Real or fake?`, m.fake ? "Fake" : "Real", [m.fake ? "Real" : "Fake"], m.fake ? `Fake. Red flag: ${m.flag.toLowerCase()}.` : "Real. It's from someone you know and doesn't ask for anything private."); },
+      () => { const m = pick(B.messages.filter((x) => x.fake)); const other = shuffle(B.messages.filter((x) => x.fake && x.flag !== m.flag)).map((x) => x.flag); return mc(`${msg(m)} What's the biggest red flag?`, m.flag, other.concat(["It uses capital letters"]), `Red flag: ${m.flag.toLowerCase()}.`); },
       () => mc("You get a message with a red flag. What do you do?", "Don't click. Go to the real site yourself and tell an adult", ["Click to see what happens", "Reply and ask if it's real"], "Never use the link in the message. Type the real address yourself."),
       () => { const [site, real, fakes] = pick(B.links); return mc(`Which link really goes to <strong>${esc(site)}</strong>?`, real, shuffle(fakes), `The real site is the two parts just before the first single slash. Only ${real} has ${site} there.`); },
       () => { const [site, , fakes] = pick(B.links); const f = fakes[0]; const actual = f.replace(/^https:\/\//, "").split("/")[0].split(".").slice(-2).join("."); return mc(`Where does this link really go? <span class="${CODE}">${esc(f)}</span>`, actual, [site, "It's impossible to tell"], `Read the two parts before the first single slash: ${actual}. The ${site} at the front is bait.`); },
@@ -143,7 +145,8 @@ const Drills = (() => {
 
   /* Layout: shadcn's forms/notifications-form.tsx (a RadioGroup and one Button) inside a Card
      (cards examples): the question as the card's content, the answers as Basecoat's choice-card radios
-     (label > .field > text + radio), Check my answer, then an Alert with why and Next question.
+     (label > .field > text + radio), Check my answer, then a Badge on the right row (and on a wrong pick),
+     an Alert with why and Next question.
      Over the card: Basecoat's field + Progress with its value at the end ("Right answers", "3 of 8":
      the "Upload progress" example on basecoatui.com/components/progress).
      Keys 1, 2 and 3 pick an answer and check it at once. */
@@ -190,7 +193,7 @@ const Drills = (() => {
               <span class="field" data-orientation="horizontal">
                 <kbd class="kbd" aria-hidden="true">${i + 1}</kbd>
                 <span class="flex-1 text-base font-medium [overflow-wrap:anywhere]" id="drl-${tries}-${i}-t">${esc(o)}</span>
-                <span class="drl-tag hidden items-center gap-1 text-sm font-semibold" data-tag></span>
+                <span class="drl-tag hidden shrink-0" data-tag></span>
                 <input type="radio" class="input" id="drl-${tries}-${i}" name="drl-${tries}" value="${i}" aria-labelledby="drl-${tries}-${i}-t">
               </span>
             </label>`).join("")}</div>
@@ -214,10 +217,13 @@ const Drills = (() => {
       const radios = card.querySelectorAll('input[type="radio"]');
       radios.forEach((r) => { r.checked = +r.value === i; r.disabled = true; });
       card.querySelector(".drl-opts").classList.add("is-answered");
+      // The rows keep Basecoat's own choice-card look (the student's pick is the checked one). What happened is said
+      // with a Basecoat Badge in each row's tag slot: "Right answer" on the right row, "Your answer" on a wrong pick.
       card.querySelectorAll(".drl-opt").forEach((b, j) => {
         const tag = b.querySelector("[data-tag]");
-        if (j === cur.answer) { b.classList.add("right"); tag.className = "drl-tag inline-flex items-center gap-1 text-sm font-semibold text-success"; tag.innerHTML = `${lu("check", "size-4")}Right answer`; }
-        else if (j === i) { b.classList.add("wrong"); tag.className = "drl-tag inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground"; tag.textContent = "Your answer"; }
+        b.classList.add("pointer-events-none", "opacity-100");
+        if (j === cur.answer) { b.classList.add("right"); tag.className = "drl-tag shrink-0"; tag.innerHTML = `<span class="badge">${lu("check")}Right answer</span>`; }
+        else if (j === i) { b.classList.add("wrong"); tag.className = "drl-tag shrink-0"; tag.innerHTML = '<span class="badge" data-variant="outline">Your answer</span>'; }
       });
       onAnswer(cur.skill, ok);
       if (ok) { right++; streak++; best = Math.max(best, streak); }

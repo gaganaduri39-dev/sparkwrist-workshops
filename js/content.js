@@ -1567,7 +1567,7 @@ else:
           kids: "Last quiz, then your certificate.",
           do: ["Open the Quiz task.", "Finish any tasks you missed in earlier weeks.", "Open your certificate from the menu and print it."],
           go: "quiz",
-          say: "Last quiz. Finish all six weeks and your certificate unlocks. The site stays open, so you can keep coding at home. And thank you: the food you brought went to MESA Outreach."
+          say: "Last quiz. Finish all six weeks and you earn your certificate. The site stays open, so you can keep coding at home. And thank you: every can you brought went to MESA Outreach."
         }
       ],
       activity: { type: "showcase", title: "Plan your talk", intro: "Pick the project you'll present and plan what you'll say. Two minutes is plenty." },

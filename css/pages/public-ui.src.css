@@ -18,6 +18,9 @@
      .item-group, .table, .alert, and in the home code lab .label, .kbd and
      .progress. sw.css still owns .btn, .input and .field (the sign-up
      form), so do not use Basecoat's versions of those here.
+   - Sparky's panel (js/sparky.js, the same port of shadcn/ui's chat card
+     as in the learning site) also uses .avatar, and its .btn / .input take
+     the site's pill buttons and field (the block at the end of this file).
    - The home code lab (.home-lab, a port of shadcn/ui's Playground) gets
      the few preflight rules its classes count on, scoped to it (below).
    ===================================================================== */
@@ -32,6 +35,7 @@
 @source "../../js/pages/food.js";
 @source "../../js/pages/parents.js";
 @source "../../js/order.js";
+@source "../../js/sparky.js";
 
 /* Theme: shadcn/ui new-york variables, our colours (copied from css/app-ui.src.css). */
 :root {
@@ -143,3 +147,62 @@
 .page-public .table th { height: auto; color: var(--text-2); font-weight: var(--fw-semibold); }
 .page-public .table td { color: var(--text); font-weight: var(--fw-bold); }
 .page-public .table tr:hover { background: transparent; }
+
+/* shadcn/ui ItemSeparator between the Items of an ItemGroup (Basecoat ".item-group > hr"): a hairline with
+   no space of its own. The public pages have no preflight, so the browser's own hr margins step back here. */
+.page-public .item-group > hr { height: 0; margin: 0; border-width: 0; border-top-width: 1px; border-style: solid; border-color: var(--line); color: inherit; }
+
+/* ---------------------------------------------------------------------
+   Sparky's panel on the public pages (js/sparky.js).
+   The same markup as in the learning site: a port of shadcn/ui's chat card
+   (design/research/github/raw/shadcn-cards-chat/chat.tsx; Basecoat .card,
+   .avatar, .btn, .input and the Tailwind classes written in sparky.js) in a
+   non-modal <dialog> that floats above the round launcher.
+   Three things the learning site gets from css/app-ui.src.css and css/app.css
+   are repeated here for the public pages, with the same numbers:
+   1. where the panel sits (app-ui.src.css "4. Sparky's panel");
+   2. the heading takes the card's size (css/sw.css sizes every h2 for the
+      public site; revert-layer = "as if sw.css had said nothing");
+   3. the buttons are the site's pill buttons. app-ui.src.css themes Basecoat's
+      .btn to css/sw.css's .sw-btn ("Buttons: Basecoat's .btn with the public
+      site's pill look"); here sw.css itself is on the page, so the same sizes
+      and kinds are set straight from its tokens: default and icon 44px, sm
+      36px (44px on touch screens), 999px radius, 16/24 Figtree 600; primary
+      blue, outline white with a navy edge. The field is sw.css's own .input.
+   --------------------------------------------------------------------- */
+.page-public .sparky-dock {
+  position: fixed; inset: auto 1rem calc(1rem + 60px + 0.75rem) auto; z-index: 60;
+  width: min(400px, calc(100vw - 2rem)); height: min(620px, calc(100dvh - 4rem - 60px - 3rem));
+  margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible;
+}
+.page-public .sparky-dock:not([open]) { display: none; }
+.page-public .sparky-dock > .card { height: 100%; overflow: hidden; --tw-shadow: var(--shadow-float); }   /* css/sw.css's one shadow, for a window that floats over the page */
+@media (max-width: 599px) {
+  .page-public .sparky-dock { inset: 0.75rem 0.75rem calc(1.5rem + 60px) 0.75rem; width: auto; height: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-public .sparky-dock[open] { animation: sw-fade-up var(--motion-200) var(--ease-out) backwards; }
+}
+
+.page-public .sparky-dock h2 { color: revert-layer; font-size: revert-layer; line-height: revert-layer; font-weight: revert-layer; letter-spacing: revert-layer; }
+.page-public .sparky-dock svg { max-width: none; }
+.page-public .sparky-dock .avatar > svg { margin: auto; }
+
+.page-public .sparky-dock .btn { --btn-h: var(--h-md); --btn-px: var(--s-5); min-height: 0; height: var(--btn-h); padding: 0 var(--btn-px); box-shadow: none; }
+.page-public .sparky-dock .btn[data-size="sm"] { --btn-h: var(--h-sm); --btn-px: var(--s-4); }
+@media (pointer: coarse) { .page-public .sparky-dock .btn[data-size="sm"] { --btn-h: var(--h-md); } }
+.page-public .sparky-dock .btn[data-size="icon"] { width: var(--btn-h); padding-inline: 0; }
+/* A ready-made question can wrap: the pill grows by whole lines and keeps the one-line curve (as in the app). */
+.page-public .sparky-dock .btn.whitespace-normal { height: auto; min-height: 2rem; padding-block: 0.375rem; border-radius: calc(var(--btn-h) / 2); white-space: normal; text-align: start; }
+@media (pointer: coarse) { .page-public .sparky-dock .btn.whitespace-normal { min-height: var(--h-md); } }
+.page-public .sparky-dock .btn svg { width: 1.125rem; height: 1.125rem; }
+.page-public .sparky-dock .btn:not([data-variant]) { background: var(--pri-bg); border-color: var(--pri-bg); color: var(--pri-ink); }
+.page-public .sparky-dock .btn:not([data-variant]):hover { background: var(--pri-hover); border-color: var(--pri-hover); }
+.page-public .sparky-dock .btn:not([data-variant]):active { background: var(--pri-press); border-color: var(--pri-press); }
+.page-public .sparky-dock .btn[data-variant="outline"] { background: var(--sec-bg); border-color: var(--sec-bd); color: var(--sec-ink); }
+.page-public .sparky-dock .btn[data-variant="outline"]:hover { background: var(--sec-hover); }
+.page-public .sparky-dock .btn[data-variant="outline"]:active { background: var(--sec-press); }
+.page-public .sparky-dock .btn:focus-visible { --tw-ring-shadow: 0 0 #0000; }
+.page-public .sparky-dock .btn:disabled { background: var(--surface-3); border-color: var(--surface-3); color: var(--ink-disabled); opacity: 1; cursor: not-allowed; }
+.page-public .sparky-dock .input { min-height: var(--h-md); }
+

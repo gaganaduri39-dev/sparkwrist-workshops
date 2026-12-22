@@ -19,7 +19,8 @@
      One student    cards/team-members.tsx header (Avatar + name + muted line), Tables, Cards.
      Class sub-nav  forms/components/sidebar-nav.tsx (ghost links, the current one bg-muted).
      Confirmations  Basecoat alert-dialog (shadcn AlertDialog).
-   Icons: Lucide (UI.lucide, plus the few below copied unchanged from lucide-static 1.94.0, ISC).
+   Icons: our own set (js/sw-icons.js). UI.lucide takes the Lucide name the shadcn example uses and returns our
+   icon (CHROME in js/ui.js).
    Only the look changed: every API call, form field name and route is as before. */
 const Hub = (() => {
   const { esc, ph, weekDate, thisWeek } = UI;
@@ -36,10 +37,7 @@ const Hub = (() => {
   const field = (f, name) => f.querySelector(`[name="${name}"]`);
   const val = (f, name) => { const el = field(f, name); return el ? String(el.value ?? "") : ""; };
 
-  /* Lucide icons (ISC License, https://lucide.dev), inner paths copied unchanged from lucide-static 1.94.0
-     icons/<name>.svg. The rest come from UI.lucide (js/ui.js). */
-  // Lucide icons all come from UI.lucide (js/ui.js, lucide-static 1.94.0).
-
+  // Icons: our own set, through UI.lucide (see the note at the top of this file).
   const lu = (name, cls = "") => UI.lucide(name, cls);
 
   /* ---------- Small pieces ---------- */
@@ -67,8 +65,8 @@ const Hub = (() => {
       ${right ? `<div class="flex flex-wrap items-center gap-2">${right}</div>` : ""}
     </div>`;
   const crumbs = (items) => `<nav class="breadcrumb" aria-label="Breadcrumb"><ol>${items.map(([href, text], i) => i < items.length - 1
-    ? `<li><a class="transition-colors hover:text-foreground" href="${href}">${esc(text)}</a></li><li aria-hidden="true">${lu("chevron-right")}</li>`
-    : `<li><span class="font-normal text-foreground" aria-current="page">${esc(text)}</span></li>`).join("")}</ol></nav>`;
+    ? `<li class="inline-flex items-center"><a class="transition-colors hover:text-foreground" href="${href}">${esc(text)}</a></li><li class="inline-flex items-center" aria-hidden="true">${lu("chevron-right")}</li>`
+    : `<li class="inline-flex items-center"><span class="font-normal text-foreground" aria-current="page">${esc(text)}</span></li>`).join("")}</ol></nav>`;
   const empty = (title, text, foot = "") => `<section class="empty rounded-md border border-dashed p-8"><header><figure class="mb-2 text-muted-foreground">${lu("clipboard-list", "size-6")}</figure><h2 class="text-lg font-semibold">${title}</h2><p class="text-sm text-muted-foreground">${text}</p></header>${foot ? `<footer class="mt-4">${foot}</footer>` : ""}</section>`;
 
   /* A project's state, as data.tsx's statuses: an icon and a word (never colour alone, never a pill). */
@@ -123,8 +121,9 @@ const Hub = (() => {
       </div>
     </div>`;
   // data-table-row-actions.tsx: a ghost 8x8 button with the dots icon and a screen-reader label.
+  // Every "h-8" in the tables is the example's 32px for a mouse; "pointer-coarse:h-11" beside it gives a finger 44px.
   const rowMenu = (id, label, items) => menuBox(id,
-    `<button type="button" class="btn flex h-8 w-8 p-0 aria-expanded:bg-muted" data-variant="ghost">${lu("ellipsis", "h-4 w-4")}<span class="sr-only">${esc(label)}</span></button>`,
+    `<button type="button" class="btn flex h-8 w-8 p-0 pointer-coarse:h-11 pointer-coarse:w-11 aria-expanded:bg-muted" data-variant="ghost">${lu("ellipsis", "h-4 w-4")}<span class="sr-only">${esc(label)}</span></button>`,
     items, "w-[200px]", "end", true);
   const check = lu("check", "size-4");
   let pinned = null;
@@ -187,7 +186,7 @@ const Hub = (() => {
     };
     const optBox = (on) => `<span class="flex h-4 w-4 items-center justify-center rounded-sm border ${on ? "border-primary bg-primary text-primary-foreground" : "border-input [&_svg]:invisible"}" aria-hidden="true">${lu("check", "h-4 w-4")}</span>`;
     const facetHtml = (fc) => `<div class="popover" id="${fid(fc)}">
-        <button type="button" class="btn h-8 border-dashed" data-variant="outline" data-size="sm" id="${fid(fc)}-trigger" aria-expanded="false" aria-controls="${fid(fc)}-pop">
+        <button type="button" class="btn h-8 border-dashed pointer-coarse:h-11" data-variant="outline" data-size="sm" id="${fid(fc)}-trigger" aria-expanded="false" aria-controls="${fid(fc)}-pop">
           ${lu("circle-plus", "h-4 w-4")}${esc(fc.title)}<span class="flex items-center" data-facet-sel>${facetSel(fc)}</span>
         </button>
         <div id="${fid(fc)}-pop" data-popover aria-hidden="true" data-align="start" class="w-[220px] p-0">
@@ -210,16 +209,16 @@ const Hub = (() => {
       </div>`;
     // data-table-view-options.tsx: outline sm "View" button, a menu of column checkboxes.
     const viewHtml = () => menuBox(`${id}-view`,
-      `<button type="button" class="btn ml-auto hidden h-8 lg:flex" data-variant="outline" data-size="sm">${lu("sliders-horizontal", "h-4 w-4")}View</button>`,
+      `<button type="button" class="btn ml-auto hidden h-8 pointer-coarse:h-11 lg:flex" data-variant="outline" data-size="sm">${lu("sliders-horizontal", "h-4 w-4")}View</button>`,
       `<div role="heading">Toggle columns</div><hr role="separator">${cols.filter((c) => c.hide !== false).map((c) => `<div role="menuitemcheckbox" aria-checked="${!st.hidden.has(c.key)}" data-view-col="${c.key}">${esc(c.title)}<span data-indicator>${check}</span></div>`).join("")}`,
       "w-[170px]");
 
     root.innerHTML = `<div class="space-y-4" id="${id}">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-1 flex-wrap items-center gap-2">
-            <input class="input h-8 w-[150px] lg:w-[250px]" type="text" id="${id}-q" placeholder="${esc(cfg.placeholder || "Filter…")}" aria-label="${esc(cfg.placeholder || "Filter")}" autocomplete="off">
+            <input class="input h-8 w-[150px] pointer-coarse:h-11 lg:w-[250px]" type="text" id="${id}-q" placeholder="${esc(cfg.placeholder || "Filter…")}" aria-label="${esc(cfg.placeholder || "Filter")}" autocomplete="off">
             ${facets.map(facetHtml).join("")}
-            <button type="button" class="btn h-8 px-2 lg:px-3" data-variant="ghost" data-reset-filters hidden>Reset${lu("x", "ml-2 h-4 w-4")}</button>
+            <button type="button" class="btn h-8 px-2 pointer-coarse:h-11 lg:px-3" data-variant="ghost" data-reset-filters hidden>Reset${lu("x", "ml-2 h-4 w-4")}</button>
           </div>
           ${cols.some((c) => c.hide !== false) ? viewHtml() : ""}
         </div>
@@ -241,7 +240,7 @@ const Hub = (() => {
       const icon = on === "desc" ? lu("arrow-down", "h-4 w-4") : on === "asc" ? lu("arrow-up", "h-4 w-4") : lu("chevrons-up-down", "h-4 w-4");
       const said = on === "asc" ? `, sorted ${c.asc || "ascending"}` : on === "desc" ? `, sorted ${c.desc || "descending"}` : "";
       return `<th class="${c.th || ""}"${aria}><div class="flex items-center space-x-2" data-col="${c.key}">${menuBox(`${id}-h-${c.key}`,
-        `<button type="button" class="btn -ml-3 h-8 whitespace-nowrap aria-expanded:bg-accent" data-variant="ghost" data-size="sm"><span>${esc(c.title)}</span><span class="sr-only">${esc(said)}. Sort or hide this column</span>${icon}</button>`,
+        `<button type="button" class="btn -ml-3 h-8 whitespace-nowrap pointer-coarse:h-11 aria-expanded:bg-accent" data-variant="ghost" data-size="sm"><span>${esc(c.title)}</span><span class="sr-only">${esc(said)}. Sort or hide this column</span>${icon}</button>`,
         `<div role="menuitem" data-sort="asc">${lu("arrow-up", "h-3.5 w-3.5 text-muted-foreground")}${esc(c.asc || "Ascending")}</div>
          <div role="menuitem" data-sort="desc">${lu("arrow-down", "h-3.5 w-3.5 text-muted-foreground")}${esc(c.desc || "Descending")}</div>
          ${c.hide !== false && canView() ? `<hr role="separator"><div role="menuitem" data-hide>${lu("eye-off", "h-3.5 w-3.5 text-muted-foreground")}Hide</div>` : ""}`,
@@ -261,14 +260,14 @@ const Hub = (() => {
             : `<tr><td colspan="${vis.length}" class="h-24 text-center">${esc(filtered() ? "No results. Press Reset to see everything." : cfg.empty || "No results.")}</td></tr>`}</tbody>
         </table></div>`;
       // data-table-pagination.tsx
-      const nav = (what, icon, label, off, cls = "") => `<button type="button" class="btn h-8 w-8 p-0 ${cls}" data-variant="outline" data-page="${what}"${off ? " disabled" : ""}><span class="sr-only">${label}</span>${lu(icon, "h-4 w-4")}</button>`;
+      const nav = (what, icon, label, off, cls = "") => `<button type="button" class="btn h-8 w-8 p-0 pointer-coarse:h-11 pointer-coarse:w-11 ${cls}" data-variant="outline" data-page="${what}"${off ? " disabled" : ""}><span class="sr-only">${label}</span>${lu(icon, "h-4 w-4")}</button>`;
       const first = st.page === 0, last = st.page >= pages - 1;
       pagesEl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-2">
           <div class="flex-1 text-sm whitespace-nowrap text-muted-foreground" aria-live="polite">${cfg.count ? cfg.count(list, cfg.rows) : `${list.length} of ${cfg.rows.length} rows.`}</div>
           <div class="flex items-center space-x-6 lg:space-x-8">
             <div class="hidden items-center space-x-2 sm:flex">
               <label class="text-sm font-medium whitespace-nowrap" for="${id}-size">Rows per page</label>
-              <select class="select h-8 w-[70px]" id="${id}-size">${[10, 20, 30, 40, 50].map((n) => `<option value="${n}"${n === st.size ? " selected" : ""}>${n}</option>`).join("")}</select>
+              <select class="select h-8 w-[70px] pointer-coarse:h-11" id="${id}-size">${[10, 20, 30, 40, 50].map((n) => `<option value="${n}"${n === st.size ? " selected" : ""}>${n}</option>`).join("")}</select>
             </div>
             <div class="flex w-[100px] items-center justify-center text-sm font-medium whitespace-nowrap">Page ${st.page + 1} of ${pages}</div>
             <div class="flex items-center space-x-2">
@@ -377,7 +376,7 @@ const Hub = (() => {
     `<div role="heading">Weeks</div>
      ${all ? `<a role="menuitemradio" aria-checked="${!on}" href="${all}">All weeks<span data-indicator>${check}</span></a>` : ""}
      ${S.weeks.map((w) => `<a role="menuitemradio" aria-checked="${w.n === on}" href="${href(w.n)}"><span class="truncate">Week ${w.n}: ${esc(w.title)}</span>${w.n === tw() && thisWeek().started ? '<span class="sr-only"> (this week)</span><span class="ms-auto text-xs text-muted-foreground" aria-hidden="true">This week</span>' : ""}<span data-indicator>${check}</span></a>`).join("")}`,
-    "w-[280px]", "end");
+    "w-[280px] max-w-[calc(100vw-1rem)]", "end", true);
 
   function sheet(u, n) {
     const W = WK(n || tw()) || S.weeks[0];
@@ -385,6 +384,8 @@ const Hub = (() => {
     let at = 0;
     const clock = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
     const date = weekDate(W.n - 1);
+    // ui/tabs.tsx TabsContent: the panel is a Tab stop and shows shadcn's ring when it has keyboard focus.
+    const PANEL = "rounded-md ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
     const tab = (k, label, on) => `<button type="button" role="tab" id="rs-tab-${k}" aria-controls="rs-${k}" aria-selected="${on}" tabindex="${on ? 0 : -1}">${label}</button>`;
     A().render(`
       <div class="hub-sheet space-y-4">
@@ -396,11 +397,11 @@ const Hub = (() => {
         <nav role="tablist" aria-label="Run sheet" class="no-print max-w-full overflow-x-auto">
           ${tab("overview", "Overview", true)}${tab("script", "Script", false)}${tab("project", "Project and quiz", false)}${tab("key", "Answer key", false)}
         </nav>
-        <div role="tabpanel" id="rs-overview" aria-labelledby="rs-tab-overview" tabindex="0" class="space-y-4">
+        <div role="tabpanel" id="rs-overview" aria-labelledby="rs-tab-overview" tabindex="0" class="space-y-4 ${PANEL}">
           <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
             <div class="card md:col-span-2 lg:col-span-4">
               <header><h2>Plan</h2><p>About ${total} minutes. Teach mode shows the script one step at a time, with the example code ready to run.</p></header>
-              <section><div class="table-container"><table class="table">
+              <section><div class="table-container" tabindex="0" role="region" aria-label="Plan for Week ${W.n}"><table class="table">
                 <caption class="sr-only">Plan for Week ${W.n}</caption>
                 <thead><tr><th class="w-[88px]">Starts at</th><th>What happens</th><th class="text-end">Minutes</th></tr></thead>
                 <tbody>${W.plan.steps.map((s) => { const start = at; at += s.min; return `<tr>
@@ -437,7 +438,7 @@ const Hub = (() => {
             </div>
           </div>
         </div>
-        <div role="tabpanel" id="rs-script" aria-labelledby="rs-tab-script" tabindex="0" hidden>
+        <div role="tabpanel" id="rs-script" aria-labelledby="rs-tab-script" tabindex="0" class="${PANEL}" hidden>
           <div class="card">
             <header><h2>Step-by-step script</h2><p>What to say at each step. Teach mode shows these one at a time on the projector.</p></header>
             <section><ol class="space-y-6">${W.walkthrough.map((x, i) => `<li class="grid gap-2">
@@ -447,7 +448,7 @@ const Hub = (() => {
               </li>`).join("")}</ol></section>
           </div>
         </div>
-        <div role="tabpanel" id="rs-project" aria-labelledby="rs-tab-project" tabindex="0" hidden>
+        <div role="tabpanel" id="rs-project" aria-labelledby="rs-tab-project" tabindex="0" class="${PANEL}" hidden>
           <div class="grid gap-4 lg:grid-cols-2">
             <div class="card">
               <header><h2>Project: ${esc(W.task.title)}</h2><p>Students turn this in on the Project task. You grade it on the Grade page.</p></header>
@@ -463,7 +464,7 @@ const Hub = (() => {
             </div>
           </div>
         </div>
-        <div role="tabpanel" id="rs-key" aria-labelledby="rs-tab-key" tabindex="0" hidden>
+        <div role="tabpanel" id="rs-key" aria-labelledby="rs-tab-key" tabindex="0" class="${PANEL}" hidden>
           <div id="key">${loading("the answer key")}</div>
         </div>
       </div>
@@ -634,7 +635,7 @@ const Hub = (() => {
           ${avatar(k.name, "lg")}
           <div class="space-y-1">
             <h1 class="page-title">${esc(k.name)}: ${esc(T.title)}</h1>
-            <p class="text-muted-foreground">Week ${n} project. ${esc(k.grade || "Grade not given")}. Turned in ${ago(sub.at)}${sub.tries > 1 ? `, try ${sub.tries}` : ""}.</p>
+            <p class="text-muted-foreground">${esc(k.name)}${k.grade ? `, in ${esc(k.grade)},` : ""} turned in this Week ${n} project ${ago(sub.at)}${sub.tries > 1 ? ` on try ${sub.tries}` : ""}.</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-4">
@@ -659,7 +660,7 @@ const Hub = (() => {
           </div>
           ${sol ? `<div class="card">
             <header><h2>Answer key</h2><p>One way to solve it. Only leaders can see this.</p></header>
-            <section><details id="sol"><summary class="btn" data-variant="outline" data-size="sm">Show the answer key</summary><div class="mt-4" id="sol-code"></div></details></section>
+            <section><section class="accordion"><details id="sol"><summary>See the answer key${lu("chevron-down")}</summary><section><div id="sol-code"></div></section></details></section></section>
           </div>` : ""}
         </div>
         <form id="gf" class="card lg:sticky lg:top-6" aria-labelledby="gf-h" novalidate>
@@ -739,6 +740,9 @@ const Hub = (() => {
         ok.innerHTML = `${note("success", status === "returned" ? "Sent back to the student." : "Grade saved.", `<p>${status === "returned" ? `${esc(k.name)} will see your feedback and can turn it in again.` : `${esc(k.name)} can see the score and your feedback now.`}</p>`)}
           ${nx ? `<a class="btn hub-next w-full" href="${nextHref(nx)}">Next student: ${esc(nx[0])}, Week ${nx[1]}${lu("arrow-right")}</a>` : `<a class="btn hub-next w-full" data-variant="outline" href="#/hub/grade">That was the last one. Back to all projects</a>`}`;
         $("#gst").innerHTML = subChip({ status, score: marks().filter(Boolean).length, max: T.rubric.length });
+        // One filled button: once saved, Save grade steps back to outline and the next step is the filled one
+        // (task() in js/app.js does the same with Turn in again).
+        if (nx) f.querySelector('[data-status="graded"]').setAttribute("data-variant", "outline");
         const go = ok.querySelector(".hub-next");
         if (go) go.focus();
       } catch (ex) { msg.innerHTML = fail(ex); }
@@ -815,7 +819,7 @@ const Hub = (() => {
           </div>
           <div class="flex items-center gap-2">
             <label class="text-sm font-medium" for="att-week">Attendance for</label>
-            <select class="select h-8 w-[120px]" id="att-week">${S.weeks.map((w) => `<option value="${w.n}"${w.n === n ? " selected" : ""}>Week ${w.n}</option>`).join("")}</select>
+            <select class="select h-8 w-[120px] pointer-coarse:h-11" id="att-week">${S.weeks.map((w) => `<option value="${w.n}"${w.n === n ? " selected" : ""}>Week ${w.n}</option>`).join("")}</select>
           </div>
         </div>
         <div id="roster">${kids.length ? "" : empty("No students yet.", "They make an account at the start of Week 1 with the class code below.")}</div>
@@ -854,8 +858,9 @@ const Hub = (() => {
           { key: "project", title: "Project", options: STATUS, get: (k) => projKey(k) }
         ],
         columns: [
+          // The box sits in a 44px label, so the whole cell toggles it on a phone (the box itself stays 16px).
           { key: "here", title: `Here for Week ${n}`, head: `Here<span class="sr-only"> for Week ${n}</span>`, hide: false, th: "w-[60px]",
-            cell: (k) => `<input type="checkbox" class="input hub-here-box" data-name="${esc(k.name)}" aria-label="${esc(k.name)} is here for Week ${n}"${present.has(keyOf(k.name)) ? " checked" : ""}>` },
+            cell: (k) => `<label class="-my-2 flex h-11 w-11 cursor-pointer items-center"><input type="checkbox" class="input hub-here-box" data-name="${esc(k.name)}" aria-label="${esc(k.name)} is here for Week ${n}"${present.has(keyOf(k.name)) ? " checked" : ""}></label>` },
           { key: "name", title: "Nickname", sort: (k) => k.name.toLowerCase(), asc: "A to Z", desc: "Z to A", hide: false,
             cell: (k) => `<div class="flex space-x-2"><a class="max-w-[220px] truncate font-medium underline-offset-4 hover:underline" href="#/hub/kid/${enc(k.name)}">${esc(k.name)}</a></div>` },
           { key: "grade", title: "Grade", sort: (k) => k.grade || "", asc: "6th first", desc: "8th first", cell: (k) => esc(k.grade || "") },
@@ -958,7 +963,8 @@ const Hub = (() => {
     const k = d.students.find((x) => x.name.toLowerCase() === name.toLowerCase());
     if (!k) return A().go("#/hub/class");
     const { skill, level, punches, masteredCount, prog, stepDone, STEPS, tabName, skillsCard } = A();
-    const weak = Object.keys(S.skills).filter((key) => { const st = skill(k, key); return !S.skills[key].noDrill && st.t >= 3 && st.acc < 0.6; });
+    // Skills still being practised with under 60% right. A skill the student's own card shows as Learned is not listed.
+    const weak = Object.keys(S.skills).filter((key) => { const st = skill(k, key); return !S.skills[key].noDrill && st.status !== "mastered" && st.t >= 3 && st.acc < 0.6; });
     const keyOf = (x) => x.trim().toLowerCase().replace(/\s+/g, " ");
     const I = whereIs(k), L = level(k);
     const yes = (on, word) => `<span class="inline-flex items-center whitespace-nowrap">${lu(on ? "circle-check" : "circle", "mr-2 h-4 w-4 shrink-0 text-muted-foreground")}<span>${word || (on ? "Done" : "Not yet")}</span></span>`;
@@ -969,12 +975,16 @@ const Hub = (() => {
         ${avatar(k.name, "lg")}
         <div class="space-y-1">
           <h1 class="page-title">${esc(k.name)}</h1>
-          <p class="text-muted-foreground">${esc(k.grade || "Grade not given")}${k.band ? `. Wristband ${esc(k.band)}` : ""}. Level ${L.n}, ${esc(L.name)}, ${L.xp} XP.</p>
+          <p class="text-muted-foreground">Last active ${I.seen ? ago(new Date(I.seen).toISOString()) : "not yet"}.</p>
         </div>
       </div>
       <div class="card no-print">
-        <header><h2>Where ${esc(k.name)} is</h2><p>Last active ${I.seen ? ago(new Date(I.seen).toISOString()) : "not yet"}.</p></header>
+        <header><h2>Where ${esc(k.name)} is</h2><p>Sign-up details and progress so far.</p></header>
         <section><dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          ${fact("Grade", esc(k.grade || "Not given"))}
+          ${fact("Wristband", k.band ? esc(k.band) : "Not given")}
+          ${fact("Level", `Level ${L.n}: ${esc(L.name)}`)}
+          ${fact("XP", `${L.xp}`)}
           ${fact("Now on", I.week ? `Week ${I.week}, ${esc(I.next)} next` : "All 6 weeks done")}
           ${fact("Weeks done", `${punches(k).filter(Boolean).length} of 6`)}
           ${fact("Tasks done", `${I.done} of ${I.all}`)}
@@ -1018,7 +1028,7 @@ const Hub = (() => {
           <p>A one-page card of the skills ${esc(k.name)} learned, to take home.</p>
           <div class="card-action"><button type="button" class="btn" data-variant="outline" data-size="sm" data-print>${lu("printer")}Print</button></div>
         </header>
-        <section><details class="hub-print-card"><summary class="btn no-print" data-variant="ghost" data-size="sm">See the card</summary><div class="mt-4">${skillsCard(k, esc(k.name))}</div></details></section>
+        <section><section class="accordion"><details class="hub-print-card"><summary class="no-print">See the card${lu("chevron-down")}</summary><section>${skillsCard(k, esc(k.name))}</section></details></section></section>
       </div>
       <div class="card no-print">
         <header><h2>Account</h2><p>Reset the password if ${esc(k.name)} forgot it. Removing a student deletes all their work.</p></header>
@@ -1091,6 +1101,6 @@ const Hub = (() => {
     if (a === "signups") return signups();
     return sheet(u, a === "week" ? parseInt(b, 10) : 0);
   }
-  // icon(name, cls): the Lucide icons above, for teach mode in js/app.js.
+  // icon(name, cls): our icons through UI.lucide, for teach mode in js/app.js.
   return { route, icon: lu };
 })();
