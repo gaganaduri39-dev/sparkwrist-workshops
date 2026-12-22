@@ -1,7 +1,7 @@
 {
   "name": "sparkwrist-workshops",
   "version": "3.0.0",
-  "description": "SparkWrist Workshops: Bridgeland High School students teach Python and cybersecurity to 6th to 8th graders in free weekly workshops. Students bring food items for a food drive and get a wristband. An FBLA Event Planning project.",
+  "description": "SparkWrist Workshops: Bridgeland High School students teach Python and cybersecurity to 6th to 8th graders in free weekly workshops. Students bring 3 canned goods for MESA Outreach and get a wristband. An FBLA Event Planning project.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

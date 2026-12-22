@@ -6,8 +6,9 @@
    owner chose), built from real 21st.dev site heroes: a big centred
    two-line headline (navy, then blue),
    one sentence, a pill and a quiet underlined link, then the product in
-   a pale stage right under it, its frame cut off by the stage's bottom.
-   Ours: the Week 3 code lab: CodeMirror 6 + real Python (Skulpt), js/pages/home.js.
+   a pale stage right under it.
+   Ours: the Week 3 code lab: shadcn/ui's Playground example around
+   CodeMirror 6 + real Python (Skulpt), js/pages/home.js.
    No facts line under the buttons (owner ban, design/FACTS.md).
    ===================================================================== */
 .home-hero { padding: var(--s-9) 0 0; }
@@ -29,104 +30,25 @@ button.home-quiet { border: 0; background: none; font-family: inherit; cursor: p
   .home-cta.sw-btn--lg { width: 100%; min-height: 58px; }
 }
 
-/* The stage: pale blue, the lab frame sits on it and runs off its bottom edge */
-.home-stage { margin-top: var(--s-8); padding: var(--s-4) 10px 0; overflow: hidden; border-radius: calc(var(--r-panel) + 8px); background: var(--sky); }
-@media (min-width: 600px) { .home-stage { padding: var(--s-6) var(--s-6) 0; } }
-@media (min-width: 1000px) { .home-stage { margin-top: var(--s-9); padding: var(--s-7) var(--s-8) 0; border-radius: calc(var(--r-panel) * 2); } }
-.home-lab { overflow: hidden; border: var(--bw) solid var(--line); border-bottom: 0; border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--surface); text-align: left; }
+/* The stage: pale blue, the lab frame sits on it */
+.home-stage { margin-top: var(--s-8); padding: var(--s-4) 10px; border-radius: calc(var(--r-panel) + 8px); background: var(--sky); }
+@media (min-width: 600px) { .home-stage { padding: var(--s-6); } }
+@media (min-width: 1000px) { .home-stage { margin-top: var(--s-9); padding: var(--s-7) var(--s-8); border-radius: calc(var(--r-panel) * 2); } }
 
-.home-lab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); min-height: 52px; padding: 10px var(--s-4); border-bottom: var(--bw) solid var(--line); }
-@media (min-width: 600px) { .home-lab-bar { padding: 0 var(--s-5); flex-wrap: nowrap; } }
-.home-lab-title { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
-.home-lab-sub { color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); }
-.home-lab-steps { display: flex; align-items: center; gap: 6px; margin-left: auto; color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); font-variant-numeric: tabular-nums; }
-.home-lab-seg { display: block; width: 22px; height: 6px; border-radius: 3px; background: var(--surface-3); }
-.home-lab-seg.is-done { background: var(--blue); }
-.home-lab-seg.is-now { background: var(--yellow); }
-.home-lab-of { margin-left: var(--s-2); white-space: nowrap; }
-@media (max-width: 599px) {
-  .home-lab-sub { display: none; }
-  .home-lab-steps { margin-left: 0; }
-  .home-lab-of { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
+/* The lab frame is a port of shadcn/ui's Playground example: every look in it is a Tailwind or
+   Basecoat class written in index.html and js/pages/home.js (built into css/pages/public-ui.css),
+   and the buttons are css/sw.css's .sw-btn. Nothing is drawn here. These rules only make css/sw.css's
+   element styles (heading sizes, margins, the list reset, its own kbd) step back inside the lab, so the copied
+   classes decide, as they do in the app. Buttons need scripts, so they hide without them. */
+.home-lab :is(h2, h3) { color: revert-layer; font-size: revert-layer; line-height: revert-layer; font-weight: revert-layer; letter-spacing: revert-layer; }
+.home-lab :is(h2, h3, p) { margin: revert-layer; }
+.home-lab ol { margin: revert-layer; padding: revert-layer; list-style: revert-layer; }
+.home-lab kbd { display: revert-layer; padding: revert-layer; border: revert-layer; border-radius: revert-layer; font: revert-layer; white-space: revert-layer; }
+html:not(.js) .home-lab-actions { display: none; }
 
-.home-lab-body { display: grid; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1000px) { .home-lab-body { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); min-height: 460px; } }
-.home-brief { display: contents; }
-@media (min-width: 1000px) { .home-brief { display: flex; flex-direction: column; padding: var(--s-6) var(--s-6) var(--s-6); border-right: var(--bw) solid var(--line); } }
-@media (max-width: 999px) {
-  .home-brief > * { padding-inline: var(--s-5); }
-  .home-brief-title { padding-top: var(--s-5); }
-  .home-steps { padding-bottom: var(--s-5); }
-  .home-ide { order: 1; }
-  .home-result { order: 2; }
-  .home-result:has(> [hidden] + [hidden]) { display: none; }
-}
-@media (max-width: 599px) {
-  .home-brief > * { padding-inline: var(--s-4); }
-  .home-brief-text { display: none; }
-}
-.page-public .home-brief-title { font-size: var(--fs-24); line-height: 1.2; font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
-@media (max-width: 599px) { .page-public .home-brief-title { font-size: 1.3125rem; } }
-.home-brief-text { margin-top: var(--s-3); color: var(--text-2); font-size: var(--fs-16); line-height: 1.55; }
-.home-brief ol.home-steps { display: flex; flex-direction: column; gap: 14px; margin-top: 22px; padding-left: 0; list-style: none; counter-reset: lab; }
-@media (max-width: 999px) { .home-brief ol.home-steps { padding-inline: var(--s-5); } }
-@media (max-width: 599px) { .home-brief ol.home-steps { margin-top: var(--s-4); padding-inline: var(--s-4); } }
-.home-steps li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; counter-increment: lab; font-size: var(--fs-16); line-height: 1.5; }
-.home-steps li::before { content: counter(lab); color: var(--blue); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; }
-.home-steps code { padding: 0 5px; border-radius: var(--r-chip); background: var(--sky); color: var(--navy); font-size: var(--fs-code); }
-.home-result { margin-top: auto; padding-top: var(--s-5); }
-@media (max-width: 999px) { .home-result { margin-top: 0; padding-top: var(--s-5); padding-bottom: var(--s-5); } }
-.home-got { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r-control); background: var(--yellow); color: var(--navy); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
-.home-got [data-icon] { display: inline-flex; flex: none; }
-.home-try { margin-top: var(--s-3); color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); }
-
-/* The editor: always navy, JetBrains Mono 16px (code only) */
-.home-ide { display: flex; flex-direction: column; min-width: 0; background: var(--navy); color: var(--code-ink); }
-.home-ide-bar { display: flex; align-items: center; gap: var(--s-3); padding: 10px var(--s-3) 10px var(--s-5); border-bottom: var(--bw) solid var(--code-rule); }
-@media (max-width: 599px) { .home-ide-bar { padding: var(--s-2) var(--s-2) var(--s-2) 14px; } }
-.home-file { color: var(--white); font-family: var(--font-mono); font-size: var(--fs-code); }
-.home-hint { margin-left: auto; color: var(--on-dark-2); font-size: var(--fs-14); line-height: var(--lh-14); }
-@media (max-width: 599px) { .home-hint { display: none; } }
-.home-run { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; padding: 0 18px 0 14px; border: 0; border-radius: var(--r-pill); background: var(--yellow); color: var(--navy); font: var(--fw-heavy) var(--fs-16)/1 var(--font-sans); cursor: pointer; }
-@media (max-width: 599px) { .home-run { margin-left: auto; } }
-.home-run [data-icon] { display: inline-flex; }
-.home-run [data-icon] .ic { fill: currentColor; }
-.home-ide :focus-visible { outline-color: var(--yellow); }
-html:not(.js) .home-run, html:not(.js) .home-hint { display: none; }
-
-/* The editor itself is CodeMirror 6 (vendor/codemirror/cm.js, its own navy theme); this box only gives it room.
-   Without JavaScript a plain copy of the code shows here instead (.home-static). */
-.home-code { flex: 1; min-width: 0; min-height: 0; }
-.home-code.is-editor { display: flex; flex-direction: column; }
-.home-code.is-editor > * { flex: 1; min-width: 0; }
-.home-static { margin: 0; padding: 18px var(--s-5) 20px; overflow-x: auto; color: var(--code-ink); font-family: var(--font-mono); font-size: var(--fs-code); line-height: 1.75; tab-size: 4; white-space: pre; }
-@media (max-width: 599px) { .home-static { padding-inline: 14px; } }
-
-.home-term { min-height: 96px; padding: 14px var(--s-5) 18px; border-top: var(--bw) solid var(--code-rule); background: var(--code-bg); font-family: var(--font-mono); font-size: var(--fs-code); line-height: 1.7; }
-@media (max-width: 599px) { .home-term { padding: 12px 14px 16px; } }
-.home-term-p { display: block; color: var(--code-muted); }
-pre.home-out { margin: 0; color: var(--white); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
-pre.home-out:empty { display: none; }
-.home-idle { display: flex; align-items: center; gap: 10px; color: var(--code-muted); }
-.home-idle[hidden] { display: none; }
-.home-caret { display: inline-block; width: 9px; height: 19px; background: var(--code-ink); }
-.home-err { margin-top: var(--s-2); color: var(--code-error); font-family: var(--font-sans); font-size: var(--fs-16); line-height: 1.5; }
-.home-err[hidden] { display: none; }
-.home-err-raw { margin-top: var(--s-1); font-family: var(--font-mono); }
-.home-run[aria-disabled="true"] { cursor: progress; }
-
-/* Motion: the output and the yellow line rise in.
-   Opacity and transform only, 200 to 300ms. Off with reduced motion and ?still=1. */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes home-rise { from { opacity: 0; transform: translateY(4px); } }
-  .js .home-out.is-fresh, .js .home-err.is-fresh, .js .home-got.is-fresh, .js .home-try.is-fresh { animation: home-rise var(--motion-200) var(--ease-out) backwards; }
-  .js .home-try.is-fresh { animation-delay: var(--motion-100); }
-  .home-run { transition: background-color var(--motion-150) var(--ease-out), transform var(--motion-100) var(--ease-out); }
-  .home-run:active { transform: scale(0.96); }
   .home-quiet { transition: text-decoration-color var(--motion-150) var(--ease-out); }
 }
-.home-run:hover { background: color-mix(in srgb, var(--yellow) 82%, var(--white)); }
 
 
 /* =====================================================================

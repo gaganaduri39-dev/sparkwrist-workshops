@@ -18,11 +18,13 @@ const Drills = (() => {
     const options = shuffle([String(right), ...uniq]);
     return { q, options, answer: options.indexOf(String(right)), why, art };
   };
-  // A block of Python inside a question: coloured by CodeMirror's Lezer Python parser (SWEditor.highlight),
-  // the same colours as the code editor, on the editor's navy.
-  const py = (code) => `<pre class="drl-pre sw-code my-3 overflow-x-auto rounded-md bg-brand-navy px-4 py-3 font-mono text-base leading-relaxed font-normal text-white">${window.SWEditor && SWEditor.highlight ? SWEditor.highlight(code) : esc(code)}</pre>`;
+  // A block of Python inside a question: Basecoat's code-block (basecoatui.com/components/code-block:
+  // figure.code-block > pre > code), coloured by CodeMirror's Lezer Python parser (SWEditor.highlight), the same
+  // colours as the code editor, on the editor's navy. Each line is one <span>, as the component expects.
+  // No edge fade: the samples are a few short lines.
+  const py = (code) => `<figure class="code-block drl-pre my-3 border-brand-navy bg-brand-navy text-base font-normal text-white"><pre class="[mask-image:none]"><code>${(window.SWEditor && SWEditor.highlight ? SWEditor.highlight(code) : esc(code)).split("\n").map((line) => `<span>${line}</span>`).join("\n")}</code></pre></figure>`;
   // Inline code (shadcn typography's inline code) and a message to judge (a muted bordered block).
-  const CODE = "drl-code rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-base font-semibold break-all";
+  const CODE = "drl-code rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-base font-semibold break-all [font-variant-ligatures:none]";
   const MSG = "drl-msg my-3 block rounded-lg border bg-muted p-4 text-base font-normal";
   const shiftWord = (w, k) => w.replace(/[A-Z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 65 + k + 26) % 26) + 65));
 
@@ -142,22 +144,26 @@ const Drills = (() => {
   /* Layout: shadcn's forms/notifications-form.tsx (a RadioGroup and one Button) inside a Card
      (cards examples): the question as the card's content, the answers as Basecoat's choice-card radios
      (label > .field > text + radio), Check my answer, then an Alert with why and Next question.
-     Over the card: a Progress bar with "Right answers: 3 of 8" beside it (Khan Academy's practice).
+     Over the card: Basecoat's field + Progress with its value at the end ("Right answers", "3 of 8":
+     the "Upload progress" example on basecoatui.com/components/progress).
      Keys 1, 2 and 3 pick an answer and check it at once. */
   function run(root, week, onAnswer, onDone) {
     const nextSkill = plan(week);
     const retry = []; // skills to bring back after a miss: [{skill, due}]
     let right = 0, tries = 0, streak = 0, best = 0, cur = null, answered = false;
     const lu = UI.lucide;
+    // Drilling again after the drill is done: the week's Next button is already the filled one, so the drill's
+    // own buttons are outline (one filled button on a screen).
+    const quiet = () => (document.querySelector("[data-next]:not([data-variant])") ? ' data-variant="outline"' : "");
 
     root.innerHTML = `
       <div class="drl max-w-2xl space-y-4">
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <div class="drl-bar progress min-w-48 flex-1" role="progressbar" aria-label="Right answers so far" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
-          <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground" aria-live="polite">
-            <p>Right answers: <strong class="text-foreground" id="dr">0</strong> of ${GOAL}</p>
-            <p>In a row: <strong class="text-foreground" id="ds">0</strong></p>
+        <div class="field w-full gap-2">
+          <div class="flex items-center gap-3 text-sm font-medium leading-none">
+            <span id="drl-bar-label">Right answers</span>
+            <output class="ms-auto tabular-nums" aria-live="polite"><span id="dr">0</span> of ${GOAL}</output>
           </div>
+          <div class="drl-bar progress" role="progressbar" aria-labelledby="drl-bar-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
         </div>
         <div class="card drl-card" id="dc"></div>
       </div>`;
@@ -190,7 +196,7 @@ const Drills = (() => {
             </label>`).join("")}</div>
         </section>
         <footer class="drl-fb flex flex-col items-stretch gap-4 sm:items-start">
-          <button type="button" class="btn" id="dcheck" disabled>Check my answer</button>
+          <button type="button" class="btn" id="dcheck"${quiet()} disabled>Check my answer</button>
         </footer>`;
       const check = card.querySelector("#dcheck");
       card.querySelectorAll('input[type="radio"]').forEach((r) => r.addEventListener("change", () => { check.disabled = false; }));
@@ -220,18 +226,17 @@ const Drills = (() => {
       root.querySelector(".drl-bar").setAttribute("aria-valuenow", pct);
       fill.style.width = pct + "%";
       root.querySelector("#dr").textContent = right;
-      root.querySelector("#ds").textContent = streak;
       const fb = card.querySelector(".drl-fb");
       const done = right >= GOAL;
       fb.innerHTML = `<div class="alert" role="status">${lu(ok ? "circle-check" : "lightbulb", ok ? "text-success" : "")}
           <h2 class="drl-fb-title">${ok ? pick(["Yes!", "Nice!", "You got it!", "Correct!"]) : "Not quite."}</h2>
           <section><p>${cur.why}${ok ? "" : " This kind of question will come back so you can try again."}</p></section></div>
-        <button type="button" class="btn" id="dn">${done ? "Finish" : "Next question"}${lu("arrow-right")}</button>`;
+        <button type="button" class="btn" id="dn"${quiet()}>${done ? "Finish" : "Next question"}${lu("arrow-right")}</button>`;
       const nb = fb.querySelector("#dn");
       nb.focus();
       nb.addEventListener("click", () => {
         if (!done) return next();
-        card.innerHTML = `<header><h2 class="drl-done" tabindex="-1">Drill complete!</h2><p>${GOAL} right in ${tries} tries.</p></header>
+        card.innerHTML = `<header><h2 class="drl-done outline-none" tabindex="-1">Drill complete!</h2><p>${GOAL} right in ${tries} tries.</p></header>
           <section class="drl-done grid gap-1 text-base">
             <p>Most in a row: ${best}.</p>
             <p>${tries <= GOAL + 1 ? "That's almost perfect!" : "Every miss you fixed made your brain stronger."}</p>

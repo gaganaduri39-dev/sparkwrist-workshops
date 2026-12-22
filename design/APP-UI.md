@@ -20,9 +20,10 @@ the cookbook below, and put our content in. Do not invent a layout: map our cont
 | `tools/build-ui.sh` | Builds `css/app-ui.css`. `--watch` rebuilds while you edit | shell |
 | `vendor/basecoat/basecoat.all.min.js` | Basecoat's script (dropdown menu, tabs, select, popover, dialog, sheet, toast, sidebar, command, combobox) | shell |
 | `css/app.css` | Loads first: the cascade layers, `css/sw.css` in its own layer, a few frame rules | shell |
-| `js/ui.js` `UI.lucide(name, cls)` | Lucide icons (ISC) for chrome inside Basecoat controls | shell |
+| `js/ui.js` `UI.lucide(name, cls)` | Chrome icons inside Basecoat controls. It takes a Lucide name and answers with OUR icon (`js/sw-icons.js`); the table `CHROME` in `js/ui.js` says which | shell |
 | `js/app.js` `menu()`, `render()`, `authForm()`, `login()`, `signup()` | The shell and the auth screens | shell |
-| `css/app-home.css`, `app-week.css`, `app-lab.css`, `app-leader.css`, `app-inbox.css` | Screen sheets: only what Tailwind classes cannot say | screen builders |
+| `css/app-inbox.css` | The practice inbox's own scoped build (shadcn Mail port, `js/inbox.js`) | inbox |
+| "Screen rules" at the end of `css/app-ui.src.css` | The little that Tailwind classes cannot say (print, the Sparky panel's place); there are no separate screen sheets any more | screen builders |
 
 ## Building the CSS
 
@@ -40,7 +41,7 @@ bash tools/build-ui.sh --watch    # while you work
 - Write whole class names in your strings. Tailwind finds `"text-muted-foreground"` but not
   `"text-" + tone`. For a choice, write both: `ok ? "text-success" : "text-destructive"`.
 - **Rebuild after every change to classes**, then bump `?v=` on `css/app-ui.css` in `app.html` when you ship.
-- All files carry `?v=38` in `app.html`. Vendor files have no `?v=`.
+- All files carry `?v=39` in `app.html` (and `css/sw.css?v=39` inside `css/app.css`). Basecoat's script has no `?v=`.
 
 ## How the CSS fits together (cascade layers)
 
@@ -54,8 +55,11 @@ bash tools/build-ui.sh --watch    # while you work
    cannot change a Basecoat control. The leftover sw.css properties Basecoat does not set (48px min-heights,
    padding, focus outlines) are reverted in `css/app.css`.
 4. `utilities`: the Tailwind classes you write. They win over everything above.
-5. Unlayered: the screen sheets (`app-home.css` ...). They beat all layers, so keep them to layout that utilities
-   cannot express, and never restyle a Basecoat component there.
+5. Unlayered: the frame rules in `css/app.css` and the "Screen rules" at the end of `css/app-ui.src.css`. They beat
+   all layers, so keep them to layout that utilities cannot express, and never restyle a Basecoat component there.
+
+The theme's own component rules (the button pill, the page heading) are in `@layer components` in
+`css/app-ui.src.css`, after Basecoat's, so they replace Basecoat's look but a class on the element still wins.
 
 Links inside the app take their parent's colour with no underline (shadcn's preflight), so style each link with
 classes, as the examples do. A plain `<a>` with no class inside a `<p>` or `<li>` of `#view` gets shadcn
@@ -87,12 +91,48 @@ Never write a hex colour in a screen.
 - Font: Figtree (`font-sans`, the default). JetBrains Mono (`font-mono`) only inside code, 16px and up.
 - Focus: every Basecoat control shows a 3px ring in full `--ring` blue (Basecoat's own is half strength, too faint;
   `css/app-ui.src.css` fixes it). Keyboard-highlighted menu rows also get a 2px blue inset edge.
-- The filled button darkens to `#2459C4` on hover (Basecoat's `bg-primary/80` would drop white text to 3.2:1).
+- Buttons are the public site's pills (next section).
 - Motion: Basecoat's 100 to 200ms transitions. `prefers-reduced-motion` and `?still=1` turn every transition and
   animation off (sw.css, `!important`). Do not add your own animations.
 - Banned on screens: gradients, glows, glass, heavy shadows, emoji, mascots, cartoon maps, fake stats, big-number
   strips, eyebrow lines, UPPERCASE letter-spaced labels, mono for labels, coloured edge stripes, pill badges on
   static text, confetti, rows of facts joined by dots, bullets, pipes or ticks.
+
+## Buttons: the public site's pills
+
+The owner's buttons are the public ones (`css/sw.css` section 8, `.sw-btn`: UptimeRobot's hero pills, copied through
+21st.dev; the arrow that steps right on hover is Browserbase's). Every Basecoat `.btn` in the app takes that look
+from the theme ("Buttons" in `css/app-ui.src.css`). Call sites do not change: keep writing Basecoat's
+`class="btn"` with `data-variant` and `data-size`. The numbers were read from the computed styles of `.sw-btn` on
+`index.html` and of `.btn` in the app with Playwright and are equal at rest, on hover and on keyboard focus:
+
+| Basecoat | Same as | Looks |
+|---|---|---|
+| `.btn` (default, `primary`) | `.sw-btn--primary` | blue `#2F6FEB`, white words; hover `#2459C4`; pressed `#1D4AA6` |
+| `data-variant="outline"` and `"secondary"` | `.sw-btn--secondary` | white, 1px navy edge; hover `#F4F6FA`; pressed `#E9EEF5` |
+| `data-variant="ghost"` | `.sw-btn--ghost` | no edge; hover `#F4F6FA` |
+| `data-variant="link"` | `.sw-btn--text` | blue words, 1px underline; navy and 2px on hover; no padding |
+| `data-variant="destructive"` | (app only) | Basecoat's soft red fill with red words, as a pill |
+| default size | `.sw-btn` | 44px tall, 24px sides, 16/24 Figtree 600, 999px radius, 8px gap, 18px icons |
+| `data-size="sm"` | `.sw-btn--sm` | 36px tall, 16px sides (44px tall on touch screens) |
+| `data-size="lg"` | `.sw-btn--lg` | 52px tall, 32px sides, 18px words |
+| `data-size="icon"`, `icon-sm`, `icon-lg`, `icon-xs` | (app only) | circles: 44, 36 (44 on touch), 52, 28px |
+| `data-size="xs"` | `.sw-input-group .sw-btn` | the button inside a field (Show, Copy): 28px, 14px words, the field's small radius |
+| `disabled` | `.sw-btn:disabled` | `#E9EEF5` with `#6B778A` words |
+| `:focus-visible` | sw.css's focus ring | 3px blue outline, 2px away |
+
+- A button that ends in `UI.lucide("arrow-right")` gets Browserbase's step: the arrow moves 4px right on hover
+  (not with reduced motion or `?still=1`).
+- Basecoat sets a height, so a call site's own `h-8`, `size-8`, `w-8 p-0`, `px-2` still work (the leader tables keep
+  shadcn's 32px toolbar): utilities are a later layer.
+- `-ml-3` on a ghost or link button (shadcn's trick to line the words up with the text above) follows the new
+  side padding by itself.
+- Words that must wrap: add `whitespace-normal` (and `text-start` if you want); the pill grows by whole lines.
+- Under 480px the default size has the small size's 16px sides (still 44px tall), and a label that is still too
+  long for its row wraps instead of running off the screen. That is the one place the app differs from the
+  public pill, because the app's rows are tighter than the public pages'.
+- A sort button in a table's heading row keeps the table's 14px.
+- Not buttons, so unchanged: menu rows, tabs, the main nav links, and everything in the practice inbox.
 
 ## Content-Security-Policy rules (do not loosen `server.js`)
 
@@ -104,12 +144,22 @@ Never write a hex colour in a screen.
 
 ## Icons
 
-- Chrome icons inside controls (chevrons, eye, check, x, log-out, loader, arrows, search, play ...): **Lucide**, the
-  set shadcn's examples use: `UI.lucide("chevron-right")`, `UI.lucide("loader-circle", "animate-spin")`. Basecoat sizes
-  them (16px in buttons and menu rows); add `size-5` etc. in the second argument to change it. The names we have
-  are in `LUCIDE` in `js/ui.js`. To add one, copy the inner `<path>`s of
-  `<UI_BUILD>/node_modules/lucide-static/icons/<name>.svg` into that map, unchanged.
-- Our own `UI.icon(name)` (`js/sw-icons.js`) still works where it already fits.
+**Every icon in the app is from OUR set** (`js/sw-icons.js`, 79 icons, `design/icons/sheet.png`). The owner chose it
+over Lucide; Font Awesome is rejected.
+
+- Chrome icons inside controls (chevrons, check, x, log-out, spinner, arrows, search, play ...): keep calling
+  `UI.lucide("chevron-right")`, `UI.lucide("loader-circle", "animate-spin")` with the Lucide name the shadcn example
+  uses. `UI.lucide` looks the name up in `CHROME` (`js/ui.js`, the one name map) and returns our icon in the same
+  24 x 24, 2px, round-capped `<svg>` (class `ic ic-<our name>`), so Basecoat sizes it as before: 18px in buttons, 16px
+  in menu rows and alerts; add `size-5` or `h-4 w-4` in the second argument to change it.
+- The 65 Lucide names that work are the keys of `CHROME`. A name that is not there returns nothing: add it to
+  `CHROME`, pointing at the icon of ours that means the same. Only if our set has none, add one to
+  `js/sw-icons.js` the way `design/icons/README.md` says (turn or combine our own marks, or re-fit the Lucide file
+  to our grid, and write the source down). Never free-hand.
+- `UI.icon(name, size)` takes one of our own names directly (the week icons on Home).
+- Toasts: `toast()` in `js/app.js` hands Basecoat's toaster our icon and swaps its close X for ours.
+- Basecoat's CSS marks (select chevron, checkbox tick) use our paths (`--chevron-down-icon`, `--check-icon`).
+- The one exception: the practice inbox (`js/inbox.js`, the shadcn Mail port) keeps its own Lucide icons.
 - Never draw an icon, never use an emoji as an icon, never use a picture where the example has none.
 
 ## Cookbook: which Basecoat markup for which control
@@ -125,7 +175,7 @@ Each line is Basecoat 1.3.0 markup from basecoatui.com/components/<name>. Ids mu
 <button type="button" class="btn" data-variant="link">Show the answer</button>
 <button type="button" class="btn" data-variant="destructive">Delete my account</button>
 <a class="btn" href="#/week/2">Continue</a>                                       <!-- a link that looks like a button -->
-<button class="btn" data-size="sm">Small</button>   <!-- sizes: xs, sm, (default h-9), lg; icon, icon-xs, icon-sm, icon-lg -->
+<button class="btn" data-size="sm">Small</button>   <!-- sizes: sm 36px, (default 44px), lg 52px; xs only inside a field; icon, icon-xs, icon-sm, icon-lg are circles -->
 <button class="btn" data-variant="outline" data-size="icon" aria-label="Copy code" data-tooltip="Copy code">${UI.lucide("copy")}</button>
 <button class="btn" disabled>${UI.lucide("loader-circle", "animate-spin")} Checking…</button>   <!-- busy -->
 ```
@@ -258,8 +308,8 @@ Port of the **Dashboard** example (`dashboard/page.tsx`, `main-nav.tsx`, `user-n
   nav (`#app-nav`, text links `text-sm font-medium`, the current one in the foreground with `aria-current="page"`,
   the rest `text-muted-foreground`, `hover:text-primary`), and on the right the user nav. Below `md` the links take
   a second row that scrolls sideways if it must. The search box is left out.
-- User nav (`#user-nav`): an avatar-only round ghost button (`.btn.app-user-btn.size-8.rounded-full`, id
-  `user-nav-trigger`, `aria-label="Account menu for <nickname>"`) opening a `w-56` menu aligned to the end: the
+- User nav (`#user-nav`): an avatar-only round ghost button (`.btn.app-user-btn`, `data-size="icon"`: the theme's
+  44px circle around the 32px avatar, id `user-nav-trigger`, `aria-label="Account menu for <nickname>"`) opening a `w-56` menu aligned to the end: the
   nickname and "Student account"/"Leader account" as the label, a separator, Home / My skills / Account (leaders:
   Run sheets / Account), a separator, Log out (`[data-out]`, signs out and goes to `#/login`).
 - `#view` (`.app-view`) = the dashboard's content area: `flex-1 space-y-4 p-4 pt-6 md:p-8 md:pt-6`, full width.
@@ -267,7 +317,11 @@ Port of the **Dashboard** example (`dashboard/page.tsx`, `main-nav.tsx`, `user-n
   reads better narrower (shadcn's forms example uses `max-w-2xl`).
 - Page heading (dashboard's heading row): `<div class="app-head"><a class="app-crumb" href="#/">Home</a><h1 class="page-title">Week 3</h1><p class="page-sub">One line.</p></div>`
   (`page-title` = `text-2xl md:text-3xl font-bold tracking-tight`, `page-sub` = muted). `render()` focuses the h1.
-- Footer: one muted line with a hairline on top.
+- Footer: one muted line with a hairline on top (from `md` it keeps 96px clear on the right for the Sparky launcher).
+- Toasts: Basecoat's toaster (`<ol id="toaster">` in `app.html`, `toast()` in `js/app.js`). `css/app.css` only moves
+  it: 84px up, so a toast never sits under the round Sparky launcher, and in front of Sparky's open panel.
+- Sparky: the round launcher (`.sparky-fab`, `css/sw.css`) shows the owner's drawn Sparky head; the panel is a
+  Basecoat card in a non-modal `<dialog>` with the same head in an avatar in its header (`js/sparky.js`).
 
 ## Log in and sign up
 
@@ -304,12 +358,10 @@ Fields are unchanged: `name`, `password`, `grade` (radio values "6th grade", "7t
 | XP and "couldn't save" messages | Basecoat toast (Sonner) |
 | Sparky panel | Sheet (right); the round launcher stays `.sparky-fab` |
 
-## Shoelace and Grid.js (being removed)
+## Shoelace and Grid.js (gone)
 
-`app.html` still loads Shoelace 2.20.1 and Grid.js 6.2.0 so screens that are not ported yet keep working. When
-no file in `js/` writes an `<sl-` tag or calls `gridjs` any more (`grep -n "<sl-\|gridjs" js/*.js`), the shell
-owner removes their `<link>`/`<script>` lines and `js/sl-setup.js` from `app.html` (files stay on disk in
-`vendor/`). `toast()` in `js/app.js` still makes an `<sl-alert>`: it moves to the Basecoat toaster above.
+`app.html` loads neither Shoelace nor Grid.js any more, and no file in `js/` writes an `<sl-` tag or calls
+`gridjs`. Their folders stay on disk in `vendor/` only. `toast()` in `js/app.js` uses the Basecoat toaster.
 
 ## Testing with Playwright
 

@@ -147,7 +147,7 @@ const PyRun = (() => {
             <form class="sw-ed-ask grid gap-2" autocomplete="off" hidden>
               <label class="label" for="py-in-${n}">Your program is asking. Type your answer, then press Enter.</label>
               <div class="flex gap-2">
-                <input class="input min-w-0 flex-1 font-mono text-base" id="py-in-${n}" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <input class="input min-w-0 flex-1 font-mono text-base [font-variant-ligatures:none]" id="py-in-${n}" autocomplete="off" autocapitalize="off" spellcheck="false">
                 <button type="submit" class="btn">Enter</button>
               </div>
             </form>
@@ -211,8 +211,8 @@ const PyRun = (() => {
       // A program that was stopped (too long, too much output, no more answers): a plain alert.
       errBox.innerHTML = ex.raw
         ? `<div class="alert" data-variant="destructive">${lu("circle-alert")}<h2>Something to fix</h2>
-            <section class="grid gap-1"><p class="font-medium">What Python said:</p><pre class="sw-ed-raw m-0 whitespace-pre-wrap break-words font-mono text-base leading-snug">${esc(ex.raw)}</pre>
-            <p class="mt-2 font-medium">What it means:</p><p class="sw-ed-hint">${esc(ex.hint)}</p></section></div>`
+            <section class="grid gap-1"><p class="mb-0 font-medium">What Python said:</p><pre class="sw-ed-raw m-0 whitespace-pre-wrap break-words font-mono text-base leading-snug">${esc(ex.raw)}</pre>
+            <p class="mt-2 mb-0 font-medium">What it means:</p><p class="sw-ed-hint">${esc(ex.hint)}</p></section></div>`
         : `<div class="alert">${lu("info")}<h2>Your program was stopped</h2><section><p class="sw-ed-hint">${esc(ex.hint)}</p></section></div>`;
       if (error.line) cm.markLine(error.line);
     }

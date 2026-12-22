@@ -26,50 +26,63 @@
      window.SWEditor: line numbers, Python highlighting, bracket matching, undo, Tab indents,
      Ctrl + Enter runs) and the code runs in real Python, the site's Skulpt runner (js/pyrun.js,
      a sandboxed py/runner.html frame). "Meet at noon" with key 3 prints "Secret: PHHW DW QRRQ".
+     The frame around them is a port of shadcn/ui's Playground example (see the comment in index.html).
+     The result of a run is a shadcn/ui Alert (Basecoat .alert, the same words and layout as the app's
+     editor, js/pyrun.js): a plain one when the secret is printed or the program was stopped, the
+     destructive one only for a real Python error, with what Python said. Icons: ours (js/sw-icons.js).
      Without JavaScript the page shows a plain copy of caesar.py and the output Python prints for it.
      With ?still=1 or reduced motion the code is run once as the page opens, so the lab reads finished;
      otherwise the output waits for Run. */
   const lab = document.getElementById("lab");
   if (lab) {
     const $ = (id) => document.getElementById(id);
-    const box = $("lab-code"), src = $("lab-src"), out = $("lab-out"), idle = $("lab-idle"), idleT = $("lab-idle-t"),
-      errBox = $("lab-err"), got = $("lab-got"), tryIt = $("lab-try"), run = $("lab-run");
+    const box = $("lab-code"), src = $("lab-src"), out = $("lab-out"), idle = $("lab-idle"),
+      note = $("lab-note"), run = $("lab-run"), reset = $("lab-reset");
     const still = html.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const starter = src ? src.textContent : "";
+    const WAIT = "Press Run to see what Python prints.";
     let ed = null, busy = false;
-    const fresh = (el) => { el.classList.remove("is-fresh"); void el.offsetWidth; el.classList.add("is-fresh"); };
+    const say = (text) => { idle.textContent = text; idle.hidden = !text; };
+    const clear = () => { out.textContent = ""; note.innerHTML = ""; if (ed && ed.clearMark) ed.clearMark(); };
+    // shadcn/ui Alert as Basecoat markup: icon, title, then the description in a <section>.
+    const alertBox = (icon, title, body, bad) => `<div class="alert scroll-mb-24 text-base"${bad ? ' data-variant="destructive"' : ""}>${UI.icon(icon, 20, "size-5")}<h3 class="font-semibold">${esc(title)}</h3><section class="text-base">${body}</section></div>`;
 
-    const go = async () => {
+    const go = async (e) => {
       if (busy || typeof PyRun === "undefined") return;
       busy = true;
-      run.setAttribute("aria-disabled", "true");
-      out.textContent = ""; errBox.hidden = true; got.hidden = true; tryIt.hidden = true;
-      idle.hidden = false; idleT.textContent = "Running";
+      clear(); say("Running");
+      out.setAttribute("aria-busy", "true");
       let r;
       try {
-        if (ed && ed.clearMark) ed.clearMark();
         const code = ed ? ed.get() : starter;
-        r = await PyRun.run(code, { inputs: [], limitMs: 5000, onOut: (t) => { idle.hidden = true; out.textContent += t; } }).done;
-      } catch (e) {
-        r = { ok: false, out: "", error: { kind: "error", type: "Error", msg: String((e && e.message) || e) } };
+        r = await PyRun.run(code, { inputs: [], limitMs: 5000, onOut: (t) => { say(""); out.textContent += t; } }).done;
+      } catch (err) {
+        r = { ok: false, out: "", error: { kind: "error", type: "Error", msg: String((err && err.message) || err) } };
       } finally {
         busy = false;
-        run.removeAttribute("aria-disabled");
-        idle.hidden = true; idleT.textContent = "";
+        out.removeAttribute("aria-busy");
+        say("");
       }
-      fresh(out);
       if (r.error) {
         const ex = PyRun.explain(r.error);
-        errBox.innerHTML = `<p>${esc(ex.hint)}</p>${ex.raw ? `<p class="home-err-raw">${esc(ex.raw)}</p>` : ""}`;
-        errBox.hidden = false;
-        fresh(errBox);
+        // A real Python error: what Python said (code type), then what it means. A stopped program: a plain alert.
+        note.innerHTML = ex.raw
+          ? alertBox("warn", "Something to fix", `<strong class="font-medium">What Python said:</strong><pre class="m-0 whitespace-pre-wrap break-words font-mono text-base leading-snug">${esc(ex.raw)}</pre><strong class="mt-2 font-medium">What it means:</strong><p>${esc(ex.hint)}</p>`, true)
+          : alertBox("info", "Your program was stopped", `<p>${esc(ex.hint)}</p>`);
         if (ed && ed.markLine && r.error.line) ed.markLine(r.error.line);
-        return;
+        if (!out.textContent) say("Nothing was printed.");
+      } else if (!r.out) {
+        say("Your code ran, but it didn't print anything. Use print() to show something.");
+      } else if (/Secret:/.test(r.out)) {
+        note.innerHTML = alertBox("circle-check", "You wrote a secret message.", "<p>Now put the secret on line 11 and set the key on line 12 to 23. It turns back into the message.</p>");
       }
-      if (!r.out) { out.textContent = "(Nothing printed. Use print() to show something.)"; return; }
-      const ok = /Secret:/.test(r.out);
-      got.hidden = !ok; tryIt.hidden = !ok;
-      if (ok) { fresh(got); fresh(tryIt); }
+      // After a press of Run (not the run that opens a still page), bring the result into view if it is off screen
+      // (scroll-mb-24 keeps it clear of the Ask Sparky button in the corner).
+      if (e !== "open") {
+        const last = note.firstElementChild || out.parentElement;
+        const at = last.getBoundingClientRect();
+        if (at.bottom > innerHeight || at.top < 0) last.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+      }
     };
 
     /* CodeMirror writes its stylesheet with style-mod. Mounted in the page itself, style-mod adds a <style>
@@ -87,10 +100,17 @@
       const mount = document.createElement("div");
       mount.className = "home-cm";
       shadow.append(mount);
-      ed = window.SWEditor.create(mount, { doc: starter, label: "caesar.py, Python code", onRun: go });
-      box.classList.add("is-editor");
+      // The editor keeps the height of the starter code when the code gets shorter, and scrolls past 20 lines.
+      ed = window.SWEditor.create(mount, { doc: starter, label: "caesar.py, Python code", onRun: go, minLines: starter.split("\n").length, maxLines: 20 });
     }
     run.addEventListener("click", go);
+    // Start over: the starter code again, and an empty output.
+    reset.addEventListener("click", () => {
+      if (busy) return;
+      if (ed) ed.set(starter);
+      clear(); say(WAIT);
+      if (ed) ed.focus();
+    });
     // Ctrl + Enter from anywhere in the lab (inside the editor CodeMirror's own keymap runs it).
     lab.addEventListener("keydown", (e) => {
       if (e.defaultPrevented || e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
@@ -101,8 +121,8 @@
     lab.addEventListener("pointerenter", warm);
     lab.addEventListener("focusin", warm);
 
-    if (still) go();
-    else { out.textContent = ""; idle.hidden = false; idleT.textContent = ""; }
+    if (still) go("open");
+    else { out.textContent = ""; say(WAIT); }
   }
 
   /* ---- The six weeks ----

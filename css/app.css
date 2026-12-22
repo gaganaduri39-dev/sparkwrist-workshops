@@ -16,14 +16,13 @@
    1. Layers and sw.css
    2. Links inside the app (shadcn: inherit colour, no underline)
    3. Frame: logged out, focus on the h1, the logo size
-   4. Log in and sign up: the error line under a field
-   5. Dialogs and toasts (plain dimmed backdrop, toaster above the Sparky launcher)
-   6. Print
+   4. Dialogs and toasts (plain dimmed backdrop, toaster above the Sparky launcher)
+   5. Print
    ===================================================================== */
 
 /* 1. Layers and sw.css */
 @layer properties, theme, base, sw, components, utilities;
-@import url("sw.css?v=38") layer(sw);
+@import url("sw.css?v=39") layer(sw);
 
 /* 2. Links. sw.css underlines every link in blue; shadcn's preflight lets a link take its
    parent's colour and leaves the look to its classes (main-nav: "text-sm font-medium
@@ -70,17 +69,15 @@
 .app-foot-logo .logo-word { font-size: 1.125rem; }
 .app-foot-slogan:empty { display: none; }
 
-/* 4. Log in and sign up: the error line under a field (hidden until there is a message) */
-.auth-err[hidden] { display: none; }
-
-/* 5. Dialogs and toasts.
+/* 4. Dialogs and toasts.
    Basecoat blurs the page behind a dialog (backdrop-blur); shadcn's Dialog dims it with a plain overlay, and
-   glass is not allowed here. The toaster sits above the round Sparky launcher (60px + 16px) so a toast never
-   hides under it. */
+   glass is not allowed here. The toaster (Basecoat's own component, only moved) sits above the round Sparky
+   launcher (60px + 16px + 8px) so a toast never hides under it, and in front of Sparky's open panel (z 60),
+   which fills a phone screen. */
 .dialog::backdrop, .alert-dialog::backdrop, .command-dialog::backdrop, .sheet::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgb(19 41 75 / 0.5); }
-.toaster { bottom: calc(60px + 1.5rem) !important; }
+.toaster { bottom: calc(60px + 1.5rem) !important; z-index: 70 !important; }
 
-/* 6. Print */
+/* 5. Print */
 @media print {
   .app-bar, .app-foot, .skip-link, .no-print, .sparky, .toaster, .app-crumb { display: none !important; }
   .app-view { padding: 0 !important; }

@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=36"></script>
+  <script src="js/sw.js?v=41"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Learn to code. Stay safe online. · SparkWrist Workshops</title>
   <meta name="description" content="Free Python and cybersecurity workshops for 6th to 8th graders. Every Monday and Tuesday, drop-off 3:10 PM, pick-up 4:05 PM, Room 2008, Bridgeland High School. Bring 3 canned goods to get a wristband.">
   <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
-  <link rel="alternate icon" href="assets/favicon.ico?v=3" sizes="any">
+  <link rel="icon" href="assets/favicon.svg?v=41" type="image/svg+xml">
+  <link rel="alternate icon" href="assets/favicon.ico?v=41" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=37">
-  <link rel="stylesheet" href="css/pages/public-ui.css?v=39">
-  <link rel="stylesheet" href="css/pages/home.css?v=39">
+  <link rel="stylesheet" href="css/sw.css?v=41">
+  <link rel="stylesheet" href="css/pages/public-ui.css?v=41">
+  <link rel="stylesheet" href="css/pages/home.css?v=41">
 </head>
 <body class="page-public page-home">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -42,8 +42,8 @@
   <main id="main">
     <!-- 1. Hero. The centred product hero the owner chose (design/hero-concepts/centered-product.html), built from
          real 21st.dev site heroes: a big centred two-line headline, one sentence, a pill and a quiet underlined link,
-         then the product itself in a pale stage under it. Ours: a working Week 3 code lab (caesar.py really runs,
-         a CodeMirror 6 editor and real Python through Skulpt, wired by js/pages/home.js). No facts line under the buttons (owner ban, design/FACTS.md). -->
+         then the product itself in a pale stage under it. Ours: a working Week 3 code lab (see the comment on it below).
+         No facts line under the buttons (owner ban, design/FACTS.md). -->
     <section class="home-hero" aria-labelledby="hero-title">
       <div class="wrap">
         <div class="home-hero-copy">
@@ -55,37 +55,59 @@
           </div>
         </div>
 
+        <!-- The code lab. A port of shadcn/ui's Playground example (shadcn@2.1.0, MIT;
+             design/research/github/raw/shadcn-examples/playground/page.tsx): the bordered rounded frame, the top bar
+             (h2 on the left, the buttons on the right), the Separator, then the Playground grid: the main column
+             (a Label over the editor, a Label over the "rounded-md border bg-muted" result panel, as in its "edit"
+             mode) and the sidebar of Label + description blocks (temperature-selector.tsx: Label over a bar, here
+             shadcn/ui Progress). Basecoat 1.3.0 markup (.label, .kbd, .progress, .alert) + Tailwind classes, built
+             into css/pages/public-ui.css. The buttons are the site's pill buttons (css/sw.css .sw-btn), the icons
+             are ours (js/sw-icons.js). The editor is CodeMirror 6 (vendor/codemirror/cm.js) and the code runs in
+             real Python (Skulpt, js/pyrun.js), both wired by js/pages/home.js. -->
         <div class="home-stage fade-up i-4">
-          <div class="home-lab" role="region" aria-label="Try the Week 3 code lab" id="lab">
-            <div class="home-lab-bar">
-              <span class="home-lab-title">Week 3: Secret Codes</span>
-              <span class="home-lab-sub">Code lab</span>
-              <span class="home-lab-steps"><span class="home-lab-seg is-done" aria-hidden="true"></span><span class="home-lab-seg is-done" aria-hidden="true"></span><span class="home-lab-seg is-now" aria-hidden="true"></span><span class="home-lab-seg" aria-hidden="true"></span><span class="home-lab-seg" aria-hidden="true"></span><span class="home-lab-seg" aria-hidden="true"></span><span class="home-lab-of">Week 3 of 6</span></span>
-            </div>
-            <div class="home-lab-body">
-              <div class="home-brief">
-                <h2 class="home-brief-title">Build a Caesar cipher</h2>
-                <p class="home-brief-text">Move every letter along the alphabet by a secret number, the key. Only someone who knows the key can read it back.</p>
-                <ol class="home-steps">
-                  <li><span>Read the code. <code>caesar()</code> moves each letter by <code>key</code>.</span></li>
-                  <li><span>Keep the key at 3, or change the message on line 11.</span></li>
-                  <li><span>Press Run and read the secret.</span></li>
-                </ol>
-                <div class="home-result" aria-live="polite">
-                  <p class="home-got" id="lab-got" hidden><span data-icon="check" aria-hidden="true"></span>You wrote a secret message.</p>
-                  <p class="home-try" id="lab-try" hidden>Now put the secret on line 11 and set the key on line 12 to 23. It turns back into the message.</p>
+          <div class="home-lab overflow-hidden rounded-xl border bg-background text-left text-foreground" role="region" aria-labelledby="lab-title" id="lab">
+            <div class="flex h-full flex-col">
+              <div class="flex flex-col items-start justify-between space-y-2 px-4 py-4 sm:flex-row sm:items-center sm:space-y-0 sm:px-6 md:h-16">
+                <h2 class="shrink-0 text-xl font-semibold" id="lab-title">Week 3: Secret Codes</h2>
+                <div class="home-lab-actions ml-auto flex w-full space-x-2 sm:justify-end">
+                  <button class="sw-btn sw-btn--primary sw-btn--sm" id="lab-run" type="button" aria-keyshortcuts="Control+Enter"><span data-icon="play" data-icon-size="16" aria-hidden="true"></span>Run<span class="hidden items-center gap-1 md:inline-flex" aria-hidden="true"><kbd class="kbd">Ctrl</kbd><kbd class="kbd">Enter</kbd></span></button>
+                  <button class="sw-btn sw-btn--secondary sw-btn--sm" id="lab-reset" type="button"><span data-icon="loop" data-icon-size="16" aria-hidden="true"></span>Start over</button>
                 </div>
               </div>
-              <div class="home-ide">
-                <div class="home-ide-bar">
-                  <span class="home-file">caesar.py</span>
-                  <span class="home-hint">Ctrl + Enter runs it</span>
-                  <button class="home-run" id="lab-run" type="button" aria-keyshortcuts="Control+Enter"><span data-icon="play" data-icon-size="16" aria-hidden="true"></span>Run</button>
-                </div>
-                <!-- The editor is CodeMirror 6 (vendor/codemirror/cm.js, window.SWEditor), mounted here by js/pages/home.js.
-                     Without JavaScript this plain copy of caesar.py shows instead, with the output Python prints for it. -->
-                <div class="home-code" id="lab-code">
-<pre class="home-static" id="lab-src" aria-label="caesar.py, Python code"><code>def caesar(text, key):
+              <hr role="separator" class="shrink-0">
+              <div class="flex-1">
+                <div class="h-full px-4 py-6 sm:px-6">
+                  <div class="grid h-full grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+                    <div class="flex min-w-0 flex-col space-y-4 lg:order-2">
+                      <div class="grid gap-2">
+                        <h3 class="text-base font-semibold leading-none">Build a Caesar cipher</h3>
+                        <p class="text-base text-muted-foreground">Move every letter along the alphabet by a secret number, the key. Only someone who knows the key can read it back.</p>
+                      </div>
+                      <div class="grid gap-2">
+                        <span class="label text-base font-semibold" id="lab-steps">What to do</span>
+                        <ol class="ml-6 list-decimal text-base [&>li]:mt-2" aria-labelledby="lab-steps">
+                          <li>Read the code. <code>caesar()</code> moves each letter by <code>key</code>.</li>
+                          <li>Keep the key at 3, or change the message on line 11.</li>
+                          <li>Press Run and read the secret.</li>
+                        </ol>
+                      </div>
+                      <div class="grid gap-2 pt-2">
+                        <div class="grid gap-4">
+                          <div class="flex items-center justify-between">
+                            <span class="label text-base font-semibold" id="lab-week">Week 3 of 6</span>
+                          </div>
+                          <div class="progress" role="progressbar" aria-labelledby="lab-week" aria-valuenow="3" aria-valuemin="0" aria-valuemax="6"><span class="w-1/2"></span></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="min-w-0 lg:order-1">
+                      <div class="flex h-full flex-col space-y-4">
+                        <div class="flex flex-1 flex-col space-y-2">
+                          <span class="label text-base font-semibold" id="lab-file">caesar.py</span>
+                          <!-- The editor is CodeMirror 6 (vendor/codemirror/cm.js, window.SWEditor), mounted here by js/pages/home.js.
+                               Without JavaScript this plain copy of caesar.py shows instead, with the output Python prints for it. -->
+                          <div class="flex-1 overflow-hidden rounded-md border bg-brand-navy" id="lab-code">
+<pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" id="lab-src" aria-labelledby="lab-file"><code>def caesar(text, key):
     secret = ""
     for ch in text.upper():
         if ch.isalpha():
@@ -98,13 +120,21 @@
 message = "Meet at noon"
 key = 3
 print("Secret:", caesar(message, key))</code></pre>
-                </div>
-                <!-- Output: what Python (Skulpt, js/pyrun.js) really printed. -->
-                <div class="home-term">
-                  <span class="home-term-p" aria-hidden="true">$ python caesar.py</span>
-                  <pre class="home-out" id="lab-out" role="log" aria-live="polite" aria-label="Output">Secret: PHHW DW QRRQ</pre>
-                  <span class="home-idle" id="lab-idle" hidden><span class="home-caret" aria-hidden="true"></span><span class="home-idle-t" id="lab-idle-t"></span></span>
-                  <div class="home-err" id="lab-err" role="status" hidden></div>
+                          </div>
+                        </div>
+                        <!-- Output: what Python (Skulpt, js/pyrun.js) really printed. -->
+                        <div class="flex flex-col space-y-2">
+                          <span class="label text-base font-semibold" id="lab-out-label">Output</span>
+                          <div class="min-h-[3.625rem] scroll-mb-24 rounded-md border bg-muted p-4">
+                            <pre class="m-0 whitespace-pre-wrap break-words font-mono text-base text-foreground empty:hidden" id="lab-out" role="log" aria-live="polite" aria-labelledby="lab-out-label">Secret: PHHW DW QRRQ</pre>
+                            <p class="text-base text-muted-foreground" id="lab-idle" role="status" hidden></p>
+                          </div>
+                        </div>
+                        <!-- The result of a run, written by js/pages/home.js: a shadcn/ui Alert (Basecoat .alert). -->
+                        <div class="empty:hidden" id="lab-note" aria-live="polite"></div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -256,14 +286,14 @@ print("Secret:", caesar(message, key))</code></pre>
       </div>
     </div>
   </footer>
-  <script src="js/content.js?v=34"></script>
-  <script src="js/sw-icons.js?v=36"></script>
-  <script src="js/ui.js?v=32"></script>
-  <script src="js/auth.js?v=32"></script>
-  <script src="vendor/codemirror/cm.js?v=38"></script>
-  <script src="js/pyrun.js?v=38"></script>
-  <script src="js/site.js?v=34"></script>
-  <script src="js/pages/home.js?v=39"></script>
-  <script src="js/sparky.js?v=32"></script>
+  <script src="js/content.js?v=41"></script>
+  <script src="js/sw-icons.js?v=41"></script>
+  <script src="js/ui.js?v=41"></script>
+  <script src="js/auth.js?v=41"></script>
+  <script src="vendor/codemirror/cm.js?v=41"></script>
+  <script src="js/pyrun.js?v=41"></script>
+  <script src="js/site.js?v=41"></script>
+  <script src="js/pages/home.js?v=41"></script>
+  <script src="js/sparky.js?v=41"></script>
 </body>
 </html>

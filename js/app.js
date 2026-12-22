@@ -23,21 +23,6 @@
     return { ...st, h: st.h || "", acc, status: st.m ? "mastered" : st.t ? "practicing" : "new" };
   }
   const masteredCount = (u) => Object.keys(S.skills).filter((k) => skill(u, k).status === "mastered").length;
-  function stamp(u, key, isNew = false) {
-    const def = S.skills[key], st = skill(u, key);
-    // Dots = the last 4 tries (filled = right, red ring = missed). 3 of the last 4 right earns the stamp.
-    const last = st.h.slice(-4).padStart(4, "-");
-    const dots = def.noDrill ? "" : `<span class="stamp-dots" aria-hidden="true">${[...last].map((c) => `<i class="${st.status === "mastered" || c === "1" ? "on" : c === "0" ? "miss" : ""}"></i>`).join("")}</span>`;
-    const label = st.status === "mastered" ? "learned" : st.status === "practicing" ? `practicing, ${[...st.h.slice(-4)].filter((c) => c === "1").length} of the last ${Math.min(4, st.h.length)} right` : "not started";
-    return `<li class="stamp stamp-${st.status}${isNew ? " stamp-fresh" : ""}">
-      <span class="stamp-week">Week ${def.week}</span>
-      <span class="stamp-name">${esc(def.name)}</span>
-      <span class="stamp-can">${esc(def.can)}</span>
-      ${dots}
-      ${st.status === "mastered" ? '<span class="stamp-mark" aria-hidden="true">LEARNED</span>' : ""}
-      <span class="sr-only">Status: ${label}</span>
-    </li>`;
-  }
   function recordAnswer(key, ok) {
     gain(() => Auth.update((x) => { x.skills = x.skills || {}; const st = x.skills[key] || { r: 0, t: 0, h: "" };
       st.t++; if (ok) st.r++;
@@ -59,11 +44,16 @@
     return { n: i + 1, name: S.levels[i].name, xp, next: next ? next.at : null, nextName: next ? next.name : "", pct: next ? Math.round(((xp - S.levels[i].at) / (next.at - S.levels[i].at)) * 100) : 100 };
   }
   /* A short message that goes away by itself: Basecoat's toaster (shadcn's Sonner look; the <ol id="toaster"> is in
-     app.html, basecoatui.com/components/toast). XP and a new level are "success", a problem is "warning". */
+     app.html, basecoatui.com/components/toast). XP and a new level are "success", a problem is "warning".
+     Basecoat's toast takes its icon as an option and draws its own close X: both are swapped for our icon set. */
+  const TOAST_ICON = { success: "circle-check", info: "info", warning: "triangle-alert" };
   function toast(text, big, variant) {
     const t = document.getElementById("toaster");
     if (!t || typeof t.toast !== "function") return;
-    t.toast({ category: variant === "warning" ? "warning" : big ? "success" : "info", title: String(text), duration: big ? 5000 : 3000 });
+    const category = variant === "warning" ? "warning" : big ? "success" : "info";
+    const el = t.toast({ category, title: String(text), duration: big ? 5000 : 3000, icon: UI.lucide(TOAST_ICON[category]) });
+    const x = el && el.querySelector('footer > .btn[aria-label="Close toast"] > svg');
+    if (x) x.outerHTML = UI.lucide("x");
   }
   // Run a change, then cheer if it earned XP or a new level.
   function gain(fn) {
@@ -84,7 +74,7 @@
      app/(app)/examples/dashboard): the bordered top bar with main-nav.tsx on the left and user-nav.tsx on the right.
      main-nav: text links "text-sm font-medium transition-colors hover:text-primary", every link but the current one
      also "text-muted-foreground"; the current one has aria-current="page".
-     user-nav: an avatar-only round ghost button (h-8 w-8) opening a dropdown menu (w-56, aligned to the end) with the
+     user-nav: an avatar-only round ghost button (the theme's 44px icon circle around the h-8 w-8 avatar) opening a dropdown menu (w-56, aligned to the end) with the
      nickname and account type as its label, a separator, the account's pages, a separator and Log out.
      Built from Basecoat's dropdown-menu and avatar markup (basecoatui.com/components/dropdown-menu, "avatar" example);
      Basecoat's script opens it, moves with the arrow keys, closes on Escape or a click outside and puts focus back.
@@ -115,7 +105,7 @@
     const items = leader ? [["#/hub", "Run sheets"], ["#/account", "Account"]] : [["#/", "Home"], ["#/skills", "My skills"], ["#/account", "Account"]];
     box.innerHTML = `
       <div id="user-nav" class="dropdown-menu">
-        <button type="button" id="user-nav-trigger" class="btn app-user-btn relative size-8 rounded-full" data-variant="ghost" data-size="icon" aria-haspopup="menu" aria-controls="user-nav-menu" aria-expanded="false" aria-label="Account menu for ${esc(u.name)}">
+        <button type="button" id="user-nav-trigger" class="btn app-user-btn relative" data-variant="ghost" data-size="icon" aria-haspopup="menu" aria-controls="user-nav-menu" aria-expanded="false" aria-label="Account menu for ${esc(u.name)}">
           <span class="avatar size-8"><span aria-hidden="true">${esc(initials(u.name))}</span></span>
         </button>
         <div id="user-nav-popover" class="w-56" data-popover data-align="end" aria-hidden="true">
@@ -144,7 +134,7 @@
     window.scrollTo(0, 0);
     // sw.css components with a data- hook (tabs, copy buttons, [data-icon]) work on every screen.
     // Basecoat components (.dropdown-menu, .tabs, .select, .popover, dialog) need nothing here: its script watches
-    // the page and starts each one when it appears. Shoelace elements (<sl-*>) still autoload until they are gone.
+    // the page and starts each one when it appears.
     if (window.SW && window.SW.init) window.SW.init(view);
     const h = view.querySelector("h1");
     if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -363,11 +353,11 @@
      Basecoat 1.3.0 markup (.card > header/section/footer, .tabs, .badge, .avatar, .progress, .alert, .btn,
      .table, dialog.dialog) and Tailwind classes copied from the JSX. Nothing here is a layout of our own:
      - Home (dashboard()): dashboard/page.tsx: the heading row, Tabs, then "grid gap-4 md:grid-cols-2 lg:grid-cols-7"
-       of Cards (col-span-4 + col-span-3). The weeks and the feedback are recent-sales.tsx rows (Avatar h-9 w-9,
-       "ml-4 space-y-1" with a "text-sm font-medium leading-none" line and a muted line, "ml-auto font-medium" at
-       the end), the week rows made clickable the way cards/notifications.tsx does its rows ("-mx-2 rounded-md p-2
-       hover:bg-accent", the chosen one "bg-accent text-accent-foreground"). The workshop card is notifications.tsx
-       (an icon "mt-px h-5 w-5" beside two lines). The Projects tab is a ui/table.tsx table.
+       of Cards (col-span-4 + col-span-3). The six weeks and the next-workshop rows are Basecoat Items
+       (basecoatui.com/components/item: figure with one icon from our set, title, description, a chevron on the
+       link rows). This week's goals are Basecoat field + Progress rows. The feedback is recent-sales.tsx rows
+       (Avatar h-9 w-9 with the leader's initials, "ml-4 space-y-1" with a "text-sm font-medium leading-none" line
+       and a muted line, "ml-auto font-medium" at the end). The Projects tab is a ui/table.tsx table.
      - The 6 weeks (path()): the same rows in one Card.
      - My skills (skillsCard()): cards/team-members.tsx (a Card whose rows are "flex items-center justify-between
        space-x-4" with a status at the end).
@@ -396,14 +386,16 @@
       : st.k === "wait" ? "Project turned in."
       : "Project not turned in.";
   }
-  /* The six weeks, as recent-sales.tsx rows inside a Card (dashboard example), each row a link like the rows of
-     cards/notifications.tsx. Students: the week number in the Avatar (a check when the week is finished), the
-     week's title, the tasks done and the project in a sentence, and a Badge for live status only (Up next,
-     In progress, Finished). Leaders: the tasks and the minutes. detail = true adds "what you learn" (#/path). */
+  /* The six weeks: Basecoat's Item component (basecoatui.com/components/item, shadcn/ui's Item), the docs' link
+     item: an "item-group" of <a class="item" data-size="sm"> rows, each a <figure> with one icon, a <section>
+     with the title (h3) and a description (p), and at the end a chevron. The icon is the week's own icon from
+     our set (js/sw-icons.js, content.js weeks[].icon), plain, with no disc behind it. Students also get a Badge
+     for live status only (Up next, In progress, Finished); the week that is up next is the "muted" item
+     variant. Leaders: the tasks and the minutes. detail = true adds "what you learn" (#/path). */
   function map(u, detail) {
     const kid = u.role === "kid";
     const next = kid ? S.weeks.find((w) => !punched(u, w.n)) : null;
-    return `<ul class="grid gap-1" aria-label="The 6 weeks">${S.weeks.map((w) => {
+    return `<nav class="item-group" aria-label="The 6 weeks">${S.weeks.map((w) => {
       const done = kid && punched(u, w.n), here = !!(next && next.n === w.n), c = kid ? doneCount(u, w.n) : 0;
       const started = done || c || (u.subs || {})[w.n] || Object.keys(prog(u, w.n)).length > 0;
       const line = !kid ? `${STEPS.length} tasks. About ${minutes(w)} minutes.`
@@ -412,21 +404,16 @@
         : done ? '<span class="badge" data-variant="secondary">Finished</span>'
         : here ? '<span class="badge">Up next</span>'
         : c ? '<span class="badge" data-variant="outline">In progress</span>' : "";
-      const fallback = done
-        ? `<span class="bg-success-soft text-success" aria-hidden="true">${UI.lucide("check", "size-4")}</span>`
-        : `<span class="${here ? "bg-primary text-primary-foreground" : ""}" aria-hidden="true">${w.n}</span>`;
-      return `<li>
-        <a href="#/week/${w.n}" class="-mx-2 flex items-center rounded-md p-2 transition-all hover:bg-accent hover:text-accent-foreground${here ? " bg-accent text-accent-foreground" : ""}"${here ? ' aria-current="step"' : ""}>
-          <span class="avatar size-9">${fallback}</span>
-          <span class="ml-4 min-w-0 flex-1 space-y-1">
-            <span class="block text-sm font-medium leading-snug">Week ${w.n}: ${esc(w.title)}</span>
-            <span class="block text-sm text-muted-foreground">${line}</span>
-            ${detail ? `<span class="block text-sm text-muted-foreground">${esc(w.learn)}</span>` : ""}
-          </span>
-          <span class="ml-auto flex shrink-0 items-center gap-2 pl-3">${badge}${UI.lucide("chevron-right", "size-4 text-muted-foreground")}</span>
-        </a>
-      </li>`;
-    }).join("")}</ul>`;
+      return `<a href="#/week/${w.n}" class="item"${here ? ' data-variant="muted" aria-current="step"' : ""} data-size="sm">
+          <figure>${icon(w.icon, 20, "size-5")}</figure>
+          <section>
+            <h3>Week ${w.n}: ${esc(w.title)}</h3>
+            <p class="line-clamp-none">${line}</p>
+            ${detail ? `<p class="line-clamp-none">${esc(w.learn)}</p>` : ""}
+          </section>
+          <div class="flex items-center gap-2">${badge}${UI.lucide("chevron-right", "size-4")}</div>
+        </a>`;
+    }).join("")}</nav>`;
   }
 
   /* The exact next task inside a week, in words: "Step 3 of 9", "Challenge 2 of 3"... */
@@ -518,17 +505,17 @@
         </footer>
       </div>`;
 
-    // This week's goals: a count and a Progress per goal.
+    // This week's goals: one Basecoat field + Progress per goal, the label at the start and the value at the end
+    // (the "Upload progress" example on basecoatui.com/components/progress). The label is a link to the place.
     const wkSkills = W.skills.filter((k) => S.skills[k]);
     const sk = wkSkills.filter((k) => skill(u, k).status === "mastered").length;
     const subW = (u.subs || {})[W.n];
     const goal = (text, have, of, href) => {
       const met = have >= of;
-      return `<div class="grid gap-2">
-          <div class="flex items-center justify-between gap-4 text-sm">
-            <a class="font-medium underline-offset-4 hover:text-primary hover:underline" href="${href}">${text}</a>
-            ${met ? `<span class="inline-flex shrink-0 items-center gap-1 font-medium text-success">${UI.lucide("circle-check", "size-4")}${have} of ${of}<span class="sr-only">, done</span></span>`
-              : `<span class="shrink-0 text-muted-foreground">${have} of ${of}</span>`}
+      return `<div class="field w-full gap-2">
+          <div class="flex items-center gap-3 text-sm font-medium leading-none">
+            <a class="underline-offset-4 hover:text-primary hover:underline" href="${href}">${text}</a>
+            <output class="ms-auto inline-flex shrink-0 items-center gap-1 tabular-nums${met ? " text-success" : " font-normal text-muted-foreground"}">${met ? UI.lucide("circle-check", "size-4") : ""}${have} of ${of}${met ? '<span class="sr-only">, done</span>' : ""}</output>
           </div>
           ${bar((Math.min(have, of) / of) * 100)}
         </div>`;
@@ -546,15 +533,15 @@
         </section>
       </div>`;
 
-    // The next workshop: cards/notifications.tsx rows (an icon beside two lines), not clickable.
+    // The next workshop: Basecoat Items again (figure icon, title, description), not clickable, so <article>.
     const [room, ...placeRest] = String(S.session.where || "").split(/,\s*/);
-    const whenRow = (ic, top, sub) => `<div class="-mx-2 flex items-start space-x-4 rounded-md p-2">
-          ${lx(ic, "mt-px size-5 shrink-0")}
-          <div class="space-y-1">
-            <p class="text-sm font-medium leading-none">${top}</p>
-            <p class="text-sm text-muted-foreground">${sub}</p>
-          </div>
-        </div>`;
+    const whenRow = (ic, top, sub) => `<article class="item px-0" data-size="sm">
+          <figure>${lx(ic, "size-5")}</figure>
+          <section>
+            <h3>${top}</h3>
+            <p class="line-clamp-none">${sub}</p>
+          </section>
+        </article>`;
     const startsOn = !tw.started && UI.weekDate(0) ? `Week 1 starts ${esc(UI.weekDate(0))}.` : "";
     const workshop = `
       <div class="card">
@@ -562,7 +549,7 @@
           <h2 class="${CARD_T}">Next workshop</h2>
           <p>${tw.started && !tw.over ? `This week's workshop is Week ${tw.index + 1}.` : startsOn || "In person, after school."}</p>
         </header>
-        <section class="grid gap-1">
+        <section class="item-group">
           ${whenRow("calendar", "Monday and Tuesday", "Every week")}
           ${whenRow("clock", "3:10 to 4:05 PM", "Right after middle school lets out")}
           ${whenRow("map-pin", esc(room), esc(placeRest.join(", ")) || "Where we meet")}
@@ -869,7 +856,9 @@
           <div id="qres" role="status"></div>
         </form>${foot(passed)}`;
     } else {
-      body = `<p class="leading-7">${ph(W.task.prompt)}</p><div id="task"></div>${foot(leader || !!p.taskDone)}`;
+      // Sent back by a leader: turning it in again is the main action, so Next stays outline until that is done.
+      const sentBack = !leader && ((u.subs || {})[n] || {}).status === "returned";
+      body = `<p class="leading-7">${ph(W.task.prompt)}</p><div id="task"></div>${foot(leader || (!!p.taskDone && !sentBack))}`;
     }
 
     const words = weekWords(u, W, n), wide = step === "activity" || step === "takehome";
@@ -973,7 +962,8 @@
   function mountCode(root) {
     root.querySelectorAll("[data-code]").forEach((el) => {
       const code = el.dataset.code;
-      PyRun.editor(el, { code, starter: code, file: "example.py", minRows: 3, maxRows: 14, label: "Example code. You can change it and run it." });
+      // Run is a quiet button here: the step's own Next button is the one filled button on the screen.
+      PyRun.editor(el, { code, starter: code, file: "example.py", minRows: 3, maxRows: 14, main: false, label: "Example code. You can change it and run it." });
       el.insertAdjacentHTML("beforeend", '<p class="wt-code-note mt-2 text-sm text-muted-foreground">Change anything and press Run. Start over brings the example back.</p>');
     });
   }
@@ -1056,7 +1046,7 @@
               <div class="space-y-2"><h3 class="text-base font-semibold">On the big screen</h3>
                 <p class="text-lg leading-relaxed">${ph(L ? L.p : st.kids || "")}</p>
                 ${st.code ? `<p class="text-lg">There is example code to run${st.do ? ":" : "."}</p>` : ""}
-                ${st.do ? `<ol class="ml-6 list-decimal space-y-1 text-lg">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol>` : ""}
+                ${st.do ? `<ol class="ml-6 list-decimal text-lg">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol>` : ""}
               </div>
             </section>
           </div>` : `
@@ -1070,7 +1060,7 @@
         </div>
         <div class="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-2 border-t bg-background px-4 py-3 pe-24 md:-mx-8 md:px-8 md:pe-28">
           ${i > 0 ? `<a class="btn" data-variant="outline" data-size="lg" href="#/teach/${n}/${i}" data-prev>${lu("arrow-left")}Back</a>` : "<span></span>"}
-          ${i < M - 1 ? `<a class="btn min-w-0" data-size="lg" href="#/teach/${n}/${i + 2}" data-next-step><span class="truncate">Next: ${esc(WT[i + 1].title)}</span>${lu("arrow-right")}</a>` : n < 6 ? `<a class="btn" data-size="lg" href="#/hub/week/${n}">Finish Week ${n}</a>` : `<a class="btn" data-size="lg" href="#/hub">Finish the workshops</a>`}
+          ${i < M - 1 ? `<a class="btn min-w-0" data-size="lg" href="#/teach/${n}/${i + 2}" data-next-step><span class="truncate">Next<span class="max-sm:sr-only">: ${esc(WT[i + 1].title)}</span></span>${lu("arrow-right")}</a>` : n < 6 ? `<a class="btn" data-size="lg" href="#/hub/week/${n}">Finish<span class="max-sm:sr-only"> Week ${n}</span></a>` : `<a class="btn" data-size="lg" href="#/hub">Finish<span class="max-sm:sr-only"> the workshops</span></a>`}
         </div>
       </div>`, `Teach Week ${n}`);
     mountCode(view);
@@ -1106,7 +1096,7 @@
     if (!was && punched(u, n)) {
       const body = view.querySelector(".wk-body");
       if (body && !body.querySelector(".wk-week-done")) {
-        body.insertAdjacentHTML("afterbegin", `<div class="alert wk-week-done" role="status">${UI.lucide("circle-check", "text-success")}<h2>Week ${n} is finished.</h2><p>It has a tick on your Home page now. <a href="#/">Go to Home</a></p></div>`);
+        body.insertAdjacentHTML("afterbegin", `<div class="alert wk-week-done" role="status">${UI.lucide("circle-check", "text-success")}<h2>Week ${n} is finished.</h2><p>Your Home page says Finished next to it now. <a href="#/">Go to Home</a></p></div>`);
       }
     }
   }
@@ -1177,12 +1167,12 @@
       const v = Math.round((score / N) * 100);
       const bar = `<div class="progress mt-2" role="progressbar" aria-label="${score} of ${N} right" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><span></span></div>`;
       if (score >= 2) {
-        res.innerHTML = `<div class="alert">${UI.lucide("circle-check", "text-success")}<h2>${score} of ${N} right. You passed!</h2><section><p>${prog(Auth.current(), n).activity ? "Nice work. Next comes the project." : "Finish the code lab too to finish this week."}</p>${bar}</section></div>`;
+        res.innerHTML = `<div class="alert">${UI.lucide("circle-check", "text-success")}<h2>${score} of ${N} right. You passed!</h2><section><p class="mb-0">${prog(Auth.current(), n).activity ? "Nice work. Next comes the project." : "Finish the code lab too to finish this week."}</p>${bar}</section></div>`;
         nextOn();
         const sb = f.querySelector(".wk-q-submit");
         if (sb) sb.setAttribute("data-variant", "outline");
       } else {
-        res.innerHTML = `<div class="alert">${UI.lucide("lightbulb")}<h2>${score} of ${N} right this time.</h2><section><p>You need 2 to pass. Read the note under each question, change your picks, and check again. You can try as many times as you like.</p>${bar}</section></div>`;
+        res.innerHTML = `<div class="alert">${UI.lucide("lightbulb")}<h2>${score} of ${N} right this time.</h2><section><p class="mb-0">You need 2 to pass. Read the note under each question, change your picks, and check again. You can try as many times as you like.</p>${bar}</section></div>`;
       }
       setBar(res.querySelector(".progress"), v);
       afterSave(n, was);
@@ -1241,8 +1231,8 @@
         <h3 class="text-base font-semibold">Your code</h3>
         <p class="text-sm text-muted-foreground">Your code saves by itself as you type. Check my code runs the checks on it. Nothing is sent to your leader until you turn it in.</p>
         <div id="proj-ed"></div>
-        <ul class="wk-checks grid gap-2" aria-live="polite"></ul>
-        <div class="wk-check-sum" aria-live="polite"></div>
+        <ul class="wk-checks grid max-w-2xl gap-2" aria-live="polite"></ul>
+        <div class="wk-check-sum max-w-2xl" aria-live="polite"></div>
       </div>
       ${leader ? `<div class="alert">${UI.lucide("info")}<h2>Only students turn projects in</h2><p>Leaders can try the project here.</p></div>` : `
       <form id="turnin" class="card" novalidate>
@@ -1261,7 +1251,7 @@
           <div class="alert wk-turnin-ok" role="status" hidden>${UI.lucide("circle-check", "text-success")}<h2>Turned in!</h2><p>A leader will grade it and you'll see your score at the top of this task.</p></div>
         </section>
         <footer class="justify-end">
-          <button type="submit" class="btn wk-turnin-btn"${sub ? ' data-variant="outline"' : ""}>${sub ? "Turn in again" : "Turn in"}</button>
+          <button type="submit" class="btn wk-turnin-btn"${sub && sub.status !== "returned" ? ' data-variant="outline"' : ""}>${sub ? "Turn in again" : "Turn in"}</button>
         </footer>
       </form>`}`;
     let timer = null;

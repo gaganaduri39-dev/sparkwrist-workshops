@@ -18,6 +18,19 @@ examples (shadcn@2.1.0, MIT) built from Basecoat 1.3.0 and Tailwind classes (des
   lines), Shift+Tab un-indents, Enter keeps the indent, Ctrl/Cmd+Enter runs, Esc then Tab leaves the editor,
   read-only mode (`aria-readonly`), Python's error line highlighted. Arrow keys inside the editor never
   reach page shortcuts (teach mode). `?still=1` and reduced motion: a steady cursor.
+- Ligatures are off in the editor, the output, the `input()` field and code in drill questions
+  (`font-variant-ligatures: none`): JetBrains Mono would join `!=`, `==`, `>=` and `->` into one sign, and a
+  student must see the two characters they have to type.
+- Typing over a selection is done by the editor itself (`typeOverSelection` in `tools/codemirror/sw-editor.js`).
+  Chrome would replace the coloured text itself and try to write a `style` attribute, which the
+  Content-Security-Policy refuses with a console error.
+- Tab's new cursor is a real `EditorSelection.cursor()`. A plain `{ anchor, head }` object there made every Tab
+  press throw (`this.ranges[i].eq is not a function`) and the editor stopped answering Ctrl+Enter.
+- After any change to `tools/codemirror/sw-editor.js`: `bash tools/build-editor.sh`, then bump `?v=` on
+  `vendor/codemirror/cm.js` in `app.html` and `index.html` when you ship.
+- A full-page screenshot of a screen whose editor has never been on screen shows the line numbers squeezed
+  together: CodeMirror measures its lines the first time the editor scrolls into view. Scroll the page before a
+  full-page screenshot. A student never sees it.
 - Theme: a CodeMirror theme extension. Navy `#13294B`, JetBrains Mono 16px, line height 1.6, blue 3px focus
   ring. Token colours are 4.5:1 or more on the editor, the active line, the selection and the error line.
 - **Content-Security-Policy:** CodeMirror's style-mod normally writes a `<style>` element on a page, which our
@@ -49,7 +62,7 @@ when the code was changed. Classes are `sw-ed-*` (the old `.py-*` rules in sw.cs
 | Example editors in Step by step and teach mode | the same editor | `js/app.js` `mountCode()` |
 | Practice inbox (Week 5) | mail example | `js/inbox.js` (design/harvest/inbox.md), mounted by `realfake()` |
 | Talk planner (Week 6) | forms/profile-form.tsx | `js/activities.js` `showcase()` |
-| Drill | forms/notifications-form.tsx (RadioGroup + Button) in a Card; Basecoat choice-card radios; Alert for why | `js/drills.js` `run()` |
+| Drill | forms/notifications-form.tsx (RadioGroup + Button) in a Card; Basecoat choice-card radios; Alert for why; over the card Basecoat's field + Progress with the value at the end ("Right answers", "3 of 8"); code in a question is Basecoat's code-block (`figure.code-block > pre > code`, one `<span>` per line) coloured by `SWEditor.highlight` | `js/drills.js` `run()`, `py()` |
 | Sparky's panel (app) | cards/chat.tsx (`design/research/github/raw/shadcn-cards-chat/`) in a non-modal `<dialog>` above the launcher | `js/sparky.js` |
 
 The round launcher (`.sparky-fab`, css/sw.css) shows the owner's own Sparky head (`UI.sparky(48, { face: true,
@@ -58,3 +71,37 @@ wave: false })`. Same on the public pages, whose plain panel stays in css/sw.css
 privacy check and local answers are unchanged.
 
 Drill keys: 1, 2 and 3 answer while the drill is on screen (not while typing in a field or in Sparky's panel).
+
+## Student screens around the labs (js/app.js)
+
+| Piece | Port of | Where |
+|---|---|---|
+| "Your 6 weeks" on Home, "Your weeks" on The 6 weeks | Basecoat Item (basecoatui.com/components/item, the docs' link item): `nav.item-group` of `a.item[data-size=sm]` rows = `figure` (the week's icon from our set, `weeks[].icon` through `UI.icon`, no disc behind it) + `section` (`h3`, `p`) + a Badge for live status and a chevron. The week that is up next is the `muted` item variant | `map()` |
+| Next workshop rows | Basecoat Item (`article.item`, icon + title + description) | `dashboard()` `whenRow` |
+| This week's goals | Basecoat field + Progress, label at the start and the value at the end (the "Upload progress" example) | `dashboard()` `goal` |
+| Project checks | rows of text + Badge (Passed / Not yet) at reading width (`max-w-2xl`), Alert for the summary | `task()` |
+
+Rules these screens keep:
+
+- One filled button per task. It is the task's own action until the task is done, then the week's Next button.
+  Talk planner: Save my plan steps back to outline once saved. A project a leader sent back: Turn in again is
+  filled and Next stays outline until it is turned in again.
+- Basecoat spaces the paragraphs inside an Alert 16px apart. A label right above its value (the error alert's
+  "What Python said:"), or a sentence right above a Progress, takes `mb-0`.
+- A heading that only gets focus from a script (`tabindex="-1"`, the drill's "Drill complete!") takes
+  `outline-none`: it is not a control, so it shows no ring.
+- No live counters side by side. The drill shows one value ("3 of 8"); "Most in a row" is one sentence at the end.
+
+## How the student screens were tested
+
+Playwright scripts (outside the repo) drive a fresh test student through the real sign-up screen and then:
+Home, Start, all 11 steps of the Week 1 lesson (running an example and answering `input()`), the code lab
+(run the buggy starter, read the error, a failed check, a hint, a question to Sparky, then all three
+challenges right), the drill (one miss on purpose, the miss comes back, 8 right with the 1 2 3 keys), the quiz
+(nothing picked, all wrong, all right), the project (check the starter, a note that is too short, all checks
+pass, turn in), Week 5's practice inbox (one wrong pick, all 8 sorted) and Week 6's talk plan. Progress, skills,
+XP and the turned-in project are then read back in a new browser that has only the session cookie.
+States a test student cannot reach (certificate unlocked, a project sent back or graded, a fresh inbox at phone
+width) are looked at "view only": the script changes the `/api/me` answer on its way to the page and blocks every
+save, so nothing on the server changes.
+

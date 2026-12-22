@@ -281,7 +281,7 @@ const Activities = (() => {
         ${area("what", "What does your program do?", "One or two sentences, as if you're telling a friend.")}
         ${area("part", "One part of the code you'll explain, and how it works", "Pick a few lines and say what each one does.")}
         ${area("bug", "One bug you fixed, and how you found it", "What went wrong, and what told you where to look.")}
-        <button type="submit" class="btn sw-plan-save">Save my plan</button>
+        <button type="submit" class="btn sw-plan-save"${s.what && s.part && s.bug ? ' data-variant="outline"' : ""}>Save my plan</button>
       </form>`;
     const f = $("#sc", root);
     const v = (k) => String(f.elements[k].value || "");
@@ -298,6 +298,8 @@ const Activities = (() => {
       });
       if (empty.length) { note(root, "Fill in all three questions so you know what to say.", "bad"); f.elements[empty[0]].focus(); return; }
       note(root, "Saved. You're ready for Showcase Day.");
+      // Saved: the week's Next button is the main action now, so this one steps back to outline.
+      $(".sw-plan-save", root).setAttribute("data-variant", "outline");
       done({ pick: +v("pick"), what: v("what").trim(), part: v("part").trim(), bug: v("bug").trim() });
     });
   }

@@ -21,7 +21,7 @@
  * Styles: CodeMirror adds its own through adoptedStyleSheets (CSSOM), which the site's
  * Content-Security-Policy allows; no <style> element and no style="" attribute is written.
  */
-import { EditorState, StateEffect, StateField, Prec, Compartment } from "@codemirror/state";
+import { EditorState, StateEffect, StateField, Prec, Compartment, EditorSelection } from "@codemirror/state";
 import {
   EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter,
   highlightSpecialChars, drawSelection, Decoration
@@ -45,7 +45,9 @@ const C = {
 const theme = EditorView.theme({
   "&": { color: C.text, backgroundColor: C.bg, fontSize: "16px", borderRadius: "calc(var(--radius, 0.5rem) - 2px)" },
   "&.cm-focused": { outline: `3px solid ${C.ring}`, outlineOffset: "2px" },
-  ".cm-scroller": { fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', lineHeight: "1.6", overflow: "auto" },
+  ".cm-scroller": { fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', lineHeight: "1.6", overflow: "auto",
+    // No ligatures: students must see the two characters they type (!= and ==, not one joined sign).
+    fontVariantLigatures: "none" },
   ".cm-content": { padding: "8px 0", caretColor: C.cursor },
   ".cm-line": { padding: "0 12px 0 8px" },
   "&.cm-focused .cm-cursor": { borderLeftColor: C.cursor, borderLeftWidth: "2px" },
@@ -97,10 +99,28 @@ const tabSpaces = (view) => {
   view.dispatch(state.changeByRange((r) => {
     const line = state.doc.lineAt(r.head), col = r.head - line.from;
     const add = " ".repeat(4 - (col % 4));
-    return { changes: { from: r.head, insert: add }, range: { anchor: r.head + add.length, head: r.head + add.length } };
+    return { changes: { from: r.head, insert: add }, range: EditorSelection.cursor(r.head + add.length) };
   }), { scrollIntoView: true, userEvent: "input" });
   return true;
 };
+
+/* Typing over a selection. Chrome replaces the selected (coloured) text itself and tries to keep its look by
+   writing a style attribute, which the site's Content-Security-Policy refuses with a console error. Nothing
+   breaks, but there should be no errors, so the editor makes this change itself: the same steps CodeMirror
+   takes for typed text (the input handlers first, such as closeBrackets wrapping a selection in brackets, then
+   a plain replace). Composed input (IME, dead keys) and multi-cursor edits are left to CodeMirror. */
+const typeOverSelection = EditorView.domEventHandlers({
+  beforeinput(e, view) {
+    if (e.inputType !== "insertText" || !e.data || view.composing || view.state.readOnly) return false;
+    const sel = view.state.selection;
+    if (sel.ranges.length !== 1 || sel.main.empty) return false;
+    const { from, to } = sel.main, text = e.data;
+    const plain = () => view.state.update(view.state.replaceSelection(text), { scrollIntoView: true, userEvent: "input.type" });
+    e.preventDefault();
+    if (!view.state.facet(EditorView.inputHandler).some((h) => h(view, from, to, text, plain))) view.dispatch(plain());
+    return true;
+  }
+});
 
 const still = () => document.documentElement.classList.contains("still")
   || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -143,6 +163,7 @@ function create(parent, opts = {}) {
           autocorrect: "off", autocapitalize: "off", spellcheck: "false", translate: "no"
         }),
         markField,
+        typeOverSelection,
         theme,
         EditorView.updateListener.of((u) => { if (u.docChanged && opts.onChange) opts.onChange(u.state.doc.toString()); })
       ]

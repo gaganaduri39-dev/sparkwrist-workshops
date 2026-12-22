@@ -12,7 +12,7 @@
                     data/data.tsx's statuses (an icon + a word per status). Grid.js is no longer used here.
      Run sheet      dashboard/page.tsx: heading row with the actions on the right, Tabs, then the
                     "grid gap-4 md:grid-cols-2 lg:grid-cols-7" of Cards (col-span-4 + col-span-3);
-                    recent-sales.tsx rows for the plan; team-switcher.tsx's outline button for the week.
+                    the plan is a Table with a TableFooter total (ui/table.tsx); team-switcher.tsx's outline button for the week.
      Grading        cards/: a Card around the student's code (our CodeMirror window, read only), a Card form
                     with the rubric as Checkboxes (cookie-settings.tsx rows), a Textarea (report-an-issue.tsx)
                     and the footer Buttons Save grade / Send back to fix.
@@ -81,7 +81,7 @@ const Hub = (() => {
   ];
   const ST = Object.fromEntries(STATUS.map((x) => [x.value, x]));
   const subWord = (sub) => { const k = subKey(sub); return k === "graded" ? `Graded, ${sub.score} of ${sub.max}` : k === "back" ? "Sent back to fix" : ST[k].label; };
-  const subChip = (sub) => { const k = subKey(sub); return `<span class="inline-flex items-center whitespace-nowrap">${lu(ST[k].icon, "mr-2 h-4 w-4 text-muted-foreground")}<span>${esc(subWord(sub))}</span></span>`; };
+  const subChip = (sub) => { const k = subKey(sub); return `<span class="inline-flex items-center whitespace-nowrap">${lu(ST[k].icon, "mr-2 h-4 w-4 shrink-0 text-muted-foreground")}<span>${esc(subWord(sub))}</span></span>`; };
 
   /* Confirm a step that can't be undone: Basecoat alert-dialog (shadcn AlertDialog). Resolves true or false. */
   let askSeq = 0;
@@ -112,18 +112,43 @@ const Hub = (() => {
     });
   }
 
-  /* Basecoat dropdown-menu (shadcn DropdownMenu). items: HTML of menu rows. */
-  const menuBox = (id, trigger, items, popCls = "w-56", align = "end") => `<div class="dropdown-menu" id="${id}">
+  /* Basecoat dropdown-menu (shadcn DropdownMenu). items: HTML of menu rows.
+     pin: for a menu inside a table. shadcn's menu (Radix) opens in a portal above the page; Basecoat's popover sits
+     inside its parent, where the table's scroll box would clip it and grow a scrollbar. A pinned menu is
+     position: fixed and placed under (or, with no room, above) its button each time it opens. */
+  const menuBox = (id, trigger, items, popCls = "w-56", align = "end", pin = false) => `<div class="dropdown-menu" id="${id}"${pin ? " data-pin" : ""}>
       ${trigger.replace("<button", `<button id="${id}-trigger" aria-haspopup="menu" aria-controls="${id}-menu" aria-expanded="false"`)}
-      <div id="${id}-popover" data-popover aria-hidden="true" data-align="${align}" class="${popCls}">
+      <div id="${id}-popover" data-popover aria-hidden="true" data-align="${align}" class="${popCls}${pin ? " fixed" : ""}">
         <div role="menu" id="${id}-menu" aria-labelledby="${id}-trigger">${items}</div>
       </div>
     </div>`;
   // data-table-row-actions.tsx: a ghost 8x8 button with the dots icon and a screen-reader label.
   const rowMenu = (id, label, items) => menuBox(id,
     `<button type="button" class="btn flex h-8 w-8 p-0 aria-expanded:bg-muted" data-variant="ghost">${lu("ellipsis", "h-4 w-4")}<span class="sr-only">${esc(label)}</span></button>`,
-    items, "w-[200px]");
+    items, "w-[200px]", "end", true);
   const check = lu("check", "size-4");
+  let pinned = null;
+  function pinMenu(root) {
+    const btn = root.querySelector(":scope > button"), pop = root.querySelector(":scope > [data-popover]");
+    if (!btn || !pop) return;
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, gap = 4;
+    const room = document.documentElement.clientWidth - w - 8;
+    const left = Math.max(8, Math.min(pop.dataset.align === "end" ? r.right - w : r.left, room));
+    const below = r.bottom + gap + h <= window.innerHeight - 8 || r.top - gap - h < 8;
+    pop.style.left = left + "px";
+    pop.style.right = "auto";
+    pop.style.top = (below ? r.bottom : r.top - h - 2 * gap) + "px";   // the popover's own mt-1 is the gap
+    pinned = root;
+  }
+  // Basecoat sends this event just before it opens any popover.
+  document.addEventListener("basecoat:popover", (e) => { const root = e.detail && e.detail.source; if (root && root.matches && root.matches(".dropdown-menu[data-pin]")) pinMenu(root); });
+  const repin = () => {
+    if (!pinned) return;
+    const b = pinned.isConnected && pinned.querySelector(":scope > button");
+    if (b && b.getAttribute("aria-expanded") === "true") pinMenu(pinned); else pinned = null;
+  };
+  window.addEventListener("scroll", repin, true);
+  window.addEventListener("resize", repin);
 
   /* ---------- Data table: port of the shadcn/ui Tasks example ----------
      cfg = {
@@ -185,7 +210,7 @@ const Hub = (() => {
       </div>`;
     // data-table-view-options.tsx: outline sm "View" button, a menu of column checkboxes.
     const viewHtml = () => menuBox(`${id}-view`,
-      `<button type="button" class="btn ml-auto h-8" data-variant="outline" data-size="sm">${lu("sliders-horizontal", "h-4 w-4")}View</button>`,
+      `<button type="button" class="btn ml-auto hidden h-8 lg:flex" data-variant="outline" data-size="sm">${lu("sliders-horizontal", "h-4 w-4")}View</button>`,
       `<div role="heading">Toggle columns</div><hr role="separator">${cols.filter((c) => c.hide !== false).map((c) => `<div role="menuitemcheckbox" aria-checked="${!st.hidden.has(c.key)}" data-view-col="${c.key}">${esc(c.title)}<span data-indicator>${check}</span></div>`).join("")}`,
       "w-[170px]");
 
@@ -207,6 +232,8 @@ const Hub = (() => {
     const resetBtn = box.querySelector("[data-reset-filters]");
 
     // data-table-column-header.tsx: a ghost sm button with the title and the sort icon, opening Asc / Desc / Hide.
+    // Hide is offered only where the View button shows (lg and up), so a hidden column can always be brought back.
+    const canView = () => !window.matchMedia || window.matchMedia("(min-width: 1024px)").matches;
     const th = (c) => {
       const on = st.sort && st.sort.key === c.key ? (st.sort.desc ? "desc" : "asc") : "";
       const aria = on ? ` aria-sort="${on === "asc" ? "ascending" : "descending"}"` : "";
@@ -214,11 +241,11 @@ const Hub = (() => {
       const icon = on === "desc" ? lu("arrow-down", "h-4 w-4") : on === "asc" ? lu("arrow-up", "h-4 w-4") : lu("chevrons-up-down", "h-4 w-4");
       const said = on === "asc" ? `, sorted ${c.asc || "ascending"}` : on === "desc" ? `, sorted ${c.desc || "descending"}` : "";
       return `<th class="${c.th || ""}"${aria}><div class="flex items-center space-x-2" data-col="${c.key}">${menuBox(`${id}-h-${c.key}`,
-        `<button type="button" class="btn -ml-3 h-8 aria-expanded:bg-accent" data-variant="ghost" data-size="sm"><span>${esc(c.title)}</span><span class="sr-only">${esc(said)}. Sort or hide this column</span>${icon}</button>`,
+        `<button type="button" class="btn -ml-3 h-8 whitespace-nowrap aria-expanded:bg-accent" data-variant="ghost" data-size="sm"><span>${esc(c.title)}</span><span class="sr-only">${esc(said)}. Sort or hide this column</span>${icon}</button>`,
         `<div role="menuitem" data-sort="asc">${lu("arrow-up", "h-3.5 w-3.5 text-muted-foreground")}${esc(c.asc || "Ascending")}</div>
          <div role="menuitem" data-sort="desc">${lu("arrow-down", "h-3.5 w-3.5 text-muted-foreground")}${esc(c.desc || "Descending")}</div>
-         ${c.hide !== false ? `<hr role="separator"><div role="menuitem" data-hide>${lu("eye-off", "h-3.5 w-3.5 text-muted-foreground")}Hide</div>` : ""}`,
-        "w-44", "start")}</div></th>`;
+         ${c.hide !== false && canView() ? `<hr role="separator"><div role="menuitem" data-hide>${lu("eye-off", "h-3.5 w-3.5 text-muted-foreground")}Hide</div>` : ""}`,
+        "w-44", "start", true)}</div></th>`;
     };
 
     function draw(focusSel) {
@@ -373,10 +400,16 @@ const Hub = (() => {
           <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
             <div class="card md:col-span-2 lg:col-span-4">
               <header><h2>Plan</h2><p>About ${total} minutes. Teach mode shows the script one step at a time, with the example code ready to run.</p></header>
-              <section><ol class="space-y-6">${W.plan.steps.map((s) => { const start = at; at += s.min; return `<li class="flex items-start gap-4">
-                  <div class="min-w-0 space-y-1"><p class="text-sm leading-snug font-medium">${ph(s.what)}</p><p class="text-sm text-muted-foreground">${s.min} minutes</p></div>
-                  <p class="ml-auto shrink-0 text-sm font-medium tabular-nums">Starts at ${clock(start)}</p>
-                </li>`; }).join("")}</ol></section>
+              <section><div class="table-container"><table class="table">
+                <caption class="sr-only">Plan for Week ${W.n}</caption>
+                <thead><tr><th class="w-[88px]">Starts at</th><th>What happens</th><th class="text-end">Minutes</th></tr></thead>
+                <tbody>${W.plan.steps.map((s) => { const start = at; at += s.min; return `<tr>
+                  <td class="font-medium tabular-nums">${clock(start)}</td>
+                  <td class="min-w-[180px] whitespace-normal">${ph(s.what)}</td>
+                  <td class="text-end tabular-nums">${s.min}</td>
+                </tr>`; }).join("")}</tbody>
+                <tfoot><tr><td colspan="2">Total</td><td class="text-end tabular-nums">${total}</td></tr></tfoot>
+              </table></div></section>
             </div>
             <div class="card md:col-span-2 lg:col-span-3 no-print" id="logbox">
               <header><h2>Session log</h2><p>Saved for all leaders. Use it for the FBLA report.</p></header>
@@ -387,15 +420,15 @@ const Hub = (() => {
             <div class="card md:col-span-1 lg:col-span-4">
               <header><h2>What students learn</h2><p>${ph(W.learn)}</p></header>
               <section class="space-y-4 text-sm">
-                <div class="space-y-2"><h3 class="text-sm font-medium">Students will be able to say</h3><ul class="ml-6 list-disc space-y-1">${W.skills.map((k) => `<li>${esc(S.skills[k].can)}</li>`).join("")}</ul></div>
+                <div class="space-y-2"><h3 class="text-sm font-medium">Students will be able to say</h3><ul class="ml-6 list-disc">${W.skills.map((k) => `<li>${esc(S.skills[k].can)}</li>`).join("")}</ul></div>
                 <p class="text-muted-foreground">Standards: ${W.standards.map(esc).join("; ")} (CSTA K-12 CS Standards, Level 2).</p>
               </section>
             </div>
             <div class="card md:col-span-1 lg:col-span-3">
               <header><h2>Before class</h2><p>Bring these, and get the room ready.</p></header>
               <section class="space-y-4 text-sm">
-                <ul class="ml-6 list-disc space-y-1">${W.plan.materials.map((m) => `<li>${ph(m)}</li>`).join("")}</ul>
-                <ol class="ml-6 list-decimal space-y-1">
+                <ul class="ml-6 list-disc">${W.plan.materials.map((m) => `<li>${ph(m)}</li>`).join("")}</ul>
+                <ol class="ml-6 list-decimal">
                   <li>Write the class code on the board. It's on the <a href="#/hub/class">Class</a> page.</li>
                   <li>Open Teach mode on the projector.</li>
                   <li>Run through the project yourself once.</li>
@@ -420,7 +453,7 @@ const Hub = (() => {
               <header><h2>Project: ${esc(W.task.title)}</h2><p>Students turn this in on the Project task. You grade it on the Grade page.</p></header>
               <section class="space-y-4 text-sm">
                 <p>${ph(W.task.prompt)}</p>
-                <div class="space-y-2"><h3 class="text-sm font-medium">Rubric, 1 point each</h3><ol class="ml-6 list-decimal space-y-1">${W.task.rubric.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>
+                <div class="space-y-2"><h3 class="text-sm font-medium">Rubric, 1 point each</h3><ol class="ml-6 list-decimal">${W.task.rubric.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>
               </section>
               <footer><a class="btn" data-variant="outline" href="#/hub/grade/week/${W.n}">See Week ${W.n} projects</a></footer>
             </div>
@@ -437,15 +470,19 @@ const Hub = (() => {
       <section class="accordion no-print max-w-2xl">
         <details>
           <summary>Where our curriculum comes from${UI.lucide("chevron-down")}</summary>
-          <section><ul class="ml-6 list-disc space-y-1 text-muted-foreground">${S.sources.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
+          <section><ul class="ml-6 list-disc text-muted-foreground">${S.sources.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
         </details>
       </section>
       </div>`, "Leader hub");
     const mine = location.hash;
+    let mountKey = () => {};
+    // Basecoat's tabs script shows a panel by taking its hidden attribute off.
+    new MutationObserver(() => mountKey()).observe($("#rs-key"), { attributes: true, attributeFilter: ["hidden"] });
     $("[data-print]").addEventListener("click", () => {
       // Print every tab, not only the open one.
       const panels = [...$$("#rs-tabs [role=tabpanel]")], was = panels.map((p) => p.hidden);
       panels.forEach((p) => { p.hidden = false; });
+      mountKey();
       document.body.classList.add("print-only-this"); window.print(); document.body.classList.remove("print-only-this");
       panels.forEach((p, i) => { p.hidden = was[i]; });
     });
@@ -458,15 +495,23 @@ const Hub = (() => {
       $("#key").innerHTML = `<div class="space-y-4">
           ${note("info", "Only leaders can see this.", "<p>Keep it off the projector.</p>")}
           <div class="card"><header><h2>Watch for</h2><p>Where students usually get stuck.</p></header>
-            <section><ul class="ml-6 list-disc space-y-1 text-sm">${key.watch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section></div>
+            <section><ul class="ml-6 list-disc text-sm">${key.watch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section></div>
           ${labs.map((c, i) => `<div class="card"><header><h2>Code lab ${i + 1}: ${esc(c.title)}</h2><p>One way to solve it.</p></header><section><div data-key-code="${i}"></div></section></div>`).join("")}
           <div class="card"><header><h2>Project: ${esc(W.task.title)}</h2><p>One way to solve it.</p></header><section><div data-key-code="p"></div></section></div>
         </div>`;
-      $$("[data-key-code]").forEach((el) => {
-        const i = el.dataset.keyCode;
-        const code = i === "p" ? key.project : key.lab[+i] || "";
-        PyRun.editor(el, { code, readOnly: true, file: i === "p" ? "project.py" : `lab${+i + 1}.py`, maxRows: 30 });
-      });
+      // CodeMirror measures its lines when it is made, so make the editors once the tab is on screen (not while hidden).
+      mountKey = () => {
+        const panel = $("#rs-key");
+        if (!panel || panel.hidden) return;
+        $$("[data-key-code]").forEach((el) => {
+          if (el.dataset.done) return;
+          el.dataset.done = "1";
+          const i = el.dataset.keyCode;
+          const code = i === "p" ? key.project : key.lab[+i] || "";
+          PyRun.editor(el, { code, readOnly: true, file: i === "p" ? "project.py" : `lab${+i + 1}.py`, maxRows: 30 });
+        });
+      };
+      mountKey();
     }).catch(() => { if (location.hash === mine) $("#key").innerHTML = empty("The answer key didn't load.", "Refresh the page to try again."); });
 
     load().then((d) => { if (location.hash === mine) logBox(W, d); }).catch((e) => { if (location.hash === mine) $("#logbox section").innerHTML = fail(e); });
@@ -606,7 +651,7 @@ const Hub = (() => {
               <button type="button" class="btn" data-variant="outline" data-check>${lu("list-checks")}Run the automatic checks</button>
               ${sub.auto ? `<p class="text-sm text-muted-foreground">When turned in, ${sub.auto.pass} of ${sub.auto.total} passed.</p>` : ""}
             </footer>
-            <section class="empty:hidden" aria-live="polite"><ul class="hub-checks grid gap-2 text-sm empty:hidden"></ul></section>
+            <section class="has-[ul:empty]:hidden" aria-live="polite"><ul class="hub-checks grid gap-2 text-sm empty:hidden"></ul></section>
           </div>
           <div class="card">
             <header><h2 class="flex items-center gap-3">${avatar(k.name, "sm")}<span>${esc(k.name)}'s note</span></h2><p>What ${esc(k.name)} wrote when turning it in.</p></header>
@@ -728,7 +773,7 @@ const Hub = (() => {
     const sub = (k.subs || {})[w.n];
     const [ic, word] = got === STEPS.length ? ["circle-check", "Done"] : got ? ["circle-dot", `${got} of ${STEPS.length}`] : ["circle", "Not started"];
     const flag = sub && sub.status === "submitted" ? `<a class="ml-3 inline-flex items-center font-medium text-primary underline-offset-4 hover:underline" href="#/hub/grade/${enc(k.name)}/${w.n}">Grade<span class="sr-only"> ${esc(k.name)}'s Week ${w.n} project</span></a>` : "";
-    return { html: `<div class="flex items-center"><span class="inline-flex items-center whitespace-nowrap">${lu(ic, "mr-2 h-4 w-4 text-muted-foreground")}<span>${word}</span></span>${flag}</div>`, v: got * 10 + (flag ? 5 : 0) };
+    return { html: `<div class="flex items-center"><span class="inline-flex items-center whitespace-nowrap">${lu(ic, "mr-2 h-4 w-4 shrink-0 text-muted-foreground")}<span>${word}</span></span>${flag}</div>`, v: got * 10 + (flag ? 5 : 0) };
   }
 
   /* ---------- Class ---------- */
@@ -815,7 +860,7 @@ const Hub = (() => {
             cell: (k) => `<div class="flex space-x-2"><a class="max-w-[220px] truncate font-medium underline-offset-4 hover:underline" href="#/hub/kid/${enc(k.name)}">${esc(k.name)}</a></div>` },
           { key: "grade", title: "Grade", sort: (k) => k.grade || "", asc: "6th first", desc: "8th first", cell: (k) => esc(k.grade || "") },
           { key: "now", title: "Now on", sort: (k) => info.get(k.name).week || 99, asc: "Week 1 first", desc: "Done first",
-            cell: (k) => { const I = info.get(k.name); return I.week ? `Week ${I.week}<span class="text-muted-foreground">, ${esc(I.next)} next</span>` : `<span class="inline-flex items-center">${lu("circle-check", "mr-2 h-4 w-4 text-muted-foreground")}All weeks done</span>`; } },
+            cell: (k) => { const I = info.get(k.name); return I.week ? `Week ${I.week}<span class="text-muted-foreground">, ${esc(I.next)} next</span>` : `<span class="inline-flex items-center">${lu("circle-check", "mr-2 h-4 w-4 shrink-0 text-muted-foreground")}All weeks done</span>`; } },
           { key: "tasks", title: "Tasks done", sort: (k) => info.get(k.name).done, asc: "Fewest first", desc: "Most first",
             cell: (k) => { const I = info.get(k.name), pc = I.all ? Math.round((I.done / I.all) * 100) : 0; return `<div class="flex items-center gap-3"><span class="w-[60px] tabular-nums">${I.done} of ${I.all}</span><div class="progress w-[80px]" role="progressbar" aria-label="${esc(k.name)}: ${I.done} of ${I.all} tasks done" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><span data-w="${pc}"></span></div></div>`; } },
           { key: "seen", title: "Last active", sort: (k) => info.get(k.name).seen || 0, asc: "Longest ago first", desc: "Most recent first",
@@ -916,7 +961,7 @@ const Hub = (() => {
     const weak = Object.keys(S.skills).filter((key) => { const st = skill(k, key); return !S.skills[key].noDrill && st.t >= 3 && st.acc < 0.6; });
     const keyOf = (x) => x.trim().toLowerCase().replace(/\s+/g, " ");
     const I = whereIs(k), L = level(k);
-    const yes = (on, word) => `<span class="inline-flex items-center whitespace-nowrap">${lu(on ? "circle-check" : "circle", "mr-2 h-4 w-4 text-muted-foreground")}<span>${word || (on ? "Done" : "Not yet")}</span></span>`;
+    const yes = (on, word) => `<span class="inline-flex items-center whitespace-nowrap">${lu(on ? "circle-check" : "circle", "mr-2 h-4 w-4 shrink-0 text-muted-foreground")}<span>${word || (on ? "Done" : "Not yet")}</span></span>`;
     const fact = (t, v) => `<div class="space-y-1"><dt class="text-sm text-muted-foreground">${t}</dt><dd class="font-medium">${v}</dd></div>`;
     $("#k").innerHTML = `
       <div class="hub-kid space-y-6">
@@ -963,7 +1008,7 @@ const Hub = (() => {
             return `<tr><td class="font-medium">${esc(S.skills[key].name)}</td><td>Week ${S.skills[key].week}</td>
               <td class="text-end tabular-nums">${nd ? "None" : st.r}</td><td class="text-end tabular-nums">${nd ? "None" : st.t}</td>
               <td class="text-end tabular-nums">${st.t && !nd ? Math.round(st.acc * 100) + "%" : "None"}</td>
-              <td><span class="inline-flex items-center whitespace-nowrap">${lu(status[0], "mr-2 h-4 w-4 text-muted-foreground")}${status[1]}</span></td></tr>`;
+              <td><span class="inline-flex items-center whitespace-nowrap">${lu(status[0], "mr-2 h-4 w-4 shrink-0 text-muted-foreground")}${status[1]}</span></td></tr>`;
           }).join("")}</tbody>
         </table></div></div>
       </section>

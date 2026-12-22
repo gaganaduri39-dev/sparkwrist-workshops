@@ -16,7 +16,8 @@
      In the learning site (app.html) the panel is a port of shadcn/ui's chat card (MIT,
      design/research/github/raw/shadcn-cards-chat/chat.tsx) in a non-modal <dialog> that floats above the
      launcher (Intercom and Crisp put their chat there), so it never locks the page: a student can keep
-     reading the code while Sparky answers. Built from Basecoat: card, avatar, btn, input; Lucide icons.
+     reading the code while Sparky answers. Built from Basecoat: card, avatar, btn, input; the close X and the
+     send arrow are our own icons (UI.lucide answers from js/sw-icons.js).
      The public pages keep their plain panel styled by css/sw.css (they do not load Basecoat). */
   const APP = document.body.classList.contains("app");
   const head = UI.sparky(48, { face: true, wave: false }).replace('class="sparky-bot', 'class="sparky-fab-head sparky-bot');

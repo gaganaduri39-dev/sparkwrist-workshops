@@ -1,6 +1,8 @@
-/* SparkWrist icons, original drawings, (c) SparkWrist Workshops.
-   Hand-drawn for sparkwrist.xyz on a 24x24 grid: 2px stroke, round caps and joins,
-   currentColor, soft 3px corners on boxes, straight "spark" marks. No third-party paths.
+/* SparkWrist icons, (c) SparkWrist Workshops.
+   Our own set for sparkwrist.xyz on a 24x24 grid: 2px stroke, round caps and joins,
+   currentColor, soft 3px corners on boxes, straight "spark" marks. The first 61 are original
+   drawings; the chrome icons at the end are our own marks turned or doubled, and eight adapted
+   from Lucide (ISC, https://lucide.dev) and re-fitted to this grid. Sources: design/icons/README.md
    How to add one: design/icons/README.md
    Use: swIcon("check")            -> decorative 20px icon (aria-hidden)
         swIcon("warn", 24, "Warning") -> labelled icon (role="img" + <title>) */
@@ -66,7 +68,29 @@
     "home": '<path d="M3 10.5 12 3.5l9 7M5.5 9v8.5a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3V9M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"/>',
     "book": '<path d="M12 6.5C10.3 5 8 4.25 5 4.25H3.5v14H5c3 0 5.3.75 7 2.25 1.7-1.5 4-2.25 7-2.25h1.5v-14H19c-3 0-5.3.75-7 2.25zM12 6.5v14"/>',
     "door": '<path d="M5.5 20.5v-14a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v14M3 20.5h18"/><circle cx="15" cy="12.5" r="1.1" fill="currentColor" stroke="none"/>',
-    "sparkle": '<path d="M11 4.5c.65 4.4 2.6 6.35 7 7-4.4.65-6.35 2.6-7 7-.65-4.4-2.6-6.35-7-7 4.4-.65 6.35-2.6 7-7z"/><path d="M19 2.75v3.5M17.25 4.5h3.5"/>'
+    "sparkle": '<path d="M11 4.5c.65 4.4 2.6 6.35 7 7-4.4.65-6.35 2.6-7 7-.65-4.4-2.6-6.35-7-7 4.4-.65 6.35-2.6 7-7z"/><path d="M19 2.75v3.5M17.25 4.5h3.5"/>',
+    /* Chrome icons for the learning site's controls (design/icons/README.md, "Chrome icons").
+       The first group is our own marks turned or doubled (arrow, angle-right, the r=9 circle, user-plus).
+       The second group is adapted from Lucide (ISC), re-fitted to our grid: r=9 circles, the 3 to 21 live
+       area, 3-unit corners, straight marks on half units. */
+    "arrow-up": '<path d="M12 19.5v-15M6 10.5l6-6 6 6"/>',
+    "arrow-down": '<path d="M12 4.5v15M6 13.5l6 6 6-6"/>',
+    "angle-left": '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+    "angle-down": '<path d="M5.5 9.5 12 16l6.5-6.5"/>',
+    "angle-up": '<path d="M5.5 14.5 12 8l6.5 6.5"/>',
+    "angles-left": '<path d="M11.5 5.5 5 12l6.5 6.5M18.5 5.5 12 12l6.5 6.5"/>',
+    "angles-right": '<path d="M5.5 5.5 12 12l-6.5 6.5M12.5 5.5 19 12l-6.5 6.5"/>',
+    "sort": '<path d="M7.5 9.5 12 5l4.5 4.5M7.5 14.5 12 19l4.5-4.5"/>',
+    "circle": '<circle cx="12" cy="12" r="9"/>',
+    "circle-dot": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',
+    "circle-dashed": '<circle cx="12" cy="12" r="9" stroke-dasharray="2.5 4.57"/>',
+    "circle-x": '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    "dots": '<circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+    "user": '<circle cx="12" cy="8" r="3.5"/><path d="M6 20a6 6 0 0 1 12 0"/>',
+    "spinner": '<path d="M21 12a9 9 0 1 1-6.22-8.56"/>',
+    "search": '<circle cx="10.5" cy="10.5" r="7"/><path d="M15.5 15.5l5 5"/>',
+    "download": '<path d="M12 3.5v12M6.5 10l5.5 5.5 5.5-5.5M3.5 16v1.5a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3V16"/>',
+    "trash": '<path d="M4 6.5h16M9 6.5v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1M6 6.5v11a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-11M10 10.5v6M14 10.5v6"/>'
   };
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {

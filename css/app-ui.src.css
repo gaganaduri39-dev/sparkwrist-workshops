@@ -9,7 +9,8 @@
      3. this file: the files Tailwind scans for class names, the shadcn/ui
         new-york theme variables mapped to our brand, and a few overrides that
         keep Basecoat readable for our students (focus rings and hover colours
-        that pass contrast). Nothing here draws a control of its own.
+        that pass contrast), and the button theme: every Basecoat .btn takes the public
+        site's pill (css/sw.css ".sw-btn"). Nothing here draws a control of its own.
 
    The cascade layers (set at the top of css/app.css, which loads first):
      theme, base, sw, components, utilities
@@ -70,10 +71,11 @@
   --sidebar-accent-foreground: #13294B;
   --sidebar-border: #D6DDE7;
   --sidebar-ring: #2F6FEB;
-  /* Basecoat's select and checkbox marks, re-coloured to our muted-foreground */
-  --chevron-down-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
-  --chevron-down-icon-50: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
-  --check-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>');
+  /* Basecoat's select chevron and checkbox tick, drawn with our own icons (js/sw-icons.js "angle-down" and
+     "check") in our muted-foreground */
+  --chevron-down-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 9.5 12 16l6.5-6.5"/></svg>');
+  --chevron-down-icon-50: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 9.5 12 16l6.5-6.5"/></svg>');
+  --check-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9 17l9.5-11.5"/></svg>');
 }
 
 @theme {
@@ -114,11 +116,117 @@
 }
 
 /* ---------------------------------------------------------------------
+   Buttons: Basecoat's .btn with the public site's pill look.
+   The owner's buttons are the public ones: css/sw.css section 8 ".sw-btn"
+   (UptimeRobot's hero pills via 21st.dev; the arrow that steps right on
+   hover is Browserbase's). Same numbers here, read from the computed
+   styles of .sw-btn on index.html:
+     default  44px tall, 24px sides, 16/24 Figtree 600, 999px radius, 1px edge, 8px gap
+     sm       36px tall, 16px sides (44px tall on touch screens, as sw.css does)
+     lg       52px tall, 32px sides, 18px
+     primary             blue #2F6FEB, hover #2459C4, pressed #1D4AA6, white words
+     outline, secondary  white with a navy edge, hover #F4F6FA, pressed #E9EEF5   (.sw-btn--secondary)
+     ghost               no edge, hover #F4F6FA                                    (.sw-btn--ghost)
+     link                blue underlined words, navy on hover                      (.sw-btn--text)
+     disabled            #E9EEF5 with #6B778A words
+     focus-visible       3px blue outline, 2px away (sw.css's one focus ring)
+     pressed             1px down (Basecoat does this already)
+   Basecoat sets a height, not a minimum height, so a call site's own "h-8"
+   or "size-8" still works (the leader tables); those utilities sit in a later
+   layer and always win. Icon-only sizes are circles. xs is Basecoat's size
+   for the button inside a field (Show, Copy): sw.css's in-field button.
+   The rules are in the components layer after Basecoat's, with the same or
+   one more class, so they replace Basecoat's button look and nothing else.
+   --------------------------------------------------------------------- */
+@layer components {
+  .btn:not([data-size]), .btn[data-size='default'] { --btn-h: 2.75rem; --btn-px: 1.5rem; }
+  .btn[data-size='sm'] { --btn-h: 2.25rem; --btn-px: 1rem; }
+  .btn[data-size='lg'] { --btn-h: 3.25rem; --btn-px: 2rem; }
+  .btn[data-size='xs'] { --btn-h: 1.75rem; --btn-px: 0.75rem; }
+  .btn[data-size='icon'] { --btn-h: 2.75rem; }
+  .btn[data-size='icon-sm'] { --btn-h: 2.25rem; }
+  .btn[data-size='icon-xs'] { --btn-h: 1.75rem; }
+  .btn[data-size='icon-lg'] { --btn-h: 3.25rem; }
+  @media (pointer: coarse) {
+    .btn:is([data-size='sm'], [data-size='icon-sm']) { --btn-h: 2.75rem; }
+  }
+  .btn:is(:not([data-size]), [data-size]) {
+    height: var(--btn-h); padding-inline: var(--btn-px); gap: 0.5rem;
+    border-radius: 999px;
+    font-size: 1rem; line-height: 1.5rem; font-weight: 600;
+    box-shadow: none;
+    transition-property: color, background-color, border-color, text-decoration-color, transform;
+    transition-duration: 150ms; transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn[data-size='lg'] { font-size: 1.125rem; }
+  .btn[data-size='xs'] { gap: 0.375rem; font-size: 0.875rem; line-height: 1.25rem; }
+  .btn:is([data-size='icon'], [data-size='icon-sm'], [data-size='icon-xs'], [data-size='icon-lg']) { width: var(--btn-h); padding-inline: 0; }
+  /* Words that wrap (a long step title): the pill grows by whole lines and keeps the one-line curve.
+     On a phone (under 480px) the app's rows are tighter than the public pages', so the default size takes
+     the small size's 16px sides (still 44px tall), and a label that is still too long for its row wraps
+     instead of running off the screen. One line of words is always exactly --btn-h tall. */
+  .btn.whitespace-normal { height: auto; padding-block: calc((var(--btn-h) - 1lh - 2px) / 2); border-radius: calc(var(--btn-h) / 2); }
+  @media (max-width: 479px) {
+    .btn:not([data-size]), .btn[data-size='default'] { --btn-px: 1rem; }
+    .btn:not([data-size^='icon'], [data-variant='link']) {
+      height: auto; max-width: 100%; min-width: 0; flex-shrink: 1;
+      padding-block: calc((var(--btn-h) - 1lh - 2px) / 2); border-radius: calc(var(--btn-h) / 2);
+      white-space: normal; text-align: center;
+    }
+  }
+  .btn svg:not([class*='size-']) { width: 1.125rem; height: 1.125rem; }
+  .btn:is([data-size='xs'], [data-size='icon-xs']) svg:not([class*='size-']) { width: 0.875rem; height: 0.875rem; }
+
+  /* Kinds. Each sets its colours once; the state rules below read them. */
+  .btn:not([data-variant]), .btn[data-variant='primary'] {
+    --btn-bg: var(--primary); --btn-bd: var(--primary); --btn-fg: var(--primary-foreground);
+    --btn-bg-hover: #2459C4; --btn-bd-hover: #2459C4; --btn-bg-press: #1D4AA6; --btn-bd-press: #1D4AA6;
+  }
+  .btn:is([data-variant='outline'], [data-variant='secondary']) {
+    --btn-bg: var(--background); --btn-bd: var(--foreground); --btn-fg: var(--foreground);
+    --btn-bg-hover: var(--muted); --btn-bd-hover: var(--foreground); --btn-bg-press: #E9EEF5; --btn-bd-press: var(--foreground);
+  }
+  .btn[data-variant='ghost'] {
+    --btn-bg: transparent; --btn-bd: transparent; --btn-fg: var(--foreground);
+    --btn-bg-hover: var(--muted); --btn-bd-hover: transparent; --btn-bg-press: #E9EEF5; --btn-bd-press: transparent;
+  }
+  .btn[data-variant='destructive'] {
+    --btn-bg: color-mix(in oklab, var(--destructive) 10%, var(--background)); --btn-bd: transparent; --btn-fg: var(--destructive);
+    --btn-bg-hover: color-mix(in oklab, var(--destructive) 18%, var(--background)); --btn-bd-hover: transparent;
+    --btn-bg-press: color-mix(in oklab, var(--destructive) 26%, var(--background)); --btn-bd-press: transparent;
+  }
+  .btn[data-variant='link'] {
+    --btn-px: 0px; --btn-bg: transparent; --btn-bd: transparent; --btn-fg: var(--primary);
+    --btn-bg-hover: transparent; --btn-bd-hover: transparent; --btn-bg-press: transparent; --btn-bd-press: transparent; --btn-fg-hover: var(--foreground);
+    height: auto; padding: 0; border-width: 0; border-radius: 0;
+    text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  }
+  .btn[data-variant='link']:hover { text-decoration-line: underline; text-decoration-thickness: 2px; }
+
+  .btn.btn:is(:not([data-variant]), [data-variant]) { background-color: var(--btn-bg); border-color: var(--btn-bd); color: var(--btn-fg); }
+  .btn.btn:is(:not([data-variant]), [data-variant]):is(:hover, [aria-expanded='true']) { background-color: var(--btn-bg-hover); border-color: var(--btn-bd-hover); color: var(--btn-fg-hover, var(--btn-fg)); }
+  .btn.btn:is(:not([data-variant]), [data-variant]):active { background-color: var(--btn-bg-press); border-color: var(--btn-bd-press); }
+  .btn.btn:is(:not([data-variant]), [data-variant]):focus-visible { border-color: var(--btn-bd); outline: 3px solid var(--ring); outline-offset: 2px; --tw-ring-shadow: 0 0 #0000; }
+  .btn.btn:is(:not([data-variant]), [data-variant]):is(:disabled, [aria-disabled='true']) { background-color: #E9EEF5; border-color: #E9EEF5; color: #6B778A; opacity: 1; cursor: not-allowed; }
+  .btn.btn:is([data-variant='link'], [data-variant='ghost']):is(:disabled, [aria-disabled='true']) { background-color: transparent; border-color: transparent; }
+
+  /* The button inside a field (Basecoat input-group: Show, Copy). sw.css ".sw-input-group .sw-btn":
+     no pill, the field's small radius, 14px, 12px sides. */
+  .input-group > .btn.btn { border-radius: calc(var(--radius) - 2px); }
+  /* A sort button in a table's heading row keeps the table's 14px (shadcn data-table-column-header). */
+  .table thead .btn { font-size: 0.875rem; line-height: 1.25rem; }
+
+  /* Browserbase's arrow: a trailing arrow steps 4px right while the button is hovered. */
+  @media (prefers-reduced-motion: no-preference) {
+    .btn > svg.ic-arrow:last-child { transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .btn:hover > svg.ic-arrow:last-child { transform: translateX(4px); transition-duration: 300ms; }
+  }
+}
+
+/* ---------------------------------------------------------------------
    Readability overrides (a later layer than Basecoat, so they win):
    - focus rings: Basecoat draws ring-ring/50 (about 2:1 on white); ours is
      the full blue (4.6:1) so keyboard users always see where they are.
-   - the filled button's hover: bg-primary/80 drops white text to 3.2:1;
-     ours darkens to #2459C4 (6.0:1) instead.
    - a keyboard-highlighted menu row also gets a 2px blue inset edge
      (the pale accent alone is 1.1:1).
    --------------------------------------------------------------------- */
@@ -126,7 +234,6 @@
   :focus-visible { --tw-ring-color: var(--ring); }
   .input-group:focus-within { --tw-ring-color: var(--ring); }
   [aria-invalid="true"]:focus-visible { --tw-ring-color: var(--destructive); }
-  .btn:is(:not([data-variant]), [data-variant="primary"]):hover { background-color: #2459C4; }
   [role="menu"]:focus-visible :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]).active { box-shadow: inset 0 0 0 2px var(--ring); }
 }
 
@@ -137,6 +244,11 @@
    They are unlayered, so they beat every layer: keep them to layout and print,
    and never restyle a Basecoat component here.
    ===================================================================== */
+
+/* ---------- Buttons that line their words up with the text above ("-ml-3", shadcn's trick: pull a ghost or
+   link button left by its own side padding). The padding is the pill's now, so the pull follows it. ---------- */
+.btn.-ml-3:is([data-variant="ghost"], [data-variant="link"]) { margin-left: calc(-1 * var(--btn-px) - 1px); }
+.btn.-ml-3[data-variant="link"] { margin-left: 0; }
 
 /* ---------- Week page, lesson steps (week(), stepBody() in js/app.js) ---------- */
 /* The lesson's "All 11 steps" list folds inside a Basecoat Accordion: keep the

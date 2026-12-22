@@ -1,23 +1,23 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=38"></script>
+  <script src="js/sw.js?v=41"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Learning site - SparkWrist Workshops</title>
   <meta name="description" content="The SparkWrist learning site: log in to do this week's Python and cybersecurity lessons, code labs, drills, quizzes and projects. Free workshops for 6th to 8th graders, an FBLA Event Planning project by Bridgeland High School students.">
   <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
-  <link rel="alternate icon" href="assets/favicon.ico?v=3" sizes="any">
+  <link rel="icon" href="assets/favicon.svg?v=41" type="image/svg+xml">
+  <link rel="alternate icon" href="assets/favicon.ico?v=41" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
   <!-- css/app.css first: it sets the cascade layers and imports css/sw.css into its own layer.
        css/app-ui.css: Tailwind CSS 4.3.5 + Basecoat 1.3.0 (shadcn/ui for plain HTML) + our theme, built by tools/build-ui.sh.
        See design/APP-UI.md. -->
-  <link rel="stylesheet" href="css/app.css?v=38">
-  <link rel="stylesheet" href="css/app-ui.css?v=38">
-  <link rel="stylesheet" href="css/app-inbox.css?v=38">
+  <link rel="stylesheet" href="css/app.css?v=41">
+  <link rel="stylesheet" href="css/app-ui.css?v=41">
+  <link rel="stylesheet" href="css/app-inbox.css?v=41">
 </head>
 <body class="app flex min-h-screen flex-col bg-background text-foreground">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -40,7 +40,7 @@
 
   <!-- Footer: one muted line with a hairline on top (shadcn/ui site footer: "border-t py-6 text-sm text-muted-foreground") -->
   <footer class="app-foot border-t">
-    <div class="app-foot-inner flex flex-col gap-3 px-4 py-6 text-sm text-muted-foreground md:flex-row md:flex-wrap md:items-center md:justify-between md:px-8">
+    <div class="app-foot-inner flex flex-col gap-3 px-4 py-6 text-sm text-muted-foreground md:flex-row md:flex-wrap md:items-center md:justify-between md:px-8 md:pr-24">
       <p class="app-foot-about flex flex-wrap items-center gap-x-4 gap-y-2"><a class="logo app-foot-logo" href="index.html" data-logo></a><span>An FBLA Event Planning project at <span data-school></span>.</span></p>
       <nav class="app-foot-links flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Workshop site">
         <a class="inline-flex min-h-8 items-center font-medium underline-offset-4 hover:text-primary hover:underline" href="index.html">Workshop site</a>
@@ -56,21 +56,21 @@
   <!-- Basecoat toaster (shadcn's Sonner look): document.getElementById("toaster").toast({ category: "success", title: "..." }) -->
   <ol id="toaster" class="toaster" role="list" aria-label="Notifications"></ol>
 
-  <script src="js/content.js?v=38"></script>
-  <script src="js/sw-icons.js?v=38"></script>
-  <script src="js/ui.js?v=38"></script>
-  <script src="js/auth.js?v=38"></script>
-  <script src="vendor/codemirror/cm.js?v=38"></script>
-  <script src="js/pyrun.js?v=38"></script>
-  <script src="js/inbox.js?v=38"></script>
-  <script src="js/activities.js?v=38"></script>
-  <script src="js/drills.js?v=38"></script>
-  <script src="js/site.js?v=38"></script>
+  <script src="js/content.js?v=41"></script>
+  <script src="js/sw-icons.js?v=41"></script>
+  <script src="js/ui.js?v=41"></script>
+  <script src="js/auth.js?v=41"></script>
+  <script src="vendor/codemirror/cm.js?v=41"></script>
+  <script src="js/pyrun.js?v=41"></script>
+  <script src="js/inbox.js?v=41"></script>
+  <script src="js/activities.js?v=41"></script>
+  <script src="js/drills.js?v=41"></script>
+  <script src="js/site.js?v=41"></script>
   <!-- Basecoat 1.3.0 (MIT): behaviour for dropdown menus, tabs, select, popover, dialog, toast and sidebar.
        It starts on DOMContentLoaded and watches the page, so markup added later (every render()) works too. -->
   <script src="vendor/basecoat/basecoat.all.min.js"></script>
-  <script src="js/app.js?v=38"></script>
-  <script src="js/hub.js?v=38"></script>
-  <script src="js/sparky.js?v=38"></script>
+  <script src="js/app.js?v=41"></script>
+  <script src="js/hub.js?v=41"></script>
+  <script src="js/sparky.js?v=41"></script>
 </body>
 </html>
