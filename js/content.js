@@ -133,7 +133,7 @@ window.SPARK = {
     stuck: "I'm not sure about that one. Raise your hand and a leader will come help you.",
     personal: "Whoa, that looks like personal info! Please don't share your real name, address, phone, email or passwords online, not even with me. Try asking again without it.",
     topics: [
-      { k: ["log in", "login", "sign in", "password", "forgot", "can't get in", "cant get in"], a: "Check your nickname is spelled the way you made it, and that Caps Lock is off. Forgot your password? Raise your hand. A leader can reset it from the leader hub." },
+      { k: ["log in", "login", "sign in", "password", "forgot", "can't get in", "cant get in"], a: "Check your nickname is spelled the way you made it, and that Caps Lock is off. Forgot your password? Raise your hand. A leader can reset it from the Class page." },
       { k: ["class code", "sign up", "signup", "make an account"], a: "To make an account you need the class code. It's written on the board in the workshop room. Pick a nickname, not your real name." },
       { k: ["indent", "indentation", "spaces", "unindent"], a: "Lines inside an if, a loop or a function need 4 spaces at the start, and they all have to line up. Press Tab in the editor to type 4 spaces. Check the line the error names, and the one above it." },
       { k: ["syntax", "syntaxerror", "bad input", "colon", "quote", "bracket"], a: "A SyntaxError means Python couldn't read a line. Go to the line number in the error and check for a missing colon (:), a missing quote (\") or a missing bracket. Check the line above it too." },
@@ -145,9 +145,9 @@ window.SPARK = {
       { k: ["frozen", "freeze", "not responding", "slow", "lag"], a: "If your code is still running, press Stop. If the page is stuck, refresh it: your code is saved. If the whole laptop is frozen, tell a leader." },
       { k: ["battery", "charge", "charger", "dead", "power"], a: "Ask a leader for a charger or a loaner laptop. Your work is saved to your account, so just log in on the other laptop." },
       { k: ["zoom", "too big", "too small", "can't see", "cant see"], a: "Press Ctrl and + to make things bigger, Ctrl and - to make them smaller, and Ctrl and 0 to reset. On a Mac use Cmd." },
-      { k: ["where", "find my lesson", "what do i do", "lost", "next"], a: "Log in, then look at your map. The big button shows exactly where you left off. Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project." },
+      { k: ["where", "find my lesson", "what do i do", "lost", "next"], a: "Log in, then look at your Home page. The big button shows exactly where you left off. Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project." },
       { k: ["quiz", "answer", "answers"], a: "I can't give quiz answers, but I can help you think! Go back to the Step by step lesson for that week, then try the drill. You need 2 out of 3 on the quiz." },
-      { k: ["certificate", "progress", "six weeks", "stamp"], a: "Finish a week's code lab, drill and quiz and that week is ticked off on your map. Finish all 6 to earn your certificate." }
+      { k: ["certificate", "progress", "six weeks", "stamp"], a: "Finish a week's code lab, drill and quiz and that week says Finished on your Home page. Finish all 6 to earn your certificate." }
     ]
   },
 
@@ -477,7 +477,7 @@ print(5 + 5)`,
         {
           title: "Quiz and wrap-up",
           kids: "Three questions to finish the week.",
-          do: ["Open the Quiz task. You need 2 out of 3.", "Make sure your project says Turned in.", "Show a leader your map."],
+          do: ["Open the Quiz task. You need 2 out of 3.", "Make sure your project says Turned in.", "Show a leader your Home page."],
           go: "quiz",
           say: "Last thing: three quiz questions. Then check your project says Turned in. Next week we use Python to crack a vault."
         }
@@ -579,9 +579,9 @@ color = input("Favorite color? ")
           { min: 5, what: "Collect canned goods, hand out wristbands, write the class code on the board" },
           { min: 5, what: "Everyone makes an account (nickname, not real name) and logs in" },
           { min: 5, what: "Warm-up: the human computer" },
-          { min: 17, what: "Teach steps 2 to 7: print, variables, input, strings vs. ints (students run each example)" },
+          { min: 15, what: "Teach steps 2 to 7: print, variables, input, strings vs. ints (students run each example)" },
           { min: 10, what: "Code lab: three challenges" },
-          { min: 13, what: "Project: codename generator. Turn in (or finish at home)." },
+          { min: 10, what: "Project: codename generator. Turn in (or finish at home)." },
           { min: 5, what: "Quiz and wrap-up" }
         ]
       }
@@ -810,7 +810,7 @@ while guess != secret:
           { min: 5, what: "Warm-up: guess my number (higher or lower)" },
           { min: 18, what: "Teach steps 2 to 7: if, comparing, elif, while, and/or, brute force" },
           { min: 12, what: "Code lab: two locks, guess check, countdown" },
-          { min: 20, what: "Project: crack the vault with a 5-try lockout. Turn in (or finish at home)." },
+          { min: 15, what: "Project: crack the vault with a 5-try lockout. Turn in (or finish at home)." },
           { min: 5, what: "Quiz and wrap-up" }
         ]
       }
@@ -1022,7 +1022,7 @@ print("Result:", result)
           { min: 7, what: "Warm-up: crack KHOOR ZRUOG in pairs" },
           { min: 17, what: "Teach steps 2 to 6: Caesar, for loops, shifting, decrypting, and a brute-force attack with nested loops" },
           { min: 12, what: "Code lab: spell it out, count a letter, shift one letter" },
-          { min: 18, what: "Project: Caesar cipher machine. Trade coded messages. Turn in (or finish at home)." },
+          { min: 14, what: "Project: Caesar cipher machine. Trade coded messages. Turn in (or finish at home)." },
           { min: 5, what: "Quiz and wrap-up" }
         ]
       }
@@ -1263,7 +1263,7 @@ print("Score:", score, "out of 4")
           { min: 5, what: "Warm-up: rank the four passwords" },
           { min: 17, what: "Teach steps 2 to 6: def, return, the math of password length, checking text" },
           { min: 12, what: "Code lab: three small functions" },
-          { min: 18, what: "Project: password strength checker. Turn in (or finish at home)." },
+          { min: 16, what: "Project: password strength checker. Turn in (or finish at home)." },
           { min: 5, what: "Quiz and wrap-up" }
         ]
       }
@@ -1639,8 +1639,8 @@ print("Stay safe out there!")
         materials: ["Laptops", "Projector for presentations", "Printed certificates (or a printer)", "Chairs set up for parents"],
         steps: [
           { min: 5, what: "Welcome, log in, set the presenting order" },
-          { min: 8, what: "Teach steps 2 to 4: menus, testing, reading errors" },
-          { min: 17, what: "Project: security toolkit. Turn in." },
+          { min: 6, what: "Teach steps 2 to 4: menus, testing, reading errors" },
+          { min: 14, what: "Project: security toolkit. Turn in." },
           { min: 5, what: "Plan your talk and practice with a neighbor" },
           { min: 20, what: "Showcase: about 2 minutes each for parents" },
           { min: 5, what: "Quiz, certificates, thank-yous" }

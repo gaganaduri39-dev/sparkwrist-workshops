@@ -35,7 +35,9 @@
   const hello = APP ? P.hello : PUB.hello;
   const quickList = APP ? P.quick : PUB.quick;
   const head = UI.sparky(48, { face: true, wave: false }).replace('class="sparky-bot', 'class="sparky-fab-head sparky-bot');
-  const fabHtml = `<button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel">${head}<span>Ask ${esc(P.name)}</span></button>`;
+  // The X the launcher turns into is the "x" icon from our own set; the hover label is Basecoat's tooltip.
+  const fabX = (UI.lucide || (() => ""))("x").replace("<svg", '<svg data-sparky-x');
+  const fabHtml = `<button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel" data-tooltip="Ask ${esc(P.name)}" data-side="left">${head}${fabX}<span>Ask ${esc(P.name)}</span></button>`;
   const lu = UI.lucide || (() => "");
   const wrap = document.createElement("div");
   wrap.className = "sparky";
@@ -102,12 +104,13 @@
   });
 
   const isOpen = () => panel.open;
-  // The launcher's state (the round button turns into an X: the head hides, sw.css draws the X) and the
+  // The launcher's state (the round button turns into an X: the head hides, our x icon shows) and the
   // room the app page makes for the panel.
   const mark = (open) => {
     fab.setAttribute("aria-expanded", String(open));
     wrap.classList.toggle("is-open", open);
     if (fabHead) fabHead.toggleAttribute("hidden", open);
+    fab.setAttribute("data-tooltip", open ? "Close" : `Ask ${P.name}`);
     document.body.classList.toggle("has-sparky-open", open); // lets the app page make room for the side panel
   };
   const set = (open) => {

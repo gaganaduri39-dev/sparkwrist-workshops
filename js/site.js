@@ -1,5 +1,5 @@
 /* Shared page chrome, all from js/content.js: the logo, [data-text] lines, the school name, the slogan,
-   the footer's contact, team and permission-slip lines, and the header's account link.
+   the footer's contact, team and permission-slip lines, and the header's account link and button.
    Each public page's own sections are drawn by js/pages/<page>.js; the header's Menu button and the
    other components (tabs, copy buttons, password toggles) live in js/sw.js.
    The learning site (app.html) loads this file too, for the logo and footer bits only. */
@@ -34,5 +34,16 @@
   // If the server says the login changed (logged out elsewhere, or logged in on the app page), redraw.
   if (typeof Auth !== "undefined" && !document.getElementById("view")) window.addEventListener("spk-auth", () => location.reload());
   // The app's own names: a leader lands on "Run sheets"; a student's home shows their 6 weeks.
-  all("[data-account-link]").forEach((a) => { if (me) a.textContent = me.role === "leader" ? "Run sheets" : "My 6 weeks"; });
+  const mine = me ? (me.role === "leader" ? "Run sheets" : "My 6 weeks") : "";
+  all("[data-account-link]").forEach((a) => { if (me) a.textContent = mine; });
+  // Logged in: the header's filled button is their own page too, not the parent sign-up form, and the plain
+  // link beside it (and its copy in the phone menu) steps aside. Words and href only.
+  if (me) all(".sw-header-actions .sw-btn--primary[href='order.html']").forEach((b) => {
+    b.href = "app.html";
+    b.dataset.account = "";   // css/sw.css drops the arrow on phones, where these longer words would touch the logo
+    const word = [...b.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    if (word) word.textContent = mine + " "; else b.prepend(mine + " ");
+    const bar = b.closest(".sw-header");
+    bar.querySelectorAll(".sw-header-login, .sw-nav-mobile").forEach((el) => { el.hidden = true; });
+  });
 })();

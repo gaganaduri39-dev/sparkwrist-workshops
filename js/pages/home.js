@@ -155,8 +155,12 @@
 
   /* ---- Who runs it ---- */
   const team = document.getElementById("home-team");
-  // shadcn/ui Item (Basecoat .item): ItemMedia icon, ItemTitle, ItemDescription. Icon from our set (js/sw-icons.js).
-  if (team) team.innerHTML = (S.team || []).map((p) => `<li class="item" data-size="sm"><figure class="item-icon"><span data-icon="graduation" aria-hidden="true"></span></figure><section><h3>${esc(p.name)}</h3><p>${esc(p.role || "Workshop leader")}, Bridgeland High School</p></section></li>`).join("");
+  // shadcn/ui Item (Basecoat .item, size xs), ItemTitle only: one row per name. The card's own first line already says
+  // who they are (Bridgeland High School students), so no icon and no second line repeated three times.
+  if (team) team.innerHTML = (S.team || []).map((p) => `<li class="item" data-size="xs"><section><h3>${esc(p.name)}</h3></section></li>`).join("");
+  // The card's footer button writes to the address in js/content.js.
+  const teamMail = document.getElementById("home-team-mail");
+  if (teamMail && S.email && !UI.isPh(S.email)) teamMail.href = "mailto:" + S.email;
 
   /* ---- Four questions, answers from js/content.js ---- */
   const ASK = ["Does it cost anything?", "Do students need any coding experience?", "Do they need a laptop?", "What if my student misses a week?"];

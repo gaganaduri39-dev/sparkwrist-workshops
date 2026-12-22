@@ -1,4 +1,4 @@
-/* The learning site for the workshops: log in, your map, the 6 weeks, projects and the playground.
+/* The learning site for the workshops: log in, Home, the 6 weeks, projects and the playground.
    Leader screens (run sheets, grading, the class list) are in js/hub.js.
    Hash routes: #/login  #/signup  #/signup/leader  #/week/3/quiz  #/play  #/certificate  #/account  #/hub/... */
 (() => {
@@ -68,7 +68,7 @@
   // Go to a screen. If we are already on that address (log in from "#/"), redraw it.
   const go = (h) => { if ((location.hash || "#/") === h) route(); else location.hash = h; };
   const initials = (n) => n.trim().split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
-  const title = (t) => { document.title = `${t} - SparkWrist Workshops`; };
+  const title = (t) => { document.title = `${t}, SparkWrist Workshops`; };
 
   /* The app shell (app.html). Port of shadcn/ui's Dashboard example (shadcn@2.1.0, MIT,
      app/(app)/examples/dashboard): the bordered top bar with main-nav.tsx on the left and user-nav.tsx on the right.
@@ -1211,10 +1211,7 @@
         <section class="grid gap-6">
           ${back ? `<div class="alert">${UI.lucide("rotate-ccw")}<h2>Your leader wants you to change a few things</h2><p>Read the note, fix your code, and turn it in again.</p></div>`
             : '<p class="text-sm">Nice work. Here is what your leader checked.</p>'}
-          ${sub.comment ? `<div class="grid gap-2">
-            <p class="text-sm font-medium leading-none">${sub.by ? `${esc(sub.by)} wrote` : "Your leader wrote"}</p>
-            <p class="wk-review-text rounded-md bg-muted p-3 text-sm">${esc(sub.comment)}</p>
-          </div>` : ""}
+          ${sub.comment ? `<article class="item wk-review-text" data-variant="muted"><section><h3>${sub.by ? `${esc(sub.by)} wrote` : "Your leader wrote"}</h3><p class="line-clamp-none text-sm text-foreground">${esc(sub.comment)}</p></section></article>` : ""}
           <div class="grid gap-3">
             <p class="text-sm font-medium leading-none">What your leader checked</p>
             <ul class="wk-rubric grid gap-3">${W.task.rubric.map((r, i) => { const ok = sub.marks && sub.marks[i]; return `<li class="flex items-start gap-3 text-sm">${ok ? UI.lucide("circle-check", "size-4 mt-0.5 shrink-0 text-success") : UI.lucide("circle", "size-4 mt-0.5 shrink-0 text-muted-foreground")}<span>${esc(r)}</span><span class="sr-only">${ok ? ": yes" : ": not yet"}</span></li>`; }).join("")}</ul>
@@ -1603,7 +1600,6 @@
   /* ---------- Router ---------- */
   function route() {
     const u = Auth.current();
-    document.querySelectorAll("[data-account-link]").forEach((x) => { x.textContent = u ? (u.role === "leader" ? "Leader hub" : "My map") : "Log in"; });
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     const [a, b, c, d] = parts;
     menu(u);

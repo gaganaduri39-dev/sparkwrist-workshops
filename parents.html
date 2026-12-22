@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=41"></script>
+  <script src="js/sw.js?v=44"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>For parents, SparkWrist Workshops</title>
   <meta name="description" content="For parents: supervised by Mr. Thomas Mosley and Mr. Rayvan Watson. Every Monday and Tuesday, drop-off 3:10 PM, pick-up 4:05 PM, Room 2008, Bridgeland High School. Answers to common questions.">
   <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" href="assets/favicon.svg?v=41" type="image/svg+xml">
-  <link rel="alternate icon" href="assets/favicon.ico?v=41" sizes="any">
+  <link rel="icon" href="assets/favicon.svg?v=44" type="image/svg+xml">
+  <link rel="alternate icon" href="assets/favicon.ico?v=44" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=42">
-  <link rel="stylesheet" href="css/pages/public-ui.css?v=42">
-  <link rel="stylesheet" href="css/pages/parents.css?v=41">
+  <link rel="stylesheet" href="css/sw.css?v=44">
+  <link rel="stylesheet" href="css/pages/public-ui.css?v=44">
+  <link rel="stylesheet" href="css/pages/parents.css?v=44">
 </head>
 <body class="page-public page-parents">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -56,7 +56,14 @@
           <header><h2 id="when-title">When and where</h2></header>
           <section>
             <table class="table" aria-labelledby="when-title">
-              <tbody id="when-rows"></tbody>
+              <!-- The rows are written here so they show without JavaScript; js/pages/parents.js writes the same rows from js/content.js. -->
+              <tbody id="when-rows">
+                <tr><th scope="row">Days</th><td>Every Monday and Tuesday</td></tr>
+                <tr><th scope="row">Drop-off</th><td>3:10 PM <span class="parents-note">(middle school lets out at <span class="nowrap">3:05 PM</span>)</span></td></tr>
+                <tr><th scope="row">Pick-up</th><td>4:05 PM</td></tr>
+                <tr><th scope="row">Length</th><td>55 minutes a session, for 6 weeks</td></tr>
+                <tr><th scope="row">Where</th><td>Room 2008, Bridgeland High School</td></tr>
+              </tbody>
             </table>
           </section>
         </div>
@@ -101,6 +108,7 @@
           <div class="faq-intro">
             <h2 class="sw-h2" id="faq-title">Questions parents ask</h2>
             <p class="faq-more" id="faq-contact"></p>
+            <noscript><p class="faq-more">The answers need JavaScript. Turn it on in your browser, or email us at <a href="mailto:gaganaduri835@gmail.com">gaganaduri835@gmail.com</a>.</p></noscript>
           </div>
           <div class="sw-faq" id="faq-list"></div>
         </div>
@@ -162,12 +170,12 @@
       </div>
     </div>
   </footer>
-  <script src="js/content.js?v=41"></script>
-  <script src="js/sw-icons.js?v=41"></script>
-  <script src="js/ui.js?v=41"></script>
-  <script src="js/auth.js?v=41"></script>
-  <script src="js/site.js?v=42"></script>
-  <script src="js/pages/parents.js?v=41"></script>
-  <script src="js/sparky.js?v=42"></script>
+  <script src="js/content.js?v=44"></script>
+  <script src="js/sw-icons.js?v=44"></script>
+  <script src="js/ui.js?v=44"></script>
+  <script src="js/auth.js?v=44"></script>
+  <script src="js/site.js?v=44"></script>
+  <script src="js/pages/parents.js?v=44"></script>
+  <script src="js/sparky.js?v=44"></script>
 </body>
 </html>

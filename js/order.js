@@ -11,6 +11,9 @@
   const where = S.session.where;            // Room 2008, Bridgeland High School
   const adults = S.session.ratio;           // Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher)
   const cans = `Bring ${ph(S.foodItems)} canned goods to get a wristband. Every can goes to ${ph(S.foodBank)}.`;
+  // The Grade field is a port of shadcn/ui's NativeSelect (native-select.tsx): a "relative" wrapper, the select, and the
+  // chevron as an icon element at the right; the chevron is our own "angle-down". The errors beside a field and the
+  // "not sent" message (a shadcn/ui Alert, Basecoat .alert, destructive) use our "warn" icon.
   // shadcn/ui Item (Basecoat .item, the plain kind): ItemMedia variant="icon" with our icon, ItemTitle, ItemDescription.
   // A list of them is one shadcn/ui ItemGroup with an ItemSeparator between rows (ui.shadcn.com/docs/components/item,
   // "Item Group"), so it reads as one list, not a stack of cards.
@@ -45,7 +48,10 @@
           <div class="sw-field">
             <label class="sw-label" for="f-grade">Grade</label>
             <p class="sw-help" id="h-grade">Pick "More than one grade" for siblings.</p>
-            <select class="sw-input" id="f-grade" name="grade" required aria-describedby="h-grade e-grade"><option value="">Choose a grade</option><option>6th grade</option><option>7th grade</option><option>8th grade</option><option>More than one grade</option></select>
+            <div class="relative">
+              <select class="sw-input" id="f-grade" name="grade" required aria-describedby="h-grade e-grade"><option value="">Choose a grade</option><option>6th grade</option><option>7th grade</option><option>8th grade</option><option>More than one grade</option></select>
+              <span class="pointer-events-none absolute top-1/2 right-3.5 flex -translate-y-1/2 select-none text-foreground" aria-hidden="true">${icon("angle-down", 20)}</span>
+            </div>
             <p class="sw-error" id="e-grade" hidden></p>
           </div>
           <div class="sw-field">
@@ -63,7 +69,7 @@
               <button class="sw-btn sw-btn--secondary order-qty-btn shrink-0 rounded-full" type="button" data-d="1" aria-label="One more student">${icon("plus", 20)}</button>
             </div>
           </div>
-          <div class="notice notice-error form-error" role="alert" hidden><p data-err-text></p></div>
+          <div class="alert form-error" data-variant="destructive" role="alert" hidden>${icon("warn", 20)}<h3>Your sign-up was not sent</h3><section><p data-err-text></p></section></div>
           <button class="sw-btn sw-btn--primary sw-btn--lg sw-btn--block order-submit" type="submit">Sign up for free</button>
         </form>
         </section>
@@ -107,7 +113,8 @@
   ];
   const show = (el, msg) => {
     const box = f.querySelector(`#e-${el.name}`);
-    if (msg) { el.setAttribute("aria-invalid", "true"); box.textContent = msg; box.hidden = false; }
+    // The mark beside the words is our own "warn" icon (js/sw-icons.js), the one the home lab's alert uses.
+    if (msg) { el.setAttribute("aria-invalid", "true"); box.innerHTML = `${icon("warn", 16)}<span>${esc(msg)}</span>`; box.hidden = false; }
     else { el.removeAttribute("aria-invalid"); box.textContent = ""; box.hidden = true; }
   };
   // A field that was marked wrong clears itself as soon as it is fixed.
@@ -138,21 +145,19 @@
       return;
     }
 
-    const one = q > 1 ? "your students" : esc(signup.kid);
     root.innerHTML = `
       <section class="card order-done fade-up" role="status" aria-labelledby="done-h">
         <div class="order-done-head">
-          <span class="order-done-mark" aria-hidden="true">${icon("check", 28)}</span>
           <h1 id="done-h" tabindex="-1">You're in, ${esc(signup.parent.split(" ")[0])}.</h1>
           <p class="lead">${kids(q)} signed up: ${esc(signup.kid)} (${esc(signup.grade)}).</p>
         </div>
-        <div class="alert order-done-cans">${icon("can", 20)}<h2>Bring ${ph(S.foodItems)} canned goods for each student on the first day</h2><section>to get a wristband. Every can goes to ${ph(S.foodBank)}.</section></div>
+        <div class="alert order-done-cans">${icon("can", 20)}<h2>Bring ${ph(S.foodItems)} canned goods for each student on the first day</h2><section>Each student gets a wristband. Every can goes to ${ph(S.foodBank)}.</section></div>
         <h2 id="next-h">What happens next</h2>
         <div class="item-group order-facts order-next" role="list" aria-labelledby="next-h">
           ${facts(
             fact("clipboard", "Fill out the permission slip", isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`),
             fact("calendar", "Come to the first workshop", `${ph(S.session.when)} ${ph(where)}.`),
-            fact("band", `At Week 1, ${one} make${q > 1 ? "" : "s"} a workshop account`, `With a nickname only, and get${q > 1 ? "" : "s"} a wristband. Each finished week is ticked off on the learning site, and finishing all six earns a certificate.`)
+            fact("band", "Week 1: make a workshop account", "Students pick a nickname, no real name, and get their wristband. Finishing all six weeks earns a certificate.")
           )}
         </div>
         <p class="order-done-help">Questions? Email <a href="mailto:${esc(S.email)}">${ph(S.email)}</a></p>

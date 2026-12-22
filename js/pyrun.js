@@ -112,7 +112,7 @@ const PyRun = (() => {
      Layout: shadcn/ui's Playground example (MIT, design/research/github/raw/shadcn-playground/page.tsx,
      "edit" mode): the code with its label and the button row under it, the output in a bordered muted
      panel beside it when there is room (a container query, 48rem) and under it when there is not.
-     Controls are Basecoat (btn, label, input, alert, alert-dialog, kbd); icons are Lucide (UI.lucide).
+     Controls are Basecoat (btn, label, input, alert, alert-dialog, kbd); icons are our own set through UI.lucide.
      The API is the same as before: { get, set, run, stop, focus, note } plus { root, bar, end, main }
      so a screen can add its own button at the end of the row (end) or make Run a quiet button (main). */
   let edSeq = 0;

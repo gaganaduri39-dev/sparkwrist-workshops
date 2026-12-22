@@ -4,8 +4,8 @@
    Element from: StackBlitz (stackblitz.com/05-section)
    Kept: two equal columns (flex 1 1 0) centred on each other, copy on the left, a wide gap (100px there, 96px here),
    stacked with a 48px gap under 1024px. Changed: the columns start at the same top line (the h1 sits at the same height
-   on every inner page), our heading, the VS Code window on the right
-   in place of their comparison table, no gradient behind it. */
+   on every inner page), our heading, the code lab on the right (a port of shadcn/ui's Playground example, see
+   food.html) in place of their comparison table, no gradient behind it. */
 .food-head { padding-block: var(--s-8) var(--s-9); }
 .food-cols { display: flex; flex-direction: column; gap: var(--s-8); }
 .food-cols > * { min-width: 0; }
@@ -13,7 +13,14 @@
 .food-rule { font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-bold); max-width: 32rem; }
 .food-head-line { color: var(--text-2); max-width: 30rem; }
 .food-head-copy .actions { margin-top: var(--s-6); align-items: center; }
-.food-head .sw-code-out pre { white-space: pre-wrap; }
+/* The lab frame is a port of shadcn/ui's Playground example: every look in it is a Tailwind or Basecoat class
+   written in food.html and js/pages/food.js (built into css/pages/public-ui.css). Nothing is drawn here.
+   As on the home page (css/pages/home.css), these rules only make css/sw.css's element styles step back
+   inside the lab, so the copied classes decide. Run and Output need scripts, so they hide without them. */
+.food-lab :is(h2, h3) { color: revert-layer; font-size: revert-layer; line-height: revert-layer; font-weight: revert-layer; letter-spacing: revert-layer; }
+.food-lab :is(h2, h3, p) { margin: revert-layer; }
+.food-lab kbd { display: revert-layer; padding: revert-layer; border: revert-layer; border-radius: revert-layer; font: revert-layer; white-space: revert-layer; }
+html:not(.js) .food-lab-live { display: none; }
 @media (min-width: 1024px) {
   .food-head { padding-block: var(--s-10); }
   .food-cols { flex-direction: row; align-items: flex-start; gap: var(--s-11); }

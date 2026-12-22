@@ -68,7 +68,7 @@ function siteUI() {
   const ctx = { window: {}, document: { querySelector: () => null }, console };
   ctx.window.window = ctx.window;
   vm.createContext(ctx);
-  for (const f of ['js/content.js', 'js/icons.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
+  for (const f of ['js/content.js', 'deck/icons.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
   vm.runInContext('var SPARK = window.SPARK;' + fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8') + ';window.__UI = UI;', ctx);
   return ctx.window.__UI;
 }

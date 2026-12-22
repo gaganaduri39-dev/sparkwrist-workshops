@@ -18,8 +18,8 @@ sources our pages are ported from, through Basecoat's markup. The copies we port
 
 Removed, because no page loads them any more: Bootstrap, Splide, lottie-web and its animation, Shoelace, Grid.js,
 and the two old stylesheets `css/style.css` and `css/public.css`. `js/icons.js` (Font Awesome Free 6.7.2 paths,
-CC BY 4.0) is not loaded by any page either; it is still in the repo only because the FBLA deck's build scripts
-(`deck/v2/lib.js`, `deck/v3/lib.js`) read it.
+CC BY 4.0) is gone from the site too: no page loads it. A copy is kept as `deck/icons.js` only because the FBLA
+deck's build scripts (`deck/v2/lib.js`, `deck/v3/lib.js`) read it.
 
 ## Basecoat and Tailwind CSS
 

@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=41"></script>
+  <script src="js/sw.js?v=44"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign up, SparkWrist Workshops</title>
   <meta name="description" content="Sign your 6th to 8th grader up for the free SparkWrist Python and cybersecurity workshops. Bring 3 canned goods to get a wristband.">
   <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" href="assets/favicon.svg?v=41" type="image/svg+xml">
-  <link rel="alternate icon" href="assets/favicon.ico?v=41" sizes="any">
+  <link rel="icon" href="assets/favicon.svg?v=44" type="image/svg+xml">
+  <link rel="alternate icon" href="assets/favicon.ico?v=44" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=42">
-  <link rel="stylesheet" href="css/pages/public-ui.css?v=42">
-  <link rel="stylesheet" href="css/pages/order.css?v=42">
+  <link rel="stylesheet" href="css/sw.css?v=44">
+  <link rel="stylesheet" href="css/pages/public-ui.css?v=44">
+  <link rel="stylesheet" href="css/pages/order.css?v=44">
 </head>
 <body class="page-public page-order">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -39,7 +39,15 @@
   </header>
 
   <main id="main" class="order-main band-sky">
-    <div class="wrap" id="order-view"></div>
+    <div class="wrap" id="order-view">
+      <!-- js/order.js draws the form here. Without JavaScript this says so, and gives the contact address (js/content.js S.email). -->
+      <noscript>
+        <div class="order-intro">
+          <h1>Sign up</h1>
+          <p class="lead">The sign-up form needs JavaScript. Turn it on in your browser, or email <a href="mailto:gaganaduri835@gmail.com">gaganaduri835@gmail.com</a> and we will sign you up.</p>
+        </div>
+      </noscript>
+    </div>
   </main>
 
   <!-- Footer. Element from: UptimeRobot (uptimerobot.com/12-section), bottom bar from Airtable (www.airtable.com/09-section) -->
@@ -85,12 +93,12 @@
       </div>
     </div>
   </footer>
-  <script src="js/content.js?v=41"></script>
-  <script src="js/sw-icons.js?v=41"></script>
-  <script src="js/ui.js?v=41"></script>
-  <script src="js/auth.js?v=41"></script>
-  <script src="js/site.js?v=42"></script>
-  <script src="js/order.js?v=42"></script>
-  <script src="js/sparky.js?v=42"></script>
+  <script src="js/content.js?v=44"></script>
+  <script src="js/sw-icons.js?v=44"></script>
+  <script src="js/ui.js?v=44"></script>
+  <script src="js/auth.js?v=44"></script>
+  <script src="js/site.js?v=44"></script>
+  <script src="js/order.js?v=44"></script>
+  <script src="js/sparky.js?v=44"></script>
 </body>
 </html>

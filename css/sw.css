@@ -241,6 +241,8 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--focus); out
 /* No scripts: js/sw.js fills every [data-icon], so without it an icon slot is empty. Hide the empty slots and
    the boxes drawn round them (ItemMedia: .item-icon, .item-mark) instead of showing blank squares. */
 html:not(.js) [data-icon], html:not(.js) .item-icon, html:not(.js) .item-mark { display: none; }
+/* No scripts: a card whose list or table a page script would have filled is left out, not shown as an empty box. */
+html:not(.js) .card:has(> section > :empty) { display: none; }
 
 
 /* =====================================================================
@@ -475,7 +477,11 @@ html:not(.js) [data-icon], html:not(.js) .item-icon, html:not(.js) .item-mark { 
   font: var(--fw-regular) var(--fs-16)/1.4 var(--font-sans);
 }
 textarea.sw-input, .textarea { min-height: 7rem; padding-block: var(--s-3); resize: vertical; }
-select.sw-input, .select { appearance: none; padding-right: var(--s-8); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2313294B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center / 12px 8px; }
+/* The select is a port of shadcn/ui's NativeSelect (ui.shadcn.com/docs/components/native-select, native-select.tsx):
+   a "relative" wrapper, the select with appearance none, and the chevron as an icon element at the right
+   ("pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 select-none", classes in js/order.js).
+   The chevron is our own "angle-down" icon (js/sw-icons.js), not a picture in this stylesheet. */
+select.sw-input, .select { appearance: none; padding-right: var(--s-8); }
 .sw-input:hover, .input:hover, .select:hover, .textarea:hover { border-color: var(--ink-2); }
 /* Clerk's focus: the edge darkens and a soft ring sits round it. Ours: blue edge, sky ring, then the site's focus outline. */
 .sw-input:focus, .input:focus, .select:focus, .textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--sky); outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -483,7 +489,8 @@ select.sw-input, .select { appearance: none; padding-right: var(--s-8); backgrou
 .sw-input:disabled, .input:disabled, .select:disabled, .textarea:disabled { background: var(--surface-3); border-color: var(--line); color: var(--ink-disabled); cursor: not-allowed; }
 .sw-input[aria-invalid="true"], .input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--red); border-width: 2px; }
 .sw-error, .field-error { display: flex; gap: var(--s-2); align-items: flex-start; color: var(--red); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); }
-.sw-error::before, .field-error::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 4px; background: currentColor; -webkit-mask: var(--shape-alert) center / contain no-repeat; mask: var(--shape-alert) center / contain no-repeat; }
+/* The mark beside the message is our own "warn" icon (js/sw-icons.js), written by the page script before the words. */
+.sw-error > .ic, .field-error > .ic { flex: none; width: 16px; height: 16px; margin-top: 4px; }
 
 /* A field with a button inside it on the right (password Show / Hide) */
 .sw-input-group, .input-with-button { position: relative; }
@@ -581,6 +588,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   html:not(.js) .sw-nav-list { flex-wrap: wrap; justify-content: flex-start; margin-inline: max(-18px, calc(var(--gutter) * -1)); }   /* never wider than the page's own gutter (16px on phones) */
 }
 @media (max-width: 359px) { .sw-header .sw-btn--sm { padding-inline: var(--s-3); } }
+/* Logged in, the header button says "My 6 weeks" or "Run sheets" (js/site.js), longer than "Sign up": on phones it goes without its arrow so it never touches the logo. */
+@media (max-width: 479px) { .sw-header-actions .sw-btn[data-account] .sw-btn-arrow { display: none; } }
 /* Lock the page behind the open phone menu */
 .sw-menu-open { overflow: hidden; }
 
@@ -599,7 +608,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
    ===================================================================== */
 .sw-footer { background: var(--navy); color: var(--white); padding-block: var(--s-11) var(--s-6); font-size: var(--fs-16); line-height: var(--lh-16); --link: var(--white); --link-hover: var(--white); --focus: var(--focus-on-dark); --text: var(--white); --text-2: var(--on-dark-2); }
 .sw-footer .logo, .sw-footer .logo:hover { color: var(--white); }
-.sw-footer-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: var(--s-8); }
+.sw-footer-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)) minmax(min-content, 1fr); gap: var(--s-8); }   /* min-content: the Contact column is never narrower than the email address, which does not wrap */
 .sw-footer-brand p { margin-top: var(--s-4); max-width: 18rem; font-size: var(--fs-18); line-height: 1.3; color: var(--on-dark-2); }
 .sw-footer .sw-footer-title { margin: 0 0 var(--s-4); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); color: var(--white); letter-spacing: 0; }
 .sw-footer .sw-footer-title::after { content: "."; }   /* UptimeRobot's full stop, in the heading's own white (yellow is only ever a fill behind navy words) */
@@ -608,7 +617,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sw-footer-links a:hover { color: var(--white); text-decoration: underline; text-underline-offset: 3px; }
 .sw-footer-contact p { color: var(--on-dark-2); }
 .sw-footer-contact p + p { margin-top: var(--s-3); }
-.sw-footer-contact a { color: var(--white); text-decoration-color: color-mix(in srgb, var(--white) 45%, transparent); }
+.sw-footer-contact a { color: var(--white); text-decoration-color: color-mix(in srgb, var(--white) 45%, transparent); white-space: nowrap; }
 .sw-footer-contact a:hover { text-decoration-color: var(--white); }
 .sw-footer-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-4) var(--s-6); margin-top: var(--s-10); padding-top: var(--s-5); border-top: var(--bw) solid var(--code-rule); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--on-dark-2); }
 .sw-footer-bar p + p { margin-top: var(--s-1); }
@@ -709,74 +718,23 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 
 
 /* =====================================================================
-   14. Code window
-   Element from: Visual Studio Code (code.visualstudio.com/05-section):
-   a 25px title bar with three 11px dots 6px apart, a 34px tab bar with
-   one file tab (4px 10px, the accent as a 1px top edge, a hairline on
-   its right, the rest of the bar ruled underneath), 8px above the code,
-   right-aligned line numbers in a 34px gutter at 80% strength, the
-   editor at 8px radius set on a coloured stage with 40px padding and a
-   12px radius (20px on phones).
-   Changed for us: always dark navy (it is the students' editor), a 2px
-   blue top edge on the tab, JetBrains Mono 16/26, a Copy button on the
-   right of the tab bar, an optional footer line, a flat sky stage.
-   Old names still work: .cw .cw-titlebar .cw-tabs .cw-tab .cw-copy
-   .cw-code .cw-foot .cw--raised
+   14. Code stage
+   The pale stage a code lab sits on. Element from: Visual Studio Code
+   (code.visualstudio.com/05-section): the editor set on a coloured stage
+   with 40px padding and a 12px radius (20px on phones). Ours: flat sky.
+   The editor itself is never drawn here: it is CodeMirror 6
+   (vendor/codemirror/cm.js), mounted by SW.editor in js/sw.js, inside a
+   port of shadcn/ui's Playground example (index.html, food.html,
+   js/pages/learn.js). The old hand-built window (.sw-code, .cw: title-bar
+   dots, a file tab, counter line numbers, a status line, a typed-in
+   output) is deleted.
    ===================================================================== */
 .sw-code-stage { padding: var(--s-7); border-radius: var(--r-panel); background: var(--sky); }
 .band-blue .sw-code-stage { background: var(--blue-ink); }
 @media (max-width: 767px) { .sw-code-stage { padding: 20px; } }
-.sw-code, .cw { margin: 0; min-width: 0; border: var(--bw) solid var(--navy); border-radius: 8px; overflow: hidden; background: var(--code-bg); color: var(--code-ink); --focus: var(--focus-on-dark); }
-.sw-code--raised, .cw--raised { box-shadow: var(--shadow-float); }   /* the one allowed shadow, for one window per page */
-.sw-code-titlebar, .cw-titlebar { display: flex; align-items: center; gap: 6px; height: 25px; padding: 6px 8px; background: var(--code-bar); }
-.sw-code-titlebar > span, .cw-titlebar > span { width: 11px; height: 11px; border-radius: 50%; background: var(--code-rule); }
-.sw-code-tabs, .cw-tabs { display: flex; align-items: stretch; min-height: 34px; background: var(--code-bar); box-shadow: inset 0 -1px var(--code-rule); }
-.sw-code-tab, .cw-tab {
-  display: inline-flex; align-items: center; gap: var(--s-1);
-  padding: 4px var(--s-4);
-  border-top: 2px solid var(--blue);   /* VS Code's active-tab edge is blue */
-  box-shadow: inset -1px 0 var(--code-rule);
-  background: var(--code-bg);
-  font: var(--fw-regular) var(--fs-code)/1 var(--font-mono);
-  color: var(--code-ink);
-}
-.sw-code-copy, .cw-copy {
-  margin-left: auto; align-self: center;
-  min-height: 28px; margin-right: var(--s-2); padding: 0 var(--s-3);
-  border: var(--bw) solid var(--code-rule); border-radius: var(--r-pill);
-  background: transparent; color: var(--on-dark-2);
-  font: var(--fw-semibold) var(--fs-14)/1 var(--font-sans);
-  cursor: pointer;
-}
-.sw-code-copy:hover, .cw-copy:hover { color: var(--white); border-color: var(--on-dark-2); }
-@media (pointer: coarse) { .sw-code-copy, .cw-copy { min-height: var(--h-md); margin-right: 0; border-width: 0 0 0 var(--bw); border-radius: 0; } }
-.sw-code-lines, .cw-code {
-  counter-reset: ln;
-  margin: 0; padding: var(--s-3) 0 var(--s-3);
-  list-style: none;
-  font: var(--fw-regular) var(--fs-code)/var(--lh-code) var(--font-mono);
-  font-variant-ligatures: none; font-variant-numeric: tabular-nums;
-  tab-size: 4;
-}
-.sw-code-lines > li, .cw-code > li { counter-increment: ln; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: var(--s-4); }
-.sw-code-lines > li::before, .cw-code > li::before { content: counter(ln); padding-right: 2px; text-align: right; color: var(--code-muted); opacity: .8; user-select: none; }
-.sw-code-lines > li > code, .cw-code > li > code {
-  /* --indent = the line's leading spaces; a wrapped row hangs 2 characters past it */
-  --hang: calc((var(--indent, 0) + 2) * 1ch);
-  display: block; padding: 0 var(--s-4) 0 var(--hang); text-indent: calc(var(--hang) * -1);
-  font: inherit; white-space: pre-wrap; overflow-wrap: anywhere;
-  background: none; border: 0; color: inherit;
-}
-.sw-code-lines ::selection, .cw-code ::selection { background: var(--code-select); color: var(--code-ink); }
-.sw-code-foot, .cw-foot { padding: var(--s-2) var(--s-4); box-shadow: inset 0 1px var(--code-rule); background: var(--code-bar); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--on-dark-2); }
-/* The typing caret SW.type() shows while it types (hidden with motion off) */
-.sw-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; vertical-align: text-bottom; background: var(--focus-on-dark); }
-.sw-code-out { padding: var(--s-3) var(--s-4) var(--s-4); box-shadow: inset 0 1px var(--code-rule); }
-.sw-code-out-head { margin-bottom: var(--s-2); font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); color: var(--on-dark-2); }
-.sw-code-out pre { margin: 0; font: var(--fs-code)/var(--lh-code) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--code-ink); }
 
 
-/* Syntax colours. The class names are the ones UI.py() writes, so cw and the live editor share them. */
+/* Syntax colours for the old .py editor classes below. */
 .py-c { font-style: normal; color: var(--code-muted); }
 .py-s { font-style: normal; color: var(--code-str); }
 .py-n { font-style: normal; color: var(--code-num); }
@@ -911,18 +869,15 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sparky-fab:hover { transform: scale(1.06); background: var(--blue-dark, #1E56C9); }
 .sparky-fab:active { transform: scale(0.96); }
 .sparky-fab:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
-.sparky-fab .ic { width: 28px; height: 28px; transition: transform 200ms ease-out, opacity 150ms ease-out; }
+.sparky-fab .ic:not([data-sparky-x]) { width: 28px; height: 28px; transition: transform 200ms ease-out, opacity 150ms ease-out; }
 /* The owner's Sparky head (UI.sparky, head only) fills the round launcher like a chat widget's agent picture. */
 .sparky-fab .sparky-fab-head { display: block; width: 48px; height: auto; pointer-events: none; transition: transform 200ms ease-out, opacity 150ms ease-out; }
 .sparky-fab .sparky-fab-head[hidden] { display: none; }
 .sparky-fab > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-.sparky-fab::before { content: "Ask Sparky"; position: absolute; right: calc(100% + 12px); top: 50%; padding: 6px 10px; border-radius: 8px; background: var(--navy); color: var(--white); font: var(--fw-bold) var(--fs-14)/1.2 var(--font-sans); white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(4px, -50%); transition: opacity 150ms ease-out, transform 150ms ease-out; }
-.sparky-fab:hover::before, .sparky-fab:focus-visible::before { opacity: 1; transform: translate(0, -50%); }
-.sparky-fab::after { content: ""; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat; opacity: 0; transform: rotate(-90deg) scale(0.6); transition: transform 200ms ease-out, opacity 150ms ease-out; }
-.sparky.is-open .sparky-fab .ic, .sparky.is-open .sparky-fab .sparky-fab-head { opacity: 0; transform: rotate(90deg) scale(0.6); }
-.sparky.is-open .sparky-fab::after { opacity: 1; transform: none; }
-.sparky.is-open .sparky-fab::before { content: none; }
-@media (prefers-reduced-motion: reduce) { .sparky-fab, .sparky-fab .ic, .sparky-fab .sparky-fab-head, .sparky-fab::before, .sparky-fab::after { transition: none; } }
+.sparky-fab [data-sparky-x] { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; opacity: 0; transform: rotate(-90deg) scale(0.6); transition: transform 200ms ease-out, opacity 150ms ease-out; pointer-events: none; }
+.sparky.is-open .sparky-fab [data-sparky-x] { opacity: 1; transform: none; }
+.sparky.is-open .sparky-fab .sparky-fab-head { opacity: 0; transform: rotate(90deg) scale(0.6); }
+@media (prefers-reduced-motion: reduce) { .sparky-fab, .sparky-fab .ic, .sparky-fab .sparky-fab-head, .sparky-fab [data-sparky-x] { transition: none; } }
 .still .sparky-fab, .still .sparky-fab .ic, .still .sparky-fab .sparky-fab-head, .still .sparky-fab::before, .still .sparky-fab::after { transition: none; }
 @media (max-width: 599px) {
   .sparky { right: var(--s-3); bottom: var(--s-3); }
@@ -942,7 +897,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   @keyframes sw-fade-in { from { opacity: 0; } }
   @keyframes sw-open    { from { opacity: 0; transform: translateY(-4px); } }
 
-  a, .sw-btn, .btn, .sw-tab, .tabs-tab, .sw-input, .input, .select, .textarea, .sw-code-copy, .cw-copy, .py-btn, .sparky-fab, .sw-nav-link, .sw-faq-item > summary, .faq-item > summary {
+  a, .sw-btn, .btn, .sw-tab, .tabs-tab, .sw-input, .input, .select, .textarea, .py-btn, .sparky-fab, .sw-nav-link, .sw-faq-item > summary, .faq-item > summary {
     transition:
       color var(--motion-150) var(--ease-out),
       background-color var(--motion-150) var(--ease-out),
@@ -977,7 +932,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .js .sw-header.is-open .sw-nav { animation: sw-fade-in var(--motion-200) var(--ease-out) backwards; }
   .sw-faq-item[open] > .sw-faq-a, .faq-item[open] > .faq-a { animation: sw-open var(--motion-200) var(--ease-out) backwards; }
   .sw-faq-icon, .faq-icon { transition: transform var(--motion-300) var(--ease-out), color var(--motion-300) var(--ease-out); }
-  .sw-caret { animation: none; }
 }
 
 /* Stagger steps without style="" (the CSP blocks style attributes): class="fade-up i-2" waits 2 x 30ms */
@@ -988,5 +942,3 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 html.still *, html.still *::before, html.still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-.still .sw-caret { display: none; }
-@media (prefers-reduced-motion: reduce) { .sw-caret { display: none; } }

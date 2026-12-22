@@ -58,11 +58,11 @@ Scripts at the end of `<body>`, in this order:
 
 | File | Draws | Owner |
 |---|---|---|
-| `js/sw.js` | Still switch, `html.js`, `[data-icon]` icons, header Menu, tabs, copy buttons, code-window footers and indents, typing helper, password Show/Hide | foundation |
-| `js/site.js` | Chrome only: `[data-logo]`, `[data-text]`, `[data-school]`, `[data-slogan-plain]`, `#footer-contact`, `[data-team-line]`, `[data-form-link]`, `[data-account-link]` (and the reload on `spk-auth`). `app.html` loads it too. | foundation |
+| `js/sw.js` | Still switch, `html.js`, `[data-icon]` icons, header Menu, tabs, Copy buttons, `SW.editor` (mounts the real CodeMirror editor), password Show/Hide | foundation |
+| `js/site.js` | Chrome only: `[data-logo]`, `[data-text]`, `[data-school]`, `[data-slogan-plain]`, `#footer-contact`, `[data-team-line]`, `[data-form-link]`, `[data-account-link]`, the header button of a logged-in visitor (and the reload on `spk-auth`). `app.html` loads it too. | foundation |
 | `js/pages/home.js` | The hero's working Week 3 code lab (caesar.py in CodeMirror 6, real Python through Skulpt: Run, Ctrl + Enter, Start over; the result as a shadcn/ui Alert), logged-in welcome, the six weeks as a vertical switcher (words only: do, learn, "I can" checks, project), who runs it, four FAQ answers | home builder |
-| `js/pages/learn.js` | The sticky week list, one section per week (skills, a real code sample, the project) and the current-week marking | learn builder |
-| `js/pages/food.js` | Good cans and Please don't bring lists (from `S.food`), Python colouring in the head code window | food builder |
+| `js/pages/learn.js` | The sticky week list, one section per week (skills, a real code sample in a read-only CodeMirror editor with a Copy button, the project) and the current-week marking | learn builder |
+| `js/pages/food.js` | Good cans and Please don't bring lists (from `S.food`), and the head's code lab: wristband.py in CodeMirror 6, run in real Python (Skulpt) | food builder |
 | `js/pages/parents.js` | When and where table, safety, privacy (`S.parents.privacy`), what to bring, permission slip, FAQ, contact lines | parents builder |
 | `js/order.js` | The sign-up form (unchanged) | order builder |
 
@@ -76,7 +76,7 @@ The island, sea, wave, mascot and strip code is the art the owner rejected. Dele
 
 ```js
 box.innerHTML = weeksHtml;   // drawn after a click
-SW.init(box);                // wires tabs, copy buttons, footers, indents and password toggles inside it
+SW.init(box);                // wires icons, tabs, Copy buttons and password toggles inside it
 ```
 
 ## 4. Tokens (`:root` in `css/sw.css`)
@@ -253,7 +253,7 @@ Navy. Brand column, two link columns and Contact; headings end in a full stop dr
   </div>
 </footer>
 ```
-4 columns from 1024px, 2 columns below, and on phones the brand and Contact take the full width with the two link columns side by side.
+4 columns from 1024px, 2 columns below, and on phones the brand and Contact take the full width with the two link columns side by side. The email address never wraps, and the Contact column is never narrower than it (`minmax(min-content, 1fr)`, v43).
 
 ### Form controls (Clerk sign-up card)
 Label above, help under the label, error under the field. 48px fields, 16px text, 1.5px edge (3:1), 8px radius. Focus: blue edge, a sky ring, and the site's focus outline.
@@ -263,8 +263,8 @@ Label above, help under the label, error under the field. 48px fields, 16px text
 | `.sw-field` (`.field`) | One label + field group, 8px gap; 24px between groups |
 | `.sw-label` (`.field-label`), `.optional` | Label; "(optional)" in grey |
 | `.sw-help` (`.field-help`) | 14px help line under the label |
-| `.sw-input` (`.input`, `.select`, `.textarea`) | Text field. On `<select>` and `<textarea>` too |
-| `.sw-error` (`.field-error`) | Red message with a mark; pair with `aria-invalid="true"` and `aria-describedby` |
+| `.sw-input` (`.input`, `.select`, `.textarea`) | Text field. On `<select>` and `<textarea>` too. A `<select>` is a port of shadcn/ui's NativeSelect (v43): wrap it in `<div class="relative">` and put our `angle-down` icon after it in `<span class="pointer-events-none absolute top-1/2 right-3.5 flex -translate-y-1/2 select-none text-foreground" aria-hidden="true">` (see `js/order.js`). No arrow is drawn in CSS |
+| `.sw-error` (`.field-error`) | Red message; pair with `aria-invalid="true"` and `aria-describedby`. The page script writes our `warn` icon before the words: `SW.icon("warn", 16) + "<span>…</span>"` (v43: the CSS-mask triangle is gone) |
 | `.sw-input-group` (`.input-with-button`) | A field with a button inside on the right (password Show/Hide) |
 | `.sw-choice` (`.choice`) | Checkbox or radio with its label, 44px tall |
 | `.sw-form-errors` (`.form-errors`) | The error summary box at the top of a form |
@@ -316,23 +316,30 @@ Three looks, one script. Arrow keys move and select (Up/Down on the vertical one
 ```
 The block fires `sw:tabchange` with `detail { index, tab, panel }`; `el.swSelect(i)` selects from script. Tabs drawn after page load need `SW.init(container)`.
 
-### Code window (VS Code)
-Dark navy, JetBrains Mono 16/26. Title bar with three dots, a tab bar with one file tab (2px blue top edge, as VS Code's active tab) and an optional Copy button, numbered lines, optional footer and output. Put it on `.sw-code-stage` for the VS Code coloured stage (sky, 40px padding, 20px on phones). `.sw-code--raised` adds the one allowed shadow (one per page). Colour code with `UI.py()` (`.py-k`, `.py-s`, `.py-n`, `.py-c`, `.py-b`).
+### Code samples and code labs (CodeMirror 6 in shadcn/ui's Playground frame)
+There is no drawn code window any more (v43). The hand-built one (`.sw-code`, `.cw`: three title-bar dots, a file tab in mono, counter line numbers, a "Python, N lines" status line, an "Output" typed in by a script) is deleted from `css/sw.css` and `js/sw.js`. Every piece of code on a public page is the real editor, **CodeMirror 6** (`vendor/codemirror/cm.js`), and every Output is what **real Python** (Skulpt, `js/pyrun.js`) printed.
+
+- **Mounting:** `SW.editor(box, { doc, readOnly, label, onRun, minLines, maxLines })` (`js/sw.js`) mounts `window.SWEditor` inside `box` in a shadow root (CodeMirror's styles go in through `adoptedStyleSheets`, which the CSP allows; a `<style>` element would be blocked). It returns the editor handle, or `null` when the editor is not loaded, in which case the plain `<pre>` the page wrote in `box` keeps showing. The `<pre>` stays in the page either way, so Copy can read it.
+- **The frame is a port of shadcn/ui's Playground example** (`design/research/github/raw/shadcn-examples/playground/page.tsx`), main column: `flex flex-col space-y-4` > `flex flex-1 flex-col space-y-2` (a Basecoat `.label` with the file name, in Figtree, over the editor box `overflow-hidden rounded-md border bg-brand-navy`) and the action row `flex items-center space-x-2` under it.
+- **A sample that is only read** (learn.html, one per week; `js/pages/learn.js`):
+
 ```html
-<div class="sw-code-stage">
-  <figure class="sw-code">
-    <div class="sw-code-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="sw-code-tabs"><span class="sw-code-tab">cipher.py</span><button type="button" class="sw-code-copy" data-copy>Copy</button></div>
-    <ol class="sw-code-lines" aria-label="Python code, 2 lines">
-      <li><code>message = input("Message: ")</code></li>
-      <li><code>print("Secret:", message)</code></li>
-    </ol>
-    <div class="sw-code-out"><p class="sw-code-out-head">Output</p><pre>Message: <span data-type="Meet at noon"></span></pre></div>
-    <p class="sw-code-foot" data-auto></p>
-  </figure>
+<div class="flex flex-col space-y-4">
+  <div class="flex flex-1 flex-col space-y-2">
+    <span class="label text-base font-semibold" id="wk-1-file">pins.py</span>
+    <div class="flex-1 overflow-hidden rounded-md border bg-brand-navy" id="wk-1-code" data-code-file="pins.py"><pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" aria-labelledby="wk-1-file"><code>…the code…</code></pre></div>
+  </div>
+  <div class="flex items-center space-x-2">
+    <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-copy="#wk-1-code" aria-label="Copy the Week 1 code"><span data-icon="copy" data-icon-size="16" aria-hidden="true"></span><span data-copy-label>Copy</span></button>
+  </div>
 </div>
 ```
-Old names: `.cw`, `.cw-titlebar`, `.cw-tabs`, `.cw-tab`, `.cw-copy`, `.cw-code`, `.cw-foot`, `.cw--raised`.
+```js
+SW.editor(box, { doc: box.textContent, readOnly: true, label: "pins.py, Python code, read only" });
+```
+  Long lines scroll sideways inside the editor (as in any editor); the code takes the whole column on a laptop so a line is not cut short.
+- **A lab that runs** (index.html `#lab`, food.html `#food-lab`): the whole Playground frame (`overflow-hidden rounded-xl border bg-background`, top bar with the h2, Separator, the main column with Run and Start over in the action row, a Label over the `rounded-md border bg-muted` Output panel, and a Basecoat `.alert` for a Python error). Put it on `.sw-code-stage` (sky, 40px padding, 20px on phones; the one thing left of section 14 in `css/sw.css`) or the home page's `.home-stage`. `js/pages/home.js` and `js/pages/food.js` wire Run to `PyRun.run(code, { inputs: [], limitMs: 5000, onOut })`. With `?still=1` or reduced motion the code runs once as the page opens; otherwise Output says "Press Run to see what Python prints." Without JavaScript the plain `<pre>` shows and Run and Output are hidden (food) or show the output Python prints (home).
+- Inside a lab frame the scoped preflight applies (`.home-lab`, `.food-lab`: see "Scoped preflight" in section 8b).
 
 ### FAQ (UptimeRobot)
 Native `<details>`: no script, Enter and Space work. Question 20px bold, grey until hovered (blue) or open (navy); the Font Awesome plus on the right turns 45 degrees into a cross; hairlines between rows; the answer drops in 4px. Use `.faq` for the two-column version (heading and a "Couldn't find your answer?" link on the left).
@@ -382,10 +389,8 @@ A round launcher (`.sparky-fab`, css/sw.css) with the owner's Sparky head, and t
 | `SW.icon(name, size)` | The same icon as a string, for page scripts (food, parents, order use it) | `SW.icon("check", 20)` |
 | `[data-menu-button]` | The header Menu (see Header) | |
 | `[data-tabs]` | Tabs (see Tabs). `sw:tabchange` event, `el.swSelect(i)` | |
-| `[data-copy]` | Copies the code of its `.sw-code` / `.cw` / `.py`, or of `data-copy="#id"`. Says "Copied" for 2s, with a hidden status line for screen readers | `<button type="button" class="sw-code-copy" data-copy>Copy</button>` |
-| `.sw-code-foot[data-auto]` | Writes "Python, 7 lines" (`data-lang` changes the word) | `<p class="sw-code-foot" data-auto></p>` |
-| `[data-type="text"]` (+ `data-type-delay`) | Types the text in when it scrolls into view, with a caret. Shows it at once with reduced motion or `?still=1`. Screen readers get the full text | `<span data-type="Meet at noon"></span>` |
-| `SW.type(el, text, { speed, delay })` | The same from script; returns a Promise | `SW.type(out, "Secret: PHHW DW QRRQ").then(…)` |
+| `[data-copy="#id"]` | Copies the code in `#id` (the box `SW.editor` mounted the editor in: its plain `<pre>`). The word in `[data-copy-label]` says "Copied" for 2s, with a hidden status line for screen readers | see "Code samples and code labs" |
+| `SW.editor(box, opts)` | Mounts the real CodeMirror 6 editor in `box` (shadow root, CSP-safe). Returns `{ get, set, focus, markLine, clearMark, view }` or `null` | `SW.editor(box, { doc, readOnly: true, label })` |
 | `[data-password-toggle]` | Show/Hide on the field named by `aria-controls`. Only switches `type`; name, id and value never change | see Form controls |
 | `SW.init(container)` | Wires all of the above inside markup drawn after page load. Safe to call twice | `box.innerHTML = html; SW.init(box);` |
 | `SW.copyText(text)` | Clipboard with a fallback; returns a Promise | |
@@ -407,14 +412,14 @@ Every element below was downloaded from its real 21st.dev section (`code.json`: 
 | Tabs `.sw-tabs` (underline) | ButterCMS capabilities tabs | `buttercms.com/07-section` | Plain 16px semibold tab words 32px apart, selected in the accent colour with a rule under it, panel on a white card, arrow/Home/End keys with roving tabindex | One 3px bar that slides (transform only) instead of a rule per tab |
 | Tabs `.sw-tabs--segmented` | Clerk product switcher | `clerk.com/01-section` | Tinted track with 4px padding, options 4px apart, selected one on a lighter block | Sky track, white block with a hairline that slides |
 | Tabs `.sw-tabs--vertical` | UptimeRobot "Deep insights" feature list | `uptimerobot.com/08-section` | 1px line down the left, items 16px 0 16px 39px (19px on phones), 2px accent bar on the selected item, muted unselected titles, faint half-height bar on hover | Real tabs with a sliding bar, 20px Figtree titles |
-| Code window `.sw-code`, `.sw-code-stage` | Visual Studio Code "A world-class code editor" | `code.visualstudio.com/05-section` | 25px title bar with three 11px dots 6px apart, 34px tab bar, one tab (4px 10px, accent top edge, hairline right), 34px line-number gutter right-aligned at 80%, 8px editor radius on a 12px stage with 40px padding (20px on phones) | Always dark navy, 2px yellow tab edge, JetBrains Mono 16/26, Copy button, footer line, output area, typing helper, flat sky stage |
+| Code stage `.sw-code-stage` | Visual Studio Code "A world-class code editor" | `code.visualstudio.com/05-section` | The editor set on a coloured stage with 40px padding and a 12px radius (20px on phones) | Flat sky. **The drawn window itself (`.sw-code`: dots, tab, counter numbers, status line, typed output) was deleted in v43**: the editor is CodeMirror 6 in shadcn/ui's Playground frame, see section 6 |
 | FAQ `.sw-faq` | UptimeRobot FAQ | `uptimerobot.com/10-section` | Hairline between rows, large muted question that lights on hover and when open, plus on the right turning 45 degrees into a cross, 24px rows, side padding to 0 on phones | Native `<details>`, 20px questions, Font Awesome plus, answer fades down 4px instead of a height animation |
 | Food and Parents page head `.food-cols`, `.parents-cols` | StackBlitz "What about online IDEs?" | `stackblitz.com/05-section` | Two equal columns centred on each other, copy left, wide gap (96px), stacked with 48px gap under 1024px | Light page, no gradient; the VS Code window (food) or the When and where table (parents) on the right |
 | When and where table (parents) | **Replaced (v39):** shadcn/ui Table in a shadcn/ui Card | Basecoat `.table`, `.card` | | See section 8b |
 | Food lists, parents bring list | **Replaced (v39):** shadcn/ui Cards with Item groups | Basecoat `.card`, `.item-group` | | See section 8b. The Baserow frames, tints and middle line are gone |
 | learn: week list `.learn-toc` and page scene `.learn-scene` (learn.css) | Airtable "Workflow capabilities scroll scene" | `www.airtable.com/04-section` | Sticky list beside the content (240px, 32px gap), 16px 0 rows at 18/24 with hairlines, muted until hovered or current, an 8px square that fades in beside the current row; the scroll rule (60% on screen, else the last section past the middle; a click holds for 1s); under 1024px a sticky sideways row | Figtree, blue square, real anchor links with the week number, sits under our header, keeps the current week in view in the phone row |
 | learn: week top row `.learn-week-top` | Airtable, same section, last card | `www.airtable.com/04-section` | 12-column grid, 32px gaps, heading and intro on the left, a checked list under a small bold heading on the right | No card or tint; hairline between weeks; the list is a shadcn/ui Item group with our check icon (v39) |
-| learn: week bottom row `.learn-week-build` | Fastify "Type-safe quick start" | `fastify.dev/05-section` | A code card beside its copy, 40px apart, one column under 1024px | Our VS Code window with a real lesson sample; the project beside it is a small shadcn/ui Card (`.card[data-size=sm]`, v39) |
+| learn: week bottom rows `.learn-week-build` | **Replaced (v43):** the main column of shadcn/ui's Playground example | `design/research/github/raw/shadcn-examples/playground/page.tsx` (shadcn@2.1.0, MIT) | A Label over the text area, the action row under it | The text area is the real CodeMirror 6 editor, read-only, with a real lesson sample; the action is Copy (the site's small outline pill); the code takes the whole column and the project (a small shadcn/ui Card) sits under it. The Fastify split (code 8 columns, project 4) is gone: it cut code lines short on a laptop |
 | Icons (all) | Our own set, `js/sw-icons.js` | (drawn for us; traits from Raycast, Supabase, Linear, UptimeRobot, Baserow, Clerk, Phosphor: see `design/icons/README.md`) | 24 grid, 2px stroke, round caps | Replaces Font Awesome on all five public pages (v36) |
 | Sign-up layout `.order-grid`, `.order-card` (order.html) | Leapsome demo request | `www.leapsome.com/13-section` | Intro left beside a fixed-width card with a centred head, stacks to one column with the card centred under 1000px | The card itself is now the shadcn/ui Card (Basecoat `.card > header, section`, v39); eyebrow, gradient, shadows, logos, badges and ticker dropped; on phones the form comes before the details. Every field, id, name, required flag and the submit, error and success behaviour are unchanged |
 | Submit `.order-submit` (order.html) | Semgrep demo request form | `semgrep.dev/14-section` | Full-width pill submit after the last field | Their small grey line under the button is dropped (owner ban on meta lines under buttons); "Only the workshop leaders can see what you send" moved into the card head. The h1's "It's free." is blue-ink text, not a yellow box |
@@ -437,7 +442,7 @@ The owner's rule: nothing hand-drawn; every piece is copied from a real source a
 
 **Files**
 - `css/pages/public-ui.src.css`: the Tailwind input. It lists the public files Tailwind scans (`@source`), the shadcn new-york theme variables (copied from `css/app-ui.src.css`), and a short unlayered block that sets the copied pieces in our type scale (Item, Card, Table) and the two ItemMedia styles (`.item-icon` = ItemMedia variant="icon", `.item-mark` = ItemMedia default, used for our check and cross).
-- `css/pages/public-ui.css`: the build. Never edit it by hand. Linked on all five pages **right after `css/sw.css`** (`?v=42` on all five).
+- `css/pages/public-ui.css`: the build. Never edit it by hand. Linked on all five pages **right after `css/sw.css`** (`?v=43` on all five).
 - Build (uses the app's packages in its build folder; does not touch `tools/`):
 
 ```sh
@@ -446,10 +451,10 @@ printf '@layer theme, base, components, utilities;\n@import "tailwindcss/theme.c
 $B/node_modules/.bin/tailwindcss -i $B/public-ui.entry.css -o css/pages/public-ui.css --minify
 ```
 
-- **No preflight** on the public pages: `css/sw.css` stays their base (unlayered, so it wins over Basecoat's layers). Use only these Basecoat components on public pages: `.card`, `.item` / `.item-group`, `.table`, `.alert`, and inside the home code lab `.label`, `.kbd`, `.progress`. Buttons and form fields stay `sw.css`'s (`.sw-btn`, `.sw-field`, `.sw-input`), so the sign-up form is unchanged. Sparky's panel (`js/sparky.js`, shared with the learning site) is the one more user of `.card`, `.avatar`, `.btn` and `.input`: there `.btn` and `.input` are still `sw.css`'s pill and field, sized by the last block of `css/pages/public-ui.src.css`. Rebuild after changing a class in `js/sparky.js` too. The one place that gets preflight rules is the home code lab, scoped to `.home-lab` (see "Home code lab" below).
+- **No preflight** on the public pages: `css/sw.css` stays their base (unlayered, so it wins over Basecoat's layers). Use only these Basecoat components on public pages: `.card`, `.item` / `.item-group`, `.table`, `.alert`, and in the code labs and code samples `.label`, `.kbd`, `.progress`. Buttons and form fields stay `sw.css`'s (`.sw-btn`, `.sw-field`, `.sw-input`), so the sign-up form is unchanged. Sparky's panel (`js/sparky.js`, shared with the learning site) is the one more user of `.card`, `.avatar`, `.btn` and `.input`: there `.btn` and `.input` are still `sw.css`'s pill and field, sized by the last block of `css/pages/public-ui.src.css`. Rebuild after changing a class in `js/sparky.js` too. The only places that get preflight rules are the two code labs, scoped to `.home-lab` and `.food-lab` (see "Home code lab" below).
 - Write whole Tailwind class names in the HTML and page JS (`grid gap-6 md:grid-cols-2`), then rebuild.
 
-**Icon rule.** Every icon on the public pages is from **our own SparkWrist set** (`js/sw-icons.js`, `window.SWI` / `swIcon`; sheet in `design/icons/sheet.png`). Write `<span data-icon="name" aria-hidden="true"></span>` in HTML (filled by `js/sw.js`) or `SW.icon(name, size)` in page JS. `js/sw-icons.js` is loaded on all five pages before `js/ui.js`. No Lucide, Font Awesome or CSS-mask ticks on public pages. Names: angle-right arrow award back band bars blocks book branch bug calendar can certificate chat check circle-check clipboard clock code copy cube door external eye eye-off fish flag font gears graduation hashtag home info key keyboard laptop lightbulb list login logout loop mail minus padlock people phone pin play plus print python secret shield sparkle square star terminal trophy user-plus warn xmark.
+**Icon rule.** Every icon on the public pages is from **our own SparkWrist set** (`js/sw-icons.js`, `window.SWI` / `swIcon`; sheet in `design/icons/sheet.png`). Write `<span data-icon="name" aria-hidden="true"></span>` in HTML (filled by `js/sw.js`) or `SW.icon(name, size)` in page JS. `js/sw-icons.js` is loaded on all five pages before `js/ui.js`. No Lucide, Font Awesome or CSS-mask ticks on public pages; since v43 that includes the sign-up form's error mark (`warn`), its "not sent" Alert (`warn`) and the Grade select's arrow (`angle-down`), which were pictures inside `css/sw.css`. Names: angle-down angle-right arrow award back band bars blocks book branch bug calendar can certificate chat check circle-check clipboard clock code copy cube door external eye eye-off fish flag font gears graduation hashtag home info key keyboard laptop lightbulb list login logout loop mail minus padlock people phone pin play plus print python secret shield sparkle square star terminal trophy user-plus warn xmark.
 
 **Source of every public section**
 
@@ -464,11 +469,11 @@ $B/node_modules/.bin/tailwindcss -i $B/public-ui.entry.css -o css/pages/public-u
 | index | Hero code lab | shadcn/ui **Playground** example (`playground/page.tsx`, `components/temperature-selector.tsx`) around CodeMirror 6 (`vendor/codemirror/cm.js`) + real Python through Skulpt (`js/pyrun.js`); shadcn/ui Label, Kbd, Separator, Progress, Alert; see "Home code lab" below |
 | index | When and where | shadcn/ui **Table** inside a shadcn/ui **Card** (the same piece as parents.html), beside the heading and one muted shadcn/ui Item with ItemActions |
 | index | The six weeks | UptimeRobot vertical switcher (`uptimerobot.com/08-section`); the "By the end of the week" list is a shadcn/ui Item group |
-| index | For parents | Two shadcn/ui **Cards** (CardHeader, CardContent, CardFooter), each with a shadcn/ui Item group |
+| index | For parents | Two shadcn/ui **Cards** (CardHeader, CardContent, CardFooter), 7fr / 5fr, each its own height. "For parents": an Item group (icon, title, description). "Who runs it": the three names as Items with a title only, and a footer button that emails the leaders |
 | index, parents | Questions | UptimeRobot FAQ (`uptimerobot.com/10-section`) |
 | learn | Head | plain h1 + lead (sw.css type) |
-| learn | Week list + weeks | Airtable scroll scene (`www.airtable.com/04-section`); week bottom row Fastify (`fastify.dev/05-section`); code window VS Code (`code.visualstudio.com/05-section`); checks = shadcn/ui Item group; project = shadcn/ui Card (sm) |
-| food | Head | StackBlitz (`stackblitz.com/05-section`) + VS Code window; the yellow `.hl` behind "3 canned goods" removed |
+| learn | Week list + weeks | Airtable scroll scene (`www.airtable.com/04-section`); code sample = the main column of shadcn/ui's **Playground** (Label over a read-only CodeMirror 6 editor, Copy in the action row); checks = shadcn/ui Item group; project = shadcn/ui Card (sm) |
+| food | Head | StackBlitz (`stackblitz.com/05-section`); the right column is a code lab, shadcn/ui **Playground** frame without its sidebar around CodeMirror 6 + real Python (wristband.py: Run, Start over, Output); the yellow `.hl` behind "3 canned goods" removed |
 | food | What to bring | Two shadcn/ui Cards with Item groups (our check and xmark) |
 | parents | Head + When and where | StackBlitz columns; the table is shadcn/ui **Table** inside a shadcn/ui Card |
 | parents | Who looks after them, Privacy | UptimeRobot headings; lists are shadcn/ui Item groups |
@@ -476,9 +481,11 @@ $B/node_modules/.bin/tailwindcss -i $B/public-ui.entry.css -o css/pages/public-u
 | order | Layout | Leapsome (`www.leapsome.com/13-section`); the form card is a shadcn/ui Card; submit Semgrep (`semgrep.dev/14-section`); fields Clerk (`clerk.com/01-section`) |
 | order | Number of students | shadcn/ui Cards example, `components/activity-goal.tsx`: round outline icon Buttons each side of the number |
 | order | Details, What happens next | shadcn/ui Card + ItemGroup (plain Items, ItemSeparator between, ItemMedia icon) |
-| order | Success | shadcn/ui Card + shadcn/ui **Alert** (cans line) + Item group |
+| order | Grade | shadcn/ui **NativeSelect** (`native-select.tsx`): a `relative` wrapper, the select, our `angle-down` as the icon element |
+| order | Field errors, "not sent" | Clerk's message under the field with our `warn` icon; a server error is a shadcn/ui **Alert** (destructive) with our `warn` icon |
+| order | Success | shadcn/ui Card + shadcn/ui **Alert** (cans line, whole sentences in title and text) + Item group; no loose tick above the headline |
 
-shadcn/ui references: ui.shadcn.com/docs/components/item, /card, /table, /alert (MIT). Basecoat markup: basecoatui.com (MIT).
+shadcn/ui references: ui.shadcn.com/docs/components/item, /card, /table, /alert, /native-select (MIT). Basecoat markup: basecoatui.com (MIT).
 
 **Home code lab (v40): shadcn/ui's Playground example.** The owner asked that the lab on the home page is not hand-drawn. The editor (CodeMirror 6) and the Python (Skulpt) were already real; the frame around them is now a port of `design/research/github/raw/shadcn-examples/playground/page.tsx` (shadcn@2.1.0, MIT), same element tree and classes, as Basecoat 1.3.0 markup. `index.html` holds the markup, `js/pages/home.js` wires it, and `css/pages/home.css` has no lab looks left (the old `home-lab-bar`, `home-brief`, `home-steps`, `home-got`, `home-ide`, `home-run`, `home-term` rules are deleted).
 
@@ -494,16 +501,18 @@ shadcn/ui references: ui.shadcn.com/docs/components/item, /card, /table, /alert 
 | (shadcn/ui Alert, `ui/alert.tsx`) | The result of a run, Basecoat `.alert` with our icons: "You wrote a secret message." (`circle-check`), "Your program was stopped" (`info`), and the destructive one only for a real Python error: "Something to fix", what Python said, what it means (`warn`; the same words and layout as the app's editor in `js/pyrun.js`) |
 
 - Type is one step up from the example (labels and text 16px, the title 20px), like every other shadcn piece on the public pages. The Playground's Tabs (Complete / Insert / Edit) and its hidden-below-640px rule are left out: there is one mode, and phones get the real lab.
-- **Scoped preflight.** The public build has no preflight, and `css/sw.css` is unlayered, so its element styles would beat the copied classes. Two small blocks fix that for the lab only: `@layer base { .home-lab ... }` in `css/pages/public-ui.src.css` (the preflight rules the port counts on: headings inherit their size, headings and paragraphs have no margin, lists have no bullets or indent, `hr` is a 1px line; values copied from `tailwindcss/preflight.css`), and `revert-layer` rules in `css/pages/home.css` so sw.css's own `h2`/`h3`, margin, list and `kbd` styles step back inside `.home-lab`. Nothing else on the page changes.
+- **Scoped preflight** (the same two blocks cover `.food-lab`, with its `revert-layer` rules in `css/pages/food.css`)**.** The public build has no preflight, and `css/sw.css` is unlayered, so its element styles would beat the copied classes. Two small blocks fix that for the lab only: `@layer base { .home-lab ... }` in `css/pages/public-ui.src.css` (the preflight rules the port counts on: headings inherit their size, headings and paragraphs have no margin, lists have no bullets or indent, `hr` is a 1px line; values copied from `tailwindcss/preflight.css`), and `revert-layer` rules in `css/pages/home.css` so sw.css's own `h2`/`h3`, margin, list and `kbd` styles step back inside `.home-lab`. Nothing else on the page changes.
 - Behaviour: Run or Ctrl + Enter runs the code in real Python (5 second limit). Start over puts the starter code back. With `?still=1` or reduced motion the code runs once as the page opens. Without JavaScript the buttons are hidden and the page shows a plain copy of `caesar.py` with the output Python prints for it. After a press of Run the result is scrolled into view if it is off screen (phones), clear of the Ask Sparky button. No animation of our own.
 - The Output panel is capped like the app's console (`max-h-[28rem] overflow-auto`, keeps the newest line in view), so a long loop cannot push the page down. `input()` has no answer field here: a run that asks for one shows a plain Alert, "This lab can't ask questions", that says to set the value on a line instead.
-- All five pages link `css/sw.css?v=42`, `css/pages/public-ui.css?v=42`, `js/site.js?v=42` and `js/sparky.js?v=42`; `index.html` also `css/pages/home.css?v=42` and `js/pages/home.js?v=42`; `order.html` also `css/pages/order.css?v=42` and `js/order.js?v=42`.
+- Versions (v43): all five pages link `js/sw.js?v=43`, `css/sw.css?v=43`, `css/pages/public-ui.css?v=43` and `js/site.js?v=43` (`js/sparky.js` stays `?v=42`); `index.html` also `css/pages/home.css?v=43` and `js/pages/home.js?v=43`; `learn.html` `css/pages/learn.css?v=43` and `js/pages/learn.js?v=43`; `food.html` `css/pages/food.css?v=43`, `js/pages/food.js?v=43` and now `js/pyrun.js`; `order.html` `css/pages/order.css?v=43` and `js/order.js?v=43`.
 
 **Sparky's panel (v42).** `js/sparky.js` now draws one panel on every page: the port of shadcn/ui's chat card the learning site already had (Card; header with Avatar, name and one line, and a round outline icon Button to close; message bubbles `flex w-max max-w-[85%] flex-col gap-2 rounded-lg px-3 py-2`, the asker's in `bg-primary`; footer with Input and a round icon Button to send). The hand-made public panel in `css/sw.css` (`.sparky-panel`, `.sparky-head`, `.sparky-quick`, `.sparky-form`: square 8px buttons) is deleted. `css/pages/public-ui.src.css` scans `js/sparky.js` for its classes and ends with the three things the learning site gets from `css/app-ui.src.css`, with the same numbers: where the dialog sits (above the launcher; nearly full screen under 600px), the heading taking the card's size (`revert-layer`), and the pill buttons (`.btn` default and icon 44px, `sm` 36px, 999px radius, 16/24 Figtree 600; primary blue, outline white with a navy edge) set from `css/sw.css`'s own tokens. The field is `sw.css`'s `.input`. Words on a public page: "Ask about the workshops."; questions "When are the workshops?", "Where is it?", "Does it cost anything?", "Do they need a laptop?", "Is it safe?"; answers come from `S.session`, `S.foodItems`, `S.foodBank` and `S.faq`; anything else goes to the AI and, when that is off, to "Email the workshop leaders at" + `S.email`. In the learning site the words and answers are unchanged.
 
-**Without JavaScript (v42).** `css/sw.css` hides every empty icon slot (`[data-icon]`, `.item-icon`, `.item-mark`), so no blank boxes show, and the wrapped header links never go wider than the page's gutter (no sideways scroll at 390).
+**Without JavaScript (v42).** `css/sw.css` hides every empty icon slot (`[data-icon]`, `.item-icon`, `.item-mark`), so no blank boxes show, and the wrapped header links never go wider than the page's gutter (no sideways scroll at 390). Since v43: `order.html` has a `<noscript>` block in `#order-view` (the form needs JavaScript, with the contact address); `parents.html` has its "When and where" rows written in the HTML and a `<noscript>` line under "Questions parents ask"; `css/sw.css` leaves out a card whose list a script would have filled (`html:not(.js) .card:has(> section > :empty)`); on `food.html` the plain copy of wristband.py shows and Run and Output are hidden.
 
-**Signed-in names (v42).** The header link and the home hero use the app's own names: "My 6 weeks" / "Go to my 6 weeks" for a student, "Run sheets" / "Open the run sheets" for a leader (`js/site.js`, `js/pages/home.js`). Browser tab titles use a comma or a colon, never a separator dot: "Food drive, SparkWrist Workshops".
+**Signed-in names (v42).** The header link and the home hero use the app's own names: "My 6 weeks" / "Go to my 6 weeks" for a student, "Run sheets" / "Open the run sheets" for a leader (`js/site.js`, `js/pages/home.js`). Browser tab titles use a comma or a colon, never a separator dot: "Food drive, SparkWrist Workshops". Since v43 the header's filled button is the account link too: for a logged-in visitor `js/site.js` turns "Sign up" into "My 6 weeks" / "Run sheets" (href `app.html`) and hides the plain link beside it and its copy in the phone menu; under 480px that button goes without its arrow so the longer words never touch the logo. `order.html` has no header button, so its plain link stays.
+
+**Font Awesome file (v43).** `js/icons.js` (the rejected Font Awesome paths) moved to `deck/icons.js`, which only the deck build scripts read (`deck/v2/lib.js`, `deck/v3/lib.js`). The server does not serve `deck/`, and the site's `js/` folder holds only our own icon set.
 
 ## 9. Rules for page builders
 

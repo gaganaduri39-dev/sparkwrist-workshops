@@ -15,8 +15,8 @@
    - No preflight. css/sw.css stays the base of the public pages (it is not
      in a layer here), so the pages keep their type, links and lists.
    - Use only these Basecoat components on the public pages: .card, .item /
-     .item-group, .table, .alert, and in the home code lab .label, .kbd and
-     .progress. sw.css still owns .btn, .input and .field (the sign-up
+     .item-group, .table, .alert, and in the code labs and code samples
+     .label, .kbd and .progress. sw.css still owns .btn, .input and .field (the sign-up
      form), so do not use Basecoat's versions of those here.
    - Sparky's panel (js/sparky.js, the same port of shadcn/ui's chat card
      as in the learning site) also uses .avatar, and its .btn / .input take
@@ -87,15 +87,16 @@
   --color-success-soft: #E3F3E8;
 }
 
-/* Tailwind's preflight, only the rules the Playground port counts on, and only inside the home code
-   lab (.home-lab), so the rest of the public page keeps css/sw.css as its base. Values copied from
-   tailwindcss/preflight.css. css/pages/home.css makes sw.css's own element styles step back there. */
+/* Tailwind's preflight, only the rules the Playground port counts on, and only inside the two code
+   labs (.home-lab on the home page, .food-lab on the food drive page), so the rest of the public page
+   keeps css/sw.css as its base. Values copied from tailwindcss/preflight.css. css/pages/home.css and
+   css/pages/food.css make sw.css's own element styles step back there. */
 @layer base {
-  .home-lab :is(h2, h3) { font-size: inherit; font-weight: inherit; }
-  .home-lab :is(h2, h3, p) { margin: 0; }
+  :is(.home-lab, .food-lab) :is(h2, h3) { font-size: inherit; font-weight: inherit; }
+  :is(.home-lab, .food-lab) :is(h2, h3, p) { margin: 0; }
   .home-lab ol { margin: 0; padding: 0; list-style: none; }
-  .home-lab hr { height: 0; margin: 0; border-width: 0; border-style: solid; border-top-width: 1px; color: inherit; }
-  .home-lab kbd { font-size: 1em; }
+  :is(.home-lab, .food-lab) hr { height: 0; margin: 0; border-width: 0; border-style: solid; border-top-width: 1px; color: inherit; }
+  :is(.home-lab, .food-lab) kbd { font-size: 1em; }
 }
 
 /* Readability (a later layer than Basecoat, so it wins):

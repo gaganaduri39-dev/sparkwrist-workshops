@@ -92,7 +92,7 @@ html:not(.js) .home-lab-actions { display: none; }
 /* =====================================================================
    4. For parents
    Two shadcn/ui Cards (Basecoat .card > header, section, footer) in a
-   Tailwind grid (5fr / 7fr from 1024px), each holding a shadcn/ui Item
-   group. Card and Item sizes: css/pages/public-ui.src.css.
+   Tailwind grid (7fr / 5fr from 1024px, each card its own height), each
+   holding a shadcn/ui Item group. Card and Item sizes: css/pages/public-ui.src.css.
    ===================================================================== */
 .home-parents .card .item { padding-inline: 0; }

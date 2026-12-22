@@ -5,7 +5,7 @@
    window.SW.init(root)          wire up everything inside root (safe to call twice)
    window.SW.tabs(el)            one [data-tabs] block
    window.SW.menu()              the header's Menu button
-   window.SW.type(el, text, o)   type text into el, one character at a time (Promise)
+   window.SW.editor(box, opts)   mount the real code editor (CodeMirror 6, vendor/codemirror/cm.js) in box
    window.SW.copyText(text)      copy to the clipboard (Promise)
    window.SW.icon(name, size)    our own icon (js/sw-icons.js), falling back to UI.icon
 
@@ -158,45 +158,37 @@ document.documentElement.classList.add("js");
     root.swSelect = (i) => { const t = all()[i]; if (t) select(t); };
   }
 
-  /* ---- Code window: type text in, one character at a time ----
-     SW.type(el, "Meet at noon", { speed: 45, delay: 0 }) returns a Promise that resolves when done.
-     With reduced motion or ?still=1 the text appears at once. A caret shows while it types.
-     Markup shortcut: <span data-type="Meet at noon"></span> types itself when it scrolls into view
-     (data-type-delay="400" waits first). Screen readers get the full text from the start. */
-  function type(el, text, opts = {}) {
-    const speed = opts.speed || 45, delay = opts.delay || 0;
-    el.setAttribute("aria-label", text);
-    if (quiet()) { el.textContent = text; return Promise.resolve(); }
-    el.textContent = "";
-    const caret = document.createElement("span");
-    caret.className = "sw-caret"; caret.setAttribute("aria-hidden", "true");
-    const out = document.createElement("span"); out.setAttribute("aria-hidden", "true");
-    el.append(out, caret);
-    return new Promise((done) => {
-      let i = 0;
-      const step = () => {
-        out.textContent = text.slice(0, ++i);
-        if (i < text.length) setTimeout(step, speed);
-        else { caret.remove(); el.textContent = text; done(); }
-      };
-      setTimeout(step, delay);
-    });
-  }
-  function typers(scope) {
-    const items = [...scope.querySelectorAll("[data-type]")].filter((el) => !el.dataset.swReady);
-    items.forEach((el) => { el.dataset.swReady = "1"; if (quiet()) el.textContent = el.dataset.type; });
-    if (quiet() || !items.length) return;
-    const go = (el) => type(el, el.dataset.type, { delay: Number(el.dataset.typeDelay) || 0 });
-    if (typeof IntersectionObserver === "undefined") { items.forEach(go); return; }
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { io.unobserve(e.target); go(e.target); }
-    }), { threshold: 0.6 });
-    items.forEach((el) => { el.textContent = ""; io.observe(el); });
+  /* ---- The code editor: CodeMirror 6, never an imitation ----
+     SW.editor(box, { doc, readOnly, label, onRun, minLines, maxLines }) mounts window.SWEditor
+     (vendor/codemirror/cm.js) inside box and returns its handle ({ get, set, focus, markLine, clearMark, view }),
+     or null when the page did not load the editor (box then keeps showing its plain <pre>).
+     CodeMirror writes its stylesheet with style-mod. Mounted in the page itself, style-mod adds a <style>
+     element, which the Content-Security-Policy blocks (style-src 'self'), so the editor would show unstyled.
+     Inside a shadow root it uses adoptedStyleSheets (CSSOM) instead, which the policy allows.
+     The plain <pre> the page wrote in box stays in the page (a shadow root hides it), so a Copy button
+     with data-copy="#box-id" still finds the code. js/pages/home.js mounts its own lab the same way. */
+  function editor(box, opts = {}) {
+    if (!window.SWEditor || !box || !box.attachShadow || box.shadowRoot || typeof CSSStyleSheet === "undefined" || !("adoptedStyleSheets" in Document.prototype)) return null;
+    const shadow = box.attachShadow({ mode: "open" });
+    const frame = new CSSStyleSheet();
+    frame.replaceSync(":host { display: flex; flex-direction: column; min-width: 0; }"
+      + " .sw-cm { flex: 1; display: flex; min-width: 0; min-height: 0; }"
+      + " .sw-cm > .cm-editor { flex: 1; min-width: 0; border-radius: 0; }"
+      + " .sw-cm > .cm-editor.cm-focused { outline-offset: -3px; }");
+    shadow.adoptedStyleSheets = [frame];
+    const mount = document.createElement("div");
+    mount.className = "sw-cm";
+    shadow.append(mount);
+    const ed = window.SWEditor.create(mount, opts);
+    // A sample that is only read: a phone does not open its keyboard when the code is tapped.
+    if (opts.readOnly && ed.view) ed.view.contentDOM.setAttribute("inputmode", "none");
+    return ed;
   }
 
-  /* ---- Copy button on a code window ----
-     <button type="button" class="sw-code-copy" data-copy>Copy</button> inside .sw-code (or .cw / .py)
-     copies the code lines. data-copy="#some-id" copies that element's text instead.
+  /* ---- Copy button under a code sample ----
+     <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-copy="#code-id">
+       <span data-icon="copy" data-icon-size="16" aria-hidden="true"></span><span data-copy-label>Copy</span></button>
+     copies the text of the <pre> inside #code-id (the box SW.editor mounted the editor in).
      The label says "Copied" for 2 seconds and a hidden status line tells screen readers. */
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
@@ -209,38 +201,26 @@ document.documentElement.classList.add("js");
     });
   }
   const codeOf = (box) => {
-    const lines = box.querySelectorAll(".sw-code-lines > li, .cw-code > li");
-    if (lines.length) return [...lines].map((li) => li.textContent.replace(/\u00a0/g, " ")).join("\n").replace(/[ \t]+$/gm, "");
     const ta = box.querySelector("textarea"); if (ta) return ta.value;
-    const pre = box.querySelector("pre, code"); return pre ? pre.textContent : "";
+    const pre = box.querySelector("pre, code"); return (pre || box).textContent;
   };
   function copyButtons(scope) {
     scope.querySelectorAll("[data-copy]").forEach((b) => {
       if (b.dataset.swReady) return;
       b.dataset.swReady = "1";
-      const label = b.textContent.trim() || "Copy";
+      const word = b.querySelector("[data-copy-label]") || b;
+      const label = word.textContent.trim() || "Copy";
       let say = b.parentElement.querySelector(".sw-copy-status");
       if (!say) { say = document.createElement("span"); say.className = "sr-only sw-copy-status"; say.setAttribute("role", "status"); b.after(say); }
       let timer;
       b.addEventListener("click", () => {
-        const target = b.dataset.copy ? document.querySelector(b.dataset.copy) : b.closest(".sw-code, .cw, .py");
+        const target = b.dataset.copy ? document.querySelector(b.dataset.copy) : b.closest(".py");
         if (!target) return;
-        const text = b.dataset.copy ? codeOf(target) || target.textContent : codeOf(target);
-        copyText(text).then(() => { b.textContent = "Copied"; say.textContent = "Code copied."; },
-          () => { b.textContent = "Press Ctrl+C"; say.textContent = "Could not copy. Select the code and press Ctrl+C."; });
+        copyText(codeOf(target).replace(/\u00a0/g, " ").replace(/[ \t]+$/gm, "")).then(() => { word.textContent = "Copied"; say.textContent = "Code copied."; },
+          () => { word.textContent = "Press Ctrl+C"; say.textContent = "Could not copy. Select the code and press Ctrl+C."; });
         clearTimeout(timer);
-        timer = setTimeout(() => { b.textContent = label; say.textContent = ""; }, 2000);
+        timer = setTimeout(() => { word.textContent = label; say.textContent = ""; }, 2000);
       });
-    });
-  }
-
-  /* ---- Code window footer ----
-     <p class="sw-code-foot" data-auto></p> becomes "Python, 7 lines" (data-lang="…" changes the word). */
-  function codeFeet(scope) {
-    scope.querySelectorAll(".sw-code-foot[data-auto], .cw-foot[data-auto]").forEach((f) => {
-      const box = f.closest(".sw-code, .cw");
-      const n = box ? box.querySelectorAll(".sw-code-lines > li, .cw-code > li").length : 0;
-      if (n) f.textContent = `${f.dataset.lang || "Python"}, ${n} ${n === 1 ? "line" : "lines"}`;
     });
   }
 
@@ -264,28 +244,15 @@ document.documentElement.classList.add("js");
     });
   }
 
-  /* ---- Code window: hanging indent ----
-     Each code line gets --indent = its leading spaces, so a wrapped row hangs under its own code.
-     Set from script because the CSP blocks style="" attributes in HTML. */
-  function indents(scope) {
-    scope.querySelectorAll(".sw-code-lines > li > code, .cw-code > li > code").forEach((c) => {
-      const n = (c.textContent.match(/^ */) || [""])[0].length;
-      if (n) c.style.setProperty("--indent", n);
-    });
-  }
-
   function init(root = document) {
     icons(root);
     menu();
-    indents(root);
     root.querySelectorAll("[data-tabs]").forEach(tabs);
     copyButtons(root);
-    codeFeet(root);
     passwords(root);
-    typers(root);
   }
 
-  window.SW = { init, tabs, menu, type, copyText, icon };
+  window.SW = { init, tabs, menu, editor, copyText, icon };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => init());
   else init();
 })();

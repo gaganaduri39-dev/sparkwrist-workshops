@@ -98,7 +98,7 @@ const Activities = (() => {
       root.innerHTML = `<div class="lab-pre"></div>`;
       RUN[def.pre]($(".lab-pre", root), (res) => {
         st.game = true;
-        if (res && res.total) st.inbox = res;   // first-try score in the practice inbox
+        if (res && res.total && !st.inbox) st.inbox = res;   // first-try score in the practice inbox: a second go never replaces it
         if (draft) draft(st);
         const row = document.createElement("div");
         row.className = "card mt-4 sw-lab-pre-next";
@@ -129,8 +129,16 @@ const Activities = (() => {
         </li>`;
       const tab = (x, j) => `<button type="button" role="tab" id="lab-tab-${j}" aria-controls="lab-panel" aria-selected="${j === i}" tabindex="${j === i ? 0 : -1}" data-j="${j}">${st.ok[j] ? lu("check", "text-success") : ""}<span>${j + 1}. ${esc(x.title)}</span><span class="sr-only">${st.ok[j] ? ", done" : ""}</span></button>`;
       if (mo) mo.disconnect();
+      // The warm-up is done: say so, with the way back in. Basecoat Item (shadcn item.tsx: ItemContent with
+      // ItemTitle and ItemDescription, then ItemActions holding an outline sm Button), outline variant. On a
+      // phone the actions take their own row under the words (the item wraps, as shadcn's ItemFooter does).
+      const pre = def.pre && st.game ? `<article class="item sw-lab-pre-done" data-variant="outline">
+            <section><h3 class="text-base">Practice inbox sorted</h3>${st.inbox && st.inbox.total ? `<p class="line-clamp-none text-base">The first time you sorted it, you got ${+st.inbox.first} of ${+st.inbox.total} right on the first try.</p>` : ""}</section>
+            <aside class="max-sm:basis-full"><button type="button" class="btn" data-variant="outline" data-size="sm" data-pre-again>Sort the inbox again</button></aside>
+          </article>` : "";
       root.innerHTML = `
         <div class="sw-lab @container space-y-4">
+          ${pre}
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="grid gap-1">
               <h3 class="text-lg font-semibold">Challenge ${i + 1} of ${C.length}</h3>
@@ -140,7 +148,7 @@ const Activities = (() => {
           </div>
           <hr role="separator">
           <div class="tabs gap-6" id="lab-tabs">
-            <nav role="tablist" aria-label="Challenges" class="max-w-full overflow-x-auto">${C.map(tab).join("")}</nav>
+            <nav role="tablist" aria-label="Challenges" class="max-w-full justify-start overflow-x-auto">${C.map(tab).join("")}</nav>
             <div role="tabpanel" id="lab-panel" aria-labelledby="lab-tab-${i}">
               <div class="grid gap-6 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <div class="grid content-start gap-6">
@@ -174,6 +182,8 @@ const Activities = (() => {
           </div>
         </div>`;
       $("[data-w]", root).style.width = pctDone() + "%";
+      const again = $("[data-pre-again]", root);
+      if (again) again.addEventListener("click", () => { if (mo) mo.disconnect(); game(); focusSl($("[data-i]", root)); });
       const host = $(".lab-editor", root);
       const ed = PyRun.editor(host, { code: st.codes[i], starter: c.starter, main: false, label: `Your code for challenge ${i + 1}: ${c.title}`, onChange: (v) => { st.codes[i] = v; keep(); } });
       // Check my code: the one main action, at the end of the editor's button row.
@@ -191,7 +201,13 @@ const Activities = (() => {
         if (j >= 0 && j !== i) lab(j, true);
       });
       tabs.forEach((t) => mo.observe(t, { attributes: true, attributeFilter: ["aria-selected"] }));
-      if (focusTab) focusSl(tabs[i]);
+      // On a phone the tab list can be wider than the screen: bring the picked tab into the strip (centred).
+      const strip = tabs[i].parentElement;
+      if (strip.scrollWidth > strip.clientWidth) {
+        const tr = tabs[i].getBoundingClientRect(), sr = strip.getBoundingClientRect();
+        strip.scrollLeft += tr.left - sr.left - (strip.clientWidth - tr.width) / 2;
+      }
+      if (focusTab) setTimeout(() => tabs[i].focus({ preventScroll: true }), 0);
 
       const list = $(".sw-lab-checklist", root), box = $(".sw-lab-result", root);
       const rows = (res) => res.map((r) => row(r.say, r.ok ? "ok" : "no")).join("");

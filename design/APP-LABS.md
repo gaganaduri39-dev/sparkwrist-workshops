@@ -95,6 +95,9 @@ Rules these screens keep:
 - Check my code (code lab and project) hands keyboard focus back to itself after a check that did not move focus
   on: a disabled button drops focus to the page.
 - The Week 5 lab keeps the practice inbox score (`actData.inbox`) when the lab state is rebuilt.
+- Once the inbox is sorted, the Week 5 lab starts with a Basecoat Item ("Practice inbox sorted", the saved first
+  score, and an outline button "Sort the inbox again" that opens the inbox for another go). A second go never
+  replaces `actData.inbox`: the leader's student page keeps showing the first score.
 - No live counters side by side. The drill shows one value ("3 of 8"); "Most in a row" is one sentence at the end.
 
 ## How the student screens were tested

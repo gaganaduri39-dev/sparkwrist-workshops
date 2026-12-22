@@ -48,7 +48,8 @@ const Hub = (() => {
   const loading = (what) => `<p class="flex items-center gap-2 text-sm text-muted-foreground" role="status">${lu("loader-circle", "animate-spin")}<span>Loading ${esc(what)}…</span></p>`;
   const initials = (name) => esc((name || "?").trim().charAt(0).toUpperCase());
   const avatar = (name, size = "") => `<span class="avatar"${size ? ` data-size="${size}"` : ""} aria-hidden="true"><span>${initials(name)}</span></span>`;
-  // "2 hours ago" from the browser's own Intl.RelativeTimeFormat, with the exact date on hover.
+  // "2 hours ago" from the browser's own Intl.RelativeTimeFormat. No calendar date anywhere (design/FACTS.md),
+  // so there is no hover text either; the exact time stays in datetime for machines.
   const RTF = typeof Intl !== "undefined" && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat("en", { numeric: "auto" }) : null;
   const UNITS = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
   function ago(iso) {
@@ -56,9 +57,9 @@ const Hub = (() => {
     if (!t) return "";
     const s = (t - Date.now()) / 1000;
     let text = "just now";
-    if (RTF) { const u = UNITS.find(([, n]) => Math.abs(s) >= n); if (u) text = RTF.format(Math.round(s / u[1]), u[0]); }
-    else text = new Date(t).toLocaleDateString();
-    return `<time datetime="${esc(new Date(t).toISOString())}" title="${esc(new Date(t).toLocaleString())}">${esc(text)}</time>`;
+    const u = UNITS.find(([, n]) => Math.abs(s) >= n);
+    if (u) { const n = Math.round(s / u[1]); text = RTF ? RTF.format(n, u[0]) : `${Math.abs(n)} ${u[0]}${Math.abs(n) === 1 ? "" : "s"} ago`; }
+    return `<time datetime="${esc(new Date(t).toISOString())}">${esc(text)}</time>`;
   }
   const head = (title, sub, right = "") => `<div class="flex flex-wrap items-center justify-between gap-4">
       <div class="space-y-1"><h1 class="page-title">${title}</h1>${sub ? `<p class="text-muted-foreground">${sub}</p>` : ""}</div>
@@ -113,7 +114,9 @@ const Hub = (() => {
   /* Basecoat dropdown-menu (shadcn DropdownMenu). items: HTML of menu rows.
      pin: for a menu inside a table. shadcn's menu (Radix) opens in a portal above the page; Basecoat's popover sits
      inside its parent, where the table's scroll box would clip it and grow a scrollbar. A pinned menu is
-     position: fixed and placed under (or, with no room, above) its button each time it opens. */
+     position: fixed and placed under (or, with no room, above) its button each time it opens. A menu too tall
+     for either side stays under its button and scrolls inside itself (Radix's available-height rule).
+     The table's filter popovers (.popover[data-pin]) are placed the same way. */
   const menuBox = (id, trigger, items, popCls = "w-56", align = "end", pin = false) => `<div class="dropdown-menu" id="${id}"${pin ? " data-pin" : ""}>
       ${trigger.replace("<button", `<button id="${id}-trigger" aria-haspopup="menu" aria-controls="${id}-menu" aria-expanded="false"`)}
       <div id="${id}-popover" data-popover aria-hidden="true" data-align="${align}" class="${popCls}${pin ? " fixed" : ""}">
@@ -130,23 +133,33 @@ const Hub = (() => {
   function pinMenu(root) {
     const btn = root.querySelector(":scope > button"), pop = root.querySelector(":scope > [data-popover]");
     if (!btn || !pop) return;
+    const scrolled = pop.scrollTop;
+    pop.style.maxHeight = "";
+    pop.style.overflowY = "";
     const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, gap = 4;
     const room = document.documentElement.clientWidth - w - 8;
     const left = Math.max(8, Math.min(pop.dataset.align === "end" ? r.right - w : r.left, room));
-    const below = r.bottom + gap + h <= window.innerHeight - 8 || r.top - gap - h < 8;
+    const fitsBelow = r.bottom + gap + h <= window.innerHeight - 8, fitsAbove = r.top - gap - h >= 8;
+    const below = fitsBelow || !fitsAbove;
     pop.style.left = left + "px";
     pop.style.right = "auto";
     pop.style.top = (below ? r.bottom : r.top - h - 2 * gap) + "px";   // the popover's own mt-1 is the gap
+    if (!fitsBelow && !fitsAbove) {   // too tall for either side: stay below and scroll inside
+      pop.style.maxHeight = Math.max(120, window.innerHeight - r.bottom - gap - 8) + "px";
+      pop.style.overflowY = "auto";
+      pop.scrollTop = scrolled;
+    }
     pinned = root;
   }
   // Basecoat sends this event just before it opens any popover.
-  document.addEventListener("basecoat:popover", (e) => { const root = e.detail && e.detail.source; if (root && root.matches && root.matches(".dropdown-menu[data-pin]")) pinMenu(root); });
+  document.addEventListener("basecoat:popover", (e) => { const root = e.detail && e.detail.source; if (root && root.matches && root.matches(".dropdown-menu[data-pin], .popover[data-pin]")) pinMenu(root); });
   const repin = () => {
     if (!pinned) return;
     const b = pinned.isConnected && pinned.querySelector(":scope > button");
     if (b && b.getAttribute("aria-expanded") === "true") pinMenu(pinned); else pinned = null;
   };
-  window.addEventListener("scroll", repin, true);
+  // The page (or a table) scrolled: follow the button. Scrolling inside the open menu itself is not a move.
+  window.addEventListener("scroll", (e) => { if (pinned && e.target !== document && pinned.contains(e.target)) return; repin(); }, true);
   window.addEventListener("resize", repin);
 
   /* ---------- Data table: port of the shadcn/ui Tasks example ----------
@@ -185,11 +198,11 @@ const Hub = (() => {
         <span class="hidden space-x-1 lg:flex">${sel.length > 2 ? badge(`${sel.length} selected`) : sel.map((o) => badge(o.label)).join("")}</span>`;
     };
     const optBox = (on) => `<span class="flex h-4 w-4 items-center justify-center rounded-sm border ${on ? "border-primary bg-primary text-primary-foreground" : "border-input [&_svg]:invisible"}" aria-hidden="true">${lu("check", "h-4 w-4")}</span>`;
-    const facetHtml = (fc) => `<div class="popover" id="${fid(fc)}">
+    const facetHtml = (fc) => `<div class="popover" id="${fid(fc)}" data-pin>
         <button type="button" class="btn h-8 border-dashed pointer-coarse:h-11" data-variant="outline" data-size="sm" id="${fid(fc)}-trigger" aria-expanded="false" aria-controls="${fid(fc)}-pop">
           ${lu("circle-plus", "h-4 w-4")}${esc(fc.title)}<span class="flex items-center" data-facet-sel>${facetSel(fc)}</span>
         </button>
-        <div id="${fid(fc)}-pop" data-popover aria-hidden="true" data-align="start" class="w-[220px] p-0">
+        <div id="${fid(fc)}-pop" data-popover aria-hidden="true" data-align="start" class="fixed w-[220px] min-w-0 p-0">
           <div class="command" id="${fid(fc)}-cmd" aria-label="Filter by ${esc(fc.title)}">
             <header>${lu("search")}<input type="text" id="${fid(fc)}-in" placeholder="${esc(fc.title)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-autocomplete="list" role="combobox" aria-expanded="true" aria-controls="${fid(fc)}-menu" aria-label="Find a ${esc(fc.title.toLowerCase())}" autofocus></header>
             <div role="menu" id="${fid(fc)}-menu" aria-orientation="vertical" data-empty="No results found." aria-label="${esc(fc.title)}">
@@ -344,7 +357,10 @@ const Hub = (() => {
         st.page = 0;
         paintFacet(fc);
         draw();
-        if (clear) box.querySelector(`#${fid(fc)}-in`).focus();
+        // A row is not focusable, so a mouse or finger pick drops focus to the page and Basecoat's own
+        // Escape (a keydown inside the popover) would never fire. Hand focus back to the search box.
+        const fin = box.querySelector(`#${fid(fc)}-in`);
+        if (clear || !box.querySelector(`#${fid(fc)}`).contains(document.activeElement)) fin.focus({ preventScroll: true });
         return;
       }
       if (t.closest("[data-reset-filters]")) {
@@ -394,13 +410,13 @@ const Hub = (() => {
          <button type="button" class="btn no-print" data-variant="outline" data-print>${lu("printer")}Print</button>
          <a class="btn no-print" href="#/teach/${W.n}/1">${lu("presentation")}Start teaching</a>`)}
       <div class="tabs space-y-4" id="rs-tabs">
-        <nav role="tablist" aria-label="Run sheet" class="no-print max-w-full overflow-x-auto">
+        <nav role="tablist" aria-label="Run sheet" class="no-print max-w-full justify-start overflow-x-auto">
           ${tab("overview", "Overview", true)}${tab("script", "Script", false)}${tab("project", "Project and quiz", false)}${tab("key", "Answer key", false)}
         </nav>
         <div role="tabpanel" id="rs-overview" aria-labelledby="rs-tab-overview" tabindex="0" class="space-y-4 ${PANEL}">
           <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
             <div class="card md:col-span-2 lg:col-span-4">
-              <header><h2>Plan</h2><p>About ${total} minutes. Teach mode shows the script one step at a time, with the example code ready to run.</p></header>
+              <header><h2>Plan</h2><p>A ${esc(S.session.minutes)}-minute workshop. Teach mode shows the script one step at a time, with the example code ready to run.</p></header>
               <section><div class="table-container" tabindex="0" role="region" aria-label="Plan for Week ${W.n}"><table class="table">
                 <caption class="sr-only">Plan for Week ${W.n}</caption>
                 <thead><tr><th class="w-[88px]">Starts at</th><th>What happens</th><th class="text-end">Minutes</th></tr></thead>
@@ -474,7 +490,7 @@ const Hub = (() => {
           <section><ul class="ml-6 list-disc text-muted-foreground">${S.sources.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
         </details>
       </section>
-      </div>`, "Leader hub");
+      </div>`, "Run sheets");
     const mine = location.hash;
     let mountKey = () => {};
     // Basecoat's tabs script shows a panel by taking its hidden attribute off.
@@ -509,7 +525,7 @@ const Hub = (() => {
           el.dataset.done = "1";
           const i = el.dataset.keyCode;
           const code = i === "p" ? key.project : key.lab[+i] || "";
-          PyRun.editor(el, { code, readOnly: true, file: i === "p" ? "project.py" : `lab${+i + 1}.py`, maxRows: 30 });
+          PyRun.editor(el, { code, readOnly: true, file: i === "p" ? "project.py" : `lab${+i + 1}.py`, maxRows: 30, main: false });
         });
       };
       mountKey();
@@ -690,12 +706,12 @@ const Hub = (() => {
           <section class="hub-saved grid gap-4 empty:hidden" role="status"></section>
         </form>
       </div></div>`;
-    const ed = PyRun.editor($("#code"), { code: sub.code, readOnly: true, file: `${k.name}.py`, maxRows: 34 });
+    const ed = PyRun.editor($("#code"), { code: sub.code, readOnly: true, file: `${k.name}.py`, maxRows: 34, main: false });
     const sd = $("#sol");
     if (sd) sd.addEventListener("toggle", () => {
       if (!sd.open || sd.dataset.done) return;
       sd.dataset.done = "1";
-      PyRun.editor($("#sol-code"), { code: sol, readOnly: true, file: "answer.py", maxRows: 30 });
+      PyRun.editor($("#sol-code"), { code: sol, readOnly: true, file: "answer.py", maxRows: 30, main: false });
     });
     const list = $(".hub-checks");
     const checkBtn = $("[data-check]");

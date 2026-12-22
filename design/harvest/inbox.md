@@ -30,7 +30,7 @@ Credits are at the top of `js/inbox.js` and `css/app-inbox.css`.
 | `css/app-inbox.css` | Compiled by the Tailwind CLI from the classes in `js/inbox.js`, minified, 16.5 KB. Every rule is under `.sw-inbox`. |
 | `design/harvest/inbox-build/` | `tailwind.config.cjs`, `input.css`, `build.js`, `package.json`. To rebuild after changing classes in `js/inbox.js`: `cd design/harvest/inbox-build && npm install && node build.js`. |
 | `design/harvest/inbox-demo.html` + `inbox-demo.js` | Stand-alone check page, mounts the inbox with the eight emails copied unchanged from `js/activities.js`. |
-| `design/after/app/inbox-shadcn-1440.png`, `-390.png`, `-done-1440.png` | Screenshots at 2x. |
+| `design/after/app/inbox-1440.png`, `inbox-390.png` | Screenshots at 2x, inside the Week 5 code lab (the final set, see `design/APP-NOTES.md`). |
 
 ## What was copied
 

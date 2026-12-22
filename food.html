@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=41"></script>
+  <script src="js/sw.js?v=44"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Food drive, SparkWrist Workshops</title>
   <meta name="description" content="Bring 3 canned goods to get a wristband for the free SparkWrist Python and cybersecurity workshops. Every can goes to MESA Outreach.">
   <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" href="assets/favicon.svg?v=41" type="image/svg+xml">
-  <link rel="alternate icon" href="assets/favicon.ico?v=41" sizes="any">
+  <link rel="icon" href="assets/favicon.svg?v=44" type="image/svg+xml">
+  <link rel="alternate icon" href="assets/favicon.ico?v=44" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=42">
-  <link rel="stylesheet" href="css/pages/public-ui.css?v=42">
-  <link rel="stylesheet" href="css/pages/food.css?v=41">
+  <link rel="stylesheet" href="css/sw.css?v=44">
+  <link rel="stylesheet" href="css/pages/public-ui.css?v=44">
+  <link rel="stylesheet" href="css/pages/food.css?v=44">
 </head>
 <body class="page-public page-food">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -40,7 +40,7 @@
   </header>
 
   <main id="main">
-    <!-- Page head. Element from: StackBlitz (stackblitz.com/05-section): two equal columns, copy left, 100px gap, stacked under 1024px -->
+    <!-- Page head. Element from: StackBlitz (stackblitz.com/05-section): two equal columns, copy left, 100px gap, stacked under 1024px. Right column: the code lab (see the comment on it). -->
     <section class="food-head" aria-labelledby="food-title">
       <div class="wrap food-cols">
         <div class="food-head-copy">
@@ -52,20 +52,53 @@
             <a class="sw-more" href="#bring">What to bring <span data-icon="angle-right" aria-hidden="true"></span></a>
           </div>
         </div>
+        <!-- The rule as a small code lab. The same piece as the home page's lab: a port of shadcn/ui's Playground
+             example (shadcn@2.1.0, MIT; design/research/github/raw/shadcn-examples/playground/page.tsx) without its
+             sidebar: the bordered rounded frame, the top bar (the h2), the Separator, then the main column: a Label
+             over the editor, the action row "flex items-center space-x-2" right under it, a Label over the
+             "rounded-md border bg-muted" result panel. Basecoat 1.3.0 markup (.label, .kbd, .alert) + Tailwind classes,
+             built into css/pages/public-ui.css. The buttons are the site's pill buttons, the icons are ours.
+             The editor is CodeMirror 6 (vendor/codemirror/cm.js) and Output is what real Python (Skulpt, js/pyrun.js)
+             prints when Run is pressed; js/pages/food.js wires both. Nothing here is typed in by a script.
+             Without JavaScript the plain copy of wristband.py shows and Run and Output are hidden. -->
         <div class="sw-code-stage fade-up i-2">
-          <figure class="sw-code" aria-labelledby="food-code-cap">
-            <div class="sw-code-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="sw-code-tabs"><span class="sw-code-tab">wristband.py</span><button type="button" class="sw-code-copy" data-copy>Copy</button></div>
-            <ol class="sw-code-lines" aria-label="Python code, 5 lines">
-              <li><code data-py>cans = 3</code></li>
-              <li><code data-py>if cans >= 3:</code></li>
-              <li><code data-py>    print("Wristband!")</code></li>
-              <li><code data-py>else:</code></li>
-              <li><code data-py>    print("Bring more.")</code></li>
-            </ol>
-            <div class="sw-code-out"><p class="sw-code-out-head">Output</p><pre><span data-type="Wristband!" data-type-delay="400"></span></pre></div>
-            <figcaption class="sw-code-foot" id="food-code-cap">The rule as Python. Students learn if and else in Week 2.</figcaption>
-          </figure>
+          <div class="food-lab overflow-hidden rounded-xl border bg-background text-left text-foreground" role="region" aria-labelledby="food-lab-title" id="food-lab">
+            <div class="flex h-full flex-col">
+              <div class="flex flex-col items-start justify-between space-y-2 px-4 py-4 sm:flex-row sm:items-center sm:space-y-0 sm:px-6 md:h-16">
+                <h2 class="shrink-0 text-xl font-semibold" id="food-lab-title">The rule as Python</h2>
+              </div>
+              <hr role="separator" class="shrink-0">
+              <div class="flex-1">
+                <div class="h-full px-4 py-6 sm:px-6">
+                  <div class="flex h-full flex-col space-y-4">
+                    <p class="text-base text-muted-foreground">Students learn <code>if</code> and <code>else</code> in Week 2. Change <code>cans</code> to 2 on line 1 and press Run.</p>
+                    <div class="flex flex-1 flex-col space-y-2">
+                      <span class="label text-base font-semibold" id="food-file">wristband.py</span>
+                      <div class="flex-1 overflow-hidden rounded-md border bg-brand-navy" id="food-code">
+<pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" id="food-src" aria-labelledby="food-file"><code>cans = 3
+if cans >= 3:
+    print("Wristband!")
+else:
+    print("Bring more.")</code></pre>
+                      </div>
+                    </div>
+                    <div class="food-lab-live flex items-center space-x-2">
+                      <button class="sw-btn sw-btn--primary sw-btn--sm" id="food-run" type="button" aria-keyshortcuts="Control+Enter"><span data-icon="play" data-icon-size="16" aria-hidden="true"></span>Run<span class="hidden items-center gap-1 md:inline-flex" aria-hidden="true"><kbd class="kbd">Ctrl</kbd><kbd class="kbd">Enter</kbd></span></button>
+                      <button class="sw-btn sw-btn--secondary sw-btn--sm" id="food-reset" type="button"><span data-icon="loop" data-icon-size="16" aria-hidden="true"></span>Start over</button>
+                    </div>
+                    <div class="food-lab-live flex flex-col space-y-2">
+                      <span class="label text-base font-semibold" id="food-out-label">Output</span>
+                      <div class="max-h-[28rem] min-h-[3.625rem] scroll-mb-24 overflow-auto rounded-md border bg-muted p-4" id="food-out-box" role="region" aria-labelledby="food-out-label" tabindex="0">
+                        <pre class="m-0 whitespace-pre-wrap break-words font-mono text-base text-foreground empty:hidden" id="food-out" role="log" aria-live="polite" aria-labelledby="food-out-label"></pre>
+                        <p class="text-base text-muted-foreground" id="food-idle" role="status" hidden></p>
+                      </div>
+                    </div>
+                    <div class="empty:hidden" id="food-note" aria-live="polite"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -154,13 +187,14 @@
       </div>
     </div>
   </footer>
-  <script src="js/content.js?v=41"></script>
-  <script src="js/sw-icons.js?v=41"></script>
-  <script src="js/ui.js?v=41"></script>
-  <script src="js/auth.js?v=41"></script>
-  <script src="vendor/codemirror/cm.js?v=41"></script>
-  <script src="js/site.js?v=42"></script>
-  <script src="js/pages/food.js?v=41"></script>
-  <script src="js/sparky.js?v=42"></script>
+  <script src="js/content.js?v=44"></script>
+  <script src="js/sw-icons.js?v=44"></script>
+  <script src="js/ui.js?v=44"></script>
+  <script src="js/auth.js?v=44"></script>
+  <script src="vendor/codemirror/cm.js?v=44"></script>
+  <script src="js/pyrun.js?v=44"></script>
+  <script src="js/site.js?v=44"></script>
+  <script src="js/pages/food.js?v=44"></script>
+  <script src="js/sparky.js?v=44"></script>
 </body>
 </html>

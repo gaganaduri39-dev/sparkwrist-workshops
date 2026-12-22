@@ -1,5 +1,5 @@
 /* What we teach (learn.html). Layout only: every colour, radius and duration is a token from css/sw.css.
-   The components inside (code window, check list, buttons) are the shared ones. */
+   The components inside (the code editor, check list, buttons) are the shared ones. */
 
 /* Smooth jump to a week, like Airtable's list. sw.css turns it off for reduced motion and ?still=1. */
 @media (prefers-reduced-motion: no-preference) {
@@ -78,21 +78,22 @@
    32px gaps, the heading and intro in columns 1 to 5, a checked list in columns 7 to 12 under a 16px
    semibold heading. Changed: no card or tint, a hairline between weeks, the list is a shadcn/ui Item group
    (Basecoat .item, our check icon).
-   Bottom row. Element from: Fastify (fastify.dev/05-section): the code card beside its copy, 40px apart,
-   one column under 1024px. Changed: our VS Code window, the project beside it in a small shadcn/ui Card
-   (Basecoat .card data-size="sm", css/pages/public-ui.css). */
+   Bottom rows: the code sample across the whole column (the main column of shadcn/ui's Playground example:
+   a Label over the real CodeMirror editor, then the action row; classes in js/pages/learn.js), so a line of
+   code is not cut short on a laptop, then the project in a small shadcn/ui Card (Basecoat .card
+   data-size="sm", css/pages/public-ui.css). */
 .learn-week { padding-block: var(--s-8); scroll-margin-top: 64px; }
 .learn-week + .learn-week { border-top: var(--bw) solid var(--line); }
 .learn-week:first-child { padding-top: var(--s-7); }
 .learn-week:last-child { padding-bottom: 0; }
 
-.learn-week-top, .learn-week-build { display: grid; gap: var(--s-6); }
+.learn-week-top, .learn-week-build { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }   /* minmax(0, 1fr): a long line of code scrolls inside the editor, it never widens the page */
 .learn-week-build { margin-top: var(--s-7); }
 .learn-week-intro > p { margin-top: var(--s-3); max-width: var(--w-read); color: var(--text-2); }
 .learn-sub { font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-bold); }
 .page-public .learn-sub { font-size: var(--fs-18); line-height: var(--lh-18); }
 .learn-week-can .item-group { margin-top: var(--s-3); }
-.learn-src { margin-top: var(--s-3); }
+.learn-week-code > .learn-sub { margin-bottom: var(--s-4); }
 
 @media (min-width: 1024px) {
   .learn-week { padding-block: var(--s-9); scroll-margin-top: var(--s-6); }
@@ -101,6 +102,5 @@
   .learn-week-intro { grid-column: 1 / 7; }
   .learn-week-can { grid-column: 7 / 13; padding-top: var(--s-2); }
   .learn-week-build { column-gap: var(--s-7); margin-top: var(--s-8); }
-  .learn-week-code { grid-column: 1 / 9; }
-  .learn-project { grid-column: 9 / 13; align-self: start; }
+  .learn-week-code, .learn-project { grid-column: 1 / -1; }
 }

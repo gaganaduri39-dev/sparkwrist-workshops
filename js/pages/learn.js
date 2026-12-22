@@ -2,16 +2,21 @@
    Draws the week list (left, sticky) and one section per week (right): what students do,
    the "I can" skills, a real code sample from that week's lesson and the project,
    all read from js/content.js. Then marks the week you are reading as you scroll.
-   Needs js/content.js and js/ui.js. js/sw.js wires the code windows (Copy, footer, indents)
+   Needs js/content.js, js/ui.js and vendor/codemirror/cm.js. js/sw.js wires the Copy buttons
    and the [data-icon] icons on DOMContentLoaded, which runs after this file.
 
    Layout and scroll marking from: Airtable "Workflow capabilities scroll scene"
-   (www.airtable.com/04-section). Each week's two rows from the same section's last card
-   (intro on the left, a checked list on the right) and Fastify "Type-safe quick start"
-   (fastify.dev/05-section: copy beside a code card with a file tab and Copy). */
+   (www.airtable.com/04-section). Each week's top row from the same section's last card
+   (intro on the left, a checked list on the right).
+   The code sample is the piece the home page's code lab uses, a port of the main column of
+   shadcn/ui's Playground example (shadcn@2.1.0, MIT; design/research/github/raw/shadcn-examples/
+   playground/page.tsx): "flex flex-col space-y-4" > "flex flex-1 flex-col space-y-2" (a Label over
+   the text area) and the action row "flex items-center space-x-2" under it. Ours: a Basecoat .label
+   with the file name over the real CodeMirror 6 editor, read-only (SW.editor in js/sw.js), and the
+   site's small outline pill, Copy. Nothing here is a drawing of an editor. */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, py } = UI;
+  const { esc, ph } = UI;
   const toc = document.querySelector("#learn-toc");
   const box = document.querySelector("#learn-weeks");
   if (!S || !toc || !box || !S.weeks) return;
@@ -39,17 +44,19 @@
   // "print()" and "input()" in a skill sentence are real code, so they get the inline code style
   const can = (t) => esc(t).replace(/\b([a-z_]+\(\))/g, "<code>$1</code>");
 
-  const codeWindow = (w, s) => {
-    const lines = s.code.split("\n");
-    return `
-      <figure class="sw-code learn-code" aria-labelledby="wk-${w.n}-src">
-        <div class="sw-code-titlebar" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="sw-code-tabs"><span class="sw-code-tab">${esc(s.file)}</span><button type="button" class="sw-code-copy" data-copy aria-label="Copy the Week ${w.n} code">Copy</button></div>
-        <ol class="sw-code-lines" aria-label="Python code, ${lines.length} lines">${lines.map((l) => `<li><code>${py(l) || " "}</code></li>`).join("")}</ol>
-        <p class="sw-code-foot" data-auto></p>
-      </figure>
-      <p class="learn-src meta" id="wk-${w.n}-src">From the Week ${w.n} lesson: ${esc(s.title)}</p>`;
-  };
+  /* The <pre> is the plain copy of the code: what shows if the editor cannot load, and what Copy reads.
+     mountCode() below puts the real editor over it. */
+  const codeWindow = (w, s) => `
+      <h3 class="learn-sub" id="wk-${w.n}-src">From the lesson: ${esc(s.title)}</h3>
+      <div class="learn-code flex flex-col space-y-4">
+        <div class="flex flex-1 flex-col space-y-2">
+          <span class="label text-base font-semibold" id="wk-${w.n}-file">${esc(s.file)}</span>
+          <div class="flex-1 overflow-hidden rounded-md border bg-brand-navy" id="wk-${w.n}-code" data-code-file="${esc(s.file)}"><pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" aria-labelledby="wk-${w.n}-file"><code>${esc(s.code)}</code></pre></div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-copy="#wk-${w.n}-code" aria-label="Copy the Week ${w.n} code"><span data-icon="copy" data-icon-size="16" aria-hidden="true"></span><span data-copy-label>Copy</span></button>
+        </div>
+      </div>`;
 
   /* The week list. Airtable: one row per item, hairlines between, an 8px square that
      shows beside the current one. Links (not buttons) so every week has a real anchor. */
@@ -79,6 +86,12 @@
         </div>
       </section>`;
   }).join("");
+
+  // The real editor (CodeMirror 6), read-only, over each plain copy. Long lines scroll sideways, as in any editor.
+  box.querySelectorAll("[data-code-file]").forEach((el) => {
+    const code = el.textContent;
+    SW.editor(el, { doc: code, readOnly: true, label: `${el.dataset.codeFile}, Python code, read only` });
+  });
 
   /* Mark the week you are reading.
      Airtable's rule: the item whose card is at least 60% on screen wins; otherwise the last card

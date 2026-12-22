@@ -41,9 +41,10 @@ bash tools/build-ui.sh --watch    # while you work
 - Write whole class names in your strings. Tailwind finds `"text-muted-foreground"` but not
   `"text-" + tone`. For a choice, write both: `ok ? "text-success" : "text-destructive"`.
 - **Rebuild after every change to classes**, then bump `?v=` on `css/app-ui.css` in `app.html` when you ship.
-- The app's own files carry `?v=42` in `app.html` (`css/app.css`, `css/app-ui.css`, `css/app-inbox.css`, `js/pyrun.js`,
+- The app's own files carry `?v=43` in `app.html` (`css/app.css`, `css/app-ui.css`, `css/app-inbox.css`, `js/pyrun.js`,
   `js/inbox.js`, `js/activities.js`, `js/drills.js`, `js/hub.js`, `js/app.js`); the files shared with the public pages
-  keep the public pages' number. `css/app.css` imports `sw.css?v=42`: **keep that number equal to the one the public
+  (`js/sw.js`, `js/content.js`, `js/sw-icons.js`, `js/ui.js`, `js/auth.js`, `js/site.js`, `js/sparky.js`) keep the
+  public pages' number: when one of them changes, bump it on all six pages together. `css/app.css` imports `sw.css?v=43`: **keep that number equal to the one the public
   pages link**, or a visitor downloads sw.css twice and can keep an old copy inside the app. Basecoat's script has
   no `?v=`.
 - `app.html` loads `js/hub.js` before `js/app.js`, so a leader route can never run before `Hub` exists.
@@ -107,6 +108,11 @@ Never write a hex colour in a screen.
 - Facts on screens come from `design/FACTS.md`: the session is `S.session.minutes` (55), never the sum of the run
   sheet's steps, and no screen prints a calendar date (the certificate, the skills card and "Turned in" have none).
 - An inactive tab is `--muted-foreground` (6.4:1 on the muted track); Basecoat's own 60% foreground is 3.96:1.
+- Times in the leader tables are relative words only ("4 days ago", `ago()` in `js/hub.js`): no `title` hover text,
+  because that would print a calendar date. The exact time stays in the `<time datetime>` attribute for machines.
+- The browser tab title is `<screen>, SparkWrist Workshops` (`title()` in `js/app.js`), a comma as on the public
+  pages. Leader screens are named Run sheets, Grade and Class; a student's first screen is Home. There is no "map"
+  and no "leader hub" any more, in titles, in Sparky's answers or in the lessons.
 
 ## Buttons: the public site's pills
 
@@ -208,7 +214,9 @@ over Lucide; Font Awesome is rejected.
 
 Each line is Basecoat 1.3.0 markup from basecoatui.com/components/<name>. Ids must be unique on the page.
 
-**Button** (`<Button>`; one filled button per screen)
+**Button** (`<Button>`; one filled button per screen. An editor that is not the screen's main action, such as a
+lesson example or a read-only editor on the grading page and the answer key, is made with `PyRun.editor(el, { main: false })`,
+which draws Run as an outline pill)
 ```html
 <button type="button" class="btn">Run</button>                                    <!-- default = primary -->
 <button type="button" class="btn" data-variant="outline">Start over</button>
@@ -234,7 +242,9 @@ Each line is Basecoat 1.3.0 markup from basecoatui.com/components/<name>. Ids mu
 Or Basecoat's field wrapper: `<div role="group" class="field"><label for>..</label><input ...><p>help</p></div>`
 (inputs inside `.field` need no class; `data-invalid` on the field turns it red).
 
-**Password with Show** (Basecoat input-group, end button)
+**Password with Show** (Basecoat input-group, end button). An icon-only button in a field (Copy on the Class page)
+is the same `data-size="xs"` button with just the icon inside: the theme gives it the box of the words button beside
+it (28 x 28 for a mouse, 44 x 40 for a finger) in place of Basecoat's 24px square.
 ```html
 <div class="input-group">
   <input id="f-password" name="password" type="password">
@@ -311,7 +321,19 @@ a switch adds `role="switch"` to the checkbox.
   <div role="tabpanel" id="t-p2" aria-labelledby="t-2" tabindex="0" hidden>...</div>
 </div>
 ```
-Route-based navigation stays links (the main nav), not tabs.
+Route-based navigation stays links (the main nav), not tabs. A tab list that can be wider than a phone (the code
+lab's challenges, the run sheet) gets `class="max-w-full justify-start overflow-x-auto"`: Basecoat centres a tab
+list, and a centred list that overflows cuts off its first tab where it cannot be scrolled back.
+
+**Item** (`<Item>`; a title and a line, with an optional action at the end). Used for a quoted note (the drill's
+message, the leader's note in a grade card: `data-variant="muted"`) and for a status line with a button (the code
+lab's "Practice inbox sorted", `data-variant="outline"`):
+```html
+<article class="item" data-variant="outline">
+  <section><h3>Practice inbox sorted</h3><p class="line-clamp-none">The first time you sorted it, you got 7 of 8 right on the first try.</p></section>
+  <aside class="max-sm:basis-full"><button type="button" class="btn" data-variant="outline" data-size="sm">Sort the inbox again</button></aside>
+</article>
+```
 
 **Table** (`<Table>`; for sorting, filters and pages port tasks/data-table*.tsx onto this markup)
 ```html
@@ -346,6 +368,15 @@ Route-based navigation stays links (the main nav), not tabs.
 
 **Separator**: `<hr role="separator">`. **Skeleton**: `<div class="skeleton h-4 w-[200px]"></div>`.
 **Kbd**: `<kbd class="kbd">Ctrl</kbd>`. **Breadcrumb**: `<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#/">Home</a></li><li aria-hidden="true">${UI.lucide("chevron-right")}</li><li><span aria-current="page">Week 3</span></li></ol></nav>`.
+
+**Pinned menus and popovers** (`data-pin`, `pinMenu()` in `js/hub.js`). shadcn's menus open in a portal above the
+page; Basecoat's sit inside their parent, where a table's scroll box or a phone's edge clips them. Put `data-pin`
+on the `.dropdown-menu` or `.popover` wrapper and `fixed` on its `[data-popover]` (a popover also needs `min-w-0`,
+or Basecoat's `min-w-full` makes it as wide as the screen). `pinMenu()` then places it each time it opens: under
+its button, above it when there is no room below, always 8px inside the screen; a menu too tall for either side
+stays below and scrolls inside itself (teach mode's "All steps" on a phone). The row menus, the table filter
+popovers and "All steps" are pinned. After a mouse or finger pick in a filter popover, focus goes back to its search
+box, so Escape closes it as it does in shadcn.
 
 Basecoat starts every component by itself (it watches the page), so markup written by `render()` works with no
 extra call. After changing a menu's items in place, call `window.basecoat.refresh(el)`.
@@ -414,7 +445,7 @@ Fields are unchanged: `name`, `password`, `grade` (radio values "6th grade", "7t
 ## Shoelace and Grid.js (gone)
 
 `app.html` loads neither Shoelace nor Grid.js any more, and no file in `js/` writes an `<sl-` tag or calls
-`gridjs`. Their folders stay on disk in `vendor/` only. `toast()` in `js/app.js` uses the Basecoat toaster.
+`gridjs`. Their folders are deleted from `vendor/` too. `toast()` in `js/app.js` uses the Basecoat toaster.
 
 ## Testing with Playwright
 
