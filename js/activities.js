@@ -86,6 +86,7 @@ const Activities = (() => {
   function pylab(root, done, saved, def, draft) {
     const C = def.challenges;
     const st = { game: !!(saved && saved.game), codes: (saved && saved.codes) || [], ok: (saved && saved.ok) || [] };
+    if (saved && saved.inbox) st.inbox = saved.inbox;   // keep the practice inbox score when the lab is reopened
     let timer = null;
     const keep = () => { clearTimeout(timer); timer = setTimeout(() => { if (draft) draft(st); }, 1500); };
     const all = () => C.every((_, i) => st.ok[i]);
