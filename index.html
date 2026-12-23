@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/sw.css?v=44">
   <link rel="stylesheet" href="css/pages/public-ui.css?v=44">
-  <link rel="stylesheet" href="css/pages/home.css?v=44">
+  <link rel="stylesheet" href="css/pages/home.css?v=45">
 </head>
 <body class="page-public page-home">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -45,7 +45,9 @@
          then the product itself in a pale stage under it. Ours: a working Week 3 code lab (see the comment on it below).
          No facts line under the buttons (owner ban, design/FACTS.md). -->
     <section class="home-hero" aria-labelledby="hero-title">
-      <div class="wrap">
+      <!-- Animated background behind the headline. Dithering from Paper Shaders (Apache-2.0), mounted by js/pages/hero-bg.js. -->
+      <div class="home-hero-bg" data-hero-bg aria-hidden="true"></div>
+      <div class="wrap home-hero-over">
         <div class="home-hero-copy">
           <h1 id="hero-title" class="home-title fade-up"><span class="home-title-l">Learn to code.</span> <span class="home-title-l home-title-l2">Stay safe online.</span></h1>
           <p class="home-lede fade-up i-1">Free Python and cybersecurity workshops for 6th to 8th graders.</p>
@@ -310,6 +312,8 @@ print("Secret:", caesar(message, key))</code></pre>
   <script src="js/pyrun.js?v=44"></script>
   <script src="js/site.js?v=44"></script>
   <script src="js/pages/home.js?v=44"></script>
+  <script src="vendor/paper-shaders/dithering.js?v=45"></script>
+  <script src="js/pages/hero-bg.js?v=45"></script>
   <script src="js/sparky.js?v=44"></script>
 </body>
 </html>
