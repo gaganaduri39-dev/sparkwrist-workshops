@@ -231,7 +231,7 @@
           <div class="absolute inset-0 bg-brand-navy"></div>
           <div class="sw-bg sw-bg--auth" data-bg="auth" aria-hidden="true"></div>
           <div class="relative z-20 flex items-center text-lg font-medium">
-            <a class="logo text-white hover:text-white" href="index.html" aria-label="SparkWrist Workshops, workshop site">${UI.logo()}</a>
+            <a class="logo on-dark-logo text-white hover:text-white" href="index.html" aria-label="SparkWrist Workshops, workshop site">${UI.logo()}</a>
           </div>
           <div class="relative z-20 mt-auto">
             <div class="space-y-2">

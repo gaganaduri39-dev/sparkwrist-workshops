@@ -31,7 +31,7 @@
   --yellow: #FFD23F;      /* accent: a fill behind navy words. 10.05:1 with navy. Never text on white (1.44:1) */
   --sky: #EAF2FF;         /* pale blue: quiet bands and tints */
   --navy: #13294B;        /* text, the editor family, the footer */
-  --coral: #FF6B57;       /* the logo's W and i-dot only */
+  --coral: #FF6B57;       /* the old logo's accent; not used by the new one */
 
   --blue-ink: #2459C4;    /* hover, links on tinted surfaces (5.65:1 on sky) */
   --blue-press: #1D4AA6;  /* pressed */
@@ -366,12 +366,12 @@ html:not(.js) .card:has(> section > :empty) { display: none; }
 .logo { display: inline-flex; align-items: center; min-height: var(--h-md); color: var(--blue); text-decoration: none; line-height: 1; flex: none; }
 .logo:hover { color: var(--blue); }
 .logo img { height: 30px; width: auto; }
-.logo-word { font: var(--fw-heavy) 1.625rem/1 var(--font-sans); letter-spacing: -0.02em; white-space: nowrap; }
-.logo-w { display: inline-block; height: 0.74em; width: auto; aspect-ratio: 101 / 104; vertical-align: baseline; margin: 0 0.03em 0 0; translate: 0 0.05em; }
-.logo-i { position: relative; display: inline-block; }
-.logo-dot { position: absolute; left: 50%; top: 0.03em; width: 0.32em; height: 0.15em; background: var(--coral); border-radius: var(--r-pill); transform: translateX(-50%) rotate(-16deg); }
+.logo-svg { display: block; height: 30px; width: auto; }
+.logo-mark { fill: var(--blue); }
+.logo-name { fill: var(--navy); }
+.footer .logo-svg path, .sw-footer .logo-svg path, .on-dark .logo-svg path, .on-dark-logo .logo-svg path { fill: var(--white); }
 .footer .logo, .footer .logo:hover, .sw-footer .logo, .on-dark .logo { color: var(--white); }
-@media (max-width: 599px) { .logo-word { font-size: 1.375rem; } }
+@media (max-width: 599px) { .logo-svg { height: 26px; } }
 
 
 /* =====================================================================
@@ -870,15 +870,17 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sparky-fab:active { transform: scale(0.96); }
 .sparky-fab:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
 .sparky-fab .ic:not([data-sparky-x]) { width: 28px; height: 28px; transition: transform 200ms ease-out, opacity 150ms ease-out; }
-/* The owner's Sparky head (UI.sparky, head only) fills the round launcher like a chat widget's agent picture. */
-.sparky-fab .sparky-fab-head { display: block; width: 48px; height: auto; pointer-events: none; transition: transform 200ms ease-out, opacity 150ms ease-out; }
-.sparky-fab .sparky-fab-head[hidden] { display: none; }
 .sparky-fab > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+/* The chat itself is Deep Chat (MIT, vendor/deep-chat); it fills the panel between the header and the note */
+.sparky-avatar { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--white); }
+.sparky-note { margin: 0; padding: 0 var(--s-4) var(--s-3); color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-14); }
+.sparky-chat { display: flex; flex: 1; min-height: 0; }
+.sparky-chat > deep-chat { flex: 1; min-width: 0; }
 .sparky-fab [data-sparky-x] { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; opacity: 0; transform: rotate(-90deg) scale(0.6); transition: transform 200ms ease-out, opacity 150ms ease-out; pointer-events: none; }
 .sparky.is-open .sparky-fab [data-sparky-x] { opacity: 1; transform: none; }
-.sparky.is-open .sparky-fab .sparky-fab-head { opacity: 0; transform: rotate(90deg) scale(0.6); }
-@media (prefers-reduced-motion: reduce) { .sparky-fab, .sparky-fab .ic, .sparky-fab .sparky-fab-head, .sparky-fab [data-sparky-x] { transition: none; } }
-.still .sparky-fab, .still .sparky-fab .ic, .still .sparky-fab .sparky-fab-head, .still .sparky-fab::before, .still .sparky-fab::after { transition: none; }
+.sparky.is-open .sparky-fab .ic:not([data-sparky-x]) { opacity: 0; transform: rotate(90deg) scale(0.6); }
+@media (prefers-reduced-motion: reduce) { .sparky-fab, .sparky-fab .ic, .sparky-fab [data-sparky-x] { transition: none; } }
+.still .sparky-fab, .still .sparky-fab .ic, .still .still .sparky-fab::before, .still .sparky-fab::after { transition: none; }
 @media (max-width: 599px) {
   .sparky { right: var(--s-3); bottom: var(--s-3); }
   .sparky-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

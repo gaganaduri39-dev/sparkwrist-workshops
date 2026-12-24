@@ -1,4 +1,4 @@
-/* Sparky: the workshop helper robot. A chat button in the corner of every page.
+/* Sparky: the workshop helper. A chat button in the corner of every page.
    Asks the server (Claude) when it's set up; otherwise answers from the help topics in js/content.js. */
 (() => {
   const S = window.SPARK;
@@ -9,16 +9,10 @@
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch { history = []; }
   let online = true; // flips to false the first time the server says it has no AI key
-  let busy = false;
 
-  /* The round launcher (.sparky-fab, css/sw.css) shows the owner's own Sparky head (UI.sparky, head only)
-     filling the circle, like a chat widget's agent picture; while the panel is open it turns into an X.
-     The panel is a port of shadcn/ui's chat card (MIT, design/research/github/raw/shadcn-cards-chat/chat.tsx)
-     in a non-modal <dialog> that floats above the launcher (Intercom and Crisp put their chat there), so it
-     never locks the page: a student can keep reading the code while Sparky answers. Built from Basecoat: card,
-     avatar, btn, input; the close X and the send arrow are our own icons (UI.lucide answers from js/sw-icons.js).
-     The same markup on every page: the learning site styles it from css/app-ui.css, the public pages from
-     css/pages/public-ui.css (the panel's place and the site's pill buttons: css/pages/public-ui.src.css).
+  /* A normal chat widget: a round button with a chat icon in the corner; while the panel is open it turns into an X.
+     The panel is a non-modal <dialog> above the button, so it never locks the page: a student can keep reading the code
+     while Sparky answers. The chat inside is Deep Chat (see loadChat below).
      APP only decides the words: on the learning site Sparky talks to a student about lessons; on a public
      page a parent is asking, so the greeting, the ready-made questions and the built-in answers are about
      the workshops (all from js/content.js: session, faq, email). */
@@ -34,10 +28,9 @@
   };
   const hello = APP ? P.hello : PUB.hello;
   const quickList = APP ? P.quick : PUB.quick;
-  const head = UI.sparky(48, { face: true, wave: false }).replace('class="sparky-bot', 'class="sparky-fab-head sparky-bot');
   // The X the launcher turns into is the "x" icon from our own set; the hover label is Basecoat's tooltip.
   const fabX = (UI.lucide || (() => ""))("x").replace("<svg", '<svg data-sparky-x');
-  const fabHtml = `<button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel" data-tooltip="Ask ${esc(P.name)}" data-side="left">${head}${fabX}<span>Ask ${esc(P.name)}</span></button>`;
+  const fabHtml = `<button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel" data-tooltip="Ask ${esc(P.name)}" data-side="left">${window.swIcon ? window.swIcon("chat", 28) : ""}${fabX}<span>Ask ${esc(P.name)}</span></button>`;
   const lu = UI.lucide || (() => "");
   const wrap = document.createElement("div");
   wrap.className = "sparky";
@@ -46,7 +39,7 @@
       <div class="card sparky-card h-full gap-0 py-0">
         <header class="flex flex-row items-center gap-4 border-b px-4 py-3">
           <div class="flex min-w-0 items-center gap-3">
-            <span class="avatar size-10 shrink-0 rounded-full bg-brand-navy" aria-hidden="true">${UI.sparky(32, { face: true, dark: true, wave: false })}</span>
+            <span class="sparky-avatar" aria-hidden="true">${UI.mark(22)}</span>
             <div class="min-w-0">
               <h2 id="sparky-title" class="text-base font-semibold leading-none">${esc(P.name)}</h2>
               <p id="sparky-desc" class="mt-1 text-sm text-muted-foreground">${APP ? "Hints, not answers. You write the code." : PUB.sub}</p>
@@ -54,18 +47,8 @@
           </div>
           <button type="button" data-sparky-close class="btn ms-auto rounded-full p-0" data-variant="outline" data-size="icon" aria-label="Close ${esc(P.name)}" data-tooltip="Close" data-side="left">${lu("x")}</button>
         </header>
-        <section class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
-          <div class="sparky-app-log space-y-4" data-sparky-log role="log" aria-live="polite"></div>
-          <div data-sparky-quick class="sparky-app-quick flex flex-wrap gap-2" role="group" aria-label="Questions you can ask"></div>
-        </section>
-        <footer class="grid gap-2 border-t px-4 py-3">
-          <form data-sparky-form class="sparky-app-form flex w-full items-center gap-2" autocomplete="off">
-            <label class="sr-only" for="sparky-in">Ask ${esc(P.name)}</label>
-            <input id="sparky-in" class="input flex-1 text-base" maxlength="400" placeholder="${APP ? `Ask ${esc(P.name)} for help…` : `Ask ${esc(P.name)} a question…`}" autocomplete="off">
-            <button type="submit" class="btn p-0" data-size="icon" aria-label="Send">${lu("arrow-up")}</button>
-          </form>
-          <p class="text-sm text-muted-foreground">${esc(P.privacy)}</p>
-        </footer>
+        <div class="sparky-chat" data-sparky-chat></div>
+        <p class="sparky-note">${esc(P.privacy)}</p>
       </div>
     </dialog>
     ${fabHtml}`;
@@ -73,51 +56,67 @@
 
   const panel = wrap.querySelector("#sparky-panel");
   const fab = wrap.querySelector(".sparky-fab");
-  const fabHead = fab.querySelector(".sparky-fab-head");
-  const log = wrap.querySelector("[data-sparky-log]");
-  const quick = wrap.querySelector("[data-sparky-quick]");
-  const form = wrap.querySelector("[data-sparky-form]");
-  const input = form.querySelector("input");
-  const send = form.querySelector("button");
-
+  const slot = wrap.querySelector("[data-sparky-chat]");
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(history.slice(-20))); } catch { /* fine */ } };
-  // Messages: shadcn's chat card bubbles (the student's on the right in blue, Sparky's on the left in muted).
-  const bubble = (role, text) => {
-    const d = document.createElement("div");
-    d.className = "sparky-bubble flex w-max max-w-[85%] flex-col gap-2 rounded-lg px-3 py-2 text-base whitespace-pre-wrap [overflow-wrap:anywhere] " + (role === "user" ? "ms-auto bg-primary text-primary-foreground" : "bg-muted text-foreground");
-    d.textContent = text;
-    log.appendChild(d);
-    scrollEnd();
-    return d;
-  };
-  const scrollEnd = () => { const sc = log.parentElement; sc.scrollTop = sc.scrollHeight; };
-  const render = () => {
-    log.innerHTML = "";
-    bubble("assistant", hello);
-    history.forEach((m) => bubble(m.role, m.content));
-    quick.hidden = history.length > 0;
-  };
-  quick.innerHTML = quickList.map((q) => `<button type="button" class="btn h-auto min-h-8 whitespace-normal py-1.5 text-start" data-variant="outline" data-size="sm" data-q="${esc(q)}">${esc(q)}</button>`).join("");
-  quick.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (b) ask(b.dataset.q, true);
-  });
+
+  /* The chat: Deep Chat 2.5.1 (MIT, https://github.com/OvidijusParsiunas/deep-chat), self-hosted and unmodified in
+     vendor/deep-chat/. Loaded the first time someone opens Sparky. It draws the messages, the typing dots, the question
+     buttons and the text box; `connect.handler` hands each question to answer() below, so nothing goes anywhere but
+     our own server. Colours only are ours. */
+  let chat = null, loading = null;
+  const loadChat = () => loading || (loading = new Promise((ok, bad) => {
+    const s = document.createElement("script");
+    s.type = "module"; s.src = "vendor/deep-chat/deepChat.bundle.js?v=2.5.1"; s.onload = ok; s.onerror = () => { loading = null; bad(new Error("chat did not load")); };
+    document.head.append(s);
+  }).then(() => customElements.whenDefined("deep-chat")).then(makeChat));
+  function makeChat() {
+    const FONT = "Figtree, 'Helvetica Neue', Arial, sans-serif", BLUE = "#2F6FEB", DARK = "#1E56C9", NAVY = "#13294B", PALE = "#EFF3F9";
+    chat = document.createElement("deep-chat");
+    chat.chatStyle = { width: "100%", height: "100%", border: "0", borderRadius: "0", fontFamily: FONT, fontSize: "16px", backgroundColor: "#FFFFFF" };
+    chat.messageStyles = { default: {
+      shared: { bubble: { maxWidth: "84%", padding: "10px 14px", borderRadius: "18px", fontSize: "16px", lineHeight: "1.45", overflowWrap: "anywhere" }, innerContainer: { fontSize: "16px" } },
+      user: { bubble: { backgroundColor: BLUE, color: "#FFFFFF" } },
+      ai: { bubble: { backgroundColor: PALE, color: NAVY } } },
+      loading: { message: { styles: { bubble: { backgroundColor: PALE, color: BLUE, width: "3.2em" } } } } };
+    chat.textInput = { characterLimit: 400, placeholder: { text: APP ? `Ask ${P.name} for help` : `Ask ${P.name} a question`, style: { color: "#5A6B85" } },
+      styles: { container: { width: "calc(100% - 32px)", margin: "8px 16px 12px", borderRadius: "24px", border: "1px solid #7C8BA5", boxShadow: "none", backgroundColor: "#FFFFFF" }, text: { padding: "11px 52px 11px 18px", fontSize: "16px", color: NAVY }, focus: { border: `1px solid ${BLUE}`, boxShadow: "0 0 0 3px #CFE0FF" } } };
+    const circle = { width: "36px", height: "36px", bottom: "16px", right: "21px", margin: "0", borderRadius: "50%", backgroundColor: BLUE, display: "grid", placeItems: "center" };
+    const plane = { styles: { default: { filter: "brightness(0) invert(1)", width: "20px", height: "20px", margin: "0", position: "static" } } };
+    chat.submitButtonStyles = { submit: { container: { default: circle, hover: { backgroundColor: DARK }, click: { backgroundColor: NAVY } }, svg: plane },
+      disabled: { container: { default: { ...circle, backgroundColor: "#B9C6DA" } }, svg: plane } };
+    chat.htmlClassUtilities = { "deep-chat-suggestion-button": { styles: { default: { display: "block", width: "fit-content", maxWidth: "100%", margin: "0 0 8px", padding: "9px 16px", border: `1px solid ${BLUE}`, borderRadius: "20px", backgroundColor: "#FFFFFF", color: DARK, fontFamily: FONT, fontSize: "16px", fontWeight: "600", lineHeight: "1.3", textAlign: "left", cursor: "pointer" }, hover: { backgroundColor: "#EAF2FF" }, click: { backgroundColor: "#CFE0FF" } } } };
+    const ask = `<div class="deep-chat-temporary-message">${quickList.map((q) => `<button type="button" class="deep-chat-button deep-chat-suggestion-button">${esc(q)}</button>`).join("")}</div>`;
+    chat.messageStyles = { ...chat.messageStyles, html: { shared: { bubble: { maxWidth: "100%", padding: "4px 0 0", backgroundColor: "transparent" } }, ai: { bubble: { backgroundColor: "transparent" } } } };
+    chat.auxiliaryStyle = ".html-message { background: transparent !important; padding: 4px 0 0 !important; max-width: 100% !important; } .deep-chat-suggestion-button { padding: 9px 16px !important; } .deep-chat-suggestion-button:focus-visible, .input-button:focus-visible { outline: 3px solid #2F6FEB; outline-offset: 2px; }";
+    chat.introMessage = history.length ? { text: hello } : [{ text: hello }, { html: ask }];
+    if (history.length) chat.history = history.map((m) => ({ role: m.role === "user" ? "user" : "ai", text: m.content }));
+    chat.connect = { stream: true, handler: async (body, signals) => {
+      const text = String((body.messages && body.messages.length && body.messages[body.messages.length - 1].text) || "").trim();
+      signals.onOpen();
+      let shown = false;
+      const show = (t) => { shown = true; return signals.onResponse({ text: t, overwrite: true }); };
+      const reply = await answer(text, quickList.includes(text), show);
+      if (!shown || reply) await show(reply);
+      signals.onClose();
+    } };
+    slot.replaceChildren(chat);
+    return new Promise((r) => setTimeout(r, 60));   // Deep Chat paints on the next tick
+  }
 
   const isOpen = () => panel.open;
-  // The launcher's state (the round button turns into an X: the head hides, our x icon shows) and the
+  // The launcher's state (the round button turns into an X) and the
   // room the app page makes for the panel.
   const mark = (open) => {
     fab.setAttribute("aria-expanded", String(open));
     wrap.classList.toggle("is-open", open);
-    if (fabHead) fabHead.toggleAttribute("hidden", open);
     fab.setAttribute("data-tooltip", open ? "Close" : `Ask ${P.name}`);
     document.body.classList.toggle("has-sparky-open", open); // lets the app page make room for the side panel
   };
   const set = (open) => {
-    if (open) render();
     if (open && !panel.open) panel.show(); else if (!open && panel.open) panel.close();
     mark(open);
-    if (open) input.focus(); else fab.focus();
+    if (open) loadChat().then(() => { if (isOpen()) chat.focusInput(); }, () => { slot.textContent = PUB.stuck; });
+    else fab.focus();
   };
   fab.addEventListener("click", () => set(!isOpen()));
   wrap.querySelector("[data-sparky-close]").addEventListener("click", () => set(false));
@@ -187,22 +186,11 @@
   /* Where answers come from:
      - Quick buttons and common tech trouble: our own checked answers, instantly.
      - Everything else: the AI on our server, streamed word by word. If it's busy, slow or off, built-in answers. */
-  async function ask(text, preset = false) {
-    text = String(text || "").trim();
-    if (!text || busy) return;
-    quick.hidden = true;
-    input.value = "";
-    if (personal(text)) { bubble("assistant", P.personal); return; }
+  async function answer(text, preset, show) {
+    if (!text) return P.stuck;
+    if (personal(text)) return P.personal;   // it never leaves the laptop, and is not kept
     history.push({ role: "user", content: text });
-    bubble("user", text);
     save();
-    busy = true;
-    send.disabled = true;
-    const out = bubble("assistant", "");
-    out.classList.add("is-typing");
-    out.innerHTML = lu("loader-circle", "size-5 animate-spin text-muted-foreground");
-    out.setAttribute("aria-label", `${P.name} is thinking`);
-    log.setAttribute("aria-busy", "true");
     let reply = "";
     if (preset || topicHit(text)) {
       await new Promise((r) => setTimeout(r, 350));
@@ -216,7 +204,7 @@
             const { done, value } = await reader.read();
             if (done) break;
             reply += dec.decode(value, { stream: true });
-            if (reply.trim()) { out.classList.remove("is-typing"); out.removeAttribute("aria-label"); out.textContent = clean(reply); scrollEnd(); }
+            if (reply.trim()) show(clean(reply));
           }
           reply = clean(reply).trim();
         } else {
@@ -228,17 +216,13 @@
       } catch { if (!reply) online = false; }
     }
     if (!reply) reply = local(text);
-    out.classList.remove("is-typing");
-    out.removeAttribute("aria-label");
-    out.textContent = reply;
-    log.removeAttribute("aria-busy");
-    scrollEnd();
     history.push({ role: "assistant", content: reply });
     save();
-    busy = false;
-    send.disabled = false;
-    input.focus();
+    return reply;
   }
-  document.addEventListener("click", (e) => { const b = e.target.closest("[data-ask-sparky]"); if (!b) return; e.preventDefault(); set(true); if (b.dataset.q) ask(b.dataset.q, quickList.includes(b.dataset.q)); });
-  form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ask-sparky]"); if (!b) return;
+    e.preventDefault(); set(true);
+    if (b.dataset.q) loadChat().then(() => chat.submitUserMessage({ text: b.dataset.q }), () => {});
+  });
 })();
