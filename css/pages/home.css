@@ -11,20 +11,7 @@
    CodeMirror 6 + real Python (Skulpt), js/pages/home.js.
    No facts line under the buttons (owner ban, design/FACTS.md).
    ===================================================================== */
-.home-hero { position: relative; padding: var(--s-9) 0 0; }
-/* The animated dither (js/pages/hero-bg.js, Paper Shaders). It stays white behind the words and fades out above the lab.
-   The canvas rules are the library's own, moved here because the site's security policy blocks injected style tags. */
-.home-hero-bg { position: absolute; inset: 0 0 auto 0; height: 40rem; overflow: hidden; pointer-events: none; z-index: 0; isolation: isolate; opacity: 0; transition: opacity 300ms ease-out;
-  -webkit-mask-image: radial-gradient(ellipse 34rem 19rem at 50% 17rem, transparent 62%, #000 118%), linear-gradient(#000 45%, transparent 94%); -webkit-mask-composite: source-in;
-  mask-image: radial-gradient(ellipse 34rem 19rem at 50% 17rem, transparent 62%, #000 118%), linear-gradient(#000 45%, transparent 94%); mask-composite: intersect; }
-.home-hero-bg.is-on { opacity: 1; }
-.home-hero-bg > canvas { contain: strict; display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.home-hero-over { position: relative; z-index: 1; }
-@media (max-width: 599px) { .home-hero-bg { height: 32rem;
-  -webkit-mask-image: radial-gradient(ellipse 14rem 14rem at 50% 14.5rem, transparent 80%, #000 135%), linear-gradient(#000 45%, transparent 94%);
-  mask-image: radial-gradient(ellipse 14rem 14rem at 50% 14.5rem, transparent 80%, #000 135%), linear-gradient(#000 45%, transparent 94%); } }
-@media (prefers-reduced-motion: reduce) { .home-hero-bg { transition: none; } }
-.still .home-hero-bg { transition: none; }
+.home-hero { padding: var(--s-9) 0 0; }
 @media (min-width: 900px) { .home-hero { padding-top: var(--s-10); } }
 .home-hero-copy { display: flex; flex-direction: column; align-items: center; max-width: 58rem; margin: 0 auto; text-align: center; }
 .page-public .home-title { color: var(--navy); font-size: clamp(2.625rem, 12.4vw, 3.75rem); line-height: 1; font-weight: var(--fw-heavy); letter-spacing: -0.045em; text-wrap: balance; }

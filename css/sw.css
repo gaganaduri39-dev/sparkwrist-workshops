@@ -942,3 +942,30 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 html.still *, html.still *::before, html.still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+
+/* ---- Animated pixel backgrounds (.sw-bg, js/bg.js) ----
+   Paper Shaders' Dithering (Apache-2.0, via 21st.dev) in our colours. The section that holds one gets .sw-bg-host.
+   Each mask keeps the pixels away from words and fades them out before the next section.
+   The canvas rules are the library's own, moved here because the security policy blocks injected style tags. */
+.sw-bg-host { position: relative; isolation: isolate; }
+.sw-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 300ms ease-out; -webkit-mask-composite: source-in; mask-composite: intersect; }
+.sw-bg.is-on { opacity: 1; }
+.sw-bg > canvas { contain: strict; display: block; position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.sw-bg--hero { bottom: auto; height: 40rem;
+  -webkit-mask-image: radial-gradient(ellipse 34rem 19rem at 50% 17rem, transparent 62%, #000 118%), linear-gradient(#000 45%, transparent 94%);
+  mask-image: radial-gradient(ellipse 34rem 19rem at 50% 17rem, transparent 62%, #000 118%), linear-gradient(#000 45%, transparent 94%); }
+.sw-bg--learn, .sw-bg--food, .sw-bg--parents { bottom: auto; height: 34rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent 46%, #000 82%), linear-gradient(#000 40%, transparent 96%);
+  mask-image: linear-gradient(90deg, transparent 46%, #000 82%), linear-gradient(#000 40%, transparent 96%); }
+.sw-bg--learn { height: 100%; }
+.sw-bg--order { bottom: auto; height: 56rem; -webkit-mask-image: linear-gradient(#000 55%, transparent 98%); mask-image: linear-gradient(#000 55%, transparent 98%); }
+.sw-bg--auth { z-index: 0; -webkit-mask-image: linear-gradient(transparent 6%, #000 26%, #000 48%, transparent 76%); mask-image: linear-gradient(transparent 6%, #000 26%, #000 48%, transparent 76%); }
+@media (max-width: 599px) {
+  .sw-bg--hero { height: 32rem;
+    -webkit-mask-image: radial-gradient(ellipse 14rem 14rem at 50% 14.5rem, transparent 80%, #000 135%), linear-gradient(#000 45%, transparent 94%);
+    mask-image: radial-gradient(ellipse 14rem 14rem at 50% 14.5rem, transparent 80%, #000 135%), linear-gradient(#000 45%, transparent 94%); }
+  .sw-bg-host:has(> .sw-bg--food), .sw-bg-host:has(> .sw-bg--parents) { --link: var(--blue-ink); }
+  .sw-bg--learn, .sw-bg--food, .sw-bg--parents { height: 30rem; max-height: 100%; -webkit-mask-image: linear-gradient(#000 45%, transparent 96%); mask-image: linear-gradient(#000 45%, transparent 96%); }
+}
+@media (prefers-reduced-motion: reduce) { .sw-bg { transition: none; } }
+.still .sw-bg { transition: none; }

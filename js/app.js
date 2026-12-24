@@ -136,6 +136,7 @@
     // Basecoat components (.dropdown-menu, .tabs, .select, .popover, dialog) need nothing here: its script watches
     // the page and starts each one when it appears.
     if (window.SW && window.SW.init) window.SW.init(view);
+    if (window.SWBg) window.SWBg.init(view); // the animated background on the log in and sign up screens (js/bg.js)
     const h = view.querySelector("h1");
     if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
   }
@@ -228,6 +229,7 @@
         <a href="${switchHref}" class="btn absolute right-4 top-4 md:right-8 md:top-8" data-variant="ghost">${switchLabel}</a>
         <div class="relative hidden h-full flex-col bg-muted p-10 text-white lg:flex">
           <div class="absolute inset-0 bg-brand-navy"></div>
+          <div class="sw-bg sw-bg--auth" data-bg="auth" aria-hidden="true"></div>
           <div class="relative z-20 flex items-center text-lg font-medium">
             <a class="logo text-white hover:text-white" href="index.html" aria-label="SparkWrist Workshops, workshop site">${UI.logo()}</a>
           </div>

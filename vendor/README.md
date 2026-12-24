@@ -11,7 +11,7 @@ else's servers and the Content-Security-Policy in `server.js` stays as it is.
 | Skulpt (https://skulpt.org) | Real Python in the browser: every Run button on the site (`js/pyrun.js` talks to the sandboxed frame `py/runner.html`) | `py/skulpt.min.js`, `py/skulpt-stdlib.js` | MIT (`py/SKULPT-LICENSE.txt`) |
 | Our own icon set | Every icon on the public pages and in the learning site's controls (`window.SWI` / `swIcon`; `UI.lucide()` in `js/ui.js` answers shadcn's Lucide names from it). The owner chose this set over Lucide and Font Awesome. Sheet and how to add one: `design/icons/` | `js/sw-icons.js` | Ours |
 | Lucide (`lucide-static` 0.460.0, https://lucide.dev) | Only inside the practice inbox, the port of shadcn/ui's Mail example, which keeps the example's own icons (paths copied unchanged into the script) | `js/inbox.js` | ISC |
-| Paper Shaders 0.0.84 (`@paper-design/shaders`, https://github.com/paper-design/shaders) | The moving pixel dither behind the home page headline (`js/pages/hero-bg.js`). Rebuild with `tools/paper-shaders/build.mjs`. | `paper-shaders/` | Apache-2.0 |
+| Paper Shaders 0.0.84 (`@paper-design/shaders`, https://github.com/paper-design/shaders) | The moving pixel backgrounds on the public pages and the log in screens (`js/bg.js`). Rebuild with `tools/paper-shaders/build.mjs`. | `paper-shaders/` | Apache-2.0 |
 
 shadcn/ui itself (https://ui.shadcn.com, MIT) is not a file here: its example screens and components are the
 sources our pages are ported from, through Basecoat's markup. The copies we port from are in
