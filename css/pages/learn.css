@@ -9,7 +9,7 @@
 /* ---- Page heading: a plain h1 and one sentence ---- */
 .learn-head { padding-block: var(--s-8) var(--s-6); }
 .learn-head .lead { margin-top: var(--s-4); color: var(--text-2); }
-@media (min-width: 900px) { .learn-head { padding-block: var(--s-10) var(--s-6); } }
+@media (min-width: 900px) { .learn-head { padding-block: 6.5rem 8rem; } }
 
 
 /* ---- The six weeks ----

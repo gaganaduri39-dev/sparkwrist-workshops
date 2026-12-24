@@ -954,18 +954,28 @@ html.still *, html.still *::before, html.still *::after { animation: none !impor
 .sw-bg--hero { bottom: auto; height: 40rem;
   -webkit-mask-image: radial-gradient(ellipse 34rem 19rem at 50% 17rem, transparent 62%, #000 118%), linear-gradient(#000 45%, transparent 94%);
   mask-image: radial-gradient(ellipse 34rem 19rem at 50% 17rem, transparent 62%, #000 118%), linear-gradient(#000 45%, transparent 94%); }
-.sw-bg--learn, .sw-bg--food, .sw-bg--parents { bottom: auto; height: 34rem;
-  -webkit-mask-image: linear-gradient(90deg, transparent 46%, #000 82%), linear-gradient(#000 40%, transparent 96%);
-  mask-image: linear-gradient(90deg, transparent 46%, #000 82%), linear-gradient(#000 40%, transparent 96%); }
-.sw-bg--learn { height: 100%; }
-.sw-bg--order { bottom: auto; height: 56rem; -webkit-mask-image: linear-gradient(#000 55%, transparent 98%); mask-image: linear-gradient(#000 55%, transparent 98%); }
+/* The other page tops: the same ink as the home page across the whole width, white around the words on the left.
+   --x, --y: the middle of the words. --w, --h: how far the white reaches. */
+.sw-bg--learn, .sw-bg--food, .sw-bg--parents, .sw-bg--order { --x: calc(50% - 19rem); --y: 13rem; --w: 27rem; --h: 15rem;
+  -webkit-mask-image: radial-gradient(ellipse var(--w) var(--h) at var(--x) var(--y), transparent 66%, #000 122%), linear-gradient(#000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse var(--w) var(--h) at var(--x) var(--y), transparent 66%, #000 122%), linear-gradient(#000 60%, transparent 100%); }
+.sw-bg--learn { --x: calc(50% - 15rem); --y: 9.75rem; --w: 36rem; --h: 11rem; }
+.sw-bg--food { --y: 14rem; --w: 29rem; --h: 20rem; }
+.sw-bg--parents { --w: 29rem; --h: 16rem; }
+.sw-bg--order { --y: 11rem; --w: 31rem; bottom: auto; height: 56rem; }
+@media (min-width: 600px) and (max-width: 1199px) { .sw-bg--food, .sw-bg--parents, .sw-bg--order { --x: 15rem; --w: 31rem; --h: 24rem; } }
+@media (min-width: 600px) and (max-width: 899px) { .sw-bg--learn, .sw-bg--order { --x: 20rem; --w: 44rem; --h: 16rem; } }
 .sw-bg--auth { z-index: 0; -webkit-mask-image: linear-gradient(transparent 6%, #000 26%, #000 48%, transparent 76%); mask-image: linear-gradient(transparent 6%, #000 26%, #000 48%, transparent 76%); }
 @media (max-width: 599px) {
   .sw-bg--hero { height: 32rem;
     -webkit-mask-image: radial-gradient(ellipse 14rem 14rem at 50% 14.5rem, transparent 80%, #000 135%), linear-gradient(#000 45%, transparent 94%);
     mask-image: radial-gradient(ellipse 14rem 14rem at 50% 14.5rem, transparent 80%, #000 135%), linear-gradient(#000 45%, transparent 94%); }
   .sw-bg-host:has(> .sw-bg--food), .sw-bg-host:has(> .sw-bg--parents) { --link: var(--blue-ink); }
-  .sw-bg--learn, .sw-bg--food, .sw-bg--parents { height: 30rem; max-height: 100%; -webkit-mask-image: linear-gradient(#000 45%, transparent 96%); mask-image: linear-gradient(#000 45%, transparent 96%); }
+  /* on a phone the words fill the width: the ink is faint behind them and full strength beside the card below */
+  .sw-bg--learn, .sw-bg--food, .sw-bg--parents, .sw-bg--order { --words: 32.5rem;
+    -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.16) calc(var(--words) - 6rem), #000 calc(var(--words) + 4rem)), linear-gradient(#000 70%, transparent 100%);
+    mask-image: linear-gradient(rgb(0 0 0 / 0.16) calc(var(--words) - 6rem), #000 calc(var(--words) + 4rem)), linear-gradient(#000 70%, transparent 100%); }
+  .sw-bg--learn { --words: 60rem; } .sw-bg--parents { --words: 28rem; } .sw-bg--order { --words: 19rem; }
 }
 @media (prefers-reduced-motion: reduce) { .sw-bg { transition: none; } }
 .still .sw-bg { transition: none; }
