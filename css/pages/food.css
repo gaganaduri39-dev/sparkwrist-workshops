@@ -33,7 +33,3 @@ html:not(.js) .food-lab-live { display: none; }
 
 /* The head already ends with 64-80px of space, so the next section starts closer. */
 .food-head + .food-bring { padding-top: 0; }
-
-/* On the yellow top the lab stands on navy; the next section gets its own space */
-.page-food .food-head + .food-bring { padding-top: var(--s-9); }
-.band-yellow .sw-code-stage { background: var(--navy); }
