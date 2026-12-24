@@ -2,8 +2,7 @@
    - the hero's Week 3 code lab: a CodeMirror 6 editor (vendor/codemirror/cm.js) and real Python
      (Skulpt, js/pyrun.js); Run or Ctrl + Enter
    - the logged-in welcome in the hero (who is logged in on this laptop)
-   - the six weeks as a vertical feature switcher: what students do, learn and build (no code here,
-     the hero already shows real code)
+   - the six weeks as six playable projects (js/demos.js)
    - who runs it, and four FAQ answers
    Tabs, indents and [data-icon] are wired by js/sw.js on DOMContentLoaded, which fires after this
    file runs. Needs js/content.js, js/ui.js, js/auth.js, js/pyrun.js, vendor/codemirror/cm.js. */
@@ -129,28 +128,12 @@
     else { out.textContent = ""; say(WAIT); }
   }
 
-  /* ---- The six weeks ----
-     Words only: what students do, what they learn, the "I can" skills and the project. The hero
-     already shows real code, so these panels don't repeat a code window. */
+  /* ---- The six weeks: one playable project each (js/demos.js) ---- */
   const weeksBox = document.getElementById("home-weeks");
-  if (weeksBox && S.weeks) {
-    const tabs = S.weeks.map((w, i) => `<button type="button" class="sw-tab" role="tab" id="wk-tab-${w.n}" aria-controls="wk-${w.n}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>Week ${w.n}: ${esc(w.title)}</button>`).join("");
-    const panels = S.weeks.map((w) => {
-      const skills = (w.skills || []).map((k) => S.skills && S.skills[k]).filter(Boolean);
-      return `<div class="sw-tabs-panel home-wk-panel" role="tabpanel" id="wk-${w.n}" aria-labelledby="wk-tab-${w.n}" tabindex="0">
-        <h3 class="home-wk-title">Week ${w.n}: ${esc(w.title)}</h3>
-        <p class="home-wk-do">${esc(w.do || "")}</p>
-        <div class="home-wk-grid">
-          ${w.learn ? `<div><h4 class="home-wk-sub">What they learn</h4><p>${esc(w.learn)}</p></div>` : ""}
-          ${skills.length ? `<div><h4 class="home-wk-sub">By the end of the week</h4><ul class="item-group" role="list">${skills.map((k) => `<li class="item" data-size="xs"><figure class="item-mark"><span data-icon="check" aria-hidden="true"></span></figure><section><span>${esc(k.can)}</span></section></li>`).join("")}</ul></div>` : ""}
-        </div>
-        ${w.task && w.task.title ? `<p class="home-wk-project"><strong>Project:</strong> ${esc(w.task.title)}</p>` : ""}
-      </div>`;
-    }).join("");
-    weeksBox.innerHTML = `<div class="sw-tabs sw-tabs--vertical sw-tabs--stack home-wk" data-tabs>
-      <div class="sw-tabs-list" role="tablist" aria-label="The six weeks" aria-orientation="vertical">${tabs}</div>
-      <div class="sw-tabs-panels">${panels}</div>
-    </div>`;
+  if (weeksBox && S.weeks && window.SWDemos) {
+    const TONES = ["yellow", "white", "blue", "sky", "white", "deep"];
+    weeksBox.innerHTML = S.weeks.map((w, i) => SWDemos.tile(w, { tone: TONES[i] })).join("");
+    SWDemos.mount(weeksBox);
   }
 
   /* ---- Who runs it ---- */

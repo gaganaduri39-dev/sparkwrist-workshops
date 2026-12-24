@@ -33,3 +33,9 @@
 @media (min-width: 900px) {
   .parents-bring { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: var(--s-9); align-items: start; }
 }
+
+/* The two lists sit on colour tiles (css/demos.css .tile) under the navy top */
+.page-parents .parents-head + .parents-safe { padding-top: var(--s-9); }
+.parents-tile { padding: var(--s-6) var(--s-5); }
+.parents-tile .parents-intro { color: var(--text); }
+@media (min-width: 900px) { .parents-tile { padding: var(--s-7); } .page-parents .parents-safe .parents-pair { gap: var(--s-5); } }

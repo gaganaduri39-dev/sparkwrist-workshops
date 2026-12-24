@@ -954,18 +954,15 @@ html.still *, html.still *::before, html.still *::after { animation: none !impor
 .sw-bg--hero { bottom: auto; height: 40rem;
   -webkit-mask-image: radial-gradient(ellipse 34rem 19rem at 50% 17rem, transparent 62%, #000 118%), linear-gradient(#000 45%, transparent 94%);
   mask-image: radial-gradient(ellipse 34rem 19rem at 50% 17rem, transparent 62%, #000 118%), linear-gradient(#000 45%, transparent 94%); }
-.sw-bg--learn, .sw-bg--food, .sw-bg--parents { bottom: auto; height: 34rem;
-  -webkit-mask-image: linear-gradient(90deg, transparent 46%, #000 82%), linear-gradient(#000 40%, transparent 96%);
-  mask-image: linear-gradient(90deg, transparent 46%, #000 82%), linear-gradient(#000 40%, transparent 96%); }
-.sw-bg--learn { height: 100%; }
+/* on the coloured page tops the pixels run the whole width and only thin out behind the words */
+.sw-bg--learn, .sw-bg--food, .sw-bg--parents { -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.25) 40%, #000 80%); mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.25) 40%, #000 80%); }
 .sw-bg--order { bottom: auto; height: 56rem; -webkit-mask-image: linear-gradient(#000 55%, transparent 98%); mask-image: linear-gradient(#000 55%, transparent 98%); }
 .sw-bg--auth { z-index: 0; -webkit-mask-image: linear-gradient(transparent 6%, #000 26%, #000 48%, transparent 76%); mask-image: linear-gradient(transparent 6%, #000 26%, #000 48%, transparent 76%); }
 @media (max-width: 599px) {
   .sw-bg--hero { height: 32rem;
     -webkit-mask-image: radial-gradient(ellipse 14rem 14rem at 50% 14.5rem, transparent 80%, #000 135%), linear-gradient(#000 45%, transparent 94%);
     mask-image: radial-gradient(ellipse 14rem 14rem at 50% 14.5rem, transparent 80%, #000 135%), linear-gradient(#000 45%, transparent 94%); }
-  .sw-bg-host:has(> .sw-bg--food), .sw-bg-host:has(> .sw-bg--parents) { --link: var(--blue-ink); }
-  .sw-bg--learn, .sw-bg--food, .sw-bg--parents { height: 30rem; max-height: 100%; -webkit-mask-image: linear-gradient(#000 45%, transparent 96%); mask-image: linear-gradient(#000 45%, transparent 96%); }
+  .sw-bg--learn, .sw-bg--food, .sw-bg--parents { -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.35)); mask-image: linear-gradient(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.35)); }
 }
 @media (prefers-reduced-motion: reduce) { .sw-bg { transition: none; } }
 .still .sw-bg { transition: none; }

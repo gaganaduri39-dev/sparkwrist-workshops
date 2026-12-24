@@ -34,6 +34,7 @@
     5: ["Lists hold many things", "flags.py"],
     6: ["A menu ties it together", "toolkit.py"]
   };
+  const TONES = ["yellow", "navy", "blue", "sky", "yellow", "navy"];   // the project tiles (js/demos.js)
   const sample = (w) => {
     const steps = (w.walkthrough || []).filter((s) => s.code);
     const [title, file] = SAMPLE[w.n] || [];
@@ -80,12 +81,12 @@
         </div>
         <div class="learn-week-build">
           ${s ? `<div class="learn-week-code">${codeWindow(w, s)}</div>` : ""}
-          ${w.task ? `<div class="card learn-project" data-size="sm">
-            <header><h3>Project: ${esc(w.task.title)}</h3><p>${ph(w.task.prompt)}</p></header>
-          </div>` : ""}
+          ${w.task ? `<div class="learn-project">${SWDemos.tile(w, { tone: TONES[w.n - 1], wide: true, title: "Project: " + w.task.title, text: w.task.prompt })}</div>` : ""}
         </div>
       </section>`;
   }).join("");
+
+  SWDemos.mount(box);
 
   // The real editor (CodeMirror 6), read-only, over each plain copy. Long lines scroll sideways, as in any editor.
   box.querySelectorAll("[data-code-file]").forEach((el) => {

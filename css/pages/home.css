@@ -79,6 +79,8 @@ html:not(.js) .home-lab-actions { display: none; }
 .home-wk-sub { margin-bottom: var(--s-3); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
 .home-wk-grid p { color: var(--text-2); }
 .home-wk-project { margin-top: var(--s-6); color: var(--navy); }
+.home-weeks-title, .page-public .home-weeks-title { max-width: 18ch; font-size: clamp(2.25rem, 1.2rem + 4.4vw, 4.25rem); line-height: 1; font-weight: var(--fw-heavy); letter-spacing: -0.045em; }
+.home-weeks-lede { margin-top: var(--s-5); font-size: var(--fs-20); line-height: var(--lh-20); color: var(--text-2); }
 .home-weeks-more { margin-top: var(--s-6); }
 @media (max-width: 1023px) {
   .home-wk .sw-tab { min-height: 48px; padding-top: var(--s-3); padding-bottom: var(--s-3); }
@@ -96,3 +98,6 @@ html:not(.js) .home-lab-actions { display: none; }
    holding a shadcn/ui Item group. Card and Item sizes: css/pages/public-ui.src.css.
    ===================================================================== */
 .home-parents .card .item { padding-inline: 0; }
+.home-can { padding: var(--s-5); }
+.home-can .item-icon { background: var(--white); border-color: transparent; }
+.home-can.item { background: var(--yellow); }

@@ -11,13 +11,12 @@
 (() => {
   const P = window.PaperShaders;
   if (!P) return;
-  const WHITE = "#FFFFFF", BLUE = "#2F6FEB", PALE = "#DCE8FF";
-  // front / phoneFront: the pixel colour. On phones the words cover the whole width, so the pixels turn pale there.
+  const WHITE = "#FFFFFF", BLUE = "#2F6FEB";
   const SETS = {
     hero:    { shape: "warp",    back: WHITE,     front: BLUE,      px: 4, scale: 1.3, speed: 0.6, frame: 9000 },
-    learn:   { shape: "wave",    back: WHITE,     front: BLUE,      phoneFront: PALE, px: 4, scale: 0.9, speed: 0.5, frame: 4000 },
-    food:    { shape: "simplex", back: WHITE,     front: BLUE,      phoneFront: PALE, px: 4, scale: 1.1, speed: 0.5, frame: 9000 },
-    parents: { shape: "swirl",   back: WHITE,     front: BLUE,      phoneFront: PALE, px: 4, scale: 1.6, speed: 0.4, frame: 9000 },
+    learn:   { shape: "wave",    back: BLUE,      front: "#1D4FB8", px: 4, scale: 0.9, speed: 0.5, frame: 4000 },
+    food:    { shape: "simplex", back: "#FFD23F", front: "#F2B705", px: 4, scale: 1.1, speed: 0.5, frame: 9000 },
+    parents: { shape: "swirl",   back: "#13294B", front: "#2459C4", px: 4, scale: 1.6, speed: 0.4, frame: 9000 },
     order:   { shape: "warp",    back: "#EAF2FF", front: "#CDDEFF", px: 4, scale: 1.5, speed: 0.5, frame: 24000 },
     close:   { shape: "simplex", back: BLUE,      front: "#2159CC", px: 4, scale: 1.2, speed: 0.5, frame: 15000 },
     auth:    { shape: "warp",    back: "#13294B", front: BLUE,      px: 4, scale: 1.1, speed: 0.5, frame: 9000 }
@@ -36,7 +35,7 @@
       try {
         const mount = new P.ShaderMount(box, P.ditheringFragmentShader, {
           u_colorBack: color(s.back),
-          u_colorFront: color((phone && s.phoneFront) || s.front),
+          u_colorFront: color(s.front),
           u_shape: P.DitheringShapes[s.shape],
           u_type: P.DitheringTypes["8x8"],
           u_pxSize: phone ? 3 : s.px,
