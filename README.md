@@ -73,7 +73,7 @@ The answer key lives in `answers.js`, which is never sent to students.
 The "Ask Sparky" button opens a chat helper for tech trouble and for this week's lesson. It explains errors and ideas, but it never gives quiz answers and never writes a student's project for them.
 
 - **Instant answers** come from the help topics in `js/content.js` (`sparky.topics`).
-- **AI answers** go to our own private `ollama` service on Railway (`OLLAMA_BASE_URL`, model `OLLAMA_MODEL`, default `llama3.2:3b`). Set `ANTHROPIC_API_KEY` to use Claude instead (`SPARKY_MODEL`).
+- **AI answers** come from Groq, with the key in the `GROQ_API_KEY` variable on Railway (model in `GROQ_MODEL`). Set `ANTHROPIC_API_KEY` to use Claude instead (`SPARKY_MODEL`). There is no self-hosted model. With no key, Sparky says he can't answer right now.
 - If the AI is busy or off, students still get the built-in answers.
 
 ## Run it on your computer
@@ -99,7 +99,8 @@ Connect this GitHub repo; Railway runs `npm start`. Set these variables on the s
 | `DATA_DIR` | Where accounts and projects are saved. Point it at a volume (for example `/data`) so they survive new deploys. |
 | `ADMIN_NAME`, `ADMIN_PASSWORD` | One admin account. |
 | `ADMIN_ACCOUNTS` | More admins, written as `Name:password,Name:password`. |
-| `OLLAMA_BASE_URL` | Sparky's AI service (optional). |
+| `GROQ_API_KEY` | The key Sparky's AI uses. |
+| `GROQ_MODEL` | Which Groq model to use (optional). |
 
 `server.js` adds security headers (CSP, HSTS, no framing) and only serves the public files.
 
