@@ -916,7 +916,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sparky-fab .ic:not([data-sparky-x]) { width: 28px; height: 28px; transition: transform 200ms ease-out, opacity 150ms ease-out; }
 .sparky-fab > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 /* The chat itself is Deep Chat (MIT, vendor/deep-chat); it fills the panel between the header and the note */
-.sparky-avatar { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--white); }
+.sparky-avatar { display: block; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); }   /* assets/sparky.svg: a DiceBear robot face */
 .sparky-note { margin: 0; padding: 0 var(--s-4) var(--s-3); color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-14); }
 .sparky-chat { display: flex; flex: 1; min-height: 0; }
 .sparky-chat > deep-chat { flex: 1; min-width: 0; }

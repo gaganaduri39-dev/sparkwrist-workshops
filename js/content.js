@@ -127,27 +127,24 @@ window.SPARK = {
      Without it, Sparky still answers from the help topics below. */
   sparky: {
     name: "Sparky",
-    hello: "Hi, I'm Sparky! I help with tech trouble and with this week's lesson. What do you need?",
+    // Every question goes to the AI on our server (sparky-server.js). These are the only lines Sparky has of his own.
+    hello: "Hi, I'm Sparky. Ask me about Python, an error you're stuck on, or this week's lesson.",
     privacy: "Never type your real name, address, phone number, school or passwords here.",
-    quick: ["I can't log in", "My code has an error", "Help with this week", "What's a variable?", "How do I turn in?"],
-    stuck: "I'm not sure about that one. Raise your hand and a leader will come help you.",
-    personal: "Whoa, that looks like personal info! Please don't share your real name, address, phone, email or passwords online, not even with me. Try asking again without it.",
-    topics: [
-      { k: ["log in", "login", "sign in", "password", "forgot", "can't get in", "cant get in"], a: "Check your nickname is spelled the way you made it, and that Caps Lock is off. Forgot your password? Raise your hand. A leader can reset it from the Class page." },
-      { k: ["class code", "sign up", "signup", "make an account"], a: "To make an account you need the class code. It's written on the board in the workshop room. Pick a nickname, not your real name." },
-      { k: ["indent", "indentation", "spaces", "unindent"], a: "Lines inside an if, a loop or a function need 4 spaces at the start, and they all have to line up. Press Tab in the editor to type 4 spaces. Check the line the error names, and the one above it." },
-      { k: ["syntax", "syntaxerror", "bad input", "colon", "quote", "bracket"], a: "A SyntaxError means Python couldn't read a line. Go to the line number in the error and check for a missing colon (:), a missing quote (\") or a missing bracket. Check the line above it too." },
-      { k: ["nameerror", "not defined", "doesn't know"], a: "A NameError means Python doesn't know that name. Check your spelling and capital letters. Text needs quotes, and a variable has to be made before you use it." },
-      { k: ["error", "red", "bug", "won't run", "wont run", "doesn't work", "doesnt work", "broken", "crash"], a: "Errors are normal! Read the red box: it names the kind of error and the line number. Go to that line and check the line above it too. Look for a missing colon, quote or bracket, and check your spelling. Fix one thing, then press Run again." },
-      { k: ["never stops", "infinite", "forever", "stuck running", "stop button"], a: "Press Stop. A loop that never ends means nothing inside it changes. In a while loop, make sure something in the loop moves it toward the end, like tries = tries + 1." },
-      { k: ["turn in", "turn it in", "submit", "grade", "graded", "score", "feedback"], a: "Open the Project task for that week. Press Check my code, write a short note, then press Turn in. A leader grades it, and your score and feedback show up on that same page. You can fix it and turn it in again." },
-      { k: ["wifi", "wi-fi", "internet", "offline", "no connection", "not saved", "save"], a: "Look at the Wi-Fi icon in the corner. If it has an X, click it and ask a leader which network to pick. Your work saves to the workshop site when you're online, so you can log in from any laptop." },
-      { k: ["frozen", "freeze", "not responding", "slow", "lag"], a: "If your code is still running, press Stop. If the page is stuck, refresh it: your code is saved. If the whole laptop is frozen, tell a leader." },
-      { k: ["battery", "charge", "charger", "dead", "power"], a: "Ask a leader for a charger or a loaner laptop. Your work is saved to your account, so just log in on the other laptop." },
-      { k: ["zoom", "too big", "too small", "can't see", "cant see"], a: "Press Ctrl and + to make things bigger, Ctrl and - to make them smaller, and Ctrl and 0 to reset. On a Mac use Cmd." },
-      { k: ["where", "find my lesson", "what do i do", "lost", "next"], a: "Log in, then look at your Home page. The big button shows exactly where you left off. Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project." },
-      { k: ["quiz", "answer", "answers"], a: "I can't give quiz answers, but I can help you think! Go back to the Step by step lesson for that week, then try the drill. You need 2 out of 3 on the quiz." },
-      { k: ["certificate", "progress", "six weeks", "stamp"], a: "Finish a week's code lab, drill and quiz and that week says Finished on your Home page. Finish all 6 to earn your certificate." }
+    stuck: "I'm not sure about that one. Ask a leader.",
+    personal: "That looks like personal information. Don't share a real name, address, phone number, email or password online, including with me. Ask again without it.",
+    // How the site works. The AI is given these as facts so its answers match the site. They are never shown word for word.
+    facts: [
+      "Logging in: the nickname has to be spelled the way it was made, and Caps Lock has to be off. A leader can reset a forgotten password from the Class page.",
+      "Making an account needs the class code, which is written on the board in the workshop room. Students pick a made-up nickname, never a real name.",
+      "In the editor, Tab types 4 spaces. Lines inside an if, a loop or a function need 4 spaces at the start and must line up.",
+      "The red box under the editor names the kind of error and the line number. Run, Stop and Start over are the editor's buttons. A program is stopped after 15 seconds.",
+      "Turning in a project: open that week's Project task, press Check my code, write a short note, then press Turn in. A leader grades it out of 4, and the score and feedback show on that same page. It can be fixed and turned in again.",
+      "Work saves to the student's account, so they can log in from any laptop, at the workshop or at home. Refreshing the page does not lose code.",
+      "Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project. The Home page shows where the student left off.",
+      "The quiz has 3 questions and passing is 2 right. Sparky never gives quiz answers. The Step by step lesson for that week covers them.",
+      "Finishing a week's code lab, drill and quiz marks that week Finished on the Home page. Finishing all 6 weeks earns the certificate.",
+      "The Playground is a blank editor for trying any Python.",
+      "Laptop trouble: Ctrl and + makes the page bigger, Ctrl and - smaller, Ctrl and 0 resets (Cmd on a Mac). For Wi-Fi, a dead battery or a frozen laptop, ask a leader."
     ]
   },
 

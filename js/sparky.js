@@ -1,33 +1,28 @@
 /* Sparky: the workshop helper. A chat button in the corner of every page.
-   Asks the server (Claude) when it's set up; otherwise answers from the help topics in js/content.js. */
+   Every question goes to the AI on our own server (POST /api/sparky, sparky-server.js), which holds the workshop
+   facts and the six weeks. There are no ready-made questions or canned answers: if the AI cannot be reached,
+   Sparky says so. */
 (() => {
   const S = window.SPARK;
   if (!S || !S.sparky) return;
   const P = S.sparky;
-  const { esc, fill } = UI;
+  const { esc } = UI;
   const KEY = "spk_sparky_v1";
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch { history = []; }
-  let online = true; // flips to false the first time the server says it has no AI key
 
   /* A normal chat widget: a round button with a chat icon in the corner; while the panel is open it turns into an X.
      The panel is a non-modal <dialog> above the button, so it never locks the page: a student can keep reading the code
      while Sparky answers. The chat inside is Deep Chat (see loadChat below).
-     APP only decides the words: on the learning site Sparky talks to a student about lessons; on a public
-     page a parent is asking, so the greeting, the ready-made questions and the built-in answers are about
-     the workshops (all from js/content.js: session, faq, email). */
+     APP only decides the greeting: on the learning site a student is asking about lessons; on a public page a
+     parent is asking about the workshops. */
   const APP = document.body.classList.contains("app");
-  const FAQ = S.faq || [];
-  const faqA = (q) => { const f = FAQ.find((x) => x.q === q); return f ? fill(f.a) : ""; };
-  // Public pages: what a parent asks, each answered from the facts in js/content.js.
-  const PUB = {
-    sub: "Ask about the workshops.",
-    hello: `Hi, I'm ${P.name}! Ask me about the workshops: when they are, where, and what to bring.`,
-    quick: ["When are the workshops?", "Where is it?", "Does it cost anything?", "Do they need a laptop?", "Is it safe?"].filter((q) => /^(When|Where)/.test(q) || faqA(q)),
-    stuck: `I'm not sure about that one. Email the workshop leaders at ${S.email} and they will help.`
-  };
-  const hello = APP ? P.hello : PUB.hello;
-  const quickList = APP ? P.quick : PUB.quick;
+  const hello = APP ? P.hello : `Hi, I'm ${P.name}. Ask me about the workshops: when they are, where, and what to bring.`;
+  // Said only when the AI cannot be reached. Never a made-up answer.
+  const DOWN = APP ? `I can't answer right now. Try again in a minute, or ask a leader.` : `I can't answer right now. Try again in a minute, or email the workshop leaders at ${S.email}.`;
+  /* Sparky's face: a robot from DiceBear's "Bottts Neutral" set (design by Pablo Stanley, free for personal and
+     commercial use; DiceBear is MIT), generated once with the seed "Sparky" on our blue and saved as assets/sparky.svg. */
+  const FACE = "assets/sparky.svg?v=1";
   // The X the launcher turns into is the "x" icon from our own set; the hover label is Basecoat's tooltip.
   const fabX = (UI.lucide || (() => ""))("x").replace("<svg", '<svg data-sparky-x');
   const fabHtml = `<button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel" data-tooltip="Ask ${esc(P.name)}" data-side="left">${window.swIcon ? window.swIcon("chat", 28) : ""}${fabX}<span>Ask ${esc(P.name)}</span></button>`;
@@ -39,10 +34,10 @@
       <div class="card sparky-card h-full gap-0 py-0">
         <header class="flex flex-row items-center gap-4 border-b px-4 py-3">
           <div class="flex min-w-0 items-center gap-3">
-            <span class="sparky-avatar" aria-hidden="true">${UI.mark(22)}</span>
+            <img class="sparky-avatar" src="${FACE}" alt="" width="40" height="40">
             <div class="min-w-0">
               <h2 id="sparky-title" class="text-base font-semibold leading-none">${esc(P.name)}</h2>
-              <p id="sparky-desc" class="mt-1 text-sm text-muted-foreground">${APP ? "Hints, not answers. You write the code." : PUB.sub}</p>
+              <p id="sparky-desc" class="mt-1 text-sm text-muted-foreground">${APP ? "Hints, not answers. You write the code." : "Ask about the workshops."}</p>
             </div>
           </div>
           <button type="button" data-sparky-close class="btn ms-auto rounded-full p-0" data-variant="outline" data-size="icon" aria-label="Close ${esc(P.name)}" data-tooltip="Close" data-side="left">${lu("x")}</button>
@@ -60,8 +55,8 @@
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(history.slice(-20))); } catch { /* fine */ } };
 
   /* The chat: Deep Chat 2.5.1 (MIT, https://github.com/OvidijusParsiunas/deep-chat), self-hosted and unmodified in
-     vendor/deep-chat/. Loaded the first time someone opens Sparky. It draws the messages, the typing dots, the question
-     buttons and the text box; `connect.handler` hands each question to answer() below, so nothing goes anywhere but
+     vendor/deep-chat/. Loaded the first time someone opens Sparky. It draws the messages, the typing dots, Sparky's
+     face beside each answer and the text box; `connect.handler` hands each question to answer() below, so nothing goes anywhere but
      our own server. Colours only are ours. */
   let chat = null, loading = null;
   const loadChat = () => loading || (loading = new Promise((ok, bad) => {
@@ -84,18 +79,17 @@
     const plane = { styles: { default: { filter: "brightness(0) invert(1)", width: "20px", height: "20px", margin: "0", position: "static" } } };
     chat.submitButtonStyles = { submit: { container: { default: circle, hover: { backgroundColor: DARK }, click: { backgroundColor: NAVY } }, svg: plane },
       disabled: { container: { default: { ...circle, backgroundColor: "#B9C6DA" } }, svg: plane } };
-    chat.htmlClassUtilities = { "deep-chat-suggestion-button": { styles: { default: { display: "block", width: "fit-content", maxWidth: "100%", margin: "0 0 8px", padding: "9px 16px", border: `1px solid ${BLUE}`, borderRadius: "20px", backgroundColor: "#FFFFFF", color: DARK, fontFamily: FONT, fontSize: "16px", fontWeight: "600", lineHeight: "1.3", textAlign: "left", cursor: "pointer" }, hover: { backgroundColor: "#EAF2FF" }, click: { backgroundColor: "#CFE0FF" } } } };
-    const ask = `<div class="deep-chat-temporary-message">${quickList.map((q) => `<button type="button" class="deep-chat-button deep-chat-suggestion-button">${esc(q)}</button>`).join("")}</div>`;
-    chat.messageStyles = { ...chat.messageStyles, html: { shared: { bubble: { maxWidth: "100%", padding: "4px 0 0", backgroundColor: "transparent" } }, ai: { bubble: { backgroundColor: "transparent" } } } };
-    chat.auxiliaryStyle = ".html-message { background: transparent !important; padding: 4px 0 0 !important; max-width: 100% !important; } .deep-chat-suggestion-button { padding: 9px 16px !important; } .deep-chat-suggestion-button:focus-visible, .input-button:focus-visible { outline: 3px solid #2F6FEB; outline-offset: 2px; }";
-    chat.introMessage = history.length ? { text: hello } : [{ text: hello }, { html: ask }];
+    // Sparky's face beside his answers. The person asking gets no picture.
+    chat.avatars = { ai: { src: FACE, styles: { avatar: { width: "28px", height: "28px", borderRadius: "50%" }, container: { marginTop: "2px", marginRight: "8px" } } }, user: { styles: { container: { display: "none" } } } };
+    chat.auxiliaryStyle = ".input-button:focus-visible { outline: 3px solid #2F6FEB; outline-offset: 2px; }";
+    chat.introMessage = { text: hello };
     if (history.length) chat.history = history.map((m) => ({ role: m.role === "user" ? "user" : "ai", text: m.content }));
     chat.connect = { stream: true, handler: async (body, signals) => {
       const text = String((body.messages && body.messages.length && body.messages[body.messages.length - 1].text) || "").trim();
       signals.onOpen();
       let shown = false;
       const show = (t) => { shown = true; return signals.onResponse({ text: t, overwrite: true }); };
-      const reply = await answer(text, quickList.includes(text), show);
+      const reply = await answer(text, show);
       if (!shown || reply) await show(reply);
       signals.onClose();
     } };
@@ -115,7 +109,7 @@
   const set = (open) => {
     if (open && !panel.open) panel.show(); else if (!open && panel.open) panel.close();
     mark(open);
-    if (open) loadChat().then(() => { if (isOpen()) chat.focusInput(); }, () => { slot.textContent = PUB.stuck; });
+    if (open) loadChat().then(() => { if (isOpen()) chat.focusInput(); }, () => { slot.textContent = DOWN; });
     else fab.focus();
   };
   fab.addEventListener("click", () => set(!isOpen()));
@@ -132,90 +126,35 @@
     || /\b\d{2,6}\s+\w+(\s\w+)?\s+(street|st|road|rd|avenue|ave|lane|ln|drive|dr|court|ct|boulevard|blvd|way|trail|trl)\b/i.test(t)
     || /\bmy (real |full |last )?name is\b|\bmy password is\b|\bi live (at|on)\b/i.test(t);
 
-  // Offline brain: help topics, then code words, then skills and this week.
-  const norm = (t) => " " + t.toLowerCase().replace(/[^a-z0-9'\s-]/g, " ").replace(/\s+/g, " ") + " ";
-  // A public page (not the learning site): a parent's question, answered from js/content.js (session, faq).
-  // publicFact gives the answer when the question is about a fact we hold, or "" when it is not.
-  function publicFact(t) {
-    const ses = S.session;
-    if (/\b(bring|cans?|canned|wristbands?|food drive|donat\w*)\b/.test(t)) return `Bring ${S.foodItems} canned goods to get a wristband. Every can goes to ${S.foodBank}.`;
-    if (/\b(when|what time|what day|which days?|days|schedule|drop-off|drop off|pick-up|pick up|pickup|mondays?|tuesdays?|how long|minutes)\b/.test(t)) return `${ses.when} Each session is ${ses.minutes} minutes.`;
-    if (/\b(where|room|address|location|which school|what school)\b/.test(t)) return `${ses.where}. Supervised by ${ses.ratio}.`;
-    if (/\b(sign up|signup|sign-up|register|enroll)\b/.test(t)) return `A parent or guardian fills out the sign-up form: press Sign up at the top of this page. ${faqA("Does it cost anything?")}`;
-    if (/\b(who (runs|is in charge|supervises|teaches|looks after)|teachers?|adults?|supervis\w*|in charge)\b/.test(t)) return `Supervised by ${ses.ratio}.`;
-    // Then the parents' questions (S.faq): the one that shares the most words with what was asked.
-    const words = (x) => norm(x).split(" ").filter((w) => w.length > 3 && !/^(what|does|they|that|this|with|have|need|your|from|their|students?)$/.test(w));
-    const asked = words(t);
-    let best = null, score = 0;
-    FAQ.forEach((f) => { const n = words(f.q).filter((w) => asked.includes(w)).length; if (n > score) { score = n; best = f; } });
-    return best ? fill(best.a) : "";
-  }
-  function localPublic(t) {
-    const fact = publicFact(t);
-    if (fact) return fact;
-    if (/^\s*(hi|hey|hello|yo|sup)\b/.test(t)) return PUB.hello;
-    if (/\b(thanks|thank you|thx)\b/.test(t)) return "You're welcome!";
-    return PUB.stuck;
-  }
-  function local(q) {
-    const t = norm(q);
-    if (!APP) return localPublic(t);
-    const w = week();
-    if (/\b(this week|lesson|help me|today)\b/.test(t)) {
-      const W = S.weeks[(w || (UI.thisWeek().index + 1)) - 1];
-      const skills = W.skills.map((k) => S.skills[k] && S.skills[k].can).filter(Boolean).join(" ");
-      return `Week ${W.n} is "${W.title}". ${W.learn} By the end: ${skills} Start with Step by step, then try the code lab. Ask me about any word you don't know.`;
-    }
-    let best = null, score = 0;
-    P.topics.forEach((tp) => { const s = tp.k.filter((k) => t.includes(k)).length; if (s > score) { score = s; best = tp; } });
-    if (best) return best.a;
-    const v = (S.drillBank && S.drillBank.vocab || []).find(([word]) => t.includes(" " + word.toLowerCase().replace(/s$/, "")));
-    if (v) return `${v[0]}: ${v[1]}. Want to see it work? Try it in the Playground, or ask a leader.`;
-    const sk = Object.values(S.skills).find((s) => t.includes(s.name.toLowerCase().split(" ")[0].replace(/s$/, "")));
-    if (sk) { const W = S.weeks[sk.week - 1]; return `${sk.name} is in Week ${sk.week}: ${W.title}. The goal: "${sk.can}" ${W.learn}`; }
-    if (/^\s*(hi|hey|hello|yo|sup)\b/.test(t)) return P.hello;
-    if (/\b(thanks|thank you|thx)\b/.test(t)) return "You're welcome! Keep coding with care.";
-    return P.stuck;
-  }
-
   // Small models sometimes add markdown. Kids get plain text.
   const clean = (t) => t.replace(/\*\*|__|`/g, "").replace(/^#+\s*/gm, "").replace(/^\s*[-*]\s+/gm, "• ").trimStart();
-  // A question our own checked answers cover: the help topics in the learning site, the workshop facts on a public page.
-  const topicHit = (q) => { const t = norm(q); return APP ? P.topics.some((tp) => tp.k.some((k) => t.includes(k))) : !!publicFact(t); };
-
-  /* Where answers come from:
-     - Quick buttons and common tech trouble: our own checked answers, instantly.
-     - Everything else: the AI on our server, streamed word by word. If it's busy, slow or off, built-in answers. */
-  async function answer(text, preset, show) {
-    if (!text) return P.stuck;
+  /* Every question goes to the AI on our server and comes back word by word. The one thing answered here is
+     personal information, which is caught before it leaves the laptop. If the AI cannot be reached, say so. */
+  async function answer(text, show) {
+    if (!text) return DOWN;
     if (personal(text)) return P.personal;   // it never leaves the laptop, and is not kept
     history.push({ role: "user", content: text });
     save();
     let reply = "";
-    if (preset || topicHit(text)) {
-      await new Promise((r) => setTimeout(r, 350));
-    } else if (online) {
-      try {
-        const r = await fetch("/api/sparky", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-8), week: week() }) });
-        const type = r.headers.get("content-type") || "";
-        if (r.ok && type.startsWith("text/plain") && r.body) {
-          const reader = r.body.getReader(), dec = new TextDecoder();
-          for (;;) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            reply += dec.decode(value, { stream: true });
-            if (reply.trim()) show(clean(reply));
-          }
-          reply = clean(reply).trim();
-        } else {
-          const d = await r.json().catch(() => ({}));
-          if (r.ok && d.reply) reply = d.reply;
-          else if (r.status === 404 || r.status === 405) online = false;
-          else if (d.error) reply = d.error;
+    try {
+      const r = await fetch("/api/sparky", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-8), week: week() }) });
+      const type = r.headers.get("content-type") || "";
+      if (r.ok && type.startsWith("text/plain") && r.body) {
+        const reader = r.body.getReader(), dec = new TextDecoder();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          reply += dec.decode(value, { stream: true });
+          if (reply.trim()) show(clean(reply));
         }
-      } catch { if (!reply) online = false; }
-    }
-    if (!reply) reply = local(text);
+        reply = clean(reply).trim();
+      } else {
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.reply) reply = clean(String(d.reply)).trim();
+        else if (d.error) reply = String(d.error);   // the server's own words, e.g. too many questions in a minute
+      }
+    } catch { /* no connection: fall through to DOWN */ }
+    if (!reply) reply = DOWN;
     history.push({ role: "assistant", content: reply });
     save();
     return reply;
