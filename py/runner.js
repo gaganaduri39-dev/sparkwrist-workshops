@@ -7,6 +7,16 @@
  */
 (() => {
   let runId = 0, stopped = false, waiting = null;
+
+  /* Skulpt pauses on every step of a loop, so a loop that never ends can be stopped. Its own way of carrying on
+     after a pause is a timer, and browsers slow timers down inside a frame like this one: each loop step took
+     about 30ms, so a loop of 1,000 steps ran out of time. We carry on straight away instead, and hand control
+     back to the browser every 30ms through a message channel (which is not slowed down), so the Stop button
+     still gets through and the page stays responsive. */
+  const chan = new MessageChannel();
+  let wake = null, lastBreath = 0;
+  chan.port1.onmessage = () => { const w = wake; wake = null; if (w) w(); };
+  const breathe = () => new Promise((resolve) => { wake = resolve; chan.port2.postMessage(0); });
   const post = (m) => parent.postMessage(Object.assign({ spk: 1 }, m), "*");
   const read = (f) => {
     if (!Sk.builtinFiles || !Sk.builtinFiles.files[f]) throw "File not found: '" + f + "'";
@@ -61,9 +71,16 @@
     });
     Sk.execStart = new Date();
     Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, m.code, true), {
-      "*": () => {
+      "*": (susp) => {
         if (stopped) throw new Error("__stopped__");
         if (!waiting && Date.now() - mark > limit) throw new Error("__timeout__");
+        const kind = susp && susp.data && susp.data.type;
+        if (kind === "Sk.delay" || kind === "Sk.yield") {
+          const now = Date.now();
+          if (now - lastBreath < 30) return Promise.resolve().then(() => susp.resume());
+          lastBreath = now;
+          return breathe().then(() => susp.resume());
+        }
       }
     }).then(
       () => post({ ev: "done", id: m.id, ok: true }),
