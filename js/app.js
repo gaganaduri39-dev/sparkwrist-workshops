@@ -68,7 +68,8 @@
   // Go to a screen. If we are already on that address (log in from "#/"), redraw it.
   const go = (h) => { if ((location.hash || "#/") === h) route(); else location.hash = h; };
   const initials = (n) => n.trim().split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
-  const title = (t) => { document.title = `${t}, SparkWrist Workshops`; };
+  // Tab titles read "Page | SparkWrist", the way most sites write theirs (Khan Academy, Stripe, UptimeRobot).
+  const title = (t) => { document.title = `${t} | SparkWrist`; };
 
   /* The app shell (app.html). Port of shadcn/ui's Dashboard example (shadcn@2.1.0, MIT,
      app/(app)/examples/dashboard): the bordered top bar with main-nav.tsx on the left and user-nav.tsx on the right.
