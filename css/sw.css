@@ -596,20 +596,27 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 
 /* =====================================================================
    12. Footer
-   Element from: UptimeRobot (uptimerobot.com/12-section): a dark footer,
-   four equal columns 48px apart, the brand column with the logo and a
-   two-line line under it, column headings that end in an accent-coloured
-   full stop, roomy 18px links 16px apart, one column on phones.
+   Panel from: Remote (remote.com/13-section, via 21st.dev): the footer
+   keeps the page's colour and holds one dark rounded panel (16px corners,
+   40px padding); the brand side has the logo large at the top and one
+   thing at the bottom, the link groups sit in a grid on the right, and the
+   small print runs under the panel. On phones the panel stacks and the
+   groups go two across.
+   Headings and links from: UptimeRobot (uptimerobot.com/12-section):
+   column headings that end in a full stop, roomy 18px links.
    Bottom bar from Airtable (www.airtable.com/09-section): a hairline, then
    small text left and small links right, wrapping on phones.
    Changed for us: navy, the full stops in the heading's white, our
    facts in the brand column, two link columns side by side on phones,
    no social icons, no pulsing dot.
    ===================================================================== */
-.sw-footer { background: var(--navy); color: var(--white); padding-block: var(--s-11) var(--s-6); font-size: var(--fs-16); line-height: var(--lh-16); --link: var(--white); --link-hover: var(--white); --focus: var(--focus-on-dark); --text: var(--white); --text-2: var(--on-dark-2); }
+.sw-footer { background: var(--blue); color: var(--white); padding-block: var(--s-5) var(--s-7); font-size: var(--fs-16); line-height: var(--lh-16); --link: var(--white); --link-hover: var(--white); --focus: var(--focus-on-dark); --text: var(--white); --text-2: var(--on-dark-2); }
 .sw-footer .logo, .sw-footer .logo:hover { color: var(--white); }
-.sw-footer-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)) minmax(min-content, 1fr); gap: var(--s-8); }   /* min-content: the Contact column is never narrower than the email address, which does not wrap */
-.sw-footer-brand p { margin-top: var(--s-4); max-width: 18rem; font-size: var(--fs-18); line-height: 1.3; color: var(--on-dark-2); }
+.sw-footer-panel { display: flex; gap: var(--s-8); padding: var(--s-8); border-radius: 16px; background: var(--navy); overflow: hidden; }
+.sw-footer-brand { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--s-9); }
+.sw-footer-brand .logo-svg { height: 44px; }
+.sw-footer-brand p { font-size: var(--fs-24); line-height: 1.2; font-weight: var(--fw-bold); color: var(--white); }
+.sw-footer-groups { flex: 1.7 1 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(min-content, 1.25fr); gap: var(--s-7); }   /* min-content: the Contact column is never narrower than the email address, which does not wrap */
 .sw-footer .sw-footer-title { margin: 0 0 var(--s-4); font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-bold); color: var(--white); letter-spacing: 0; }
 .sw-footer .sw-footer-title::after { content: "."; }   /* UptimeRobot's full stop, in the heading's own white (yellow is only ever a fill behind navy words) */
 .sw-footer-links { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
@@ -619,18 +626,23 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sw-footer-contact p + p { margin-top: var(--s-3); }
 .sw-footer-contact a { color: var(--white); text-decoration-color: color-mix(in srgb, var(--white) 45%, transparent); white-space: nowrap; }
 .sw-footer-contact a:hover { text-decoration-color: var(--white); }
-.sw-footer-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-4) var(--s-6); margin-top: var(--s-10); padding-top: var(--s-5); border-top: var(--bw) solid var(--code-rule); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--on-dark-2); }
+.sw-footer-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-4) var(--s-6); margin-top: var(--s-5); padding-inline: var(--s-2); font-size: var(--fs-14); line-height: var(--lh-14); color: var(--white); }
 .sw-footer-bar p + p { margin-top: var(--s-1); }
 .sw-footer-about { max-width: 46rem; }
 .sw-footer-legal { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0; padding: 0; list-style: none; }
-.sw-footer-legal a { display: inline-flex; align-items: center; min-height: 24px; color: var(--on-dark-2); font-weight: var(--fw-medium); }
-.sw-footer-legal a:hover { color: var(--white); }
+.sw-footer-legal a { display: inline-flex; align-items: center; min-height: 24px; color: var(--white); font-weight: var(--fw-medium); }
 @media (pointer: coarse) { .sw-footer-links a, .sw-footer-legal a { min-height: var(--h-md); } }
-@media (max-width: 1023px) { .sw-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-7) var(--s-5); } }
+@media (max-width: 1023px) {
+  .sw-footer-panel { flex-direction: column; gap: var(--s-8); padding: var(--s-7); }
+  .sw-footer-brand { gap: var(--s-5); }
+}
 @media (max-width: 767px) {
-  .sw-footer { padding-top: var(--s-9); }
-  .sw-footer-brand, .sw-footer-contact { grid-column: 1 / -1; }
-  .sw-footer-bar { margin-top: var(--s-8); }
+  .sw-footer { padding-top: var(--s-4); }
+  .sw-footer-panel { padding: var(--s-5); gap: var(--s-7); }
+  .sw-footer-brand .logo-svg { height: 36px; }
+  .sw-footer-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-7) var(--s-4); }
+  .sw-footer-contact { grid-column: 1 / -1; }
+  .sw-footer-bar { padding-right: 4.5rem; }   /* clear of the round chat button */
 }
 
 
@@ -967,11 +979,14 @@ html.still *, html.still *::before, html.still *::after { animation: none !impor
 .sw-bg--order { --y: 11rem; --w: 31rem; bottom: auto; height: 56rem; }
 @media (min-width: 600px) and (max-width: 1199px) { .sw-bg--food, .sw-bg--parents, .sw-bg--order { --x: 15rem; --w: 31rem; --h: 24rem; } }
 @media (min-width: 600px) and (max-width: 899px) { .sw-bg--learn, .sw-bg--order { --x: 20rem; --w: 44rem; --h: 16rem; } }
-/* The footer's closing wordmark: the logo file is the mask, the ink shows through the letters.
-   Without WebGL the letters are a flat blue. */
-.sw-footer-mark { position: relative; isolation: isolate; aspect-ratio: 874 / 150; margin-top: var(--s-8); margin-bottom: var(--s-5); background: #2A5BB5;
-  -webkit-mask: url("../assets/logo-white.svg") center / contain no-repeat; mask: url("../assets/logo-white.svg") center / contain no-repeat; }
-@media (max-width: 599px) { .sw-footer-mark { margin-bottom: 5rem; } }   /* clear of the round chat button */
+/* The footer panel's ink: behind the brand side only, fading out before the link groups. */
+.sw-bg--footer { -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 18%, transparent 39%); mask-image: linear-gradient(90deg, #000 0%, #000 18%, transparent 39%); }
+/* The blue around the footer panel carries the closing band's ink. Where a closing band sits above the footer,
+   the footer's ink starts a little way up inside the band and fades in while the band's own ink fades out, so the
+   two read as one field with no edge between them. */
+.sw-bg--close { -webkit-mask-image: linear-gradient(#000 55%, transparent 100%); mask-image: linear-gradient(#000 55%, transparent 100%); }
+body:has(.sw-close) .sw-bg--foot { top: -3.5rem; -webkit-mask-image: linear-gradient(transparent 0, #000 7rem); mask-image: linear-gradient(transparent 0, #000 7rem); }   /* 3.5rem: less than the band's bottom padding, so it never reaches the button */
+@media (max-width: 1023px) { .sw-bg--footer { -webkit-mask-image: linear-gradient(#000 0%, transparent 13rem); mask-image: linear-gradient(#000 0%, transparent 13rem); } }
 .sw-bg--auth { z-index: 0; -webkit-mask-image: linear-gradient(transparent 6%, #000 26%, #000 48%, transparent 76%); mask-image: linear-gradient(transparent 6%, #000 26%, #000 48%, transparent 76%); }
 @media (max-width: 599px) {
   .sw-bg--hero { height: 32rem;
