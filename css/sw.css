@@ -967,6 +967,11 @@ html.still *, html.still *::before, html.still *::after { animation: none !impor
 .sw-bg--order { --y: 11rem; --w: 31rem; bottom: auto; height: 56rem; }
 @media (min-width: 600px) and (max-width: 1199px) { .sw-bg--food, .sw-bg--parents, .sw-bg--order { --x: 15rem; --w: 31rem; --h: 24rem; } }
 @media (min-width: 600px) and (max-width: 899px) { .sw-bg--learn, .sw-bg--order { --x: 20rem; --w: 44rem; --h: 16rem; } }
+/* The footer's closing wordmark: the logo file is the mask, the ink shows through the letters.
+   Without WebGL the letters are a flat blue. */
+.sw-footer-mark { position: relative; isolation: isolate; aspect-ratio: 874 / 150; margin-top: var(--s-8); margin-bottom: var(--s-5); background: #2A5BB5;
+  -webkit-mask: url("../assets/logo-white.svg") center / contain no-repeat; mask: url("../assets/logo-white.svg") center / contain no-repeat; }
+@media (max-width: 599px) { .sw-footer-mark { margin-bottom: 5rem; } }   /* clear of the round chat button */
 .sw-bg--auth { z-index: 0; -webkit-mask-image: linear-gradient(transparent 6%, #000 26%, #000 48%, transparent 76%); mask-image: linear-gradient(transparent 6%, #000 26%, #000 48%, transparent 76%); }
 @media (max-width: 599px) {
   .sw-bg--hero { height: 32rem;
