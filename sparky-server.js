@@ -2,9 +2,11 @@
  * POST /api/sparky  { messages: [{ role: "user"|"assistant", content }], week }
  * GET  /api/sparky  -> which brain is on and how fast it is (handy for checking a deploy)
  *
- * Which brain Sparky uses (first match wins):
- *   1. Claude, when ANTHROPIC_API_KEY is set (Railway variable). Replies come back as JSON.
- *   2. Groq, when GROQ_API_KEY is set (Railway variable; model in GROQ_MODEL). Fast, hosted, streamed.
+ * Which brain Sparky uses (first match wins). Every key is a Railway variable, never in this repo:
+ *   1. Claude, when ANTHROPIC_API_KEY is set. Replies come back as JSON.
+ *   2. NVIDIA, when NVIDIA_API_KEY is set (model in NVIDIA_MODEL). Hosted, streamed.
+ *      Groq, when GROQ_API_KEY is set (model in GROQ_MODEL). Hosted, streamed.
+ *      Both speak the same chat format, so they share one code path (HOSTED below).
  *      Replies are streamed as plain text so students see words right away.
  *   3. Neither key (or the AI is busy or slow): answers { offline: true } and Sparky says he can't answer right now.
  *      There is no self-hosted model and there are no canned answers.
@@ -20,9 +22,14 @@ if (process.env.ANTHROPIC_API_KEY) {
   client = new Anthropic();
 }
 const MODEL = process.env.SPARKY_MODEL || "claude-opus-5-5";
-const GROQ_KEY = !client && process.env.GROQ_API_KEY ? process.env.GROQ_API_KEY.trim() : "";
-const GROQ_URL = "https://api.groq.com/openai/v1";
-let groqModel = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+// The hosted chat API in use, if any. `prefer` is tried in order when the chosen model is not offered to this key.
+const env = (k) => (process.env[k] || "").trim();
+const HOSTED = client ? null
+  : env("NVIDIA_API_KEY") ? { name: "nvidia", label: "NVIDIA", key: env("NVIDIA_API_KEY"), url: (env("NVIDIA_BASE_URL") || "https://integrate.api.nvidia.com/v1").replace(/\/$/, ""),
+      model: env("NVIDIA_MODEL") || "meta/llama-3.3-70b-instruct", prefer: ["meta/llama-3.3-70b-instruct", "meta/llama-3.1-70b-instruct", "meta/llama-3.1-8b-instruct"] }
+  : env("GROQ_API_KEY") ? { name: "groq", label: "Groq", key: env("GROQ_API_KEY"), url: "https://api.groq.com/openai/v1",
+      model: env("GROQ_MODEL") || "llama-3.1-8b-instant", prefer: ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"] }
+  : null;
 const state = { ready: false };
 
 // Read the curriculum straight from js/content.js so Sparky always matches the site.
@@ -40,7 +47,7 @@ const facts = [
   `Where: ${S.session.where}.`,
   `Adults in the room: ${S.session.ratio}.`,
   `Cost: free. Each student brings ${S.foodItems} canned goods to get a wristband. Every can goes to ${S.foodBank}.`,
-  `Canned goods to bring: ${(S.food.bring || []).join(", ")}. Not accepted: ${S.food.dontBring}`,
+  `Any ${S.foodItems} canned goods count. They do not have to be different kinds. Examples of what works: ${(S.food.bring || []).map((x) => x.toLowerCase()).join(", ")}. Not accepted: ${String(S.food.dontBring).toLowerCase()}`,
   `Signing up: a parent or guardian fills out the form on the Sign up page of this site.`,
   `Questions the leaders can answer: ${S.email}.`,
   ...(S.faq || []).map((f) => `${f.q} ${fillIn(f.a)}`)
@@ -61,7 +68,7 @@ How to talk:
 
 Rules you always follow:
 - Never give quiz answers, and never write a student's project or code lab answer for them. Explain the idea, point at the line to look at, or show a tiny example that is different from their task.
-- When a student shares an error, say what that kind of error means and where to look. Let them make the fix.
+- Give hints, not fixes. When a student shares an error or a bug, say in words what kind of mistake it is and which line or idea to check, or ask one question that points at the cause. Do not write the corrected line of code, and do not show code that solves their task. Finding the fix is their job.
 - Never ask for personal information. If someone shares a real name, address, phone number, email, school, birthday or password, tell them not to share that online.
 - If a student seems upset, hurt or unsafe, or someone is bothering them online, tell them to talk to a leader or a trusted adult right away.
 - Only talk about Python, coding, online safety, the workshops and using this site. For anything else, say that is outside what you help with.
@@ -78,32 +85,32 @@ ${siteFacts}
 The 6 weeks:
 ${curriculum}`;
 
-// Check the Groq key works and pick a model it can use (the list of models changes over time).
-async function prepareGroq(tries = 0) {
-  if (!GROQ_KEY) return;
+// Check the key works and pick a model it can use (the list of models changes over time).
+async function prepareHosted(tries = 0) {
+  if (!HOSTED) return;
+  const H = HOSTED;
   try {
-    const r = await fetch(`${GROQ_URL}/models`, { headers: { Authorization: `Bearer ${GROQ_KEY}` } });
-    if (r.status === 401) return console.error("Sparky: Groq says the API key is not valid.");
+    const r = await fetch(`${H.url}/models`, { headers: { Authorization: `Bearer ${H.key}` } });
+    if (r.status === 401 || r.status === 403) return console.error(`Sparky: ${H.label} says the API key is not valid.`);
     if (!r.ok) throw new Error("models " + r.status);
     const ids = ((await r.json()).data || []).filter((m) => m.active !== false).map((m) => m.id);
-    if (!ids.includes(groqModel)) {
-      // Not a chat model: speech, safety filters, embeddings and the like.
-      const chat = ids.filter((m) => !/whisper|tts|speech|guard|embed|safeguard|playai|orpheus|compound|allam|prompt/i.test(m));
-      console.log("Sparky: Groq models for this key:", ids.join(", ") || "(none)");
-      const pick = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"].find((m) => ids.includes(m))
+    if (ids.length && !ids.includes(H.model)) {
+      // Not a chat model: speech, safety filters, embeddings, vision and the like.
+      const chat = ids.filter((m) => !/whisper|tts|speech|guard|embed|safeguard|playai|orpheus|compound|allam|prompt|rerank|vision|clip|nv-|parakeet|riva|ocr|detect|video|image|sdxl|diffusion/i.test(m));
+      const pick = H.prefer.find((m) => ids.includes(m))
         || chat.find((m) => /instant|8b|mini|small|fast/i.test(m)) || chat.find((m) => /llama|gpt-oss|qwen|gemma|mixtral|kimi/i.test(m)) || chat[0];
-      if (!pick) return console.error("Sparky: Groq has no chat model this key can use.");
-      console.log(`Sparky: Groq does not offer ${groqModel}, using ${pick}.`);
-      groqModel = pick;
+      if (!pick) return console.error(`Sparky: ${H.label} has no chat model this key can use.`);
+      console.log(`Sparky: ${H.label} does not offer ${H.model}, using ${pick}.`);
+      H.model = pick;
     }
     state.ready = true;
-    console.log(`Sparky: ready on Groq with ${groqModel}.`);
+    console.log(`Sparky: ready on ${H.label} with ${H.model}.`);
   } catch (e) {
-    if (tries < 10) setTimeout(() => prepareGroq(tries + 1), 15000);
-    else console.error("Sparky: Groq not reachable:", e.message);
+    if (tries < 10) setTimeout(() => prepareHosted(tries + 1), 15000);
+    else console.error(`Sparky: ${H.label} not reachable:`, e.message);
   }
 }
-prepareGroq();
+prepareHosted();
 
 const hits = new Map(); // ip -> [timestamps]
 function limited(ip) {
@@ -121,8 +128,9 @@ function send(res, code, obj, HEADERS) {
   res.end(JSON.stringify(obj));
 }
 
-/* Stream a reply from Groq to the browser, word by word. */
-async function streamGroq(msgs, res, HEADERS) {
+/* Stream a reply from the hosted chat API (NVIDIA or Groq) to the browser, word by word. */
+async function streamHosted(msgs, res, HEADERS) {
+  const H = HOSTED;
   const ctl = new AbortController();
   const started = Date.now();
   let wrote = false;
@@ -130,15 +138,15 @@ async function streamGroq(msgs, res, HEADERS) {
   const total = setTimeout(() => ctl.abort(), 40000);
   res.on("close", () => { if (!res.writableEnded) ctl.abort(); });
   try {
-    const r = await fetch(`${GROQ_URL}/chat/completions`, {
+    const r = await fetch(`${H.url}/chat/completions`, {
       method: "POST", signal: ctl.signal,
-      headers: { Authorization: `Bearer ${GROQ_KEY}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${H.key}`, "Content-Type": "application/json", Accept: "text/event-stream" },
       // Models that think before answering get told to think briefly, and enough room to finish the answer.
-      body: JSON.stringify(Object.assign({ model: groqModel, stream: true, temperature: 0.4, max_tokens: 900, messages: [{ role: "system", content: SYSTEM }, ...msgs] },
-        /gpt-oss/i.test(groqModel) ? { reasoning_effort: "low" } : {}))
+      body: JSON.stringify(Object.assign({ model: H.model, stream: true, temperature: 0.4, max_tokens: 900, messages: [{ role: "system", content: SYSTEM }, ...msgs] },
+        H.name === "groq" && /gpt-oss/i.test(H.model) ? { reasoning_effort: "low" } : {}))
     });
     if (r.status === 429) return send(res, 200, { offline: true, busy: true }, HEADERS);
-    if (!r.ok || !r.body) throw new Error("groq " + r.status + " " + (await r.text().catch(() => "")).slice(0, 300));
+    if (!r.ok || !r.body) throw new Error(H.name + " " + r.status + " " + (await r.text().catch(() => "")).slice(0, 300));
     const dec = new TextDecoder();
     let buf = "";
     for await (const chunk of r.body) {
@@ -161,10 +169,10 @@ async function streamGroq(msgs, res, HEADERS) {
       }
     }
     // Timings only. We never log what kids type.
-    console.log(`Sparky: answered in ${((Date.now() - started) / 1000).toFixed(1)}s on Groq`);
+    console.log(`Sparky: answered in ${((Date.now() - started) / 1000).toFixed(1)}s on ${H.label}`);
     if (wrote) res.end(); else send(res, 200, { offline: true }, HEADERS);
   } catch (e) {
-    console.error("Sparky Groq error:", e.name === "AbortError" ? "too slow" : e.message);
+    console.error(`Sparky ${H.label} error:`, e.name === "AbortError" ? "too slow" : e.message);
     if (wrote) res.end(); else send(res, 200, { offline: true }, HEADERS);
   } finally {
     clearTimeout(first); clearTimeout(total);
@@ -173,10 +181,10 @@ async function streamGroq(msgs, res, HEADERS) {
 
 function handle(req, res, HEADERS) {
   if (req.method === "GET") {
-    return send(res, 200, client ? { brain: "claude", ready: true } : GROQ_KEY ? { brain: "groq", model: groqModel, ready: state.ready } : { brain: "none", ready: false }, HEADERS);
+    return send(res, 200, client ? { brain: "claude", ready: true } : HOSTED ? { brain: HOSTED.name, model: HOSTED.model, ready: state.ready } : { brain: "none", ready: false }, HEADERS);
   }
   if (req.method !== "POST") return send(res, 405, { error: "POST only" }, HEADERS);
-  if (!client && !(GROQ_KEY && state.ready)) return send(res, 200, { offline: true }, HEADERS);
+  if (!client && !(HOSTED && state.ready)) return send(res, 200, { offline: true }, HEADERS);
   const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
   if (limited(ip)) return send(res, 429, { error: "Sparky needs a quick break. Try again in a minute." }, HEADERS);
 
@@ -194,7 +202,7 @@ function handle(req, res, HEADERS) {
     const week = Number.isInteger(data.week) && data.week >= 1 && data.week <= 6 ? data.week : null;
     if (week) msgs[msgs.length - 1].content = `[The student is on Week ${week}: ${S.weeks[week - 1].title}]\n${msgs[msgs.length - 1].content}`;
 
-    if (GROQ_KEY) return streamGroq(msgs, res, HEADERS);
+    if (HOSTED) return streamHosted(msgs, res, HEADERS);
     try {
       const r = await client.beta.messages.create({
         model: MODEL,

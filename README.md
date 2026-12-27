@@ -73,7 +73,7 @@ The answer key lives in `answers.js`, which is never sent to students.
 The "Ask Sparky" button opens a chat helper for tech trouble and for this week's lesson. It explains errors and ideas, but it never gives quiz answers and never writes a student's project for them.
 
 - **Instant answers** come from the help topics in `js/content.js` (`sparky.topics`).
-- **AI answers** come from Groq, with the key in the `GROQ_API_KEY` variable on Railway (model in `GROQ_MODEL`). Set `ANTHROPIC_API_KEY` to use Claude instead (`SPARKY_MODEL`). There is no self-hosted model. With no key, Sparky says he can't answer right now.
+- **AI answers** come from a hosted API by key, set as a Railway variable: NVIDIA when `NVIDIA_API_KEY` is set (model in `NVIDIA_MODEL`), otherwise Groq with `GROQ_API_KEY` (model in `GROQ_MODEL`). Set `ANTHROPIC_API_KEY` to use Claude instead (`SPARKY_MODEL`). There is no self-hosted model. With no key, Sparky says he can't answer right now.
 - If the AI is busy or off, students still get the built-in answers.
 
 ## Run it on your computer
@@ -99,7 +99,9 @@ Connect this GitHub repo; Railway runs `npm start`. Set these variables on the s
 | `DATA_DIR` | Where accounts and projects are saved. Point it at a volume (for example `/data`) so they survive new deploys. |
 | `ADMIN_NAME`, `ADMIN_PASSWORD` | One admin account. |
 | `ADMIN_ACCOUNTS` | More admins, written as `Name:password,Name:password`. |
-| `GROQ_API_KEY` | The key Sparky's AI uses. |
+| `NVIDIA_API_KEY` | An NVIDIA key for Sparky's AI. Used first when set. |
+| `NVIDIA_MODEL` | Which NVIDIA model to use (optional). |
+| `GROQ_API_KEY` | A Groq key for Sparky's AI, used when there is no NVIDIA key. |
 | `GROQ_MODEL` | Which Groq model to use (optional). |
 
 `server.js` adds security headers (CSP, HSTS, no framing) and only serves the public files.
