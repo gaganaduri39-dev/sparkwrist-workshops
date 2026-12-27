@@ -18,14 +18,14 @@ The website and learning site for **SparkWrist Workshops**, our FBLA Event Plann
 
 | Week | Python | Security idea | Project (turned in and graded) |
 | --- | --- | --- | --- |
-| 1 Hello, Python | print, variables, input, strings vs. ints, int() and str() | Why you use a codename online; how many PINs exist | Codename generator |
-| 2 Crack the Vault | if / elif / else, and / or, while loops | Brute force and lockouts | Vault game with a 5-try lockout |
-| 3 Secret Codes | strings, for loops, nested loops | Encryption, keys, and a brute-force attack | Caesar cipher machine |
-| 4 Password Checker | functions with parameters, return | The math of password length | Password strength checker |
-| 5 Spot the Phish | lists, parallel lists, range() | Phishing red flags, reading web addresses, two-step login | Phishing quiz game |
-| 6 Showcase Day | menus, input validation, testing | Putting it together | Security toolkit, presented to parents |
+| 1 Hello, Python | print, variables, input, types, int() and str(), ** // %, f-strings, reading errors | How many PINs and passwords exist, and how long trying them all takes | Codename generator |
+| 2 Crack the Vault | comparisons, if / elif / else, and / or / not, while loops, break, random | Brute force, lockouts, halving a search | Vault game with a lockout |
+| 3 Secret Codes | for loops over text, ord() and chr(), % 26, building strings | Encryption, keys, and cracking a cipher by trying every key | Caesar cipher machine |
+| 4 Password Checker | functions with parameters and return, True / False checks | Search space as pool ** length, common passwords, passphrases, two-step login | Password strength checker |
+| 5 Spot the Phish | lists, dictionaries, split() | Phishing red flags, reading which site a link really leads to | Phishing quiz game |
+| 6 Showcase Day | functions behind a menu, checking input, testing edge cases, reading tracebacks | Why a program checks what someone types | Security toolkit, presented to parents |
 
-The level is set for grades 6 to 8 (CSTA Level 2): data types, compound conditionals, nested loops, functions with parameters, and testing with unexpected input.
+The level is set for grades 6 to 8 (CSTA Level 2): data types, compound conditionals, loops, functions with parameters, lists and dictionaries, and testing with unexpected input. Every step is predict-then-run or find-the-bug, and the leader script talks to students as 11 to 14 year olds.
 
 Every week has the same five tasks: **Step by step** (the lesson, with examples students can run), **Code lab** (short challenges that check themselves), **Drill**, **Quiz**, and **Project**.
 
