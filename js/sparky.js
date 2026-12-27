@@ -20,9 +20,6 @@
   const hello = APP ? P.hello : `Hi, I'm ${P.name}. Ask me about the workshops: when they are, where, and what to bring.`;
   // Said only when the AI cannot be reached. Never a made-up answer.
   const DOWN = APP ? `I can't answer right now. Try again in a minute, or ask a leader.` : `I can't answer right now. Try again in a minute, or email the workshop leaders at ${S.email}.`;
-  /* Sparky's face: a robot from DiceBear's "Bottts Neutral" set (design by Pablo Stanley, free for personal and
-     commercial use; DiceBear is MIT), generated once with the seed "Sparky" on our blue and saved as assets/sparky.svg. */
-  const FACE = "assets/sparky.svg?v=1";
   // The X the launcher turns into is the "x" icon from our own set; the hover label is Basecoat's tooltip.
   const fabX = (UI.lucide || (() => ""))("x").replace("<svg", '<svg data-sparky-x');
   const fabHtml = `<button type="button" class="sparky-fab" aria-expanded="false" aria-controls="sparky-panel" data-tooltip="Ask ${esc(P.name)}" data-side="left">${window.swIcon ? window.swIcon("chat", 28) : ""}${fabX}<span>Ask ${esc(P.name)}</span></button>`;
@@ -34,7 +31,7 @@
       <div class="card sparky-card h-full gap-0 py-0">
         <header class="flex flex-row items-center gap-4 border-b px-4 py-3">
           <div class="flex min-w-0 items-center gap-3">
-            <img class="sparky-avatar" src="${FACE}" alt="" width="40" height="40">
+            <span class="sparky-avatar" aria-hidden="true">${UI.mark(20)}</span>
             <div class="min-w-0">
               <h2 id="sparky-title" class="text-base font-semibold leading-none">${esc(P.name)}</h2>
               <p id="sparky-desc" class="mt-1 text-sm text-muted-foreground">${APP ? "Hints, not answers. You write the code." : "Ask about the workshops."}</p>
@@ -55,8 +52,8 @@
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(history.slice(-20))); } catch { /* fine */ } };
 
   /* The chat: Deep Chat 2.5.1 (MIT, https://github.com/OvidijusParsiunas/deep-chat), self-hosted and unmodified in
-     vendor/deep-chat/. Loaded the first time someone opens Sparky. It draws the messages, the typing dots, Sparky's
-     face beside each answer and the text box; `connect.handler` hands each question to answer() below, so nothing goes anywhere but
+     vendor/deep-chat/. Loaded the first time someone opens Sparky. It draws the messages, the typing dots and the
+     text box; `connect.handler` hands each question to answer() below, so nothing goes anywhere but
      our own server. Colours only are ours. */
   let chat = null, loading = null;
   const loadChat = () => loading || (loading = new Promise((ok, bad) => {
@@ -79,8 +76,6 @@
     const plane = { styles: { default: { filter: "brightness(0) invert(1)", width: "20px", height: "20px", margin: "0", position: "static" } } };
     chat.submitButtonStyles = { submit: { container: { default: circle, hover: { backgroundColor: DARK }, click: { backgroundColor: NAVY } }, svg: plane },
       disabled: { container: { default: { ...circle, backgroundColor: "#B9C6DA" } }, svg: plane } };
-    // Sparky's face beside his answers. The person asking gets no picture.
-    chat.avatars = { ai: { src: FACE, styles: { avatar: { width: "28px", height: "28px", borderRadius: "50%" }, container: { marginTop: "2px", marginRight: "8px" } } }, user: { styles: { container: { display: "none" } } } };
     chat.auxiliaryStyle = ".input-button:focus-visible { outline: 3px solid #2F6FEB; outline-offset: 2px; }";
     chat.introMessage = { text: hello };
     if (history.length) chat.history = history.map((m) => ({ role: m.role === "user" ? "user" : "ai", text: m.content }));
