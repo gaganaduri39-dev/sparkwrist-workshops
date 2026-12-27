@@ -3,7 +3,7 @@
  * Accounts live on the workshop server (api.js), so a student can log in from any laptop and
  * leaders can see and grade their work.
  *   student ("kid") -> made-up nickname + grade + the class code from the workshop room. No email or real name.
- *   leader          -> first name + the leader code.
+ *   leader          -> no sign-up. The site owner sets leader accounts up on the server.
  *
  * Passwords are sent once over HTTPS and never stored: the server keeps only a salted scrypt hash.
  * Logging in sets an HttpOnly cookie that page scripts can't read.

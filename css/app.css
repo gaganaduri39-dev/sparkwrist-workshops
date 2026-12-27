@@ -67,6 +67,11 @@ html { scroll-padding-bottom: 6rem; }
 .app-view h1[tabindex="-1"]:focus { outline: none; }
 /* Logged out (route() adds .sea to <main>): the authentication page fills the space, no padding */
 .app-main.sea > .app-view { padding: 0; }
+/* shadcn's authentication page is 800px tall. Ours grows to fill a taller screen, so the navy side runs down to the
+   footer and the form stays centred in the space. */
+.app-view:has(> .auth) { display: flex; flex-direction: column; }
+.app-view > .auth { flex: 1 0 auto; }
+.auth > .auth-side { align-self: stretch; height: auto; }
 .app-logo { min-height: 0; }
 .app-logo .logo-svg { height: 26px; }
 .app-foot-logo { min-height: 0; }

@@ -6,7 +6,8 @@
  * Security habits (the same ones we teach in the workshops):
  *  - Passwords are never stored. Each one is salted and run through scrypt.
  *  - Logging in sets an HttpOnly cookie, so page scripts can never read the session.
- *  - Students need the class code to sign up; leaders need the leader code. Both live on the server only.
+ *  - Students need the class code to sign up. It lives on the server only. Nobody can sign up as a leader:
+ *    leader accounts come from ADMIN_NAME / ADMIN_PASSWORD / ADMIN_ACCOUNTS on the server.
  *  - Log-in and sign-up attempts are rate limited.
  *  - Only leaders can read other people's data, and every leader route checks the role.
  */
@@ -150,6 +151,7 @@ R["GET /api/me"] = (req) => { const u = who(req); need(u, 401, "Not logged in.")
 
 R["POST /api/signup"] = async (req, b, extra) => {
   need(!limited(req, "signup", 12, 30), 429, "Too many tries. Wait a few minutes.");
+  need(b.role !== "leader", 403, "Leader accounts are set up by the site owner.");   // leader sign-up is closed (owner's call)
   const kid = b.role !== "leader";
   const err = checkName(b.name, kid);
   need(!err, 400, err);

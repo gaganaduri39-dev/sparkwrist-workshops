@@ -55,7 +55,7 @@ The answer key lives in `answers.js`, which is never sent to students.
 
 - Accounts are saved on the workshop server so students can log in from any laptop and leaders can grade.
 - Students use a **made-up nickname**, a grade and a password. No real name, email or birthday. They need the **class code** (written on the board) to sign up.
-- Leaders need the **leader code** to sign up. The admin account is created from the `ADMIN_NAME` and `ADMIN_PASSWORD` variables on the server. Changing `ADMIN_PASSWORD` resets the admin's password.
+- Nobody can sign up as a leader. Leader accounts are created from the `ADMIN_NAME` and `ADMIN_PASSWORD` variables on the server (more with `ADMIN_ACCOUNTS="Name:password,Name:password"`). Changing `ADMIN_PASSWORD` resets the admin's password.
 - Passwords are never stored: only a salted scrypt hash. Sessions use an HttpOnly cookie. Log-ins and sign-ups are rate limited.
 - Only leaders can see students' code and progress. The parent sign-up form collects a parent's name and email, and only leaders can see those.
 - Sparky never logs what students type.

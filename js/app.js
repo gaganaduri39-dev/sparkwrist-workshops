@@ -1,6 +1,6 @@
 /* The learning site for the workshops: log in, Home, the 6 weeks, projects and the playground.
    Leader screens (run sheets, grading, the class list) are in js/hub.js.
-   Hash routes: #/login  #/signup  #/signup/leader  #/week/3/quiz  #/play  #/certificate  #/account  #/hub/... */
+   Hash routes: #/login  #/signup  #/week/3/quiz  #/play  #/certificate  #/account  #/hub/... */
 (() => {
   const S = window.SPARK;
   const { esc, ph, icon, sparky, thisWeek, weekDate } = UI;
@@ -183,7 +183,7 @@
     // A server message goes under the field it is about; anything else goes above the button.
     const place = (msg) => {
       const m = String(msg || "");
-      const name = /name or password/i.test(m) ? "" : /class code|leader code/i.test(m) ? "code" : /password/i.test(m) ? "password" : /grade/i.test(m) ? "grade"
+      const name = /name or password/i.test(m) ? "" : /class code/i.test(m) ? "code" : /password/i.test(m) ? "password" : /grade/i.test(m) ? "grade"
         : /nickname|characters|letters|name is already|taken/i.test(m) ? "name" : "";
       const input = name ? show(name, m) : null;
       if (!input) showGeneral(m);
@@ -227,7 +227,7 @@
     return `
       <div class="auth relative mx-auto grid min-h-[800px] w-full max-w-[1400px] flex-col items-center justify-center px-8 lg:max-w-none lg:grid-cols-2 lg:px-0">
         <a href="${switchHref}" class="btn absolute right-4 top-4 md:right-8 md:top-8" data-variant="ghost">${switchLabel}</a>
-        <div class="relative hidden h-full flex-col bg-muted p-10 text-white lg:flex">
+        <div class="auth-side relative hidden h-full flex-col bg-muted p-10 text-white lg:flex">
           <div class="absolute inset-0 bg-brand-navy"></div>
           <div class="sw-bg sw-bg--auth" data-bg="auth" aria-hidden="true"></div>
           <div class="relative z-20 flex items-center text-lg font-medium">
@@ -271,7 +271,7 @@
               <button class="btn auth-submit w-full" type="submit">Log in</button>
             </div>
           </form>`,
-      footer: `New here? ${footLink("#/signup", "Make your account")}<br>Workshop leader? ${footLink("#/signup/leader", "Leader sign up")}`,
+      footer: `New here? ${footLink("#/signup", "Make your account")}`,
     }), "Log in");
     const f = view.querySelector("#f"), form = authForm(f);
     f.addEventListener("submit", async (e) => {
@@ -288,8 +288,8 @@
     });
   }
 
-  function signup(role) {
-    const kid = role === "kid";
+  // Students only. Leader accounts are not made here: the site owner sets them up on the server (ADMIN_ACCOUNTS).
+  function signup() {
     // Grade: Basecoat's choice-card radios (basecoatui.com/components/radio-group, "choice card": a label around a
     // horizontal field with the words and the radio), so the whole row is the tap target. Same name, values and ids.
     const grade = `
@@ -312,43 +312,42 @@
               ${helpLine("band", "It's printed on your band.")}
             </div>`;
     render(authPage({
-      heading: kid ? "Make your account" : "Leader sign up",
-      sub: kid ? "It takes a minute. You need the class code from the board." : "For the high school students who run the workshops. You need the leader code.",
+      heading: "Make your account",
+      sub: "It takes a minute. You need the class code from the board.",
       switchHref: "#/login", switchLabel: "Log in",
       form: `
           <form id="f" novalidate aria-labelledby="auth-title">
             <div class="grid gap-4">
-              ${textField({ name: "name", label: kid ? "Nickname" : "Your first name", help: kid ? "Use a made-up nickname, not your real name. Like CodeFox or PixelTaco." : "Students will see this name.", attrs: 'autocomplete="username" maxlength="20" required autocapitalize="none" spellcheck="false"' })}
-              ${kid ? grade + band + textField({ name: "code", label: "Class code", help: "It's written on the board in the workshop room.", attrs: 'autocomplete="off" autocapitalize="characters" required spellcheck="false"' })
-                : textField({ name: "code", label: "Leader code", help: "Gagan, Krishay or Woody can give you this.", attrs: 'autocomplete="off" required spellcheck="false"' })}
-              ${passwordField({ help: kid ? "At least 8 characters. Three random words stuck together work great. Don't reuse one from another site." : "At least 10 characters.", autocomplete: "new-password" })}
+              ${textField({ name: "name", label: "Nickname", help: "Use a made-up nickname, not your real name. Like CodeFox or PixelTaco.", attrs: 'autocomplete="username" maxlength="20" required autocapitalize="none" spellcheck="false"' })}
+              ${grade + band + textField({ name: "code", label: "Class code", help: "It's written on the board in the workshop room.", attrs: 'autocomplete="off" autocapitalize="characters" required spellcheck="false"' })}
+              ${passwordField({ help: "At least 8 characters. Three random words stuck together work great. Don't reuse one from another site.", autocomplete: "new-password" })}
               ${generalError}
               <button class="btn auth-submit w-full" type="submit">Make my account</button>
             </div>
           </form>`,
-      footer: `Already have an account? ${footLink("#/login", "Log in")}<br>${kid ? `Workshop leader? ${footLink("#/signup/leader", "Leader sign up")}` : `Student? ${footLink("#/signup", "Make a student account")}`}<br>Forgot your password? Ask a leader.`,
-    }), kid ? "Sign up" : "Leader sign up");
+      footer: `Already have an account? ${footLink("#/login", "Log in")}<br>Forgot your password? Ask a leader.`,
+    }), "Sign up");
     const f = view.querySelector("#f"), form = authForm(f);
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       form.clear();
       const missing = [];
-      if (!val(f, "name").trim()) missing.push(form.show("name", kid ? "Pick a nickname." : "Type your first name."));
-      if (kid && !val(f, "grade")) missing.push(form.show("grade", "Pick your grade."));
-      if (!val(f, "code").trim()) missing.push(form.show("code", kid ? "Type the class code. It's on the board." : "Type the leader code."));
+      if (!val(f, "name").trim()) missing.push(form.show("name", "Pick a nickname."));
+      if (!val(f, "grade")) missing.push(form.show("grade", "Pick your grade."));
+      if (!val(f, "code").trim()) missing.push(form.show("code", "Type the class code. It's on the board."));
       if (!val(f, "password")) missing.push(form.show("password", "Make up a password."));
-      // The server's own rules and words (nickname: 3 to 20 letters, numbers, spaces, - or _; password: 8 or more,
-      // leaders 10), checked here first so a typo is not sent and does not count against the sign-up limit.
+      // The server's own rules and words (nickname: 3 to 20 letters, numbers, spaces, - or _; password: 8 or more),
+      // checked here first so a typo is not sent and does not count against the sign-up limit.
       const nm = val(f, "name").trim(), pw = val(f, "password");
-      if (nm && (nm.length < 3 || nm.length > 20)) missing.push(form.show("name", kid ? "Your nickname needs 3 to 20 letters or numbers." : "Use 3 to 20 characters."));
+      if (nm && (nm.length < 3 || nm.length > 20)) missing.push(form.show("name", "Your nickname needs 3 to 20 letters or numbers."));
       else if (nm && !/^[A-Za-z0-9 _-]+$/.test(nm)) missing.push(form.show("name", "Use only letters, numbers, spaces, - or _."));
-      if (pw && pw.length < (kid ? 8 : 10)) missing.push(form.show("password", kid ? "Make your password at least 8 characters. Three random words stuck together work great." : "Leader passwords need at least 10 characters."));
+      if (pw && pw.length < 8) missing.push(form.show("password", "Make your password at least 8 characters. Three random words stuck together work great."));
       if (missing.length) { missing[0].focus(); return; }
       const btn = f.querySelector("button[type=submit]");
       busy(btn, true, "Making your account…");
       try {
-        await Auth.signUp({ role, name: val(f, "name"), grade: kid ? val(f, "grade") : "", band: kid ? val(f, "band") : "", code: val(f, "code"), password: val(f, "password") });
-        go(kid ? "#/" : "#/hub");
+        await Auth.signUp({ role: "kid", name: val(f, "name"), grade: val(f, "grade"), band: val(f, "band"), code: val(f, "code"), password: val(f, "password") });
+        go("#/");
       } catch (ex) { busy(btn, false, "Make my account"); form.place(ex.message); }
     });
   }
@@ -1606,7 +1605,7 @@
     const [a, b, c, d] = parts;
     menu(u);
     document.getElementById("main").classList.toggle("sea", !u);
-    if (a === "signup") return u ? go("#/") : signup(b === "leader" ? "leader" : "kid");
+    if (a === "signup") return u ? go("#/") : b ? go("#/signup") : signup();   // #/signup/leader is gone: old links land on the student form
     if (!u) return login();
     if (a === "login") return go("#/");
     const leader = u.role === "leader";

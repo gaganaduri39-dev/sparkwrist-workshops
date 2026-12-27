@@ -849,10 +849,9 @@ const Hub = (() => {
         <div id="byweek"></div>
       </section>` : ""}
       <div class="card">
-        <header><h2>Sign-up codes</h2><p>The codes stay hidden so they never show on the projector. Press Show to see one.</p></header>
+        <header><h2>Sign-up code</h2><p>The code stays hidden so it never shows on the projector. Press Show to see it.</p></header>
         <section class="grid gap-6 md:grid-cols-2">
           ${codeField("cc", "Class code", "Students type it once, when they make their account.", d.classCode, "class")}
-          ${d.leaderCode ? codeField("lc", "Leader code", "Only for Gagan, Krishay and Woody.", d.leaderCode, "leader") : ""}
         </section>
         <footer><p class="text-sm text-muted-foreground"><strong class="font-medium text-foreground">Leaders:</strong> ${d.leaders.map((l) => esc(l.name) + (l.admin ? " (admin)" : "")).join(", ")}</p></footer>
       </div>
