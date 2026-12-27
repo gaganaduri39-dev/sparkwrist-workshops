@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=53"></script>
+  <script src="js/sw.js?v=54"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SparkWrist Workshops: Learn to code. Stay safe online.</title>
@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=53">
-  <link rel="stylesheet" href="css/pages/public-ui.css?v=53">
-  <link rel="stylesheet" href="css/pages/home.css?v=53">
+  <link rel="stylesheet" href="css/sw.css?v=54">
+  <link rel="stylesheet" href="css/pages/public-ui.css?v=54">
+  <link rel="stylesheet" href="css/pages/home.css?v=54">
 </head>
 <body class="page-public page-home">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -256,13 +256,21 @@ print("Secret:", caesar(message, key))</code></pre>
       <div class="wrap sw-close-inner">
         <h2 class="sw-close-title" id="close-title" data-slogan-plain>Bring 3 canned goods. Learn to code.</h2>
         <div class="sw-close-act">
-          <a class="sw-btn sw-btn--primary sw-btn--lg" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+          <!-- Arrow Fill Button. Element from: Hyperiux Vault (21st.dev/@hyperiux/components/arrow-fill-button): a pill
+               with the arrow in its own circle; on hover the circle grows to fill the pill, the words change colour
+               as it passes, and a second arrow slides in. Ours: white pill, navy circle. Styles: css/sw.css (.sw-afb). -->
+          <a class="sw-afb" href="order.html" data-afb>
+            <span class="sw-afb-label">Sign up for free</span>
+            <span class="sw-afb-fill" aria-hidden="true"></span>
+            <span class="sw-afb-over" aria-hidden="true"><span>Sign up for free</span></span>
+            <span class="sw-afb-icon" aria-hidden="true"><span data-icon="arrow" data-icon-size="22"></span><span data-icon="arrow" data-icon-size="22"></span></span>
+          </a>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer. Element from: UptimeRobot (uptimerobot.com/12-section), bottom bar from Airtable (www.airtable.com/09-section) -->
+  <!-- Footer. Panel from: Remote (remote.com/13-section); headings and links from UptimeRobot (uptimerobot.com/12-section) -->
   <footer class="sw-footer sw-bg-host">
     <div class="sw-bg sw-bg--foot" data-bg="foot" aria-hidden="true"></div>
     <div class="wrap">
@@ -312,16 +320,16 @@ print("Secret:", caesar(message, key))</code></pre>
       </div>
     </div>
   </footer>
-  <script src="js/content.js?v=53"></script>
-  <script src="js/sw-icons.js?v=53"></script>
-  <script src="js/ui.js?v=53"></script>
-  <script src="js/auth.js?v=53"></script>
-  <script src="vendor/codemirror/cm.js?v=53"></script>
-  <script src="js/pyrun.js?v=53"></script>
-  <script src="js/site.js?v=53"></script>
-  <script src="js/pages/home.js?v=53"></script>
-  <script src="vendor/paper-shaders/dithering.js?v=53"></script>
-  <script src="js/bg.js?v=53"></script>
-  <script src="js/sparky.js?v=53"></script>
+  <script src="js/content.js?v=54"></script>
+  <script src="js/sw-icons.js?v=54"></script>
+  <script src="js/ui.js?v=54"></script>
+  <script src="js/auth.js?v=54"></script>
+  <script src="vendor/codemirror/cm.js?v=54"></script>
+  <script src="js/pyrun.js?v=54"></script>
+  <script src="js/site.js?v=54"></script>
+  <script src="js/pages/home.js?v=54"></script>
+  <script src="vendor/paper-shaders/dithering.js?v=54"></script>
+  <script src="js/bg.js?v=54"></script>
+  <script src="js/sparky.js?v=54"></script>
 </body>
 </html>

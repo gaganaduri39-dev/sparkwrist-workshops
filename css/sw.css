@@ -288,9 +288,41 @@ html:not(.js) .card:has(> section > :empty) { display: none; }
 @media (min-width: 900px) { .page-public .sw-close-title { font-size: 3rem; line-height: 3.5rem; letter-spacing: -0.04em; } }
 .sw-close-text { max-width: 38.75rem; margin-top: var(--s-5); text-wrap: balance; font-size: var(--fs-18); line-height: var(--lh-18); }
 .sw-close-act { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-4) var(--s-5); margin-top: var(--s-7); }
+/* Arrow Fill Button. Element from: Hyperiux Vault (21st.dev/@hyperiux/components/arrow-fill-button).
+   Kept from the source: the pill with the arrow in a circle at the right, the circle growing to cover the pill, the
+   second copy of the words revealed by a clip that grows with it, the two arrows swapping, 450ms on its own easing,
+   and the same effect on a finger press (js/sw.js sets data-pressed). Changed for us: fixed sizes for the source's
+   viewport units, white pill with a navy circle, Figtree semibold. */
+.sw-afb {
+  --afb-c: 2.75rem; --afb-r: 0.4375rem; --afb-y: calc((100% - var(--afb-c)) / 2); --afb-pl: 2.25rem; --afb-pr: calc(var(--afb-c) + var(--afb-r) + 1.5rem);
+  --afb-ease: cubic-bezier(0.785, 0.135, 0.15, 0.86);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; height: 3.75rem; padding: 0 var(--afb-pr) 0 var(--afb-pl);
+  overflow: hidden; border: 1px solid var(--white); border-radius: var(--r-pill); background: var(--white); color: var(--navy);
+  font-size: var(--fs-18); font-weight: var(--fw-semibold); line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+}
+.sw-afb:hover { color: var(--navy); text-decoration: none; }
+.sw-afb-label { position: relative; z-index: 1; }
+.sw-afb-fill { position: absolute; z-index: 2; inset: var(--afb-y) var(--afb-r) var(--afb-y) calc(100% - var(--afb-r) - var(--afb-c)); border-radius: var(--r-pill); background: var(--navy); pointer-events: none; }
+.sw-afb-over { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 0 var(--afb-pr) 0 var(--afb-pl); color: var(--white); pointer-events: none;
+  clip-path: inset(var(--afb-y) var(--afb-r) var(--afb-y) calc(100% - var(--afb-r) - var(--afb-c))); }
+.sw-afb-icon { position: absolute; right: var(--afb-r); top: 50%; z-index: 3; width: var(--afb-c); height: var(--afb-c); transform: translateY(-50%); overflow: hidden; border-radius: var(--r-pill); background: var(--navy); color: var(--white); pointer-events: none; }
+.sw-afb-icon > span { position: absolute; left: 50%; top: 50%; display: inline-flex; width: 22px; height: 22px; }
+.sw-afb-icon .ic { width: 22px; height: 22px; }
+.sw-afb-icon > span:first-child { transform: translate(-170%, -50%) scale(0); }
+.sw-afb-icon > span:last-child { transform: translate(-50%, -50%); }
+.sw-afb:hover .sw-afb-fill, .sw-afb:focus-visible .sw-afb-fill, .sw-afb[data-pressed="true"] .sw-afb-fill { inset: 0; }
+.sw-afb:hover .sw-afb-over, .sw-afb:focus-visible .sw-afb-over, .sw-afb[data-pressed="true"] .sw-afb-over { clip-path: inset(0 0 0 0); }
+.sw-afb:hover .sw-afb-icon > span:first-child, .sw-afb:focus-visible .sw-afb-icon > span:first-child, .sw-afb[data-pressed="true"] .sw-afb-icon > span:first-child { transform: translate(-50%, -50%) scale(1); }
+.sw-afb:hover .sw-afb-icon > span:last-child, .sw-afb:focus-visible .sw-afb-icon > span:last-child, .sw-afb[data-pressed="true"] .sw-afb-icon > span:last-child { transform: translate(70%, -50%) scale(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .sw-afb-fill { transition: inset 450ms var(--afb-ease); }
+  .sw-afb-over { transition: clip-path 450ms var(--afb-ease); }
+  .sw-afb-icon > span { transition: transform 450ms var(--afb-ease); }
+}
+.still .sw-afb-fill, .still .sw-afb-over, .still .sw-afb-icon > span { transition: none; }
 @media (max-width: 599px) {
   .sw-close-act { align-self: stretch; flex-direction: column; }
-  .sw-close-act .sw-btn { width: 100%; }
+  .sw-close-act .sw-btn, .sw-close-act .sw-afb { width: 100%; }
 }
 
 

@@ -44,6 +44,17 @@ document.documentElement.classList.add("js");
     });
   }
 
+  /* ---- Arrow Fill Button on touch ----
+     From the source (Hyperiux Vault's Arrow Fill Button): a finger has no hover, so a press plays the fill and it
+     stays for the length of the animation after the finger lifts. The mouse uses :hover in css/sw.css. */
+  document.addEventListener("pointerdown", (e) => {
+    const b = e.pointerType !== "mouse" && e.target.closest && e.target.closest("[data-afb]");
+    if (!b) return;
+    clearTimeout(b._afb); b.dataset.pressed = "true";
+    const up = () => { b._afb = setTimeout(() => { b.dataset.pressed = "false"; }, 450); b.removeEventListener("pointerup", up); b.removeEventListener("pointercancel", up); };
+    b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+  });
+
   /* ---- Header menu (phones and small tablets) ----
      Element from: Browserbase (www.browserbase.com/01-section): the toggle opens a full-height panel
      under the bar; Escape closes it. Ours also returns focus to the button, closes on a link click,
