@@ -21,7 +21,7 @@
     close:   { shape: "simplex", back: BLUE,      front: "#2159CC", px: 4, scale: 1.2, speed: 0.5, frame: 15000 },
     foot:    { shape: "simplex", back: BLUE,      front: "#2159CC", px: 4, scale: 1.2, speed: 0.5, frame: 41000 },
     footer:  { shape: "warp",    back: "#13294B", front: "#234C9A", px: 4, scale: 1.1, speed: 0.5, frame: 9000 },
-    auth:    { shape: "warp",    back: "#13294B", front: BLUE,      px: 4, scale: 1.1, speed: 0.5, frame: 9000 }
+    auth:    { shape: "sphere",  back: "#13294B", front: BLUE,      px: 4, scale: 0.55, speed: 1, frame: 12000, fixed: true }
   };
   const still = document.documentElement.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const phone = matchMedia("(max-width: 599px)").matches;
@@ -41,7 +41,7 @@
           u_shape: P.DitheringShapes[s.shape],
           u_type: P.DitheringTypes["8x8"],
           u_pxSize: phone ? 3 : s.px,
-          u_fit: P.ShaderFitOptions[d.fit], u_rotation: d.rotation, u_scale: phone ? s.scale * 0.6 : s.scale,
+          u_fit: P.ShaderFitOptions[d.fit], u_rotation: d.rotation, u_scale: phone && !s.fixed ? s.scale * 0.6 : s.scale,
           u_originX: d.originX, u_originY: d.originY, u_offsetX: d.offsetX, u_offsetY: d.offsetY,
           u_worldWidth: d.worldWidth, u_worldHeight: d.worldHeight
         }, undefined, still ? 0 : s.speed, s.frame, 1, 1300000);   // at most 1.3 million pixels, for school laptops
