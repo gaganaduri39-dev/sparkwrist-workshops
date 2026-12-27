@@ -9,7 +9,7 @@ const items = [
   K.sun({ x: 1660, y: -170, d: 420 }),
   K.cloud({ x: -70, y: 70, w: 330 }),
   K.pills({ x: 1590, y: 470, w: 140, n: 2 }),
-  { html: L.logoHtml(128, '#' + C.navy), x: 360, y: 150, w: 1200, h: 150, align: 'center', name: 'SparkWrist logo', alt: 'SPARKWRIST' },
+  { html: L.logoHtml(128, '#' + C.navy), x: 360, y: 150, w: 1200, h: 150, align: 'center', name: 'SparkWrist logo', alt: 'SparkWrist' },
   { text: 'WORKSHOPS', x: 260, y: 290, w: 1400, h: 170, size: 150, font: F.title, color: C.blue, align: 'center', name: 'Title' },
   { text: [{ text: 'Gagan Aduri', breakLine: true }, { text: 'Krishay Kondapalli', breakLine: true }, { text: 'Woody Liu' }],
     x: 560, y: 500, w: 800, h: 130, size: 36, bold: true, color: C.navy, align: 'center', lineH: 1.12, name: 'Team names' },

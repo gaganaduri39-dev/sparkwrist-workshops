@@ -81,7 +81,7 @@ const items = [
   { rect: true, x: FLY.x - FB, y: FLY.y - FB, w: FLY.w + 2 * FB, h: FLY.h + 2 * FB, fill: C.navy, name: 'Flyer to parents: border' },
   { rect: true, ...FLY, fill: C.white, name: 'Flyer to parents' },
   { rect: true, x: FLY.x, y: FLY.y, w: FLY.w, h: 132, fill: C.yellow, name: 'Flyer: yellow band' },
-  { html: L.logoHtml(62, '#' + C.navy), x: FLY.x + 20, y: FLY.y + 20, w: FLY.w - 40, h: 92, align: 'center', name: 'Flyer: SparkWrist logo', alt: 'SPARKWRIST' },
+  { html: L.logoHtml(62, '#' + C.navy, '#' + C.navy), x: FLY.x + 20, y: FLY.y + 20, w: FLY.w - 40, h: 92, align: 'center', name: 'Flyer: SparkWrist logo', alt: 'SparkWrist' },
   { text: [{ text: 'To parents:', font: F.head, breakLine: true }, { text: 'two teachers supervise.', breakLine: true }, { text: 'A teacher walks your child', breakLine: true }, { text: 'to your car.' }],
     x: FLY.x + 44, y: FLY.y + 164, w: FLY.w - 80, h: 200, size: 32, bold: true, color: C.navy, lineH: 1.12, name: 'Message to parents (on the flyer)' },
   { ...qrSvg(QRS), x: QX, y: QY, name: 'Flyer: QR code to sparkwrist.xyz' },

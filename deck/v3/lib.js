@@ -39,8 +39,14 @@ const INK = '#' + C.navy;
 const SPARK_POINTS = '44,51 58,107 93,39 103,108 138,55 107,140 85,140 79,109 64,140 41,140';
 const spark = (fill = '#' + C.coral) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="39 37 101 104"><polygon points="${SPARK_POINTS}" fill="${fill}"/></svg>`;
 
-// The logo: slanted capitals, with the spark as the W. size = height of the capitals in px.
-const logoHtml = (size, color = '#FFFFFF') => `<span style="display:inline-flex;align-items:baseline;white-space:nowrap;font:italic 900 ${size}px/1 '${F.title}','Mona Sans';color:${color};letter-spacing:-0.01em">SPARK<svg viewBox="39 37 101 104" style="height:${Math.round(size * 0.74)}px;width:auto;margin:0 ${Math.round(size * 0.03)}px 0 ${Math.round(size * 0.06)}px;transform:skewX(-9deg)"><polygon points="${SPARK_POINTS}" fill="#${C.coral}"/></svg>RIST</span>`;
+// The logo: the folded S mark and the name, from the site's own file (assets/logo.svg). size = its height in px.
+// On white or pale slides the mark is blue and the name takes `color`; pass `mark` to set the mark's colour yourself
+// (the flyer's yellow strip uses navy for both). A white `color` makes the whole logo white.
+const LOGO_SVG = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'assets', 'logo.svg'), 'utf8');
+const logoHtml = (size, color = '#FFFFFF', mark) => LOGO_SVG
+  .replace('<svg ', `<svg style="height:${size}px;width:auto;display:block" `)
+  .replace('fill="#2F6FEB"', `fill="${mark || (/^#fff/i.test(color) ? color : '#2F6FEB')}"`)
+  .replace('fill="#13294B"', `fill="${color}"`);
 
 // The ground: a wristband running along the bottom of every slide, with 8 marks. lit = how many are lit (0 to 8).
 // Draw it at x 0, y 976, w 1920, h 104 on every slide. It never changes apart from the lit marks.
