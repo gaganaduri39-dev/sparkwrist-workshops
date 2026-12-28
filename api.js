@@ -83,6 +83,10 @@ async function boot() {
   flush();
 }
 const ready = boot();
+// A record of each account also goes to MySQL when MYSQL_URL is set (accounts-db.js). This file's data stays the
+// source: nothing here ever reads from MySQL or waits for it.
+const track = require("./accounts-db.js");
+ready.then(() => track.start(() => db.users), () => {});
 
 /* ---------- small helpers ---------- */
 const hits = new Map();
@@ -168,6 +172,7 @@ R["POST /api/signup"] = async (req, b, extra) => {
   await setPw(u, pw);
   db.users[key] = u;
   startSession(req, u, extra);
+  track.created(u);
   return { user: pub(u) };
 };
 
@@ -177,6 +182,7 @@ R["POST /api/login"] = async (req, b, extra) => {
   const ok = await checkPw(u, str(b.password, 200));
   need(ok, 401, "That name or password doesn't match. Check your spelling, or ask a leader for help.");
   startSession(req, u, extra);
+  track.login(u);
   return { user: pub(u) };
 };
 
@@ -217,6 +223,7 @@ R["POST /api/me/delete"] = async (req, b, extra) => {
   const u = who(req); need(u, 401, "Not logged in.");
   need(!u.admin, 403, "The admin account can't be deleted here.");
   need(await checkPw(u, str(b.password, 200)), 403, "That password isn't right.");
+  track.removed(u);
   endSessions(u.key); delete db.users[u.key]; save();
   extra["Set-Cookie"] = cookie(req, "", 0);
   return { ok: true };
@@ -285,6 +292,7 @@ R["POST /api/class/remove"] = (req, b) => {
   const me = leader(req);
   const u = db.users[keyOf(b.name)];
   need(u && (u.role === "kid" || (me.admin && !u.admin)), 404, "No student with that nickname.");
+  track.removed(u);
   endSessions(u.key); delete db.users[u.key];
   Object.values(db.log).forEach((l) => { if (l.here) l.here = l.here.filter((k) => k !== u.key); });
   save();

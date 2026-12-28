@@ -60,6 +60,23 @@ The answer key lives in `answers.js`, which is never sent to students.
 - Only leaders can see students' code and progress. The parent sign-up form collects a parent's name and email, and only leaders can see those.
 - Sparky never logs what students type.
 
+### A record of accounts in MySQL
+
+When the `MYSQL_URL` variable is set, the server also keeps a record of every account in a MySQL database (`accounts-db.js`), so the owner can see who has signed up and when.
+
+- The site does **not** run from MySQL. Accounts, passwords, progress and projects stay in `DATA_DIR/db.json`. If MySQL is down, logging in and saving work carry on, and the record catches up when it is back.
+- Table `accounts`: one row per account that exists now. Columns: `nickname`, `role` (kid or leader), `is_admin`, `grade`, `wristband`, `created_at`, `last_login_at`, `weeks_finished`, `projects_turned_in`. Refreshed at sign up, at log in, and every 10 minutes.
+- Table `account_events`: one row each time an account is made or deleted, with the role, grade and time but no nickname.
+- Never copied: passwords or their hashes, login sessions, students' code, the class code. Times are UTC.
+
+Useful queries:
+
+```sql
+SELECT nickname, grade, created_at, last_login_at, weeks_finished FROM accounts WHERE role = 'kid' ORDER BY created_at DESC;
+SELECT grade, COUNT(*) AS students FROM accounts WHERE role = 'kid' GROUP BY grade;
+SELECT DATE(happened_at) AS day, COUNT(*) AS accounts_made FROM account_events WHERE event = 'created' GROUP BY day ORDER BY day;
+```
+
 ## Editing content
 
 **Everything you'd want to change is in `js/content.js`**: the slogan, the food drive details, session details, FAQ, team roles, and all 6 weeks (lessons, examples, code lab challenges, quizzes, projects, rubrics, run sheets). Anything in `[square brackets]` is a placeholder the team still needs to fill in.
@@ -97,6 +114,7 @@ Connect this GitHub repo; Railway runs `npm start`. Set these variables on the s
 | Variable | What it's for |
 | --- | --- |
 | `DATA_DIR` | Where accounts and projects are saved. Point it at a volume (for example `/data`) so they survive new deploys. |
+| `MYSQL_URL` | Optional. A MySQL address (`mysql://user:password@host:port/database`). When set, a record of every account is kept there. On Railway: `${{MySQL.MYSQL_URL}}`. |
 | `ADMIN_NAME`, `ADMIN_PASSWORD` | One admin account. |
 | `ADMIN_ACCOUNTS` | More admins, written as `Name:password,Name:password`. |
 | `NVIDIA_API_KEY` | An NVIDIA key for Sparky's AI. Used first when set. |
