@@ -13,7 +13,7 @@ window.SPARK = {
   // The slogan: shown in the yellow band and at the bottom of every page.
   slogan: "Bring 3 canned goods. Learn to code.",
 
-  /* How it works now: the workshops are free. Each student brings 3 canned goods and gets a wristband for all 6 weeks.
+  /* How it works now: the workshops are free. Each student brings 3 canned goods and gets a wristband for the workshops.
      Always say "canned goods", never just "food", so nobody brings food that spoils.
      Fill these in when the team decides. They are used all over the site. */
   foodItems: "3",                            // how many canned goods each student brings
@@ -106,6 +106,7 @@ window.SPARK = {
     when: "Every Monday and Tuesday. Drop-off 3:10 PM (middle school lets out at 3:05 PM), pick-up 4:05 PM.",
     where: "Room 2008, Bridgeland High School",
     minutes: "55",
+    runs: "Through the end of the school year. It may continue over the summer and next year.",
     ratio: "Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher)"
   },
 
@@ -142,7 +143,7 @@ window.SPARK = {
       "Work saves to the student's account, so they can log in from any laptop, at the workshop or at home. Refreshing the page does not lose code.",
       "Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project. The Home page shows where the student left off.",
       "The quiz has 3 questions and passing is 2 right. Sparky never gives quiz answers. The Step by step lesson for that week covers them.",
-      "Finishing a week's code lab, drill and quiz marks that week Finished on the Home page. Finishing all 6 weeks earns the certificate.",
+      "Finishing a week's code lab, drill and quiz marks that week Finished on the Home page. Finishing every week earns the certificate.",
       "The Playground is a blank editor for trying any Python.",
       "Laptop trouble: Ctrl and + makes the page bigger, Ctrl and - smaller, Ctrl and 0 resets (Cmd on a Mac). For Wi-Fi, a dead battery or a frozen laptop, ask a leader."
     ]
@@ -232,21 +233,21 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
 
     // "What is it?" Three short points under the recording.
     aboutTitle: "What is SparkWrist Workshops?",
-    about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 6th to 8th graders Python and cybersecurity in free after-school workshops, every Monday and Tuesday for 6 weeks, ending with Showcase Day. This site is where students log in, write their code and turn in their projects.",
+    about: "SparkWrist Workshops is our FBLA Event Planning project. High schoolers teach 6th to 8th graders Python and cybersecurity in free after-school workshops, every Monday and Tuesday through the end of the school year. This site is where students log in, write their code and turn in their projects.",
     rows: [
       { ic: "laptop", title: "Write real Python", text: "Students type real Python, the language used by engineers and security teams. It runs right in the browser, so there's nothing to install. No experience needed." },
       { ic: "padlock", title: "Build security tools", text: "Every project is a security tool: a cipher machine, a password strength checker, and a phishing quiz they write themselves." },
-      { ic: "clipboard", title: "Turn in projects, get feedback", text: "Each week ends with a project. Leaders grade it and write feedback. Finish all six weeks to earn a certificate." }
+      { ic: "clipboard", title: "Turn in projects, get feedback", text: "Each week ends with a project. Leaders grade it and write feedback. Finish all six projects to earn a certificate." }
     ],
 
-    pathTitle: "The six weeks, one at a time",
+    pathTitle: "The projects, one at a time",
     pathLead: "Pick a week to see what students learn, what they build, and what they take home.",
 
     // The learning site. The pictures are real screenshots of it (assets/).
     appTitle: "Students log in and learn by doing",
     appLead: "Every student gets an account with a made-up nickname. Here's what they see.",
     app: [
-      { tab: "Their map", text: "Students see all six weeks and the tasks in each one, earn XP for what they finish, and move from Rookie to Spark Legend.", img: "assets/app-dashboard.jpg", alt: "The student's map: a welcome block with their level and Sparky the robot, then six islands, one for each week." },
+      { tab: "Their map", text: "Students see every week and the tasks in each one, earn XP for what they finish, and move from Rookie to Spark Legend.", img: "assets/app-dashboard.jpg", alt: "The student's map: a welcome block with their level and Sparky the robot, then six islands, one for each week." },
       { tab: "Code editor", text: "Students write Python and press Run. Errors come with a plain-English hint, and every challenge checks itself.", img: "assets/app-lesson.jpg", alt: "The Playground: a Python editor with a Caesar cipher program, a Run button, and the program's output underneath." },
       { tab: "Projects", text: "Each week's project is turned in on the site. Leaders grade it with a rubric and write feedback the student can read.", img: "assets/app-activity.jpg", alt: "A leader grading a project: the student's code and its output on the left, a four-point rubric and a feedback box on the right." }
     ],
@@ -261,7 +262,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
   // What we teach, spelled out. Shown on the homepage under "What is it?".
   teach: {
     title: "What we teach",
-    lead: "6 weeks, 6 projects: real Python, plus how to stay safe online, ending with Showcase Day.",
+    lead: "6 projects: real Python, plus how to stay safe online, ending with Showcase Day.",
     tracks: [
       {
         when: "The language",
@@ -297,14 +298,14 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         make: "a codename generator, a vault game, a cipher machine, a password checker and a phishing quiz."
       }
     ],
-    finish: { when: "Week 6", title: "Showcase Day", text: "Students put their tools behind one menu, a security toolkit, and present it to parents. Finish all six weeks to take home a certificate." },
+    finish: { when: "Week 6", title: "Showcase Day", text: "Students put their tools behind one menu, a security toolkit, and present it to parents. Finish all six projects to take home a certificate." },
     note: "New to coding? That's expected. Week 1 starts from zero, and Python is the language most schools use for a first typed language."
   },
 
   // How it works: the six stops on the path, in order. "ic" names an icon in js/icons.js.
   steps: [
     { ic: "can", title: "Bring {items} canned goods", text: "Every can goes to MESA Outreach." },
-    { ic: "band", title: "Get your wristband", text: "It gets them into all 6 weeks." },
+    { ic: "band", title: "Get your wristband", text: "It gets them into the workshops." },
     { ic: "people", title: "Make an account", text: "A made-up nickname. No email." },
     { ic: "laptop", title: "Write Python every week", text: "Right on this site, in the browser." },
     { ic: "check", title: "Turn in six projects", text: "Leaders grade each one." },
@@ -358,6 +359,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     { q: "Where do the canned goods go?", a: "Every can goes to {bank}." },
     { q: "What if my student misses a week?", a: "That's fine. They can log in at home and do that week's lesson, code lab and project on their own." },
     { q: "Is it safe?", a: "Yes. There's always adult supervision (Mr. Thomas Mosley, our FBLA adviser, and Mr. Rayvan Watson, a computer science teacher). Student accounts never use real names, and only workshop leaders can see their work." },
+    { q: "How long do the workshops run?", a: "Through the end of the school year, and they may continue over the summer and next year. Students work through 6 projects, ending with Showcase Day." },
     { q: "How long is each session?", a: "55 minutes, every Monday and Tuesday in Room 2008 at Bridgeland High School. Drop-off is at 3:10 PM (middle school lets out at 3:05 PM) and pick-up is at 4:05 PM." }
   ],
 
@@ -425,7 +427,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
             "Do not press Run until your leader says so."
           ],
           code: "print(\"2 + 3\")\nprint(2 + 3)\nprint(\"2\" + \"3\")\nprint(2 * 3 ** 2)",
-          say: "For six weeks you write real Python, the language working programmers and security teams use, and it runs right in this page. Start with a puzzle. Four lines are on the screen. With the person next to you, write down what each line prints, and do not press Run yet. Nobody has taught you the rules, so a wrong guess costs nothing.",
+          say: "In these workshops you write real Python, the language working programmers and security teams use, and it runs right in this page. Start with a puzzle. Four lines are on the screen. With the person next to you, write down what each line prints, and do not press Run yet. Nobody has taught you the rules, so a wrong guess costs nothing.",
           tip: "Anyone still logging in can finish while pairs argue about it. Do not explain anything yet. Take a show of hands for line 3 (5 or 23?) and line 4 (18 or 36?) so everyone has committed to an answer before the run."
         },
         {
@@ -521,7 +523,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
             "Done early? 86400 is the number of seconds in a day. Add a line that turns the days into years, with 365 days in a year, and run it with 16."
           ],
           code: "length = int(input(\"Password length: \"))\ntotal = 26 ** length\nseconds = total // 10 ** 9  # assumes a billion guesses a second\nprint(f\"{total:,} possible passwords\")\nprint(f\"Seconds to try them all: {seconds:,}\")\nprint(f\"Days to try them all: {seconds // 86400:,}\")",
-          say: "Here is why this matters for security. A password made of lowercase letters has 26 choices for each position, so there are 26 ** length of them, and trying every one is called brute force. Suppose an attacker's computer tries a billion guesses a second, 10 ** 9, which is our assumption, not a measurement. Run it with 4, 8, 12 and 16. One rule for all six weeks: we only test this on our own programs and made-up passwords, because trying it on someone else's account is illegal and not what we do here.",
+          say: "Here is why this matters for security. A password made of lowercase letters has 26 choices for each position, so there are 26 ** length of them, and trying every one is called brute force. Suppose an attacker's computer tries a billion guesses a second, 10 ** 9, which is our assumption, not a measurement. Run it with 4, 8, 12 and 16. One rule for every workshop: we only test this on our own programs and made-up passwords, because trying it on someone else's account is illegal and not what we do here.",
           tip: "Get them to say the pattern themselves: each extra letter is 26 times more work. At a billion guesses a second, 4 letters shows 0 seconds because // drops the remainder. Ask why before you tell them. 8 letters lasts 208 seconds, 12 letters 1,104 days, which is about 3 years, and 16 letters 504,730,820 days, which is 1,382,824 years. The # on line 3 starts a comment, which Python ignores. They write their own in the project."
         },
         {
@@ -1034,7 +1036,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
             "Delete the line guess = guess + 1 and run. Nothing comes back. Press Stop, work out why, then put the line back.",
             "Make it a 5-digit PIN: change 9999 to 99999 and 10 ** 4 to 10 ** 5. Run it. How much longer does it take?"
           ],
-          say: "A while loop repeats its block as long as its condition is True, and it checks again before every pass. This one is a brute-force attack: start at 0 and try every PIN in order until one matches. Notice that it attacks a PIN the program made up itself: random.randint(0, 9999) picks a whole number from 0 to 9999, with both ends included. The last two sentences on the card are the rule for all six weeks, so read them now. Then run it a few times and see how long 10,000 possibilities last.",
+          say: "A while loop repeats its block as long as its condition is True, and it checks again before every pass. This one is a brute-force attack: start at 0 and try every PIN in order until one matches. Notice that it attacks a PIN the program made up itself: random.randint(0, 9999) picks a whole number from 0 to 9999, with both ends included. The last two sentences on the card are the rule for every workshop, so read them now. Then run it a few times and see how long 10,000 possibilities last.",
           tip: "Everyone should cause one infinite loop on purpose and stop it, so it is not a mystery later. Ask which line makes the condition False in the end; with no line changing guess, it cannot happen. tries starts at 1 because the PIN 0 counts as the first guess, and a result like 42 means the PIN 0042. One more digit is 10 times the work and it still falls in seconds. Do not go past 6 digits: the page stops any program after 15 seconds, and a slow laptop can hit that."
         },
         {
@@ -3155,7 +3157,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
             "Say what it does, run it, and explain one function.",
             "While others present, think of one question worth asking."
           ],
-          say: "Families, welcome. Over six weeks these students learned Python and used it to build security tools: a cipher, a password checker, a phishing quiz and more. All of it was tested on made-up data only. Each presenter has two minutes to run a program they wrote and explain how one part of it works. We take one question after each, and a good one is: what happens if I type the wrong thing?",
+          say: "Families, welcome. In these workshops the students learned Python and used it to build security tools: a cipher, a password checker, a phishing quiz and more. All of it was tested on made-up data only. Each presenter has two minutes to run a program they wrote and explain how one part of it works. We take one question after each, and a good one is: what happens if I type the wrong thing?",
           tip: "Keep a timer where everyone can see it. With more than eight presenters, run two or three stations at once and let families walk between laptops, or it will not fit. If a program breaks live, have the presenter read the error out loud and say where they would look first. Photos only with permission."
         },
         {
@@ -3167,7 +3169,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
             "Do the Week 6 drill, then finish anything you missed in earlier weeks. The certificate needs the lab (this week, the talk plan), the drill and the quiz from every week.",
             "Open your certificate from the menu and print it."
           ],
-          say: "Last quiz. It is three questions and each one makes you trace code, so go line by line. Finish all six weeks and you earn your certificate, so use any time left on tasks you missed. The site stays open after today, and your toolkit will still be there when you want to add to it. Every can you brought in went to MESA Outreach, so thank you for that.",
+          say: "Last quiz. It is three questions and each one makes you trace code, so go line by line. Finish every week and you earn your certificate, so use any time left on tasks you missed. The site stays open after today, and your toolkit will still be there when you want to add to it. Every can you brought in went to MESA Outreach, so thank you for that.",
           tip: "If the showcase ran long, go straight to certificates and thank-yous and let students take the quiz at home. Quiz answers: it returns -5, the str() fix on line 5, and the WAX test."
         }
       ],

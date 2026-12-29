@@ -81,7 +81,7 @@
      Basecoat's script opens it, moves with the arrow keys, closes on Escape or a click outside and puts focus back.
      Log out stays [data-out] (the document click handler below). Logged out, the bar is hidden: the log in and
      sign-up screens are the shadcn Authentication page, which has its own top-right link.
-     Students: Home, My skills, Playground, Certificate. Leaders: Run sheets, Grade, Class, The 6 weeks, Playground. */
+     Students: Home, My skills, Playground, Certificate. Leaders: Run sheets, Grade, Class, The weeks, Playground. */
   function menu(u) {
     const bar = document.querySelector(".app-bar");
     const nav = document.getElementById("app-nav");
@@ -97,7 +97,7 @@
     const h = location.hash || "#/";
     const leader = u.role === "leader";
     const links = leader
-      ? [["#/hub", "Run sheets", /^#\/?$|^#\/hub\/?$|^#\/hub\/week|^#\/teach/], ["#/hub/grade", "Grade", /^#\/hub\/grade/], ["#/hub/class", "Class", /^#\/hub\/(class|kid|signups)/], ["#/path", "The 6 weeks", /^#\/(path|week)/], ["#/play", "Playground", /^#\/play/]]
+      ? [["#/hub", "Run sheets", /^#\/?$|^#\/hub\/?$|^#\/hub\/week|^#\/teach/], ["#/hub/grade", "Grade", /^#\/hub\/grade/], ["#/hub/class", "Class", /^#\/hub\/(class|kid|signups)/], ["#/path", "The weeks", /^#\/(path|week)/], ["#/play", "Playground", /^#\/play/]]
       : [["#/", "Home", /^#\/?$|^#\/(path|week)/], ["#/skills", "My skills", /^#\/skills/], ["#/play", "Playground", /^#\/play/], ["#/certificate", "Certificate", /^#\/certificate/]];
     nav.innerHTML = links.map(([href, label, re]) => re.test(h)
       ? `<a href="${href}" class="inline-flex min-h-10 shrink-0 items-center rounded-sm text-sm font-medium transition-colors hover:text-primary" aria-current="page">${label}</a>`
@@ -405,7 +405,7 @@
   function map(u, detail) {
     const kid = u.role === "kid";
     const next = kid ? S.weeks.find((w) => !punched(u, w.n)) : null;
-    return `<nav class="item-group" aria-label="The 6 weeks">${S.weeks.map((w) => {
+    return `<nav class="item-group" aria-label="The weeks">${S.weeks.map((w) => {
       const done = kid && punched(u, w.n), here = !!(next && next.n === w.n), c = kid ? doneCount(u, w.n) : 0;
       const started = done || c || (u.subs || {})[w.n] || Object.keys(prog(u, w.n)).length > 0;
       // Leaders get no status line: the page's first sentence already says every week has five tasks, and the
@@ -493,12 +493,12 @@
       </div>` : `
       <div class="card" id="home-continue">
         <header>
-          <h2 class="${CARD_T}">You finished all 6 weeks</h2>
+          <h2 class="${CARD_T}">You finished every week</h2>
           <p>Your certificate is ready to print. Bring it to Showcase Day.</p>
         </header>
         <section class="grid gap-2">
           ${bar(100)}
-          <p class="text-sm text-muted-foreground">6 of 6 weeks finished.</p>
+          <p class="text-sm text-muted-foreground">6 of 6 finished.</p>
         </section>
         <footer>
           <a class="btn w-full sm:w-auto" data-size="lg" href="#/certificate">Open my certificate${UI.lucide("arrow-right")}</a>
@@ -508,8 +508,8 @@
     const weeks = `
       <div class="card">
         <header>
-          <h2 class="${CARD_T}">Your 6 weeks</h2>
-          <p>${n} of 6 weeks finished. A week is finished when its code lab, drill and quiz are done.</p>
+          <h2 class="${CARD_T}">Your weeks</h2>
+          <p>${n} of 6 finished. A week is finished when its code lab, drill and quiz are done.</p>
         </header>
         <section>${map(u, false)}</section>
         <footer>
@@ -666,7 +666,7 @@
         <section><p>It's on <a href="#/skills">your skills card</a> now.</p></section>
       </div>` : "";
 
-    const where = !next ? "You finished all 6 weeks. Nice work." : !started ? `Start with Week 1: ${esc(S.weeks[0].title)}. Your leader will walk you through it.` : `You're on Week ${next.n} of 6: ${esc(next.title)}.`;
+    const where = !next ? "You finished every week. Nice work." : !started ? `Start with Week 1: ${esc(S.weeks[0].title)}. Your leader will walk you through it.` : `You're on Week ${next.n} of 6: ${esc(next.title)}.`;
     const xp = `You're ${an(`Level ${L.n} ${esc(L.name)}`)} with ${L.xp} XP. ${L.next ? `${L.next - L.xp} more XP makes you ${an(esc(L.nextName))}.` : "That's the top level."}`;
     const nProj = subs.length;
     render(`
@@ -742,16 +742,16 @@
     render(`
       <div class="app-head">
         ${crumb(leader ? "#/hub" : "#/", leader ? "Run sheets" : "Home")}
-        <h1 class="page-title">The 6 weeks</h1>
+        <h1 class="page-title">The weeks</h1>
         <p class="page-sub">Each week has five tasks: step by step, a code lab, a drill, a quiz and a project.</p>
       </div>
       <div class="card max-w-3xl">
         <header>
           <h2 class="${CARD_T}">${leader ? "What students see" : "Your weeks"}</h2>
-          <p>${leader ? "Open a week to preview its five tasks." : `${done} of 6 weeks finished.`}</p>
+          <p>${leader ? "Open a week to preview its five tasks." : `${done} of 6 finished.`}</p>
         </header>
         <section>${map(u, true)}</section>
-      </div>`, "The 6 weeks");
+      </div>`, "The weeks");
   }
 
   /* ---------- A week ----------
@@ -1425,11 +1425,11 @@
       render(`<div class="app-head">
           ${crumb("#/", "Home")}
           <h1 class="page-title">Your certificate</h1>
-          <p class="page-sub">It's ready when all 6 weeks are finished: the code lab, the drill and the quiz of each week.</p>
+          <p class="page-sub">It's ready when every week is finished: the code lab, the drill and the quiz of each week.</p>
         </div>
         <div class="card max-w-xl" id="home-lock">
           <header>
-            <h2 class="${CARD_T}">${got} of 6 weeks finished</h2>
+            <h2 class="${CARD_T}">${got} of 6 finished</h2>
             <p>Next up is Week ${nx.n}: ${esc(nx.title)}.</p>
           </header>
           <section>${bar((got / 6) * 100)}</section>
@@ -1447,7 +1447,7 @@
         <section class="grid justify-items-center gap-4 text-base">
           <p>This certifies that</p>
           <p class="cert-name border-b-2 border-foreground px-6 pb-2 text-3xl font-bold tracking-tight [overflow-wrap:anywhere] md:text-4xl">${esc(u.name)}</p>
-          <p class="max-w-xl">finished all six weeks of SparkWrist Workshops: Python programming and cybersecurity, from a first line of code to a working security toolkit.</p>
+          <p class="max-w-xl">finished SparkWrist Workshops: Python programming and cybersecurity, from a first line of code to a working security toolkit.</p>
           ${learned.length ? `<p class="max-w-xl text-muted-foreground">Skills learned: ${listWords(learned)}.</p>` : ""}
         </section>
         <footer class="flex-col gap-1 text-sm text-muted-foreground">
@@ -1470,7 +1470,7 @@
     return `<div class="card printable skills-card max-w-3xl print:shadow-none print:ring-2 print:ring-foreground">
         <header>
           <${H} class="text-xl font-semibold leading-tight tracking-tight">${esc(u.name)}'s skills card</${H}>
-          <p>${who} learned ${got.length} of ${keys.length} skills and finished ${punches(u).filter(Boolean).length} of 6 weeks.</p>
+          <p>${who} learned ${got.length} of ${keys.length} skills and finished ${punches(u).filter(Boolean).length} of 6.</p>
         </header>
         <section class="grid gap-6">
           ${bar((got.length / keys.length) * 100)}

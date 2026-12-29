@@ -14,7 +14,8 @@
     ["Days", "Every Monday and Tuesday"],
     ["Drop-off", "3:10 PM <span class=\"parents-note\">(middle school lets out at <span class=\"nowrap\">3:05 PM</span>)</span>"],
     ["Pick-up", "4:05 PM"],
-    ["Length", `${esc(S.session.minutes)} minutes a session, for 6 weeks`],
+    ["Length", `${esc(S.session.minutes)} minutes a session`],
+    ["Runs", "Through the end of the school year <span class=\"parents-note\">It may continue over the summer and next year.</span>"],
     ["Where", esc(S.session.where)]
   ];
   $("#when-rows").innerHTML = rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("");

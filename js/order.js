@@ -24,7 +24,7 @@
     <div class="order-grid">
       <div class="order-intro fade-up">
         <h1>Sign up. <span class="order-free">It's free.</span></h1>
-        <p class="lead">Python and cybersecurity workshops for 6th to 8th graders. 6 weeks, 6 projects, ending with Showcase Day.</p>
+        <p class="lead">Python and cybersecurity workshops for 6th to 8th graders, through the end of the school year. 6 projects, ending with Showcase Day.</p>
       </div>
 
       <section class="card order-card fade-up i-1" aria-labelledby="form-h">
@@ -81,7 +81,7 @@
           <section>
             <div class="item-group order-facts" role="list" aria-labelledby="sum">
               ${facts(
-                fact("calendar", "Every Monday and Tuesday", "For 6 weeks, after school."),
+                fact("calendar", "Every Monday and Tuesday", "After school, through the end of the school year."),
                 fact("clock", `<span class="nowrap">Drop-off 3:10 PM,</span> <span class="nowrap">pick-up 4:05 PM</span>`, `A ${ph(S.session.minutes)}-minute session. Middle school lets out at <span class="nowrap">3:05 PM.</span>`),
                 fact("pin", ph(where), "Students stay in the room the whole session."),
                 fact("can", `${ph(S.foodItems)} canned goods for a wristband`, cans),
@@ -157,7 +157,7 @@
           ${facts(
             fact("clipboard", "Fill out the permission slip", isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`),
             fact("calendar", "Come to the first workshop", `${ph(S.session.when)} ${ph(where)}.`),
-            fact("band", "Week 1: make a workshop account", "Students pick a nickname, no real name, and get their wristband. Finishing all six weeks earns a certificate.")
+            fact("band", "Week 1: make a workshop account", "Students pick a nickname, no real name, and get their wristband. Finishing all six projects earns a certificate.")
           )}
         </div>
         <p class="order-done-help">Questions? Email <a href="mailto:${esc(S.email)}">${ph(S.email)}</a></p>

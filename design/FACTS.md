@@ -5,7 +5,8 @@ Every page uses these facts and nothing else. Do not add numbers, dates, quotes 
 | Fact | Use exactly | Source |
 | --- | --- | --- |
 | What it is | Free after-school workshops for 6th to 8th graders: Python and cybersecurity | Owner's brief |
-| Length | 6 weeks, 6 projects, ending with Showcase Day | Owner's brief |
+| How long it runs | Through the end of the school year. It may continue over the summer and next year. Never say "6 weeks" as the length. | Owner, 29 Dec |
+| Projects | 6 projects, ending with Showcase Day | Owner's brief |
 | When | Every Monday and Tuesday | Owner, 19 Dec |
 | Drop-off | 3:10 PM (middle school lets out at 3:05 PM) | Mr. Mosley's correction, confirmed by owner |
 | Pick-up | 4:05 PM (a 55-minute session) | Owner, 19 Dec |

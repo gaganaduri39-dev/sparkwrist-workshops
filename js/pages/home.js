@@ -16,7 +16,7 @@
   /* ---- Hero: someone is logged in on this laptop ---- */
   const act = document.getElementById("hero-actions");
   if (me && act) {
-    act.innerHTML = `<a class="sw-btn sw-btn--primary sw-btn--lg home-cta" href="app.html">${me.role === "leader" ? "Open the run sheets" : "Go to my 6 weeks"} <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
+    act.innerHTML = `<a class="sw-btn sw-btn--primary sw-btn--lg home-cta" href="app.html">${me.role === "leader" ? "Open the run sheets" : "Go to my page"} <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
       <button type="button" class="home-quiet" id="home-out">Log out ${esc(me.name)}</button>`;
     document.getElementById("home-out").addEventListener("click", () => { Auth.signOut().then(() => location.reload()); });
   }
@@ -148,7 +148,7 @@
       </div>`;
     }).join("");
     weeksBox.innerHTML = `<div class="sw-tabs sw-tabs--vertical sw-tabs--stack home-wk" data-tabs>
-      <div class="sw-tabs-list" role="tablist" aria-label="The six weeks" aria-orientation="vertical">${tabs}</div>
+      <div class="sw-tabs-list" role="tablist" aria-label="What students build" aria-orientation="vertical">${tabs}</div>
       <div class="sw-tabs-panels">${panels}</div>
     </div>`;
   }

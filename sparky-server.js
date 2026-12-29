@@ -44,6 +44,7 @@ const curriculum = S.weeks.map((w) =>
 const fillIn = (t) => String(t).replace(/\{items\}/g, S.foodItems).replace(/\{bank\}/g, S.foodBank);
 const facts = [
   `When: ${S.session.when} Each session is ${S.session.minutes} minutes.`,
+  `How long the workshops run: ${S.session.runs} It is not just a six-week program.`,
   `Where: ${S.session.where}.`,
   `Adults in the room: ${S.session.ratio}.`,
   `Cost: free. Each student brings ${S.foodItems} canned goods to get a wristband. Every can goes to ${S.foodBank}.`,
@@ -82,7 +83,7 @@ ${facts}
 How this site works:
 ${siteFacts}
 
-The 6 weeks:
+The lessons, in order (each is called a week on the site):
 ${curriculum}`;
 
 // Check the key works and pick a model it can use (the list of models changes over time).

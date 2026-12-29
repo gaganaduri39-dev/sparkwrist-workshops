@@ -1000,7 +1000,7 @@ const Hub = (() => {
           ${fact("Wristband", k.band ? esc(k.band) : "Not given")}
           ${fact("Level", `Level ${L.n}: ${esc(L.name)}`)}
           ${fact("XP", `${L.xp}`)}
-          ${fact("Now on", I.week ? `Week ${I.week}, ${esc(I.next)} next` : "All 6 weeks done")}
+          ${fact("Now on", I.week ? `Week ${I.week}, ${esc(I.next)} next` : "Every week done")}
           ${fact("Weeks done", `${punches(k).filter(Boolean).length} of 6`)}
           ${fact("Tasks done", `${I.done} of ${I.all}`)}
           ${fact("Skills learned", `${masteredCount(k)} of ${Object.keys(S.skills).length}`)}

@@ -94,8 +94,8 @@
   const me = typeof Auth !== "undefined" && Auth.current();
   // If the server says the login changed (logged out elsewhere, or logged in on the app page), redraw.
   if (typeof Auth !== "undefined" && !document.getElementById("view")) window.addEventListener("spk-auth", () => location.reload());
-  // The app's own names: a leader lands on "Run sheets"; a student's home shows their 6 weeks.
-  const mine = me ? (me.role === "leader" ? "Run sheets" : "My 6 weeks") : "";
+  // The app's own names: a leader lands on "Run sheets"; a student goes to their own page.
+  const mine = me ? (me.role === "leader" ? "Run sheets" : "My page") : "";
   all("[data-account-link]").forEach((a) => { if (me) a.textContent = mine; });
   // Logged in: the header's filled button is their own page too, not the parent sign-up form, and the plain
   // link beside it (and its copy in the phone menu) steps aside. Words and href only.
