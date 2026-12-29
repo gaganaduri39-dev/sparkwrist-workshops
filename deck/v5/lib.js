@@ -139,6 +139,7 @@ async function build({ out, name = 'deck', slides, title = 'SparkWrist Workshops
   const pres = new PptxGenJS();
   pres.layout = 'LAYOUT_WIDE';
   pres.title = title;
+  pres.author = 'Gagan Aduri, Krishay Kondapalli and Woody Liu'; pres.company = 'Bridgeland High School FBLA'; pres.subject = 'FBLA Event Planning';
   pres.theme = { headFontFace: F.title, bodyFontFace: F.body };
   slides.forEach((s, si) => {
     const slide = pres.addSlide();

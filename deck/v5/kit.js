@@ -83,10 +83,10 @@ function title(mode, plain, marked, o = {}) {
   const full = [plain, marked].filter(Boolean).join(' ');
   let size = o.size || (full.length <= 9 ? 176 : full.length <= 16 ? 136 : 112), sp, wa, wb, gap;
   const fit = () => { sp = -size / 50; gap = plain && marked ? size * 0.27 : 0; wa = plain ? width(plain, F.black, size, sp) : 0; wb = marked ? width(marked, F.black, size, sp) : 0; return wa + gap + wb; };
-  while (fit() > (o.max || 1500)) size -= 4;                 // leaves the top-right corner to its sticker
+  while (fit() > (o.max || 1460)) size -= 4;                 // leaves the top-right corner to its sticker
   const h = Math.round(size * 1.16), y = o.y != null ? o.y : Math.round(26 + (176 - size) * 0.18), x0 = (o.cx || W / 2) - (wa + gap + wb) / 2, out = [];
   if (marked) out.push(mark('highlight', x0 + wa + gap - size * 0.12, y + h / 2 - size * 0.44, wb + size * 0.24, size * 0.96, { color: C.yellow, name: 'Marker behind the title' }));
-  if (plain) out.push(text(plain, x0 - 20, y, wa + 50, h, { size, font: F.black, color: T[mode].ink, spacing: sp, valign: 'middle', lineH: 1, inset: [0, 0, 0, 10], name: 'Title' }));
+  if (plain) out.push(text(plain, x0, y, wa + 40, h, { size, font: F.black, color: T[mode].ink, spacing: sp, valign: 'middle', lineH: 1, name: 'Title' }));
   if (marked) out.push(text(marked, x0 + wa + gap, y, wb + 50, h, { size, font: F.black, color: C.navy, spacing: sp, valign: 'middle', lineH: 1, name: plain ? 'Title (marked word)' : 'Title' }));
   out.bottom = y + h;
   return out;
@@ -177,34 +177,35 @@ function frame(file, x, y, w, mode = 'day', o = {}) {
   ];
 }
 // A place for one of the team's own photos: a dashed frame that says what the photo should show.
-const photo = (what, x, y, w, h, mode = 'day', o = {}) => [
+const photo = (what, x, y, w, h, mode = 'day', o = {}) => { const k = h < 330 ? 0.74 : 1; return [
   o.block === false ? null : block(x, y, w, h, mode, { fill: o.blockFill, rot: o.rot }),
   Object.assign({ rect: true, x, y, w, h, fill: 'FFFFFF', line: C.navy, lineW: 5, dash: true, radius: 20, name: `PHOTO: ${what}` }, o.rot ? { rot: o.rot } : {}),
-  sticker('camera', x + w / 2 - 55, y + h / 2 - 118, 110, { edge: false, name: 'Camera' }),
-  text('Your photo', x + 20, y + h / 2 + 2, w - 40, 50, { size: 36, font: F.title, color: C.blue, align: 'center', valign: 'middle', name: `PHOTO word: ${what}` }),
-  text(what, x + 24, y + h / 2 + 54, w - 48, 84, { size: 28, color: '4A5B78', align: 'center', valign: 'top', lineH: 1.18, name: `PHOTO: what it shows: ${what}` })
-];
+  sticker('camera', x + w / 2 - 55 * k, y + h / 2 - 118 * k, 110 * k, { edge: false, name: 'Camera' }),
+  text('Your photo', x + 20, y + h / 2 - 2 * k, w - 40, 50 * k, { size: Math.round(36 * k + 2), font: F.title, color: C.blue, align: 'center', valign: 'middle', lineH: 1, name: `PHOTO word: ${what}` }),
+  text(what, x + 24, y + h / 2 + 50 * k, w - 48, 84 * k, { size: Math.round(28 * k + 3), color: '4A5B78', align: 'center', valign: 'top', lineH: 1.18, name: `PHOTO: what it shows: ${what}` })
+]; };
 // A list with a sticker (a star or a tick) in front of each line. A line is 'words' or [['bold part', true], ['rest']].
 function list(lines, x, y, w, mode = 'day', o = {}) {
   const size = o.size || 42, gap = o.gap || Math.round(size * 2), icon = o.icon || 'star', is = o.iconSize || Math.round(size * 1.5);
   return lines.map((ln, i) => {
     const parts = Array.isArray(ln) ? ln : [[ln, true]];
-    const tl = parts.map(([t, strong, more]) => [t, (more && more.color) || T[mode].body, Object.assign({ font: strong ? F.title : F.medium }, more && more.u ? { underline: true } : {})]);
+    const tl = parts.map(([t, strong, more]) => [t, (more && more.color) || T[mode].body, Object.assign({ font: strong ? F.title : F.medium }, more && more.u ? { underline: true } : {}, more && more.br ? { breakLine: true } : {})]);
     return [
-      sticker(icon, x - Math.round(is * 0.12), y + i * gap - Math.round(is * 0.22), is, { edge: mode !== 'day', name: icon === 'star' ? 'Star bullet' : 'Tick bullet' }),
+      sticker(icon, x - Math.round(is * 0.12), y + i * gap - Math.round(is * 0.06), is, { edge: mode !== 'day', name: icon === 'star' ? 'Star bullet' : 'Tick bullet' }),
       text(tl, x + Math.round(is * 0.92), y + i * gap, w - Math.round(is * 0.92), gap, { size, valign: 'top', lineH: 1.12, name: 'List line' })
     ];
   });
 }
-// The tab that sits bottom centre and points a judge to the proof ("Pages 1 - 12 on Documentation" in the studied deck).
-const tab = (t, mode = 'day', o = {}) => { const w = o.w || 640, x = o.x != null ? o.x : (W - w) / 2; return [
-  { rect: true, x, y: 952, w, h: 96, fill: C.yellow, line: C.navy, lineW: 5, radius: 20, name: 'Tab' },
-  text(t, x + 16, 952, w - 32, 66, { size: 29, font: F.title, color: C.navy, align: 'center', valign: 'middle', name: 'Tab words' })
+// The tab that grows out of the strip at bottom centre and points a judge to the proof
+// ("Pages 1 - 12 on Documentation" in the studied deck).
+const tab = (t, mode = 'day', o = {}) => { const size = o.size || 32, w = o.w || Math.round(width(t, F.title, size) + 90), x = o.x != null ? o.x : Math.round((W - w) / 2), h = 78; return [
+  { shape: 'round2SameRect', x, y: GY - h + 4, w, h, fill: C.yellow, line: C.navy, lineW: 5, name: 'Tab' },
+  text(t, x + 10, GY - h + 4, w - 20, h - 2, { size, font: F.title, color: C.navy, align: 'center', valign: 'middle', lineH: 1, name: 'Tab words' })
 ]; };
 // A small flag for slides that still hold sample numbers: easy to spot, easy to delete.
-const sample = (o = {}) => { const x = o.x != null ? o.x : 1576, y = o.y != null ? o.y : 958; return [
-  { rect: true, x, y, w: 304, h: 42, fill: 'FFFFFF', line: C.navy, lineW: 3, dash: true, radius: 10, name: 'SAMPLE flag (delete me)' },
-  text(o.t || 'Sample numbers: replace', x, y, 304, 42, { size: 21, font: F.title, color: C.navy, align: 'center', valign: 'middle', name: 'SAMPLE flag words (delete me)' })
+const sample = (o = {}) => { const w = o.w || 304, x = o.x != null ? o.x : 1880 - w, y = o.y != null ? o.y : 958; return [
+  { rect: true, x, y, w, h: 42, fill: 'FFFFFF', line: C.navy, lineW: 3, dash: true, radius: 10, name: 'SAMPLE flag (delete me)' },
+  text(o.t || 'Sample numbers: replace', x, y, w, 42, { size: 21, font: F.title, color: C.navy, align: 'center', valign: 'middle', lineH: 1, name: 'SAMPLE flag words (delete me)' })
 ]; };
 // A solid arrow between two boxes.
 const arrow = (x, y, w, h, color = C.navy, o = {}) => Object.assign({ shape: 'rightArrow', x, y, w, h, fill: color, name: 'Arrow' }, o);

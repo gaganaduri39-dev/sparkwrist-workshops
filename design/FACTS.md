@@ -53,3 +53,11 @@ No uppercase letter-spaced labels. No code font outside code. No strip of big nu
 
 ## Banned by the owner: fact strips
 Never put a row of facts joined by separators, in any form. That means dots, bullets, pipes, slashes, middle dots or tick marks in a line, like "Mondays and Tuesdays, 3:10 to 4:05 PM • Bridgeland High School • Free with 3 canned goods". It also means small grey "meta lines" under buttons and rows of tick-marked facts under a hero or closing band. Put facts in a real section with headings and sentences (for example "When and where"), or leave them out of that screen.
+
+## For the FBLA slides only
+
+| Fact | Use exactly | Source |
+| --- | --- | --- |
+| Where it starts | Sprague Middle School. Gagan and Woody went there, in its first graduating class. | Owner, 29 Dec |
+| The problem number | 37% of U.S. public middle schools reported cyberbullying among students at least once a week. It is a share of schools, not of students. | NCES School Survey on Crime and Safety, 2021 to 2022 (NCES 2024-043), used since the second deck |
+| Still to confirm | Who did which job, the dates, the budget, the outreach and attendance numbers, insurance and permits, and how 15 students reach 90 canned goods. These are samples on the slides until the team confirms them. | `deck/SAMPLES-TO-REPLACE.md` |

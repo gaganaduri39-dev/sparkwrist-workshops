@@ -1,6 +1,6 @@
 # SparkWrist Workshops: FBLA Event Planning slides (fifth version)
 
-29 slides for a 7 minute talk. Build with `node make.js` (writes `out/`: the PowerPoint file, a PDF, a picture of every slide, and the speaker notes).
+29 slides for a 7 minute talk, plus one backup slide for the question period. Build with `node make.js` (writes `out/`: the PowerPoint file, a PDF, a picture of every slide, and the speaker notes).
 
 ## Where the layout comes from
 
@@ -14,8 +14,8 @@ Nothing on the slides was drawn for this deck.
 
 | Element | Source | Licence |
 |---|---|---|
-| Stickers (laptop, shield, canned goods, ticket and the rest) | OpenMoji, github.com/hfg-gmuend/openmoji. Recoloured to the site's blue, yellow and navy, with a white cut-out edge added. Originals in `media/openmoji/`. | CC BY-SA 4.0 |
-| Hand-drawn arrows and the marker strokes under "37%" | Handy Arrows by DaryaKro, github.com/eronred/handy-arrows. Recoloured. `media/handy/`. | CC BY 4.0 |
+| Stickers (laptop, shield, canned goods, ticket and the rest) | OpenMoji, github.com/hfg-gmuend/openmoji. Recolored to the site's blue, yellow and navy, with a white cut-out edge added. Originals in `media/openmoji/`. | CC BY-SA 4.0 |
+| Hand-drawn arrows and the marker strokes under "37%" | Handy Arrows by DaryaKro, github.com/eronred/handy-arrows. Recolored. `media/handy/`. | CC BY 4.0 |
 | Yellow marker behind title words | Drawn at build time by rough-notation, github.com/rough-stuff/rough-notation. `vendor/`. | MIT |
 | Circuit pattern in the bottom strip | Hero Patterns by Steve Schoger, heropatterns.com, from the `hero-patterns` package. `vendor/`. | CC BY 4.0 (package MIT) |
 | Type | Figtree, the website's font. `fonts/`. | SIL Open Font Licence |
