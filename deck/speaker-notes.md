@@ -1,189 +1,84 @@
 # SparkWrist Workshops: speaker notes
 
-FBLA Event Planning. 13 slides, 7 minutes in total (420 seconds).
+Anything in [brackets] is a sample. Replace it with the real number or words before presenting.
 
-Anything in [brackets] is a sample or a prompt. Replace it with the real fact before you present, on the slide and in what you say.
-Do not call the event school-sponsored.
+## Slide 1: Title (15 s)
 
-| Slide | Heading | Seconds | Clock when you finish it |
-| --- | --- | --- | --- |
-| 1 | Cover | 15 | 0:15 |
-| 2 | The problem and our answer | 35 | 0:50 |
-| 3 | Event overview | 30 | 1:20 |
-| 4 | Planning process | 35 | 1:55 |
-| 5 | Budget | 35 | 2:30 |
-| 6 | Logistics | 35 | 3:05 |
-| 7 | Marketing and promotion | 35 | 3:40 |
-| 8 | Legal and risk management | 35 | 4:15 |
-| 9 | Workshop day | 35 | 4:50 |
-| 10 | Challenges | 30 | 5:20 |
-| 11 | Results | 40 | 6:00 |
-| 12 | Feedback and lessons | 30 | 6:30 |
-| 13 | Impact and thank you | 30 | 7:00 |
+Hi, we are Gagan Aduri, Krishay Kondapalli and Woody Liu from Bridgeland High School. Our event is SparkWrist Workshops: free after-school Python and cybersecurity workshops for 6th to 8th graders. They are still running every Monday and Tuesday.
 
-The wristband strip at the bottom of every slide has 8 marks. One more mark lights up each time a part of the rubric is covered:
-none on slides 1 and 2, one more on each of slides 3 to 8, seven on slides 9 and 10, and all eight from slide 11 on.
+*Rubric: Introduction: the event, the team, the school*
 
-## 1. Cover (15 seconds)
+## Slide 2: Why this event (30 s)
 
-**Rubric words:** None yet. This is the opening, so no mark is lit on the wristband.
+Here is why we planned it. 37 percent of U.S. public middle schools reported cyberbullying among their students at least once a week. That is from the National Center for Education Statistics. Our answer has three steps. A middle schooler brings 3 canned goods, and every can goes to MESA Outreach. They get a wristband, which is their ticket in. Then we teach them real Python and how to stay safe online.
 
-**Say:**
+*Rubric: Event Overview: the rationale behind the purpose*
 
-> Hi, we are Gagan Aduri, Krishay Kondapalli and Woody Liu, from Bridgeland High School.
->
-> This is SparkWrist Workshops: free after-school workshops where middle schoolers learn real Python and how to stay safe online.
+## Slide 3: Event Overview (35 s)
 
-## 2. The problem and our answer (35 seconds)
+Our purpose is to teach middle schoolers real Python and how to stay safe online. Our goals are to fill all 15 spots and collect 90 canned goods for MESA Outreach. Our target audience is 6th to 8th graders, starting with Sprague Middle School, which two of us attended. The event type is a free after-school workshop series with a canned goods drive. They fit together because middle schoolers are online every day, the wristband gets them in the door, and a series gives them time to build real projects.
 
-**Rubric words:** Sets up the purpose of the event. No mark is lit yet.
+*Rubric: Event Overview: purpose, goals, target audience, event type*
 
-**Say:**
+## Slide 4: Planning Process (35 s)
 
-> Here is the problem. 37% of middle schools report cyberbullying at least once a week. That is higher than elementary schools or high schools. The number comes from the National Center for Education Statistics, for the 2021-22 school year.
->
-> Our answer has three steps. One: a student brings 3 food items and gets a wristband, good for all 6 workshops. Two: they learn real Python and how to stay safe online. Three: the food helps families. It all goes to MESA Outreach.
+We planned for [8] weeks and met once a week. First we set team roles. Then we booked Room 2008 and made the permission slip. Next we built the lessons and the website. Then we made the flyer and emailed the principal of Sprague. Now the workshops run every Monday and Tuesday. Gagan led the website and lessons, Krishay the room and permission slips, and Woody the flyers and outreach.
 
-## 3. Event overview (30 seconds)
+*Rubric: Planning Process: timeline, task assignments, planning meetings*
 
-**Rubric words:** Event overview: purpose, goals, target audience, type of event. Mark 1 lights up.
+## Slide 5: Budget (40 s)
 
-**Say:**
+Our budget was $[70] and we spent $[52], so we finished $[18] under budget. On the income side we received $[60] in donations, which covered everything we spent. Room 2008 and teacher supervision were in-kind support, so the venue cost us nothing. Our revenue was zero on purpose: wristbands are earned with canned goods, never sold. Our expenses were the wristbands, flyer printing, the website domain and supplies.
 
-> Our purpose is to teach middle schoolers real Python and online safety, and to collect food for MESA Outreach.
->
-> We set two goals: 60 wristbands earned and 6 workshops run.
->
-> Our target audience is 6th to 8th graders who are new to coding.
->
-> The type of event is a free after-school workshop series with a food drive, at Bridgeland High School.
+*Rubric: Budget: full income and expense breakdown, donations, in-kind support, revenue*
 
-## 4. Planning process (35 seconds)
+## Slide 6: Logistics (35 s)
 
-**Rubric words:** Planning process: timeline, task assignments, planning meetings. Mark 2 lights up.
+Our venue is Room 2008 at Bridgeland High School, after school on Mondays and Tuesdays from 3:10 to 4:05. Here is our layout: [5 tables of 3], one seat for each of our 15 spots, with one of us at the projector and two helping at the tables. The canned goods table is by the door. For staffing, Mr. Mosley, our FBLA adviser, and Mr. Watson, a computer science teacher, supervise every session, and the three of us teach. Our vendors are [wristband maker] and [print shop]. Students code in the browser on our site, so there is nothing to install.
 
-**Say:**
+*Rubric: Logistics: venue, vendors, staffing, layout diagram*
 
-> We planned in three phases over 8 weeks.
->
-> Plan, in weeks 1 to 3: the schedule and the room. Build, in weeks 4 to 6: the lessons and the website. Launch, in weeks 7 and 8: the flyers and sign-ups. Say who led each one.
->
-> We held 8 weekly planning meetings. [In one sentence: what you checked at each meeting.]
+## Slide 7: Marketing & Promotion (40 s)
 
-## 5. Budget (35 seconds)
+We used one message, told three ways. To students: bring 3 canned goods, get a wristband, and learn to code. To parents: it is free, two teachers supervise, and a teacher walks your child to your car. To the principal: an email with our flyer, and only 15 spots for Sprague students. We used three platforms: a flyer with a QR code, our website, and email. And we measured it: [300] flyers were given out, [85] people scanned the QR code, and [15] students signed up.
 
-**Rubric words:** Budget: income and expenses, donations, in-kind support, revenue. Mark 3 lights up.
+*Rubric: Marketing & Promotion: tailored messaging, varied platforms, measurable outreach*
 
-**Say:**
+## Slide 8: Legal & Risk Management (35 s)
 
-> Our budget was $70 and we spent $52, so we finished $18 under budget. The money went to wristbands, flyers and printing, and snacks.
->
-> Donations: Partner clubs and sponsors gave $60 in cash, which covered every cost. In-kind support: a classroom at Bridgeland High School. Revenue: zero dollars. A wristband is earned with food. It is never sold.
->
-> All 410 food items go to MESA Outreach, and cash is held by Mr. Mosely through the school's finances.
+For contracts, every parent signs a permission slip, which we collect with a Google Form. For insurance, [say what covers the sessions]. For permits, [say who approved Room 2008 for after-school use]. Our safety plan comes down to one rule: no one waits outside. We also planned for risks. If a parent is late, the student waits inside with a teacher. If someone who is not on the permission slip comes, the student is not released. And online, accounts use made-up nicknames, so students never share who they are.
 
-**Editing tip (do not read out):** To change the chart: right-click it and choose Edit Data, then type your real amounts. The brackets around the amounts are part of the label format. To remove them, click an amount on the chart, open Format Data Labels, then Number, and choose Currency with 0 decimal places. Then fix the amounts in the sentences on this slide to match.
+*Rubric: Legal & Risk Management: contracts, insurance, permits, safety plans, risk scenarios*
 
-## 6. Logistics (35 seconds)
+## Slide 9: Execution Summary: the day (35 s)
 
-**Rubric words:** Logistics: venue, vendors, staffing, layout. Mark 4 lights up.
+Our first workshop was on [date]. We have held [N] sessions so far, every Monday and Tuesday, and they are still running. Here is the day in pictures: the canned goods table, students coding in Room 2008, and pick-up. Every session is 55 minutes. Students arrive at 3:10 and log in with a made-up nickname. We warm up with a puzzle, teach one idea at a time, then they write Python in the code lab and build their own tool. At 4:05 a teacher walks each student to the parent's car.
 
-**Say:**
+*Rubric: Execution Summary: date of the event, photos*
 
-> Our venue is a classroom at Bridgeland High School. Drop-off is at 2:55 PM, and each workshop is 55 minutes.
->
-> Our vendors were a wristband supplier and a print shop.
->
-> For staffing, 3 student leaders teach, and Mr. Mosely and a computer science teacher supervise.
->
-> This is the room layout: 6 pods of 4 students, with the screen at the front and a leader near every pod.
+## Slide 10: Execution Summary: challenges (30 s)
 
-**Editing tip (do not read out):** The room plan is a group of shapes. To match your real room, right-click it, choose Group, then Ungroup, and copy or delete tables and seats.
+Not everything went to plan. Beginners had nothing installed, so we built a Python editor that runs in the browser. Long loops froze the page, so we rebuilt how it runs them: now 100,000 steps take about half a second. We had to reach parents at another school, so we made a flyer with a QR code and emailed the principal. And pick-up at a busy high school had to be safe, so a teacher walks each student to the parent's car.
 
-## 7. Marketing and promotion (35 seconds)
+*Rubric: Execution Summary: challenges and how they were handled*
 
-**Rubric words:** Marketing and promotion: messaging tailored to each audience, a variety of platforms, measurable outreach. Mark 5 lights up.
+## Slide 11: Evaluation & Reflection: results (35 s)
 
-**Say:**
+Here are our results so far, and because the workshops are still running, they keep growing. Attendance grew at every workshop, from [9] students at the first to [15] at the fourth, which fills all 15 spots. Students have donated [45] of our 90 canned goods for MESA Outreach, and our website counts every can live. Parents rated us [4.8] out of 5 across [12] surveys. And we finished $[18] under budget.
 
-> We tailored our message to each audience. To students: Crack codes and build your own security tools. To parents: Free, supervised, and your child learns to stay safe online.
->
-> We used a variety of platforms: a flyer sent to middle schools, the SparkWrist website, and partner clubs at our school.
->
-> Our outreach is measurable. 300 flyers went out. 85 people scanned the QR code, which is 28%. 64 signed up, which is 75% of the scans.
+*Rubric: Evaluation & Reflection: attendance and satisfaction metrics, budget outcome*
 
-**Editing tip (do not read out):** To change the chart: right-click it and choose Edit Data, then type your real numbers. The brackets around the numbers are part of the label format. To remove them, click a number on the chart, open Format Data Labels, then Number, and choose General. Then work out the two percentages again and fix them in the text beside the chart.
+## Slide 12: Evaluation & Reflection: feedback and lessons (30 s)
 
-## 8. Legal and risk management (35 seconds)
+Here is what families told us. [Read the parent quote.] [Read the student quote.] What worked: [the trade, 3 canned goods for a wristband]. What did not: [more students signed up than came each week]. So next time, [we will text parents a reminder the day before each workshop].
 
-**Rubric words:** Legal and risk management: contracts, insurance, permits, safety plan. Mark 6 lights up.
+*Rubric: Evaluation & Reflection: evidence of attendee feedback, lessons learned, improvement recommendations*
 
-**Say:**
+## Slide 13: Still running, thank you (25 s)
 
-> Contracts: a signed parent permission form for every student. Insurance: the event is held at school, with school staff supervising. Permits: the room was arranged with Mr. Mosely, our FBLA adviser.
->
-> Our safety plan has four parts. Mr. Mosely, our FBLA adviser, and a computer science teacher supervise. Every student has a signed parent permission form. At pick-up, students wait inside and a teacher walks each one to the parent's car, so no child waits outside. And online, students use made-up nicknames, never real names or emails.
+And we are not done. The workshops are still running every Monday and Tuesday through the end of the school year, and we may continue over the summer and into next year. Our statistic comes from the National Center for Education Statistics, and our lessons follow the CSTA computer science standards. Thank you. We are open to questions.
 
-## 9. Workshop day (35 seconds)
+*Rubric: Closing: what comes next, sources*
 
-**Rubric words:** Workshop day: the date, real photos, and the timeline from drop-off to pick-up. Mark 7 lights up.
-
-**Say:**
-
-> This is workshop day. [Point at each photo and say what is happening in it.]
->
-> Drop-off is at 2:55 PM. We start with a warm-up, then we teach, then students write code in the code lab, then they build their project. That is 55 minutes.
->
-> Pick-up is right after: students wait inside, and a teacher walks each one to the car.
-
-**Editing tip (do not read out):** To add a photo: click a dashed frame, open Shape Format, then Shape Fill, then Picture, and pick your photo. Then delete the words inside the frame.
-
-## 10. Challenges (30 seconds)
-
-**Rubric words:** Challenges: what went wrong, and what we did about it. Mark 7 stays lit.
-
-**Say:**
-
-> Did everything go as planned? Not even close.
->
-> [Challenge 1], so we [what we did about it]. [Challenge 2], so we [what we did about it]. [Challenge 3], so we [what we did about it].
->
-> [End with one sentence on what fixing these taught you.]
-
-## 11. Results (40 seconds)
-
-**Rubric words:** Results: attendance, satisfaction, under or over budget, donation total. Mark 8 lights up, so the whole wristband is lit.
-
-**Say:**
-
-> Here are our results. Attendance went from 14 students at the first workshop to 28 at the last one.
->
-> Parents rated us 4.8 out of 5, from 22 surveys. We finished $18 under budget. And students brought in 410 food items for MESA Outreach.
->
-> Our goals were 60 wristbands and 6 workshops. [Say whether you met each goal, with the real numbers.]
-
-**Editing tip (do not read out):** To change the chart: right-click it and choose Edit Data, then type your real attendance. The brackets around the numbers are part of the label format. To remove them, click a number on the chart, open Format Data Labels, then Number, and choose General.
-
-## 12. Feedback and lessons (30 seconds)
-
-**Rubric words:** Feedback and lessons: a parent's feedback, what worked, what didn't, lesson learned, next time.
-
-**Say:**
-
-> One parent told us: [read the quote].
->
-> What worked: [what worked]. What didn't: [what didn't work].
->
-> The lesson we learned: [the lesson we learned]. Next time, we will [what we will change next time].
-
-## 13. Impact and thank you (30 seconds)
-
-**Rubric words:** Impact: the donation total in one line. Then questions.
-
-**Say:**
-
-> Here is our impact: 410 food items for families in our community, through MESA Outreach.
->
-> [Add one sentence on what the students can do now that they could not do before.]
->
-> Thank you. We are open to questions.
+---
+Total: 420 seconds (7 min 0 s).
