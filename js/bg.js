@@ -21,7 +21,7 @@
     close:   { shape: "simplex", back: BLUE,      front: "#2159CC", px: 4, scale: 1.2, speed: 0.5, frame: 15000 },
     foot:    { shape: "simplex", back: BLUE,      front: "#2159CC", px: 4, scale: 1.2, speed: 0.5, frame: 41000 },
     footer:  { shape: "warp",    back: "#13294B", front: "#234C9A", px: 4, scale: 1.1, speed: 0.5, frame: 9000 },
-    drive:   { shape: "warp",    back: "#13294B", front: "#2F6FEB", px: 4, scale: 1.1, speed: 0.6, frame: 27000 },
+    drive:   { shape: "warp",    back: "#13294B", front: "#234C9A", px: 4, scale: 1.1, speed: 0.6, frame: 27000 },
     auth:    { shape: "sphere",  back: "#13294B", front: BLUE,      px: 4, scale: 0.55, speed: 1, frame: 12000, fixed: true }
   };
   const still = document.documentElement.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;

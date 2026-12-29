@@ -150,9 +150,9 @@ print("Secret:", caesar(message, key))</code></pre>
     <!-- Food drive goal. Where fundraising pages put it (GoFundMe, Kickstarter, charity: water): near the top, the
          amount so far in very large type with the goal beside it and the bar right under it.
          The number counts up with CountUp.js (github.com/inorganik/countUp.js, MIT; vendor/countup).
-         Under it a shelf with one place for every can in the goal. The can is Lucide's "can" icon (lucide.dev,
-         ISC). Every can a student logs drops into its place, one after another, on the springy easing of the
-         Segmented Progress Bar (21st.dev/@jatin-yadav05/components/progress-bar). With none logged the shelf is empty.
+         The bar is the Segmented Progress Bar from 21st.dev (21st.dev/@jatin-yadav05/components/progress-bar), as it
+         comes: a label and a counting percentage over a row of rounded blocks that fill one after another on a
+         springy easing and lift under the pointer. 30 blocks, 3 canned goods each. Our colours, no glow.
          The panel is the footer's navy panel with the same moving ink (Paper Shaders, js/bg.js).
          The total is real: each student logs up to 3 on their own page (GET /api/cans); js/site.js fills this in
          and checks again every 30 seconds. -->
@@ -171,9 +171,9 @@ print("Secret:", caesar(message, key))</code></pre>
             </a>
           </div>
           <div class="sw-drive-meter">
-            <p class="sw-drive-count"><span class="sw-drive-now" data-goal-now>0</span> <span class="sw-drive-of">of <span data-goal-max>90</span> canned goods so far</span></p>
+            <p class="sw-drive-count"><span class="sw-drive-now" data-goal-now>0</span> <span class="sw-drive-of"><span>canned goods donated</span><span class="sw-drive-goalline">of <span data-goal-max>90</span> goal</span></span></p>
+            <div class="sw-drive-head"><span>Progress to the goal</span><span class="sw-drive-pct" data-goal-pct>0%</span></div>
             <div class="sw-drive-bar" role="progressbar" aria-labelledby="drive-title" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" data-goal-bar></div>
-            <p class="sw-drive-note">Every can a student logs drops in here.</p>
           </div>
         </div>
       </div>

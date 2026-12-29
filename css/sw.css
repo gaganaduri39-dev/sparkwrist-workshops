@@ -290,9 +290,9 @@ html:not(.js) .card:has(> section > :empty) { display: none; }
 .sw-close-act { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-4) var(--s-5); margin-top: var(--s-7); }
 /* Food drive goal band (home and food drive pages). The panel is the footer's navy panel. The bar is the Segmented
    Progress Bar (21st.dev/@jatin-yadav05/components/progress-bar): "flex gap-[3px] py-1" of "h-3 flex-1 rounded-[4px]"
-   blocks on "ease-[cubic-bezier(0.34,1.56,0.64,1)]", each one a moment after the one before. Here every block is a
-   can (Lucide's "can" icon, ISC): one place per can in the goal, filled from the bottom row up, and each logged can
-   drops into its place on that same easing. Yellow on navy, no glow. */
+   blocks, "transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]", each block 20ms after the one before,
+   the label and percentage row above it, and the blocks near the pointer growing (scaleY up to 1.3, falling off
+   over three blocks). Kept as it comes; only taller, yellow on navy, and without the glow. */
 html:not(.js) .sw-drive-band { display: none; }
 .sw-drive-band { padding-block: var(--s-6) var(--s-8); }
 .sw-drive { display: grid; gap: var(--s-8); align-items: center; padding: var(--s-9) var(--s-8); border-radius: 16px; background: var(--navy); color: var(--white); overflow: hidden; }
@@ -300,17 +300,16 @@ html:not(.js) .sw-drive-band { display: none; }
 .sw-drive-line { margin: var(--s-4) 0 var(--s-6); max-width: 30rem; font-size: var(--fs-18); color: rgb(255 255 255 / 0.82); }
 .sw-drive-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); margin: 0; }
 .sw-drive-now { font-size: clamp(5rem, 13vw, 8.5rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.05em; color: var(--yellow); font-variant-numeric: tabular-nums; }
-.sw-drive-of { font-size: var(--fs-20, 1.25rem); font-weight: 600; color: var(--white); }
-.sw-drive-bar { --cols: 18; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0.25rem 0.125rem; margin-top: var(--s-5); }
-.sw-drive-can { display: block; aspect-ratio: 1; color: rgb(255 255 255 / 0.2); }
-.sw-drive-can > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.sw-drive-can.is-in { color: var(--navy); animation: sw-can-drop 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--d, 0ms); }
-.sw-drive-can.is-in > svg > path:nth-child(-n+2) { fill: var(--yellow); }
-.sw-drive-bar.is-still .sw-drive-can.is-in { animation: none; }
-@keyframes sw-can-drop { from { opacity: 0; transform: translateY(-3.5rem) rotate(-14deg); } 55% { opacity: 1; } to { opacity: 1; transform: none; } }
-.sw-drive-note { margin: var(--s-3) 0 0; font-size: var(--fs-14, 0.875rem); color: rgb(255 255 255 / 0.72); }
-.sw-bg--drive { -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 20%, transparent 48%); mask-image: linear-gradient(90deg, #000 0%, #000 20%, transparent 48%); opacity: 0; }
-.sw-bg--drive.is-on { opacity: 0.55; }
+.sw-drive-of { display: grid; font-size: var(--fs-20, 1.25rem); line-height: 1.3; font-weight: 600; color: var(--white); }
+.sw-drive-goalline { font-weight: 500; color: rgb(255 255 255 / 0.72); }
+.sw-drive-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-6); font-size: var(--fs-14); font-weight: 500; color: rgb(255 255 255 / 0.78); }
+.sw-drive-pct { font-weight: 600; color: var(--white); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.sw-drive-bar { display: flex; gap: 3px; margin-top: var(--s-3); padding-block: 0.25rem; }
+.sw-drive-bar > span { flex: 1 1 0; min-width: 0; height: 1.5rem; border-radius: 4px; background: rgb(255 255 255 / 0.16); transform-origin: center; cursor: pointer; transition: all 500ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sw-drive-bar > span.is-on { background: var(--yellow); }
+.sw-drive-bar.is-hover > span:not(.is-on) { background: rgb(255 255 255 / 0.11); }
+.sw-drive-bar > span:not(.is-on):hover { background: rgb(255 255 255 / 0.26); }
+.sw-bg--drive { -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 20%, transparent 48%); mask-image: linear-gradient(90deg, #000 0%, #000 20%, transparent 48%); }
 @media (min-width: 900px) {
   .sw-drive { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-10); padding: var(--s-10) var(--s-9); }
   .sw-drive-title { font-size: 3rem; line-height: 3.25rem; letter-spacing: -0.04em; }
@@ -318,10 +317,10 @@ html:not(.js) .sw-drive-band { display: none; }
 @media (max-width: 899px) { .sw-bg--drive { -webkit-mask-image: linear-gradient(#000 0%, transparent 15rem); mask-image: linear-gradient(#000 0%, transparent 15rem); } }
 @media (max-width: 599px) {
   .sw-drive { padding: var(--s-7) var(--s-5); gap: var(--s-7); }
-  .sw-drive-bar { --cols: 15; }
+  .sw-drive-bar { gap: 2px; } .sw-drive-bar > span { border-radius: 3px; }
   .sw-drive .sw-afb { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .sw-drive-can.is-in { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sw-drive-bar > span { transition: none; } }
 
 /* Arrow Fill Button. Element from: Hyperiux Vault (21st.dev/@hyperiux/components/arrow-fill-button).
    Kept from the source: the pill with the arrow in a circle at the right, the circle growing to cover the pill, the

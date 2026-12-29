@@ -30,46 +30,52 @@
   });
 
   /* Food drive goal band (.sw-drive, on the home and food drive pages): the real total from the server against the
-     goal. When the band scrolls into view the number counts up (CountUp.js) and each logged can drops into its place
-     on the shelf, one after another. It asks again every 30 seconds, so when a student logs their cans the number
-     goes up and the new cans drop in on their own. If the total can't be read the
+     goal. When the band scrolls into view the number counts up (CountUp.js) and the blocks fill one after another
+     (Segmented Progress Bar, 21st.dev/@jatin-yadav05/components/progress-bar). It asks again every 30 seconds, so
+     when a student logs their cans the number and the blocks move on their own. If the total can't be read the
      band is taken away, so the page never shows a made-up number. */
   const goalBands = [...all("[data-goal]")], goalMax = (S.food && S.food.goal) || 0;
   if (goalBands.length && goalMax) {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const CU = window.countUp && window.countUp.CountUp;
-    // Lucide's "can" icon (lucide.dev, ISC), as it comes from the library.
-    const CAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.5a9 2.5 0 0 1-18 0v8a9 2.5 0 0 0 18 0z"/><path d="M21 10.5A9 2.5 25.32 0 0 4.59 3.47 9 2.5 25.32 0 0 21 10.5"/><path d="M3 10.5a9 2.5 0 0 1 6.527-2.405"/><path d="M9 16.858a31 31 0 0 0 6 0"/></svg>';
+    const SEGMENTS = Math.ceil(goalMax / (Number(S.foodItems) || 3));   // 30 blocks, 3 canned goods each
     const bands = goalBands.map((band) => {
-      const bar = band.querySelector("[data-goal-bar]"), now = band.querySelector("[data-goal-now]");
+      const bar = band.querySelector("[data-goal-bar]"), now = band.querySelector("[data-goal-now]"), pct = band.querySelector("[data-goal-pct]");
       band.querySelectorAll("[data-goal-max]").forEach((el) => { el.textContent = String(goalMax); });
-      bar.innerHTML = `<span class="sw-drive-can">${CAN}</span>`.repeat(goalMax);
+      bar.innerHTML = "<span></span>".repeat(SEGMENTS);
       bar.setAttribute("aria-valuemax", String(goalMax));
-      const counter = CU && !calm ? new CU(now, 0, { startVal: 0, duration: 1.6, useGrouping: false }) : null;
-      return { band, bar, now, cells: [...bar.children], counter, shown: 0, seen: false };
+      const cells = [...bar.children];
+      // The source's hover (getSegmentStyle): the block under the pointer grows to 1.3 and rises 1px, and the
+      // three on each side follow on a cosine falloff.
+      const lift = (at) => {
+        bar.classList.toggle("is-hover", at != null);
+        cells.forEach((c, i) => {
+          const d = at == null ? 9 : Math.abs(at - i);
+          let scale = 1, y = 0;
+          if (d === 0) { scale = 1.3; y = -1; } else if (d <= 3) { const f = Math.cos((d / 3) * (Math.PI / 2)); scale = 1 + 0.2 * f; y = -0.5 * f; }
+          c.style.transform = `scaleY(${scale}) translateY(${y}px)`;
+        });
+      };
+      if (!calm) {
+        bar.addEventListener("pointerover", (e) => { const i = cells.indexOf(e.target); if (i >= 0) lift(i); });
+        bar.addEventListener("pointerleave", () => lift(null));
+      }
+      const opts = { startVal: 0, duration: 1.6, useGrouping: false };
+      const counter = CU && !calm ? new CU(now, 0, opts) : null;
+      const pctCounter = CU && !calm ? new CU(pct, 0, Object.assign({ suffix: "%" }, opts)) : null;
+      return { band, bar, now, pct, cells, counter, pctCounter, seen: false };
     });
     let total = null;
-    // The shelf fills from the bottom row up, left to right: the place of each can depends on how many fit in a row.
-    const rank = (b, i) => {
-      const cols = Number(getComputedStyle(b.bar).getPropertyValue("--cols")) || 18, rows = Math.ceil(goalMax / cols);
-      return (rows - 1 - Math.floor(i / cols)) * cols + (i % cols);
-    };
-    const paint = (b, still) => {
+    const paint = (b) => {
       if (total == null || !b.seen) return;
-      const have = Math.min(total, goalMax), fresh = Math.max(1, have - b.shown), step = Math.min(28, 1500 / fresh);
-      b.bar.classList.toggle("is-still", !!still || calm);
-      b.cells.forEach((c, i) => {
-        const k = rank(b, i), on = k < have;
-        if (on && !c.classList.contains("is-in")) c.style.setProperty("--d", `${Math.round(Math.max(0, k - b.shown) * step)}ms`);
-        c.classList.toggle("is-in", on);
-      });
+      const have = Math.min(total, goalMax), percent = Math.round((have / goalMax) * 100);
+      const filled = Math.round((have / goalMax) * SEGMENTS);   // the source: Math.round((value / 100) * segments)
+      b.cells.forEach((c, i) => { c.style.transitionDelay = calm ? "0ms" : `${i * 20}ms`; c.classList.toggle("is-on", i < filled); });
       if (b.counter && !b.counter.error) b.counter.update(total); else b.now.textContent = String(total);
-      b.shown = have;
+      if (b.pctCounter && !b.pctCounter.error) b.pctCounter.update(percent); else b.pct.textContent = percent + "%";
       b.bar.setAttribute("aria-valuenow", String(have));
       b.bar.setAttribute("aria-valuetext", `${total} of ${goalMax} canned goods`);
     };
-    // A narrower screen fits fewer cans in a row: put them back in their places without the drop.
-    matchMedia("(max-width: 599px)").addEventListener("change", () => bands.forEach((b) => { b.cells.forEach((c) => c.classList.remove("is-in")); const was = b.shown; b.shown = was; paint(b, true); }));
     const io = "IntersectionObserver" in window ? new IntersectionObserver((list) => list.forEach((en) => {
       if (!en.isIntersecting) return;
       const b = bands.find((x) => x.bar === en.target); b.seen = true; io.unobserve(en.target); paint(b);
