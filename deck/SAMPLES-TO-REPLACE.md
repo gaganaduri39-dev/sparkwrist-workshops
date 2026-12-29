@@ -1,73 +1,33 @@
-# Samples to replace before presenting
+# What to replace before you present
 
-Everything below is in [brackets] on the slides. Each one is a sample or a prompt, not a fact. Replace it with the real number or words.
+The deck is finished except for things only your team knows. They are marked three ways:
 
-## Slide 4: Planning Process
+- **A dashed "Your photo" frame** is a place for a real photo. Click it, delete it, drop your photo in the same spot, and tilt it to match.
+- **Words in [square brackets]** are prompts. Replace the whole bracket with your own words.
+- **A small dashed "Sample" flag** means the numbers on that slide are made up. Change the numbers, then delete the flag.
 
-- [8] weeks of planning, [8] weekly meetings
-- [Week 1]
-- [Weeks 2 to 3]
-- [Weeks 4 to 6]
-- [Weeks 7 to 8]
-- [Date] to now
-- Planning meetings: [one a week, 8 in all, with notes after each one]
+Search the file for `[` to find every bracket. Charts: right-click the chart, then Edit Data.
 
-## Slide 5: Budget
+| Slide | Replace |
+|---|---|
+| 6. Planning Process: timeline | The week labels (Week 1, Weeks 2 to 3, Weeks 4 to 6, Weeks 7 to 8) and "8 weeks". |
+| 7. Planning Process: task assignments | Three photos: Gagan, Krishay, Woody. |
+| 8. Planning Process: planning meetings | A photo of a real page of meeting notes. "8 weekly meetings", "Notes after every meeting", "Tasks checked off each week": say only what is true. |
+| 9. Budget: income | Donations ($60) and total income ($60). |
+| 10. Budget: expenses | Wristbands ($24), flyer printing ($10), website domain ($12), supplies ($6), total spent ($52), budget ($70). |
+| 11. Budget: outcome | The chart (70, 52, 60), "$18", "$52", "$70". |
+| 12. Logistics | [wristband maker] and [print shop]. |
+| 13. Logistics: layout diagram | The diagram shows 5 tables of 3. Move the shapes to match the real room. |
+| 16. Marketing: measured outreach | 300 flyers, 85 QR code scans, 15 sign-ups. Drag each bar to match its number. |
+| 18. Legal & Risk | [What covers the sessions] and [who approved Room 2008, and when]. Ask Mr. Mosley. |
+| 20. Execution Summary | [date] of the first workshop, [N] sessions, and three photos. |
+| 23. Evaluation: attendance | The chart (9, 12, 14, 15), "15 of 15 spots", "4.8 out of 5, from 12 parent surveys". |
+| 24. Evaluation: food drive | "45 of 90 canned goods" and "$18 under budget". |
+| 25. Evaluation: feedback | A real parent quote, a real student quote, and a screenshot of your survey results. Never make a quote up. |
+| 26. Evaluation: lessons learned | Your own three lessons. |
 
-- $[18] under budget
-- $[60]
-- $[60]
-- $[24]
-- $[10]
-- $[12]
-- $[6]
-- $[52]
-- $[70]
-- $[18]
-- Chart numbers. Budget chart: Budget 70, Spent 52, Donated 60 (right-click the chart, Edit Data)
+The speaker notes use the same [brackets] wherever a number or a name is a sample.
 
-## Slide 6: Logistics
+## One thing to decide
 
-- Layout: [5 tables of 3], one seat for each of the 15 spots
-- [Wristband maker] for wristbands, [print shop] for flyers.
-
-## Slide 7: Marketing & Promotion
-
-- [300]
-- [85]
-- [15]
-
-## Slide 8: Legal & Risk Management
-
-- [What covers the sessions: confirm with Mr. Mosley and say it here.]
-- [Who approved Room 2008 for after-school use, and when.]
-
-## Slide 9: Execution Summary: the day
-
-- First workshop: [date]. [N] sessions held so far, and still running.
-
-## Slide 11: Evaluation & Reflection: results
-
-- [15]
-- [45]
-- [4.8]
-- out of 5, from [12] parent surveys
-- $[18]
-- Chart numbers. Attendance chart: Workshop 1 9, Workshop 2 12, Workshop 3 14, Workshop 4 15 (right-click the chart, Edit Data)
-
-## Slide 12: Evaluation & Reflection: feedback and lessons
-
-- [A parent's own words from the survey go here.]
-- [Parent of a 7th grader]
-- [A student's own words go here.]
-- [6th grader]
-- [The trade: 3 canned goods for a wristband.]
-- [More students signed up than came each week.]
-- [Text parents a reminder the day before each workshop.]
-
-## Photos to add
-
-- Slide 4: A page of our meeting notes
-- Slide 9: The canned goods table
-- Slide 9: Students coding in Room 2008
-- Slide 9: A teacher walks a student out
+The goal is 90 canned goods, each student logs at most 3, and there are 15 spots. 15 students times 3 is 45. To reach 90 you need 30 students, or a second round of cans. Decide which, so a judge who does the sum gets an answer.

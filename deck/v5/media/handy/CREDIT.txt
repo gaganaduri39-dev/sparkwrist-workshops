@@ -1,0 +1,3 @@
+Hand-drawn arrows, underlines and circles from "Handy Arrows" (github.com/eronred/handy-arrows, handyarrows.com),
+drawn by DaryaKro (dribbble.com/DaryaKro). Licence: Creative Commons Attribution 4.0 (CC BY 4.0), as linked from the
+project's own site. Recoloured to the SparkWrist colours when the deck is built; shapes unchanged.
