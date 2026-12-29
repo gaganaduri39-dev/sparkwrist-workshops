@@ -1,8 +1,8 @@
 /* SparkWrist Workshops: the FBLA Event Planning slides, fifth version, 13 slides.
  *
- * One slide for the opening, one for why, one for each row of the Event Planning rating sheet (two each for
- * Execution Summary and Evaluation & Reflection), and one to close. Every row's own words are on its slide, as the
- * title and in the line under it, so a judge can tick each item as it goes by.
+ * One slide for the opening, then the eight rows of the judges' rating sheet in the sheet's order (two slides each
+ * for Event Overview, Execution Summary and Evaluation & Reflection), and one to close. Each slide's title is the
+ * row's name and the line under it is the sheet's own wording for that row, so a judge can tick each item as it goes by.
  * The look is described in kit.js. A longer, 30 slide telling of the same deck is in deck-30.js.
  *
  * SAMPLES: a slide with a small dashed "Sample" flag holds made-up numbers, and anything in [brackets] is a prompt
@@ -55,7 +55,7 @@ const step = (x, n, words, pic, o = {}) => [
 ];
 add('day', [
   scene('day'),
-  text('WE NOTICED A PROBLEM...', 84, 54, 1300, 96, { size: 72, font: F.title, color: B, valign: 'middle', spacing: -1.2, lineH: 1 }),
+  text([['EVENT OVERVIEW: ', N], ['WE NOTICED A PROBLEM...', B]], 84, 54, 1500, 96, { size: 64, font: F.title, valign: 'middle', spacing: -1.2, lineH: 1, name: 'Title' }),
   doodle('underline-30', 122, 372, 450, { h: 80, color: Y, name: 'Marker strokes under the number' }),
   text('37%', 84, 138, 520, 250, { size: 232, font: F.black, color: N, align: 'center', valign: 'middle', spacing: -6, lineH: 1 }),
   text('OF U.S. PUBLIC MIDDLE SCHOOLS', 650, 160, 1000, 80, { size: 60, font: F.black, color: B, valign: 'middle', spacing: -1.4, lineH: 1 }),
@@ -67,7 +67,7 @@ add('day', [
   step(700, 2, [['Get a ', N], ['wristband', B, { font: F.black }], [': your ticket in', N]], 'ticket', { rot: -8, block: B }),
   step(1290, 3, [['Learn to code', B, { font: F.black }], [' and stay safe online', N]], 'laptop'),
   go(632, 716, 70), go(1222, 716, 70)
-], { title: 'Why this event', seconds: 32, covers: 'Event Overview: the rationale, and the event in three steps', who: 'Gagan', say: 'We noticed a problem. 37 percent of U.S. public middle schools reported cyberbullying among students at least once a week. Middle schoolers are online, and it is not always safe. We cannot fix that alone, but we can teach students to protect themselves. Our solution is SparkWrist Workshops, in three steps: bring 3 canned goods for MESA Outreach, get a wristband as your ticket in, then learn to code and stay safe online.' });
+], { title: 'Event Overview: why this event', seconds: 32, covers: 'Event Overview: the rationale, and the event in three steps', who: 'Gagan', say: 'We noticed a problem. 37 percent of U.S. public middle schools reported cyberbullying among students at least once a week. Middle schoolers are online, and it is not always safe. We cannot fix that alone, but we can teach students to protect themselves. Our solution is SparkWrist Workshops, in three steps: bring 3 canned goods for MESA Outreach, get a wristband as your ticket in, then learn to code and stay safe online.' });
 
 /* 3. Event Overview ------------------------------------------------------------------------------------------- */
 const ov = (i, pic, headT, words, fill) => { const y = 286 + i * 226; return [
@@ -125,7 +125,7 @@ const line = (y, what, amt, o = {}) => [
   text(amt, 720, y, 250, 46, { size: o.bold ? 40 : 35, font: o.bold ? F.black : F.title, color: o.bold ? B : N, align: 'right', valign: 'middle', lineH: 1 })
 ];
 add('day', [
-  scene('day', { right: 'money', size: 280 }), head('day', '', 'BUDGET', 'Income, expenses, budget outcome'),
+  scene('day', { right: 'money', size: 280 }), head('day', '', 'BUDGET', 'Full income/expense breakdown: donations, in-kind, revenue'),
   card(90, 306, 920, 656, 'day', { blockFill: B }),
   text('Income', 130, 318, 500, 52, { size: 40, font: F.black, color: B, valign: 'middle', spacing: -0.6, lineH: 1 }),
   line(374, 'Donations from [who donated]', '$60'),
@@ -169,7 +169,7 @@ const room = [
   el.size ? { size: Math.round(el.size * RK) } : {}, el.radius ? { radius: Math.round(el.radius * RK) } : {}, el.lineW ? { lineW: Math.max(2, Math.round(el.lineW * RK)) } : {}));
 const lg = (i, key, words, o = {}) => { const y = 426 + i * 106; return [box(1050, y, 780, 92, 'night', white), text([[key, B, { font: F.black }], [words, N, { font: F.title }]], 1076, y, 740, 92, { size: o.size || 34, valign: 'middle', lineH: 1.08 })]; };
 add('night', [
-  scene('night', { right: 'alarm', size: 270 }), head('night', '', 'LOGISTICS', 'Venue, vendors, staffing, layout diagram'),
+  scene('night', { right: 'alarm', size: 270 }), head('night', '', 'LOGISTICS', 'Venue, vendors, staffing, layout diagrams'),
   block(RX, RY, Math.round(1100 * RK), Math.round(640 * RK), 'night', { fill: B }), room,
   text('Layout diagram: Room 2008, 15 seats', 90, 858, 902, 56, { size: 36, font: F.title, color: WH, align: 'center', valign: 'middle' }),
   sample({ x: 341, y: 922, w: 400, t: 'Sample layout: 5 tables of 3' }),
@@ -197,7 +197,7 @@ const reach = (i, what, n) => { const y = 344 + i * 152, w = Math.max(26, Math.r
   { rect: true, x: 1326, y: y + 84, w, h: 26, fill: B, radius: 8, name: `Bar: ${what}` }
 ]; };
 add('night', [
-  scene('night', { right: 'megaphone', size: 270 }), head('night', 'MARKETING &', 'PROMOTION', 'Tailored messaging, varied platforms, measured outreach'),
+  scene('night', { right: 'megaphone', size: 270 }), head('night', 'MARKETING &', 'PROMOTION', 'Targeted strategies used to promote the event'),
   frame('flyer.png', 76, 262, 340, 'night', { name: 'our flyer for Sprague families', blockFill: Y, line: WH }).map((el) => el && Object.assign(el, { rot: -4 })),
   frame('handout-1.png', 316, 318, 310, 'night', { name: 'the handout we sent with the flyer', blockFill: B, line: WH }).map((el) => el && Object.assign(el, { rot: 3 })),
   text('Our flyer, and the handout sent with it', 50, 760, 600, 44, { size: 27, font: F.title, color: MIST, align: 'center', valign: 'middle' }),
@@ -222,12 +222,12 @@ const risk = (i, ifs, then) => { const y = 326 + i * 150; return [
   text(then, 1036, y + 48, 760, 82, { size: 29, font: F.medium, color: MIST, lineH: 1.18 })
 ]; };
 add('night', [
-  scene('night', { right: 'shield', size: 270 }), head('night', 'LEGAL & RISK', 'MANAGEMENT', 'One rule: no one waits outside'),
+  scene('night', { right: 'shield', size: 270 }), head('night', 'LEGAL & RISK', 'MANAGEMENT', 'Contracts, insurance, permits, safety plans'),
   doc(0, 'Contracts', 'A permission slip from a parent for every student: a Google Form on sparkwrist.xyz'),
   doc(1, 'Insurance', '[What covers the sessions. Ask Mr. Mosley and say it here.]'),
   doc(2, 'Permits', '[Who approved Room 2008 for after-school use, and when.]'),
   { rect: true, x: 90, y: 722, w: 850, h: 230, fill: Y, radius: 18, name: 'Safety plan card' },
-  text('Safety plan', 120, 728, 780, 52, { size: 38, font: F.black, color: N, valign: 'middle', spacing: -0.5, lineH: 1 }),
+  text('Safety plan: no one waits outside', 120, 728, 780, 52, { size: 38, font: F.black, color: N, valign: 'middle', spacing: -0.5, lineH: 1 }),
   text('Adult supervision at every session. Students stay in the room and wait inside at pick-up. A teacher walks each one to the car. Released only to a parent or someone named on the slip.', 120, 780, 800, 166, { size: 28, font: F.title, color: N, lineH: 1.2 }),
   box(1000, 250, 830, 702, 'night'),
   text('If this happens', 1036, 262, 760, 58, { size: 42, font: F.black, color: Y, valign: 'middle', spacing: -0.6, lineH: 1 }),
@@ -243,7 +243,7 @@ const beat = (i, when, what) => { const x = 110 + i * 288; return [
   text(what, x, 772, 262, 150, { size: 27, font: F.medium, color: WH, lineH: 1.2 })
 ]; };
 add('night', [
-  scene('night', { right: 'camera', size: 270 }), head('night', 'EXECUTION', 'SUMMARY', 'First workshop: [date]. [N] sessions so far.'),
+  scene('night', { right: 'camera', size: 270 }), head('night', 'EXECUTION', 'SUMMARY', 'Date of event: [date], and photos'),
   photo('Students coding in Room 2008 (no faces, unless the slip covers photos)', 96, 282, 560, 340, 'night', { rot: -2, blockFill: Y }),
   photo('The canned goods table', 688, 276, 540, 340, 'night', { rot: 1.5, blockFill: B }),
   photo('A teacher walks a student out', 1262, 282, 560, 340, 'night', { rot: -1.5, blockFill: Y }),
@@ -264,7 +264,7 @@ const fix = (i, bad, good) => { const y = 300 + i * 166; return [
   text(good, 990, y, 800, 142, { size: 38, font: F.title, color: Y, valign: 'middle', lineH: 1.14 })
 ]; };
 add('night', [
-  scene('night', { right: 'camera', size: 270 }), head('night', 'EXECUTION', 'SUMMARY', 'Challenges, and how we handled them'),
+  scene('night', { right: 'camera', size: 270 }), head('night', 'EXECUTION', 'SUMMARY', 'Challenges and how they were handled'),
   fix(0, 'Beginners had nothing installed', 'Python that runs in the browser:\nnothing to install'),
   fix(1, '[Something that went wrong\nduring a session]', '[What you did about it]'),
   fix(2, 'Parents were at another school', 'A flyer with a QR code,\nand an email to the principal'),
@@ -279,7 +279,7 @@ const goal = (i, n, g, words) => { const y = 250 + i * 176; return [
   text(words, 1262, y + 58, 550, 94, { size: 33, font: F.title, color: WH, lineH: 1.16 })
 ]; };
 add('night', [
-  scene('night', { right: 'trophy', size: 270 }), head('night', 'EVALUATION &', 'REFLECTION', 'Attendance, satisfaction, goals and budget outcome'),
+  scene('night', { right: 'trophy', size: 270 }), head('night', 'EVALUATION &', 'REFLECTION', 'Attendance and satisfaction metrics, budget outcome (under/over)', { subSize: 48 }),
   block(90, 250, 830, 470, 'night', { fill: B }), box(90, 250, 830, 470, 'night', white),
   text('Students at each workshop', 124, 262, 760, 56, { size: 38, font: F.black, color: B, valign: 'middle', spacing: -0.6, lineH: 1 }),
   { chart: 'line', name: 'Attendance chart', x: 104, y: 322, w: 802, h: 386, data: [{ name: 'Students', labels: ['1st', '2nd', '3rd', '4th'], values: [9, 12, 14, 15] }],
@@ -308,7 +308,7 @@ const note = (x, rot, fill, headT, words) => [
   sticker('pushpin', x + 92, 252, 96, { rot: rot * 3 })
 ];
 add('night', [
-  scene('night', { right: 'trophy', size: 270 }), head('night', 'EVALUATION &', 'REFLECTION', 'Attendee feedback, lessons learned and recommendations'),
+  scene('night', { right: 'trophy', size: 270 }), head('night', 'EVALUATION &', 'REFLECTION', 'Lessons learned and improvement recommendations, evidence of attendee feedback', { subSize: 39 }),
   quote(290, "[A parent's own words from the survey go here.]", '[Parent of a 7th grader]'),
   quote(622, "[A student's own words go here.]", '[6th grader]'),
   note(960, -3, Y, 'What worked', '[The trade: 3 canned goods for a wristband.]'),

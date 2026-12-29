@@ -97,7 +97,7 @@ const sub = (mode, t, y, o = {}) => text(t, 160, y, 1600, 70, Object.assign({ si
 function head(mode, plain, marked, subtitle, o = {}) {
   const t = title(mode, plain, marked, o), items = [t];
   let bottom = t.bottom;
-  if (subtitle) { items.push(sub(mode, subtitle, bottom - 8)); bottom += 62; }
+  if (subtitle) { items.push(sub(mode, subtitle, bottom - 8, o.subSize ? { size: o.subSize } : {})); bottom += 62; }
   items.bottom = bottom;
   return items;
 }

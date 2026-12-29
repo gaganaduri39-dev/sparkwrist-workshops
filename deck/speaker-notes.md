@@ -2,7 +2,7 @@
 
 Anything in [brackets] is a sample or a prompt. Replace it with the real number or words before presenting.
 The speakers are a suggestion that follows who did what on the Planning Process slide: change them to suit you.
-The words take about 5 minutes 35 seconds to say. The rest of the 7 minutes is for changing slides, handing over and reading the quotes.
+The rest of the 7 minutes is for changing slides, handing over and reading the quotes.
 
 ## Slide 1: Title (8 s)
 
@@ -12,7 +12,7 @@ Hi judges. We are Gagan Aduri, Krishay Kondapalli and Woody Liu from Bridgeland 
 
 *Rating sheet: Introduction: the event, the team, the school*
 
-## Slide 2: Why this event (32 s)
+## Slide 2: Event Overview: why this event (32 s)
 
 **Speaker (suggested): Gagan**
 
