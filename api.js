@@ -22,6 +22,7 @@ const FILE = path.join(DIR, "db.json");
 const SESSION_DAYS = 30;
 const MAX_BODY = 200 * 1024;
 const WEEKS = 6;
+const CAN_LIMIT = 3;   // each student brings 3 canned goods, so nobody can log more than 3 (js/content.js: foodItems)
 
 let db = { users: {}, sessions: {}, settings: {}, log: {}, signups: [] };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(FILE, "utf8"))); } catch { /* first run */ }
@@ -136,7 +137,16 @@ const endSessions = (key) => Object.keys(db.sessions).forEach((s) => { if (db.se
 function pub(u) {
   const s = u.state || {};
   return { name: u.name, role: u.role, admin: !!u.admin, grade: u.grade || "", band: u.band || "", createdAt: u.createdAt,
-    progress: s.progress || {}, skills: s.skills || {}, seenPunches: s.seenPunches || [], seenStamps: s.seenStamps || [], subs: u.subs || {} };
+    progress: s.progress || {}, skills: s.skills || {}, seenPunches: s.seenPunches || [], seenStamps: s.seenStamps || [], subs: u.subs || {}, cans: cansOf(u) };
+}
+/* Canned goods. Each student logs how many they handed in, from 0 to CAN_LIMIT. The number is kept on the
+   student's account (u.cans) and the public total is always worked out from those, so it cannot be pushed up by
+   sending the same request again or by sending a bigger number. Only student accounts count. */
+const cansOf = (u) => { const n = Math.floor(Number(u && u.cans)); return u && u.role === "kid" && n > 0 ? Math.min(CAN_LIMIT, n) : 0; };
+function canTotals() {
+  let total = 0, students = 0;
+  for (const u of Object.values(db.users)) { const n = cansOf(u); if (n) { total += n; students++; } }
+  return { total, students, limit: CAN_LIMIT };
 }
 function checkName(n, kid) {
   n = String(n || "").trim();
@@ -191,6 +201,21 @@ R["POST /api/logout"] = (req, b, extra) => {
   if (tok) { delete db.sessions[sha(tok)]; save(); }
   extra["Set-Cookie"] = cookie(req, "", 0);
   return { ok: true };
+};
+
+// The food drive total, for the public pages. No names, only the count.
+R["GET /api/cans"] = () => canTotals();
+
+// A student logs the canned goods they handed in. Whole numbers from 0 to CAN_LIMIT only.
+R["POST /api/me/cans"] = (req, b) => {
+  const u = who(req); need(u, 401, "Not logged in.");
+  need(u.role === "kid", 403, "Only students log canned goods.");
+  need(!limited(req, "cans", 40, 10), 429, "Too many tries. Wait a few minutes.");
+  const n = b.cans;
+  need(typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= CAN_LIMIT, 400, `Pick a number from 0 to ${CAN_LIMIT}. Each student brings ${CAN_LIMIT} canned goods.`);
+  u.cans = n;
+  save();
+  return Object.assign({ cans: n }, canTotals());
 };
 
 // A student's own progress (finished steps, drill history). Whole thing is replaced each save.

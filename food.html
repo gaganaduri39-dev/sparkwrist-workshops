@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=58"></script>
+  <script src="js/sw.js?v=59"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Food drive | SparkWrist</title>
@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=58">
-  <link rel="stylesheet" href="css/pages/public-ui.css?v=58">
-  <link rel="stylesheet" href="css/pages/food.css?v=58">
+  <link rel="stylesheet" href="css/sw.css?v=59">
+  <link rel="stylesheet" href="css/pages/public-ui.css?v=59">
+  <link rel="stylesheet" href="css/pages/food.css?v=59">
 </head>
 <body class="page-public page-food">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -51,6 +51,26 @@
           <div class="actions fade-up i-3">
             <a class="sw-btn sw-btn--primary sw-btn--lg" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
             <a class="sw-more" href="#bring">What to bring <span data-icon="angle-right" aria-hidden="true"></span></a>
+          </div>
+          <div class="food-goal fade-up i-3">
+            <!-- Food drive goal. Element from: Progress Card (21st.dev/@lavikatiyar/components/progress-card): an icon in a
+                 soft circle and a title, an animated bar, then a label on the left and "now / goal" in large type on
+                 the right. Our navy, our icon set, no shadow and no capitals. The count is the real total: each
+                 student logs up to 3 on their own page (GET /api/cans), and js/site.js fills this in. -->
+            <div class="sw-goal" data-goal hidden>
+              <div class="sw-goal-head">
+                <span class="sw-goal-icon"><span data-icon="can" data-icon-size="18" aria-hidden="true"></span></span>
+                <p class="sw-goal-title" id="food-goal-title">Food drive goal</p>
+              </div>
+              <div class="sw-goal-track" role="progressbar" aria-labelledby="food-goal-title" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" data-goal-bar><span></span></div>
+              <div class="sw-goal-foot">
+                <div>
+                  <p class="sw-goal-label">Canned goods so far</p>
+                  <p class="sw-goal-sub">Every can goes to <span data-text="foodBank">MESA Outreach</span>.</p>
+                </div>
+                <p class="sw-goal-count"><span data-goal-now>0</span><span class="sw-goal-of"> / <span data-goal-max>90</span></span></p>
+              </div>
+            </div>
           </div>
         </div>
         <!-- The rule as a small code lab. The same piece as the home page's lab: a port of shadcn/ui's Playground
@@ -204,16 +224,16 @@ else:
       </div>
     </div>
   </footer>
-  <script src="js/content.js?v=58"></script>
-  <script src="js/sw-icons.js?v=58"></script>
-  <script src="js/ui.js?v=58"></script>
-  <script src="js/auth.js?v=58"></script>
-  <script src="vendor/codemirror/cm.js?v=58"></script>
-  <script src="js/pyrun.js?v=58"></script>
-  <script src="js/site.js?v=58"></script>
-  <script src="js/pages/food.js?v=58"></script>
-  <script src="vendor/paper-shaders/dithering.js?v=58"></script>
-  <script src="js/bg.js?v=58"></script>
-  <script src="js/sparky.js?v=58"></script>
+  <script src="js/content.js?v=59"></script>
+  <script src="js/sw-icons.js?v=59"></script>
+  <script src="js/ui.js?v=59"></script>
+  <script src="js/auth.js?v=59"></script>
+  <script src="vendor/codemirror/cm.js?v=59"></script>
+  <script src="js/pyrun.js?v=59"></script>
+  <script src="js/site.js?v=59"></script>
+  <script src="js/pages/food.js?v=59"></script>
+  <script src="vendor/paper-shaders/dithering.js?v=59"></script>
+  <script src="js/bg.js?v=59"></script>
+  <script src="js/sparky.js?v=59"></script>
 </body>
 </html>

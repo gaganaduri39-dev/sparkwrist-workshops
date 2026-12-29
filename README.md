@@ -77,6 +77,14 @@ SELECT grade, COUNT(*) AS students FROM accounts WHERE role = 'kid' GROUP BY gra
 SELECT DATE(happened_at) AS day, COUNT(*) AS accounts_made FROM account_events WHERE event = 'created' GROUP BY day ORDER BY day;
 ```
 
+
+## Food drive goal
+
+Each student logs the canned goods they handed in on their home page: 0 to 3, nothing higher (`POST /api/me/cans`,
+checked on the server). The number is kept on the student's account in `DATA_DIR/db.json`. The home page and the food
+drive page show the total against the goal (`GET /api/cans`, a count with no names). The goal is `food.goal` in
+`js/content.js` (90) and the limit is `CAN_LIMIT` in `api.js` (3).
+
 ## Editing content
 
 **Everything you'd want to change is in `js/content.js`**: the slogan, the food drive details, session details, FAQ, team roles, and all 6 weeks (lessons, examples, code lab challenges, quizzes, projects, rubrics, run sheets). Anything in `[square brackets]` is a placeholder the team still needs to fill in.

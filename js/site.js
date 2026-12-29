@@ -29,6 +29,27 @@
     a.href = S.formLink; a.target = "_blank"; a.rel = "noopener";
   });
 
+  // Food drive goal (.sw-goal, on the home and food drive pages): the real total from the server, against the goal.
+  // The card stays hidden if the total can't be read, so the page never shows a made-up number.
+  const goalCards = all("[data-goal]"), goalMax = (S.food && S.food.goal) || 0;
+  if (goalCards.length && goalMax) {
+    fetch("/api/cans", { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : Promise.reject())).then((t) => {
+      const now = Math.max(0, Math.floor(Number(t.total) || 0)), pc = Math.min(100, (now / goalMax) * 100);
+      goalCards.forEach((card) => {
+        card.querySelector("[data-goal-now]").textContent = String(now);
+        card.querySelector("[data-goal-max]").textContent = String(goalMax);
+        const bar = card.querySelector("[data-goal-bar]");
+        bar.setAttribute("aria-valuemax", String(goalMax));
+        bar.setAttribute("aria-valuenow", String(Math.min(now, goalMax)));
+        bar.setAttribute("aria-valuetext", `${now} of ${goalMax} canned goods`);
+        if (now >= goalMax) card.querySelector(".sw-goal-title").textContent = "Food drive goal reached";
+        card.hidden = false;
+        // Grow the bar from empty once the card is on screen (the original animates it in the same way).
+        requestAnimationFrame(() => requestAnimationFrame(() => { bar.firstElementChild.style.width = pc + "%"; }));
+      });
+    }, () => {});
+  }
+
   // If someone is logged in on this laptop, the header link goes to their page instead.
   const me = typeof Auth !== "undefined" && Auth.current();
   // If the server says the login changed (logged out elsewhere, or logged in on the app page), redraw.

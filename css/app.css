@@ -23,7 +23,7 @@
 
 /* 1. Layers and sw.css */
 @layer properties, theme, base, sw, components, utilities;
-@import url("sw.css?v=58") layer(sw);
+@import url("sw.css?v=59") layer(sw);
 
 /* 2. Links. sw.css underlines every link in blue; shadcn's preflight lets a link take its
    parent's colour and leaves the look to its classes (main-nav: "text-sm font-medium
@@ -74,6 +74,8 @@ html { scroll-padding-bottom: 6rem; }
 .auth > .auth-side { align-self: stretch; height: auto; }
 /* No footer on log in and sign up (owner's call): the page is the two halves and nothing else. */
 body:has(.app-main.sea) .app-foot { display: none; }
+/* Home, Canned goods: the four choices (0 to 3) side by side */
+.home-cans-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
 .app-logo { min-height: 0; }
 .app-logo .logo-svg { height: 26px; }
 .app-foot-logo { min-height: 0; }

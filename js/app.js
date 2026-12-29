@@ -545,6 +545,44 @@
         </section>
       </div>`;
 
+    /* Canned goods: the student logs how many they handed in, from 0 to the limit (3). The choices are Basecoat's
+       choice-card radios (the same component as the grade picker on sign up), so a bigger number cannot even be
+       picked, and the server refuses one anyway (POST /api/me/cans). Under it, everyone's total against the goal:
+       Basecoat Progress, as in "This week's goals". */
+    const CAN_MAX = Number(S.foodItems) || 3, CAN_GOAL = (S.food && S.food.goal) || 0;
+    const myCans = Math.max(0, Math.min(CAN_MAX, Math.floor(u.cans || 0)));
+    const cansCard = `
+      <div class="card" id="home-cans">
+        <header>
+          <h2 class="${CARD_T}">Canned goods</h2>
+          <p>Bring ${CAN_MAX} canned goods to get a wristband. Every can goes to ${esc(S.foodBank)}. After you hand yours in, log them here.</p>
+        </header>
+        <section class="grid gap-5">
+          <form id="cans-form" class="grid gap-3" novalidate>
+            <span class="label" id="cans-label">How many have you handed in?</span>
+            <div role="radiogroup" class="home-cans-row" aria-labelledby="cans-label">
+              ${Array.from({ length: CAN_MAX + 1 }, (_, n) => `<label for="cans-${n}">
+                <span class="field" data-orientation="horizontal">
+                  <span class="flex-1 text-sm font-medium" id="cans-${n}-t">${n}</span>
+                  <input type="radio" class="input" id="cans-${n}" name="cans" value="${n}"${n === myCans ? " checked" : ""} aria-labelledby="cans-${n}-t">
+                </span>
+              </label>`).join("")}
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button class="btn" type="submit" id="cans-save">Log my cans</button>
+              <p class="text-sm text-muted-foreground" id="cans-status" role="status">${myCans ? `You logged ${myCans} of ${CAN_MAX}.` : "Nothing logged yet."}</p>
+            </div>
+          </form>
+          <div class="field w-full gap-2" id="cans-class"${CAN_GOAL ? "" : " hidden"}>
+            <div class="flex items-center gap-3 text-sm font-medium leading-none">
+              <span>Everyone together</span>
+              <output class="ms-auto tabular-nums font-normal text-muted-foreground" id="cans-total">Counting…</output>
+            </div>
+            <div class="progress h-2 bg-primary/20" role="progressbar" aria-label="Canned goods from everyone, toward the goal" aria-valuemin="0" aria-valuemax="${CAN_GOAL}" aria-valuenow="0" id="cans-bar"><span data-w="0"></span></div>
+          </div>
+        </section>
+      </div>`;
+
     // The next workshop: Basecoat Items again (figure icon, title, description), not clickable, so <article>.
     const [room, ...placeRest] = String(S.session.where || "").split(/,\s*/);
     const whenRow = (ic, top, sub) => `<article class="item px-0" data-size="sm">
@@ -648,13 +686,41 @@
         <div role="tabpanel" id="home-tabs-panel-1" aria-labelledby="home-tabs-tab-1" tabindex="-1">
           <div class="grid gap-4 lg:grid-cols-7">
             <div class="grid content-start gap-4 lg:col-span-4">${cont}${weeks}</div>
-            <div class="grid content-start gap-4 lg:col-span-3">${goals}${workshop}${feedback}</div>
+            <div class="grid content-start gap-4 lg:col-span-3">${goals}${cansCard}${workshop}${feedback}</div>
           </div>
         </div>
         <div role="tabpanel" id="home-tabs-panel-2" aria-labelledby="home-tabs-tab-2" tabindex="-1" hidden>
           <div class="max-w-3xl">${projects}</div>
         </div>
       </div>`, "Home");
+    // Canned goods: show everyone's total, and save this student's number when they press the button.
+    const cansForm = view.querySelector("#cans-form");
+    if (cansForm) {
+      const showTotal = (t) => {
+        const out = view.querySelector("#cans-total"), barEl = view.querySelector("#cans-bar");
+        if (!out || !barEl || !CAN_GOAL || !t) return;
+        const total = Math.max(0, Math.floor(t.total || 0)), pc = Math.min(100, Math.round((total / CAN_GOAL) * 100));
+        out.textContent = `${total} of ${CAN_GOAL} canned goods`;
+        barEl.setAttribute("aria-valuenow", String(Math.min(total, CAN_GOAL)));
+        barEl.firstElementChild.style.width = pc + "%";
+      };
+      Auth.api("GET", "/api/cans").then(showTotal, () => { const out = view.querySelector("#cans-total"); if (out) out.textContent = ""; });
+      cansForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const picked = cansForm.querySelector("input[name=cans]:checked"), btn = cansForm.querySelector("#cans-save"), status = view.querySelector("#cans-status");
+        if (!picked) return;
+        const n = Number(picked.value);
+        btn.disabled = true;
+        try {
+          const r = await Auth.api("POST", "/api/me/cans", { cans: n });
+          Auth.update((x) => { x.cans = r.cans; });
+          status.textContent = r.cans ? `You logged ${r.cans} of ${CAN_MAX}.` : "Nothing logged yet.";
+          showTotal(r);
+          toast(r.cans ? `Logged: ${r.cans} canned ${r.cans === 1 ? "good" : "goods"}. Thank you.` : "Set back to 0.");
+        } catch (ex) { status.textContent = ex.message || "That didn't save. Try again."; }
+        btn.disabled = false;
+      });
+    }
     // Pick up new grades without logging out.
     const seen = JSON.stringify(u.subs || {});
     Auth.refresh().then((x) => { if (x && JSON.stringify(x.subs || {}) !== seen && /^#\/?$/.test(location.hash || "#/")) dashboard(x); });

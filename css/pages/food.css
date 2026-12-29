@@ -12,6 +12,7 @@
 .food-head-copy > * + * { margin-top: var(--s-5); }
 .food-rule { font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-bold); max-width: 32rem; }
 .food-head-line { color: var(--text-2); max-width: 30rem; }
+.food-head-copy .food-goal { margin-top: var(--s-8); }
 .food-head-copy .actions { margin-top: var(--s-6); align-items: center; }
 /* The lab frame is a port of shadcn/ui's Playground example: every look in it is a Tailwind or Basecoat class
    written in food.html and js/pages/food.js (built into css/pages/public-ui.css). Nothing is drawn here.

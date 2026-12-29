@@ -12,6 +12,8 @@ Every page uses these facts and nothing else. Do not add numbers, dates, quotes 
 | Where | Room 2008, Bridgeland High School | Owner's brief |
 | Ticket in | Bring 3 canned goods to get a wristband. Say "canned goods", not "food", so nobody brings perishable food. | Owner's brief, wording per Mr. Mosley |
 | Where the food goes | Every can goes to MESA Outreach | Owner's brief |
+| Food drive goal | 90 canned goods. Each student logs what they handed in on their own page, 3 at most. The site shows the real total against the goal. | Owner, 29 Dec |
+| Spots | Limited: up to 15 students, and only those 15 are in the sessions | Owner, 29 Dec |
 | Run by | Gagan Aduri, Krishay Kondapalli and Woody Liu | Owner's brief |
 | Supervised by | Mr. Thomas Mosley (FBLA adviser) and Mr. Rayvan Watson (computer science teacher) | Owner's brief; spelling "Mosley" per Mr. Mosley |
 | What kind of project | An FBLA Event Planning project | Owner's brief |

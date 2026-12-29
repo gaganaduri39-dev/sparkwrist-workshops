@@ -318,10 +318,9 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     line: "Every can goes to {bank}.",
     flow: [["{items}", "Canned goods from each student"], ["1", "Wristband"], ["6", "Free workshops"]],
     // Real numbers only. Leave null until we have them, and the placeholders below show instead.
-    collected: null,
-    goal: null,
-    collectedLabel: "[000]",
-    goalLabel: "[000]",
+// The food drive goal. The total comes from the server (GET /api/cans): every student logs the canned goods
+    // they handed in, up to {items} each. js/site.js draws the tracker on the home and food drive pages.
+    goal: 90,
     bring: ["Canned soup", "Canned vegetables", "Canned fruit", "Canned beans", "Canned tuna or chicken"],
     dontBring: "Glass jars, expired or opened food, homemade food."
   },

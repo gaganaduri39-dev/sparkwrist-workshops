@@ -288,6 +288,22 @@ html:not(.js) .card:has(> section > :empty) { display: none; }
 @media (min-width: 900px) { .page-public .sw-close-title { font-size: 3rem; line-height: 3.5rem; letter-spacing: -0.04em; } }
 .sw-close-text { max-width: 38.75rem; margin-top: var(--s-5); text-wrap: balance; font-size: var(--fs-18); line-height: var(--lh-18); }
 .sw-close-act { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-4) var(--s-5); margin-top: var(--s-7); }
+/* Food drive goal. Element from: Progress Card (21st.dev/@lavikatiyar/components/progress-card).
+   "w-full max-w-sm rounded-xl border bg-primary p-6 text-primary-foreground": our navy, no shadow. The bar is the
+   original's h-2 rounded-full track at 20% with a full-strength fill that grows over 1.2s ease-in-out. */
+.sw-goal { width: 100%; max-width: 24rem; padding: 1.5rem; border-radius: var(--r-panel); background: var(--navy); color: #fff; text-align: left; }
+.sw-goal-head { display: flex; align-items: center; gap: 0.75rem; }
+.sw-goal-icon { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: rgb(255 255 255 / 0.2); }
+.sw-goal-title { margin: 0; font-weight: 600; }
+.sw-goal-track { position: relative; height: 0.5rem; margin: 1.25rem 0; overflow: hidden; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.2); }
+.sw-goal-track > span { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: var(--r-pill); background: var(--yellow); transition: width 1.2s ease-in-out; }
+.sw-goal-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.sw-goal-label { margin: 0; font-size: 0.875rem; font-weight: 600; }
+.sw-goal-sub { margin: 0.125rem 0 0; font-size: 0.875rem; color: rgb(255 255 255 / 0.78); }
+.sw-goal-count { flex: none; margin: 0; font-size: 1.75rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.sw-goal-of { font-size: 1.125rem; font-weight: 500; color: rgb(255 255 255 / 0.8); }
+@media (prefers-reduced-motion: reduce) { .sw-goal-track > span { transition: none; } }
+
 /* Arrow Fill Button. Element from: Hyperiux Vault (21st.dev/@hyperiux/components/arrow-fill-button).
    Kept from the source: the pill with the arrow in a circle at the right, the circle growing to cover the pill, the
    second copy of the words revealed by a clip that grows with it, the two arrows swapping, 450ms on its own easing,
