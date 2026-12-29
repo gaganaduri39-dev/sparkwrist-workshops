@@ -52,26 +52,6 @@
             <a class="sw-btn sw-btn--primary sw-btn--lg" href="order.html">Sign up for free <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
             <a class="sw-more" href="#bring">What to bring <span data-icon="angle-right" aria-hidden="true"></span></a>
           </div>
-          <div class="food-goal fade-up i-3">
-            <!-- Food drive goal. Element from: Progress Card (21st.dev/@lavikatiyar/components/progress-card): an icon in a
-                 soft circle and a title, an animated bar, then a label on the left and "now / goal" in large type on
-                 the right. Our navy, our icon set, no shadow and no capitals. The count is the real total: each
-                 student logs up to 3 on their own page (GET /api/cans), and js/site.js fills this in. -->
-            <div class="sw-goal" data-goal hidden>
-              <div class="sw-goal-head">
-                <span class="sw-goal-icon"><span data-icon="can" data-icon-size="18" aria-hidden="true"></span></span>
-                <p class="sw-goal-title" id="food-goal-title">Food drive goal</p>
-              </div>
-              <div class="sw-goal-track" role="progressbar" aria-labelledby="food-goal-title" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" data-goal-bar><span></span></div>
-              <div class="sw-goal-foot">
-                <div>
-                  <p class="sw-goal-label">Canned goods so far</p>
-                  <p class="sw-goal-sub">Every can goes to <span data-text="foodBank">MESA Outreach</span>.</p>
-                </div>
-                <p class="sw-goal-count"><span data-goal-now>0</span><span class="sw-goal-of"> / <span data-goal-max>90</span></span></p>
-              </div>
-            </div>
-          </div>
         </div>
         <!-- The rule as a small code lab. The same piece as the home page's lab: a port of shadcn/ui's Playground
              example (shadcn@2.1.0, MIT; design/research/github/raw/shadcn-examples/playground/page.tsx) without its
@@ -127,6 +107,38 @@ else:
     <!-- What to bring. shadcn/ui Card (ui.shadcn.com/docs/components/card: CardHeader with CardTitle, CardContent)
          twice in a Tailwind grid, each holding a shadcn/ui Item group (ItemMedia with our check or cross icon,
          ItemTitle). Basecoat 1.3.0 markup, built into css/pages/public-ui.css. Lists drawn by js/pages/food.js. -->
+    <!-- Food drive goal. Where fundraising pages put it (GoFundMe, Kickstarter, charity: water): near the top, the
+         amount so far in very large type with the goal beside it and the bar right under it.
+         The number counts up with CountUp.js (github.com/inorganik/countUp.js, MIT; vendor/countup).
+         Under it a shelf with one place for every can in the goal. The can is Lucide's "can" icon (lucide.dev,
+         ISC). Every can a student logs drops into its place, one after another, on the springy easing of the
+         Segmented Progress Bar (21st.dev/@jatin-yadav05/components/progress-bar). With none logged the shelf is empty.
+         The panel is the footer's navy panel with the same moving ink (Paper Shaders, js/bg.js).
+         The total is real: each student logs up to 3 on their own page (GET /api/cans); js/site.js fills this in
+         and checks again every 30 seconds. -->
+    <section class="sw-drive-band" aria-labelledby="drive-title" data-goal>
+      <div class="wrap">
+        <div class="sw-drive sw-bg-host">
+          <div class="sw-bg sw-bg--drive" data-bg="drive" aria-hidden="true"></div>
+          <div class="sw-drive-copy">
+            <h2 class="sw-drive-title" id="drive-title">Food drive goal: <span data-goal-max>90</span> canned goods</h2>
+            <p class="sw-drive-line">Bring 3 canned goods to get a wristband. Every can goes to <span data-text="foodBank">MESA Outreach</span>.</p>
+            <a class="sw-afb" href="order.html" data-afb>
+              <span class="sw-afb-label">Sign up for free</span>
+              <span class="sw-afb-fill" aria-hidden="true"></span>
+              <span class="sw-afb-over" aria-hidden="true"><span>Sign up for free</span></span>
+              <span class="sw-afb-icon" aria-hidden="true"><span data-icon="arrow" data-icon-size="22"></span><span data-icon="arrow" data-icon-size="22"></span></span>
+            </a>
+          </div>
+          <div class="sw-drive-meter">
+            <p class="sw-drive-count"><span class="sw-drive-now" data-goal-now>0</span> <span class="sw-drive-of">of <span data-goal-max>90</span> canned goods so far</span></p>
+            <div class="sw-drive-bar" role="progressbar" aria-labelledby="drive-title" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" data-goal-bar></div>
+            <p class="sw-drive-note">Every can a student logs drops in here.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="sw-section food-bring" id="bring" aria-labelledby="bring-title">
       <div class="wrap">
         <div class="sw-section-head">
@@ -230,6 +242,7 @@ else:
   <script src="js/auth.js?v=59"></script>
   <script src="vendor/codemirror/cm.js?v=59"></script>
   <script src="js/pyrun.js?v=59"></script>
+  <script src="vendor/countup/countUp.umd.js?v=59"></script>
   <script src="js/site.js?v=59"></script>
   <script src="js/pages/food.js?v=59"></script>
   <script src="vendor/paper-shaders/dithering.js?v=59"></script>
