@@ -1,10 +1,12 @@
 # SparkWrist Workshops: FBLA Event Planning slides (fifth version)
 
-29 slides for a 7 minute talk, plus one backup slide for the question period. Build with `node make.js` (writes `out/`: the PowerPoint file, a PDF, a picture of every slide, and the speaker notes).
+13 slides for a 7 minute talk: a title, why the event exists, one slide for each row of the rating sheet (two each for Execution Summary and Evaluation & Reflection), and a close with the sources. Build with `node make.js` (writes `out/`: the PowerPoint file, a PDF, a picture of every slide, and the speaker notes).
+
+`deck-30.js` is a longer, 30 slide telling of the same deck: `node make.js --deck=deck-30.js --out=out/30`.
 
 ## Where the layout comes from
 
-The slide types and their order follow a deck that placed 2nd at the 2026 FBLA nationals in another event: one big problem number with its source, the solution in three steps, one titled slide for each row of the rating sheet with a subtitle that changes, slides that repeat with one thing added, full-screen title cards, sources, thank you. That deck's made-up person and its pixel art are not used.
+The slide types follow a deck that placed 2nd at the 2026 FBLA nationals in another event: one big problem number with its source, the solution in three steps, a huge capital title on each slide with one part picked out in colour and a line under it, a short list beside a real picture in a frame, the same scenery in the same corners, sources and thank you at the end. That deck's made-up person and its pixel art are not used. The 13 slide count is the earlier SparkWrist deck's.
 
 The content follows the Event Planning rating sheet in its own order and its own words: Event Overview, Planning Process, Budget, Logistics, Marketing & Promotion, Legal & Risk Management, Execution Summary, Evaluation & Reflection.
 
@@ -21,9 +23,9 @@ Nothing on the slides was drawn for this deck.
 | Type | Figtree, the website's font. `fonts/`. | SIL Open Font Licence |
 | Screenshots, flyer, logo | Our own website and files. | Ours |
 
-The credits are on slide 28, as FBLA asks.
+The credits are on the last slide, as FBLA asks.
 
 ## Files
 
-- `deck.js`: every slide and what is said on it. `kit.js`: the building blocks. `lib.js`: turns them into PowerPoint.
+- `deck.js`: every slide and what is said on it (13 slides). `deck-30.js`: the long version. `kit.js`: the building blocks. `lib.js`: turns them into PowerPoint.
 - `SAMPLES-TO-REPLACE.md`: what the team must fill in before presenting.
