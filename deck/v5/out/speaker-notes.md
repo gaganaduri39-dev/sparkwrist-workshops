@@ -96,7 +96,7 @@ Our results so far. Attendance grew every workshop, from [9] students to [15], w
 
 **Speaker (suggested): Woody**
 
-Here is what families told us. [Read the parent quote.] [Read the student quote.] What worked: [the trade, 3 canned goods for a wristband]. What did not: [more students signed up than came each week]. What we will change: [a reminder to parents the day before].
+Here is what families told us. [Read the parent quote.] [Read the student quote.] What worked: [the trade, 3 canned goods for a wristband]. What did not: [more students signed up than came each week]. How we will improve: [a reminder to parents the day before].
 
 *Rating sheet: Evaluation & Reflection: evidence of attendee feedback, lessons learned, improvement recommendations*
 

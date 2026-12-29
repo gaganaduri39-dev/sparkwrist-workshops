@@ -70,11 +70,11 @@ add('day', [
 ], { title: 'Event Overview: why this event', seconds: 32, covers: 'Event Overview: the rationale, and the event in three steps', who: 'Gagan', say: 'We noticed a problem. 37 percent of U.S. public middle schools reported cyberbullying among students at least once a week. Middle schoolers are online, and it is not always safe. We cannot fix that alone, but we can teach students to protect themselves. Our solution is SparkWrist Workshops, in three steps: bring 3 canned goods for MESA Outreach, get a wristband as your ticket in, then learn to code and stay safe online.' });
 
 /* 3. Event Overview ------------------------------------------------------------------------------------------- */
-const ov = (i, pic, headT, words, fill) => { const y = 286 + i * 226; return [
+const ov = (i, pic, headT, words, fill, o = {}) => { const y = 286 + i * 226; return [
   card(960, y, 870, 200, 'day', { blockFill: fill }),
   sticker(pic, 984, y + 40, 120, { edge: false }),
   text(headT, 1130, y + 14, 680, 58, { size: 44, font: F.black, color: B, valign: 'middle', spacing: -0.7, lineH: 1 }),
-  text(words, 1130, y + 76, 680, 116, { size: 34, font: F.medium, color: N, lineH: 1.18 })
+  text(words, 1130, y + 76, 680, 118, { size: o.size || 34, font: F.medium, color: N, lineH: 1.18 })
 ]; };
 add('day', [
   scene('day'), head('day', 'EVENT', 'OVERVIEW', 'Purpose, goals, target audience, event type'),
@@ -87,7 +87,7 @@ add('day', [
   text('Our own website, sparkwrist.xyz', 640, 880, 280, 100, { size: 33, font: F.title, color: B, lineH: 1.16 }),
   ov(0, 'backpack', 'Target audience', '6th to 8th graders, starting with Sprague Middle School, where two of us went', Y),
   ov(1, 'calendar', 'Event type', 'A free after-school workshop series with a canned goods drive', B),
-  ov(2, 'bulb', 'Why they fit', 'The wristband gets them in the door. A series gives time for real projects.', Y)
+  ov(2, 'bulb', 'Rationale', 'Online safety for the grades that need it, with time to build 6 real projects.', Y, { size: 32 })
 ], { title: 'Event Overview', seconds: 34, covers: 'Event Overview: purpose, goals, target audience, event type, rationale', who: 'Gagan', say: 'Our purpose is to teach middle schoolers real Python and how to stay safe online. We set three goals: fill all 15 spots, collect 90 canned goods for MESA Outreach, and finish 6 projects ending with Showcase Day. Our target audience is 6th to 8th graders, starting with Sprague Middle School, which two of us attended. The event type is a free after-school workshop series with a canned goods drive, because a series gives time for real projects.' });
 
 /* 4. Planning Process ----------------------------------------------------------------------------------------- */
@@ -110,11 +110,11 @@ add('day', [
   stop(3, 'Weeks 7 to 8', 'Flyer made, principal emailed', 'megaphone'),
   stop(4, 'Now', 'Workshops every Monday and Tuesday', 'rocket', true),
   [0, 1, 2, 3].map((i) => go(70 + i * 356 + 299, 378, 46)),
-  text('Who did what', 90, 548, 700, 62, { size: 48, font: F.black, color: N, valign: 'middle', spacing: -0.8, lineH: 1 }),
+  text('Task assignments', 90, 548, 700, 62, { size: 48, font: F.black, color: N, valign: 'middle', spacing: -0.8, lineH: 1 }),
   who(0, 'Gagan Aduri', 'Website and lessons'), who(1, 'Krishay Kondapalli', 'Room and permission slips'), who(2, 'Woody Liu', 'Flyers and outreach'),
-  text([['8 weeks', B, { font: F.black }], [' from our first meeting to our first workshop', N]], 90, 824, 1080, 60, { size: 35, font: F.title, valign: 'middle' }),
+  text([['8 weeks', B, { font: F.black }], [' from first meeting to first workshop. Next: ', N], ['Showcase Day', B, { font: F.black }]], 90, 824, 1120, 60, { size: 31, font: F.title, valign: 'middle' }),
   sample({ x: 90, y: 902, w: 470, t: 'Sample: your weeks, and who did what' }),
-  text('Planning meetings', 1230, 548, 600, 62, { size: 48, font: F.black, color: N, valign: 'middle', spacing: -0.8, lineH: 1 }),
+  text('Documented planning meetings', 1216, 548, 620, 62, { size: 40, font: F.black, color: N, valign: 'middle', spacing: -0.8, lineH: 1 }),
   photo('A page of our meeting notes', 1230, 624, 590, 270, 'day', { rot: -2, blockFill: B }),
   text('[8 weekly meetings, with notes after each]', 1210, 916, 630, 50, { size: 29, font: F.title, color: B, align: 'center', valign: 'middle' })
 ], { title: 'Planning Process', seconds: 36, covers: 'Planning Process: timeline, task assignments, documented planning meetings', who: 'Krishay, then each of you says your own line', say: 'Here is our timeline. [Week one]: team roles. Then we booked Room 2008, made the permission slip, built the lessons and the website, and sent our flyer to the Sprague principal. Now workshops run every Monday and Tuesday. Gagan: I led the website and the lessons. Krishay: I handled the room and the permission slips. Woody: I ran the flyers and the outreach. [We met once a week and wrote notes after every meeting.] Here is a page of them.' });
@@ -136,7 +136,7 @@ add('day', [
   text('Expenses by category', 130, 586, 600, 52, { size: 40, font: F.black, color: B, valign: 'middle', spacing: -0.6, lineH: 1 }),
   line(642, 'Wristbands', '$24'), line(688, 'Flyer printing', '$10'), line(734, 'Website domain', '$12'), line(780, 'Supplies', '$6'),
   { rule: N, x: 130, y: 836, w: 840, h: 0, lineW: 4, name: 'Line' },
-  line(846, 'Total spent', '$52', { bold: true }), line(896, 'Budget', '$70', { bold: true }),
+  line(846, 'Total spent', '$52', { bold: true }), line(896, 'Budget we set at the start', '$70', { bold: true }),
   card(1090, 306, 740, 330, 'day', { blockFill: Y }),
   { chart: 'bar', name: 'Budget chart', x: 1108, y: 318, w: 704, h: 306, data: [{ name: 'Dollars', labels: ['Budget', 'Spent', 'Donated'], values: [70, 52, 60] }],
     opts: chartLook({ barDir: 'col', chartColors: [B], barGapWidthPct: 55, dataLabelFormatCode: '"$"0', valAxisLabelFormatCode: '"$"0', dataLabelPosition: 'outEnd', valAxisMinVal: 0, valAxisMaxVal: 80, valAxisMajorUnit: 20, catAxisLabelFontSize: 18, dataLabelFontSize: 20 }) },
@@ -188,7 +188,7 @@ add('night', [
 /* 7. Marketing & Promotion ---------------------------------------------------------------------------------- */
 const said = (i, to, words) => { const y = 250 + i * 196; return [
   box(676, y, 580, 180, 'night'),
-  text(to, 702, y + 10, 530, 52, { size: 37, font: F.black, color: Y, valign: 'middle', spacing: -0.5, lineH: 1 }),
+  text(to, 702, y + 10, 540, 52, { size: 34, font: F.black, color: Y, valign: 'middle', spacing: -0.5, lineH: 1 }),
   text(words, 702, y + 64, 532, 110, { size: 29, font: F.medium, color: WH, lineH: 1.18 })
 ]; };
 const reach = (i, what, n) => { const y = 344 + i * 152, w = Math.max(26, Math.round(n / 300 * 470)); return [
@@ -201,13 +201,13 @@ add('night', [
   frame('flyer.png', 76, 262, 340, 'night', { name: 'our flyer for Sprague families', blockFill: Y, line: WH }).map((el) => el && Object.assign(el, { rot: -4 })),
   frame('handout-1.png', 316, 318, 310, 'night', { name: 'the handout we sent with the flyer', blockFill: B, line: WH }).map((el) => el && Object.assign(el, { rot: 3 })),
   text('Our flyer, and the handout sent with it', 50, 760, 600, 44, { size: 27, font: F.title, color: MIST, align: 'center', valign: 'middle' }),
-  said(0, 'To students', 'Bring 3 canned goods, get a wristband, learn to code.'),
-  said(1, 'To parents', 'Free. Two teachers supervise. A teacher walks your child to your car.'),
-  said(2, 'To the principal', 'Our flyer and a handout by email: only 15 spots for Sprague students.'),
+  said(0, 'Tailored to students', 'Bring 3 canned goods, get a wristband, learn to code.'),
+  said(1, 'Tailored to parents', 'Free. Two teachers supervise. A teacher walks your child to your car.'),
+  said(2, 'Tailored to the principal', 'Our flyer and a handout by email: only 15 spots for Sprague students.'),
   block(1296, 250, 540, 572, 'night', { fill: B }), box(1296, 250, 540, 572, 'night', white),
-  text('What we measured', 1326, 262, 490, 66, { size: 42, font: F.black, color: B, valign: 'middle', spacing: -0.8, lineH: 1 }),
-  reach(0, 'flyers given out', 300), reach(1, 'QR code scans', 85), reach(2, 'sign-ups', 15),
-  text([['Platforms: ', Y, { font: F.black }], ['a flyer with a QR code, our website, and email', WH]], 60, 862, 1500, 64, { size: 37, font: F.title, valign: 'middle' }),
+  text('Measurable outreach', 1326, 262, 490, 66, { size: 42, font: F.black, color: B, valign: 'middle', spacing: -0.8, lineH: 1 }),
+  reach(0, 'flyers given out', 300), reach(1, 'QR code scans', 85), reach(2, 'sign-ups: every spot filled', 15),
+  text([['Varied platforms: ', Y, { font: F.black }], ['a flyer with a QR code, our website, and email', WH]], 60, 862, 1460, 64, { size: 36, font: F.title, valign: 'middle' }),
   sample({ x: 1532, y: 874 })
 ], { title: 'Marketing & Promotion', seconds: 36, covers: 'Marketing & Promotion: tailored messaging, varied platforms, measurable outreach', who: 'Woody', say: 'We had one message and told it three ways. To students: bring 3 canned goods, get a wristband, learn to code. To parents: it is free, two teachers supervise, and a teacher walks your child to your car. To the Sprague principal: our flyer and a handout, and only 15 spots. We used three platforms, a QR flyer, our website and email, and we measured each step: [300] flyers given out, [85] QR code scans, [15] sign-ups.' });
 
@@ -230,7 +230,7 @@ add('night', [
   text('Safety plan: no one waits outside', 120, 728, 780, 52, { size: 38, font: F.black, color: N, valign: 'middle', spacing: -0.5, lineH: 1 }),
   text('Adult supervision at every session. Students stay in the room and wait inside at pick-up. A teacher walks each one to the car. Released only to a parent or someone named on the slip.', 120, 780, 800, 166, { size: 28, font: F.title, color: N, lineH: 1.2 }),
   box(1000, 250, 830, 702, 'night'),
-  text('If this happens', 1036, 262, 760, 58, { size: 42, font: F.black, color: Y, valign: 'middle', spacing: -0.6, lineH: 1 }),
+  text('Risk scenarios: if this happens', 1036, 262, 760, 58, { size: 42, font: F.black, color: Y, valign: 'middle', spacing: -0.6, lineH: 1 }),
   risk(0, 'A parent is late', 'The student waits inside with a teacher.'),
   risk(1, 'Someone not on the slip comes', 'The student is not released to them.'),
   risk(2, 'A student overshares online', 'Accounts use made-up nicknames, never real names.'),
@@ -265,6 +265,8 @@ const fix = (i, bad, good) => { const y = 300 + i * 166; return [
 ]; };
 add('night', [
   scene('night', { right: 'camera', size: 270 }), head('night', 'EXECUTION', 'SUMMARY', 'Challenges and how they were handled'),
+  text('The challenge', 130, 256, 600, 40, { size: 28, font: F.title, color: MIST, valign: 'middle', lineH: 1 }),
+  text('How we handled it', 990, 256, 600, 40, { size: 28, font: F.title, color: MIST, valign: 'middle', lineH: 1 }),
   fix(0, 'Beginners had nothing installed', 'Python that runs in the browser:\nnothing to install'),
   fix(1, '[Something that went wrong\nduring a session]', '[What you did about it]'),
   fix(2, 'Parents were at another school', 'A flyer with a QR code,\nand an email to the principal'),
@@ -281,16 +283,16 @@ const goal = (i, n, g, words) => { const y = 250 + i * 176; return [
 add('night', [
   scene('night', { right: 'trophy', size: 270 }), head('night', 'EVALUATION &', 'REFLECTION', 'Attendance and satisfaction metrics, budget outcome (under/over)', { subSize: 48 }),
   block(90, 250, 830, 470, 'night', { fill: B }), box(90, 250, 830, 470, 'night', white),
-  text('Students at each workshop', 124, 262, 760, 56, { size: 38, font: F.black, color: B, valign: 'middle', spacing: -0.6, lineH: 1 }),
+  text('Attendance: students at each workshop', 124, 262, 780, 56, { size: 34, font: F.black, color: B, valign: 'middle', spacing: -0.6, lineH: 1 }),
   { chart: 'line', name: 'Attendance chart', x: 104, y: 322, w: 802, h: 386, data: [{ name: 'Students', labels: ['1st', '2nd', '3rd', '4th'], values: [9, 12, 14, 15] }],
     opts: chartLook({ chartColors: [B], lineSize: 5, lineDataSymbolSize: 12, dataLabelPosition: 't', valAxisMinVal: 0, valAxisMaxVal: 18, valAxisMajorUnit: 3, catAxisLabelFontSize: 18, dataLabelFontSize: 20 }) },
   box(90, 756, 830, 190, 'night'),
   text('4.8', 104, 756, 300, 190, { size: 124, font: F.black, color: Y, align: 'center', valign: 'middle', spacing: -3, lineH: 1 }),
-  text('out of 5, from 12 parent surveys', 420, 756, 480, 190, { size: 36, font: F.title, color: WH, valign: 'middle', lineH: 1.18 }),
+  text([['Satisfaction', Y, { font: F.black, breakLine: true }], ['out of 5, from 12 parent surveys', WH]], 420, 756, 480, 190, { size: 36, font: F.title, valign: 'middle', lineH: 1.18 }),
   goal(0, '15', 'Goal: fill all 15 spots', 'of 15 spots filled'),
   goal(1, '45', 'Goal: 90 canned goods', 'so far. [How we get from 45 to 90]'),
   goal(2, '[N]', 'Goal: 6 projects, ending with Showcase Day', 'of 6 projects finished so far'),
-  goal(3, '$18', 'Goal: stay within budget', 'under budget so far'),
+  goal(3, '$18', 'Budget outcome', 'under budget so far'),
   sample({ x: 90, y: 962 })
 ], { title: 'Evaluation & Reflection: the numbers', seconds: 34, covers: 'Evaluation & Reflection: attendance and satisfaction metrics, budget outcome, each goal against its result', who: 'Woody', say: 'Our results so far. Attendance grew every workshop, from [9] students to [15], which fills all 15 spots. Parents rated us [4.8] out of 5 across [12] surveys. Students have donated [45] of our 90 canned goods, [and here is how we reach 90]. They have finished [N] of 6 projects. And we are $[18] under budget so far.' });
 
@@ -309,13 +311,13 @@ const note = (x, rot, fill, headT, words) => [
 ];
 add('night', [
   scene('night', { right: 'trophy', size: 270 }), head('night', 'EVALUATION &', 'REFLECTION', 'Lessons learned and improvement recommendations, evidence of attendee feedback', { subSize: 39 }),
-  quote(290, "[A parent's own words from the survey go here.]", '[Parent of a 7th grader]'),
+  quote(290, "[A parent's own words from the survey go here.]", '[Parent of a 7th grader, from our survey]'),
   quote(622, "[A student's own words go here.]", '[6th grader]'),
   note(960, -3, Y, 'What worked', '[The trade: 3 canned goods for a wristband.]'),
   note(1262, 2, WH, 'What did not', '[More students signed up than came each week.]'),
-  note(1564, -2, 'A9C8FF', 'What we will change', '[Text parents a reminder the day before each workshop.]'),
+  note(1564, -2, 'A9C8FF', 'How we will improve', '[Text parents a reminder the day before each workshop.]'),
   sample({ x: 1222, y: 836, w: 360, t: 'Sample: use your own' })
-], { title: 'Evaluation & Reflection: feedback and lessons', seconds: 32, covers: 'Evaluation & Reflection: evidence of attendee feedback, lessons learned, improvement recommendations', who: 'Woody', say: 'Here is what families told us. [Read the parent quote.] [Read the student quote.] What worked: [the trade, 3 canned goods for a wristband]. What did not: [more students signed up than came each week]. What we will change: [a reminder to parents the day before].' });
+], { title: 'Evaluation & Reflection: feedback and lessons', seconds: 32, covers: 'Evaluation & Reflection: evidence of attendee feedback, lessons learned, improvement recommendations', who: 'Woody', say: 'Here is what families told us. [Read the parent quote.] [Read the student quote.] What worked: [the trade, 3 canned goods for a wristband]. What did not: [more students signed up than came each week]. How we will improve: [a reminder to parents the day before].' });
 
 /* 13. Still running, thank you, and the sources -------------------------------------------------------------- */
 add('day', [
