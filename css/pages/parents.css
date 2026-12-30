@@ -2,17 +2,6 @@
 
 /* ---- When and where: the first box, with the page's light behind it ---- */
 .parents-first { position: relative; }
-.parents-when { display: grid; gap: 24px; }
-@media (min-width: 900px) { .parents-when { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; } }
-.parents-when .table th { width: 30%; }
-.parents-when .table :is(th, td) { border-bottom: 1px solid var(--edge); }
-.parents-when .table tr:last-child :is(th, td) { border-bottom: 0; }
-.page-public .parents-when .table tr:first-child :is(th, td) { padding-top: 0; }
-.page-public .parents-when .table tr:last-child :is(th, td) { padding-bottom: 0; }
-.page-public .parents-when .table th { padding-left: 0; font-weight: var(--fw-medium); }
-.page-public .parents-when .table td { padding-right: 0; font-weight: var(--fw-semibold); }
-@media (min-width: 900px) { .page-public .parents-when .table tr:first-child :is(th, td) { padding-top: 10px; } }
-.parents-note { display: block; color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-regular); }
 
 /* ---- Safety, privacy, what to bring ---- */
 .parents-intro { max-width: 30rem; margin-top: 12px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }

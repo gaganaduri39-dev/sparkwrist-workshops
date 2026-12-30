@@ -52,6 +52,7 @@ html:not(.js) .learn-aside { display: none; }   /* the list is drawn by js/pages
 .learn-week { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 28px 20px; scroll-margin-top: 64px; }   /* minmax(0, 1fr): a long line of code scrolls inside the editor, it never widens the page */
 .learn-week-top { display: grid; gap: 28px; }
 .page-public .learn-week h2 { font-size: 2rem; line-height: 1.12; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.learn-name { display: inline-block; }   /* a long title drops to its own line in one piece */
 .learn-week-intro > p { margin-top: 14px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }
 .page-public .learn-sub { color: var(--white); font-size: 1.125rem; line-height: 1.5; font-weight: var(--fw-bold); letter-spacing: 0; }
 .page-public .learn-week-can .item-group { margin-top: 6px; }

@@ -208,8 +208,8 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-head { max-width: 46rem; margin-bottom: 40px; }
 .m-head--center { margin-inline: auto; text-align: center; }
 .page-public .m-h2 { color: var(--white); font-size: 2.125rem; line-height: 1.12; font-weight: var(--fw-heavy); letter-spacing: -0.03em; text-wrap: balance; }
-.m-head > p { max-width: 40rem; margin-top: 14px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; text-wrap: pretty; }
-.m-head--center > p { margin-inline: auto; text-wrap: balance; }
+.m-head > p { max-width: 40rem; margin-top: 14px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; text-wrap: balance; }
+.m-head--center > p { margin-inline: auto; }
 @media (min-width: 900px) {
   .m-head { margin-bottom: 56px; }
   .page-public .m-h2 { font-size: 3rem; line-height: 1.08; letter-spacing: -0.035em; }
@@ -232,6 +232,16 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-split { display: grid; gap: 32px; }
 @media (min-width: 1000px) { .m-split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: stretch; } }
 @media (min-width: 800px) { .m-split--even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* facts in cells (a dl): the lines are the gaps between the cells, showing the grid's own colour */
+.m-facts { display: grid; gap: 1px; margin-top: 28px; border: 1px solid var(--edge); border-radius: 14px; background: var(--edge); overflow: hidden; }
+.m-facts > div { padding: 18px; background: var(--raise); }
+.m-facts dt { color: var(--text-2); font-size: var(--fs-16); line-height: 1.5; }
+.m-facts dd { margin: 4px 0 0; color: var(--white); font-size: 1.25rem; line-height: 1.4; font-weight: var(--fw-semibold); text-wrap: balance; }
+.m-fact-more { display: block; color: var(--text-2); font-size: var(--fs-16); line-height: 1.55; font-weight: var(--fw-regular); }
+.m-fact-more:not(:last-child) { margin-bottom: 10px; }
+@media (min-width: 640px) { .m-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .m-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 40px; border-radius: 16px; } .m-facts > div { padding: 24px 26px 28px; } }
 
 /* shadcn/ui Card and Item pieces the pages already use (Basecoat), on the dark box */
 .page-public .card { border: 1px solid var(--edge); border-radius: 20px; background: var(--raise); box-shadow: none; }

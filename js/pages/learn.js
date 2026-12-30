@@ -53,8 +53,8 @@
     return file ? `<div class="m-win"><p class="m-win-bar"><code>${file}</code><span>What it prints</span></p><pre>${esc(text).replace(/\[\[(.+?)\]\]/g, '<span class="in">$1</span>')}</pre></div>` : "";
   };
 
-  // "print()" and "input()" in a skill sentence are real code, so they get the inline code style
-  const can = (t) => esc(t).replace(/\b([a-z_]+\(\))/g, "<code>$1</code>").replace(/\bf-strings?\b/g, '<span class="nowrap">$&</span>');
+  // "print()", ".isalpha()", "**" and "% 26" in a skill sentence are real code, so they get the inline code style
+  const can = (t) => esc(t).replace(/(\.?\b[a-z_]+\(\))/g, "<code>$1</code>").replace(/(^|\s)(\*\*|\/\/|% 26|%)(?=[\s,.]|$)/g, "$1<code>$2</code>").replace(/\bf-strings?\b/g, '<span class="nowrap">$&</span>');
 
   /* The <pre> is the plain copy of the code: what shows if the editor cannot load, and what Copy reads.
      mountCode() below puts the real editor over it. */
@@ -82,7 +82,7 @@
       <section class="m-box learn-week" id="week-${w.n}" aria-labelledby="week-${w.n}-title">
         <div class="learn-week-top">
           <div class="learn-week-intro">
-            <h2 id="week-${w.n}-title">Week ${w.n}: ${esc(w.title)}</h2>
+            <h2 id="week-${w.n}-title">Week ${w.n}: <span class="learn-name">${esc(w.title)}</span></h2>
             <p>${ph(w.do || w.learn || "")}</p>
           </div>
           ${skills.length ? `<div class="learn-week-can">
