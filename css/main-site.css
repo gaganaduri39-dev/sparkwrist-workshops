@@ -153,6 +153,93 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 
 
 /* =====================================================================
+   4. The moving background (js/pages/scene.js)
+   "Color Panels" from Paper Shaders: slanted panels that turn like pages.
+   A beam always leans the way the logo leans (28 degrees off upright) and is
+   cut level, like the logo. It never goes behind words.
+     .m-fx     the area, in every section that has one
+     .m-cut    the part of it one beam may show in, and that beam's numbers:
+               --x where its left edge meets the floor, --w how wide it is
+               there, --axis where its panels are hinged, --size how far they open
+     .m-beam   the beam itself, .m-sheet its panels
+   ===================================================================== */
+.m-fx, .m-cut { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.m-fx { z-index: 0; }
+.m-cut { --x: 50%; --w: 600px; --axis: 100px; --size: 1100; }
+.m-beam { position: absolute; left: var(--x); bottom: 0; width: calc(var(--w) * 0.8829); height: 1900px; overflow: hidden; transform: rotate(28deg); transform-origin: 0 100%; }
+.m-beam::after { content: ""; position: absolute; inset: 0; z-index: 100; background: linear-gradient(90deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 72%); }   /* lighter on the side of the words */
+.m-sheet { position: absolute; top: 0; bottom: 0; width: 700px; opacity: 0; will-change: transform; }
+.m-sheet--r { left: calc(var(--axis) + 0.75px); transform-origin: 0 0; }
+.m-sheet--l { right: calc(100% - var(--axis) + 0.75px); transform-origin: 100% 0; }
+
+/* home: on behind the code window, and out again at the window's right edge */
+.m-fx--home { bottom: -190px; }
+.m-fx--home .m-cut { --x: calc(50% - 90px); --w: 664px; --axis: 120px; --size: 1163; }
+@media (max-width: 1199px) { .m-fx--home .m-cut { --w: calc(50vw + 64px); } }
+@media (max-width: 899px) { .m-hero-copy { padding-bottom: 190px; } .m-hero .m-lede { max-width: 25rem; } }
+
+/* the inner pages: from the top of the page, behind the navy bar */
+:is(.m-fx--learn, .m-fx--food, .m-fx--parents, .m-fx--order) { top: -84px; }
+@media (max-width: 899px) { :is(.m-fx--learn, .m-fx--food, .m-fx--parents, .m-fx--order) { top: -72px; } .m-top .m-lede { max-width: 25rem; } }
+
+/* what we teach: cut level above the lessons, as wide as their right-hand columns */
+.m-fx--learn { bottom: 40px; }
+.m-fx--learn .m-cut { --x: calc(50% + 40px); --w: 536px; --axis: 210px; --size: 1000; }
+@media (max-width: 1199px) { .m-fx--learn .m-cut { --w: calc(50vw - 64px); } }
+@media (max-width: 899px) { .m-fx--learn .m-cut { --x: calc(50% + 72px); --w: calc(50vw - 96px); --axis: 120px; } }
+
+/* food drive: the widest one, with one yellow panel, on behind the navy box */
+.m-fx--food { bottom: -150px; }
+.m-fx--food .m-cut { --x: calc(50% - 186px); --w: 760px; --axis: 250px; --size: 1200; }
+@media (max-width: 1199px) { .m-fx--food .m-cut { --x: calc(50% - 90px); --w: calc(50vw + 64px); --axis: 150px; } }
+@media (max-width: 899px) { .m-fx--food .m-cut { --x: calc(50% - 30px); --w: calc(50vw + 4px); --axis: 120px; } }
+
+/* parents: a narrow one and a wide one side by side, in the lightest blues */
+.m-fx--parents { bottom: -170px; }
+.m-fx--parents .m-cut { --x: calc(50% - 90px); --w: 170px; --axis: 60px; --size: 700; }
+.m-fx--parents .m-cut + .m-cut { --x: calc(50% + 126px); --w: 448px; --axis: 190px; --size: 1100; }
+@media (max-width: 1199px) { .m-fx--parents .m-cut + .m-cut { --w: calc(50vw - 152px); --axis: 110px; } }
+@media (max-width: 899px) { .m-fx--parents .m-cut { --x: calc(50% + 20px); --w: 92px; --axis: 34px; --size: 460; } .m-fx--parents .m-cut + .m-cut { --x: calc(50% + 142px); --w: calc(50vw - 168px); --axis: 80px; } }
+
+/* sign up: it passes behind the corner of the form */
+.m-fx--order { bottom: auto; height: 704px; }
+.m-fx--order .m-cut { --x: calc(50% + 71px); --w: 430px; --axis: 150px; --size: 900; }
+@media (max-width: 1199px) { .m-fx--order .m-cut { --x: calc(100% - 529px); } }
+@media (max-width: 999px) { .m-fx--order { height: 224px; } .m-fx--order .m-cut { --x: calc(50% + 10px); --w: 262px; --axis: 90px; --size: 640; } }   /* one column: beside the heading, down to its last line */
+@media (max-width: 899px) { .m-fx--order { height: 212px; } }
+@media (max-width: 599px) { .m-fx--order .m-cut { --x: calc(62vw + 16px); --w: calc(38vw - 32px); --axis: 12vw; --size: 420; } }
+
+/* the end of the page: two of them stand on the footer, a low one and a high one, with the words between */
+.m-fx--close .m-cut { top: 57%; --x: max(40px, 50% - 680px); --w: 230px; --axis: 80px; --size: 700; }
+.m-fx--close .m-cut + .m-cut { top: 11%; --x: calc(50% + 290px); --w: min(380px, 50% - 330px); --axis: 130px; --size: 900; }
+@media (min-width: 900px) and (max-width: 1299px) { .m-fx--close .m-cut { top: auto; height: calc(14vw - 26px); } .m-fx--close .m-cut + .m-cut { top: 11%; height: auto; } }   /* the low one stays under the buttons */
+@media (max-width: 899px) {   /* under the words instead of beside them */
+  .m-close-in { padding-bottom: 196px; }
+  .m-fx--close .m-cut { top: auto; height: 84px; --x: 28px; --w: 24vw; --axis: 9vw; --size: 460; }
+  .m-fx--close .m-cut + .m-cut { top: auto; height: 144px; --x: 42vw; --w: calc(58vw - 40px); --axis: 20vw; --size: 640; }
+}
+
+/* phones: a strip between the words and what follows, cut level at the top as well */
+@media (max-width: 699px) {
+  .m-hero-copy { padding-bottom: 212px; }
+  .m-top { padding-bottom: 196px; }
+  :is(.m-fx--home, .m-fx--food, .m-fx--parents) { top: auto; bottom: -60px; height: 220px; }
+  .m-fx--home { height: 232px; }
+  :is(.m-fx--home, .m-fx--food) .m-cut { --x: 18px; --w: calc(100vw - 36px); --axis: 30vw; --size: 760; }
+  .m-fx--parents .m-cut { --x: 18px; --w: 20vw; --axis: 8vw; --size: 420; }
+  .m-fx--parents .m-cut + .m-cut { --x: 32vw; --w: calc(68vw - 18px); --axis: 24vw; --size: 640; }
+  .m-fx--learn { top: auto; bottom: 32px; height: 132px; }
+  .m-fx--learn .m-cut { --x: 16px; --w: 100vw; --axis: 34vw; --size: 760; }
+}
+@media print { .m-fx { display: none; } }
+
+/* The page's white behind the gap above the navy bar (.sw-header::before) would whiten the top of the beam. It is needed only
+   once the page has moved: js/pages/scene.js says when, for the browsers that cannot tie it to the scroll. */
+.js .sw-header::before { opacity: 0; transition: opacity 200ms var(--ease-out); }
+.js.is-down .sw-header::before { opacity: 1; }
+
+
+/* =====================================================================
    5. Sections, headings, boxes, cards
    ===================================================================== */
 .m-sec { position: relative; padding-block: 72px; }
@@ -286,7 +373,8 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
    ===================================================================== */
 .m-close { position: relative; isolation: isolate; overflow: hidden; text-align: center; }
 @supports (overflow: clip) { .m-close { overflow: visible; overflow-x: clip; } }
-.m-close-in { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-block: clamp(5.5rem, 13vw, 11rem) clamp(6rem, 14vw, 12rem); }
+.m-close-in { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: clamp(5.5rem, 13vw, 11rem); }
+@media (min-width: 900px) { .m-close-in { padding-bottom: clamp(6rem, 14vw, 12rem); } }
 .page-public .m-close-title { color: var(--ink); font-size: clamp(2.25rem, 9.4vw, 3.5rem); line-height: 1.02; font-weight: var(--fw-bold); letter-spacing: -0.045em; text-wrap: balance; }
 @media (min-width: 900px) { .page-public .m-close-title { font-size: clamp(3.75rem, 5.2vw, 4.75rem); } }
 .m-close-text { max-width: 34rem; margin-top: 18px; color: var(--text-2); font-size: 1.125rem; line-height: 1.55; font-weight: var(--fw-medium); text-wrap: balance; }
