@@ -2,6 +2,7 @@
    Fields, buttons and the error notice are the foundation's (css/sw.css). */
 
 .order-main { padding-block: 44px 56px; overflow-x: clip; }   /* the light behind the form is wider than its column */
+.js #order-view:has(> noscript:only-child) { min-height: 100vh; }   /* until js/order.js draws the form: hold the room so the footer does not jump */
 
 /* =====================================================================
    1. The page: Leapsome's demo request layout (www.leapsome.com/13-section),
