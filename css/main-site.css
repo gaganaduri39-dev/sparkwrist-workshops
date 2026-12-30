@@ -109,6 +109,9 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .sw-header-actions .sw-btn { min-height: 40px; padding-block: 7px; }
 @media (min-width: 900px) { .sw-header-inner { min-height: 72px; padding: 0 16px 0 24px; } }
 @media (pointer: coarse) { .sw-header-actions .sw-btn, .sw-header-login, .sw-nav-link { min-height: 44px; } }
+/* Small phones: the two buttons give up their little signs so the name stays big enough to read. */
+@media (max-width: 379px) { .sw-header-actions .sw-btn-arrow { display: none; } }
+@media (max-width: 339px) { .sw-menu-btn [data-icon] { display: none; } }
 
 @media (max-width: 899px) {
   .js .sw-nav {
@@ -282,6 +285,12 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 @media (min-width: 900px) { .sw-drive { border-radius: 24px; } }
 .m-frame > .sw-drive { border: 0; border-radius: 16px; }
 .sw-drive-title { font-weight: var(--fw-heavy); }
+@media (max-width: 899px) { .sw-drive { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 379px) {   /* small phones: the title and the button fit the box */
+  .sw-drive-title { font-size: 9.4vw; line-height: 1.12; }
+  .sw-drive .sw-afb { --afb-pl: 16px; --afb-pr: 58px; }
+}
+@media (max-width: 339px) { .sw-drive .sw-afb { font-size: var(--fs-16); } }
 
 
 /* =====================================================================
