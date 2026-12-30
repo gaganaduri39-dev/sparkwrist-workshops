@@ -37,45 +37,45 @@
 @source "../../js/order.js";
 @source "../../js/sparky.js";
 
-/* Theme: shadcn/ui new-york variables, our colours (copied from css/app-ui.src.css). */
+/* Theme: shadcn/ui new-york variables in the main site's dark navy (css/main-site.css). */
 :root {
   --radius: 0.5rem;
-  --background: #FFFFFF;
-  --foreground: #13294B;
-  --card: #FFFFFF;
-  --card-foreground: #13294B;
-  --popover: #FFFFFF;
-  --popover-foreground: #13294B;
+  --background: #0F1D36;
+  --foreground: #FFFFFF;
+  --card: #0F1D36;
+  --card-foreground: #FFFFFF;
+  --popover: #0F1D36;
+  --popover-foreground: #FFFFFF;
   --primary: #2F6FEB;
   --primary-foreground: #FFFFFF;
-  --secondary: #EAF2FF;
-  --secondary-foreground: #13294B;
-  --muted: #F4F6FA;
-  --muted-foreground: #4B5B74;
-  --accent: #EAF2FF;
-  --accent-foreground: #13294B;
-  --destructive: #B42318;
-  --destructive-foreground: #FFFFFF;
-  --border: #D6DDE7;
-  --input: #7F8CA2;
-  --ring: #2F6FEB;
+  --secondary: #152747;
+  --secondary-foreground: #FFFFFF;
+  --muted: #0B172C;
+  --muted-foreground: #B9C8E0;
+  --accent: #152747;
+  --accent-foreground: #FFFFFF;
+  --destructive: #FF9D90;
+  --destructive-foreground: #13294B;
+  --border: #22375F;
+  --input: #6883B0;
+  --ring: #9DBBFF;
   --chart-1: #2F6FEB;
-  --chart-2: #13294B;
+  --chart-2: #CCDCFF;
   --chart-3: #9DBBFF;
-  --chart-4: #17703D;
+  --chart-4: #7FDBA2;
   --chart-5: #FFD23F;
-  --sidebar: #F4F6FA;
-  --sidebar-foreground: #13294B;
+  --sidebar: #0F1D36;
+  --sidebar-foreground: #FFFFFF;
   --sidebar-primary: #2F6FEB;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #EAF2FF;
-  --sidebar-accent-foreground: #13294B;
-  --sidebar-border: #D6DDE7;
-  --sidebar-ring: #2F6FEB;
+  --sidebar-accent: #152747;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #22375F;
+  --sidebar-ring: #9DBBFF;
   /* Basecoat's select and checkbox marks, re-coloured to our muted-foreground */
-  --chevron-down-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
-  --chevron-down-icon-50: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
-  --check-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%234B5B74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>');
+  --chevron-down-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23B9C8E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
+  --chevron-down-icon-50: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23B9C8E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
+  --check-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23B9C8E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>');
 }
 
 @theme {
@@ -83,8 +83,8 @@
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;   /* code only, 16px and up */
   --color-brand-yellow: #FFD23F;   /* fill behind navy words only */
   --color-brand-navy: #13294B;     /* the editor and the auth side panel */
-  --color-success: #17703D;        /* 6.3:1 on white */
-  --color-success-soft: #E3F3E8;
+  --color-success: #7FDBA2;        /* on the dark pages */
+  --color-success-soft: #12302A;
 }
 
 /* Tailwind's preflight, only the rules the Playground port counts on, and only inside the two code
@@ -92,8 +92,8 @@
    keeps css/sw.css as its base. Values copied from tailwindcss/preflight.css. css/pages/home.css and
    css/pages/food.css make sw.css's own element styles step back there. */
 @layer base {
-  :is(.home-lab, .food-lab) :is(h2, h3) { font-size: inherit; font-weight: inherit; }
-  :is(.home-lab, .food-lab) :is(h2, h3, p) { margin: 0; }
+  :is(.home-lab, .food-lab) :is(h2, h3, h4) { font-size: inherit; font-weight: inherit; }
+  :is(.home-lab, .food-lab) :is(h2, h3, h4, p) { margin: 0; }
   .home-lab ol { margin: 0; padding: 0; list-style: none; }
   :is(.home-lab, .food-lab) hr { height: 0; margin: 0; border-width: 0; border-style: solid; border-top-width: 1px; color: inherit; }
   :is(.home-lab, .food-lab) kbd { font-size: 1em; }

@@ -1,19 +1,16 @@
 /* What we teach (learn.html).
-   Draws the week list (left, sticky) and one section per week (right): what students do,
-   the "I can" skills, a real code sample from that week's lesson and the project,
-   all read from js/content.js. Then marks the week you are reading as you scroll.
+   Draws the week list (left, sticky) and one box per week (right): what students do, the "I can" skills, a real
+   code sample from that week's lesson, then the project beside what the finished program prints. All read from
+   js/content.js, except RUNS below. Then marks the week you are reading as you scroll.
    Needs js/content.js, js/ui.js and vendor/codemirror/cm.js. js/sw.js wires the Copy buttons
    and the [data-icon] icons on DOMContentLoaded, which runs after this file.
 
-   Layout and scroll marking from: Airtable "Workflow capabilities scroll scene"
-   (www.airtable.com/04-section). Each week's top row from the same section's last card
-   (intro on the left, a checked list on the right).
-   The code sample is the piece the home page's code lab uses, a port of the main column of
-   shadcn/ui's Playground example (shadcn@2.1.0, MIT; design/research/github/raw/shadcn-examples/
-   playground/page.tsx): "flex flex-col space-y-4" > "flex flex-1 flex-col space-y-2" (a Label over
-   the text area) and the action row "flex items-center space-x-2" under it. Ours: a Basecoat .label
-   with the file name over the real CodeMirror 6 editor, read-only (SW.editor in js/sw.js), and the
-   site's small outline pill, Copy. Nothing here is a drawing of an editor. */
+   The list and its scroll marking are from Airtable's "Workflow capabilities scroll scene"
+   (www.airtable.com/04-section); the boxes from UptimeRobot (uptimerobot.com).
+   The code sample is the piece the home page's code lab uses, a port of the main column of shadcn/ui's Playground
+   example (shadcn@2.1.0, MIT): a Label over the text area and an action row under it. Ours: a Basecoat .label with
+   the file name over the real CodeMirror 6 editor, read-only (SW.editor in js/sw.js), and the site's small outline
+   pill, Copy. Nothing here is a drawing of an editor. */
 (() => {
   const S = window.SPARK;
   const { esc, ph } = UI;
@@ -41,6 +38,21 @@
     return step ? { code: step.code.replace(/\s+$/, ""), title: step.title, file: file || "main.py" } : null;
   };
 
+  /* What each finished project prints. The programs were written by following the project's own steps in js/content.js
+     and run in Python; these are lines from those runs. [[ ]] marks what the student typed. */
+  const RUNS = {
+    1: ["codename.py", "A made-up word: [[silver]]\nAnother word: [[comet]]\nA number from 1 to 999: [[32]]\nCodename: Silver Comet\nAgent number: 24\nIn capitals: SILVER COMET\nCharacters: 12"],
+    2: ["vault.py", "Vault size (the largest code it can pick): [[100]]\nGuess: [[50]]\nToo low. Tries left: 6\nGuess: [[75]]\nToo low. Tries left: 5\nGuess: [[88]]\nVault cracked in 3 tries."],
+    3: ["cipher.py", "Message: [[Meet at noon]]\nKey (whole number, negative to decrypt): [[3]]\nResult: Phhw dw qrrq\nUndo key: 23"],
+    4: ["checker.py", "Type a made-up password: [[maple7]]\nGuesses: 2,176,782,336\nRating: Weak"],
+    5: ["phish.py", "GameHub Security: confirm your password in 10 minutes or lose your account.\nLink: https://gamehub.com.login-check.net/confirm\nphish or real? [[phish]]\nCorrect\nA deadline, a threat, and the link really goes to login-check.net."],
+    6: ["toolkit.py", "--- SECURITY TOOLKIT ---\n1. Caesar cipher\n2. Password guess counter\n3. Phishing quiz\nq. Quit\nPick one: [[2]]\nA made-up password: [[tiger]]\nGuesses to try them all: 11,881,376"]
+  };
+  const printed = (n) => {
+    const [file, text] = RUNS[n] || [];
+    return file ? `<div class="m-win"><p class="m-win-bar"><code>${file}</code><span>What it prints</span></p><pre>${esc(text).replace(/\[\[(.+?)\]\]/g, '<span class="in">$1</span>')}</pre></div>` : "";
+  };
+
   // "print()" and "input()" in a skill sentence are real code, so they get the inline code style
   const can = (t) => esc(t).replace(/\b([a-z_]+\(\))/g, "<code>$1</code>");
 
@@ -51,7 +63,7 @@
       <div class="learn-code flex flex-col space-y-4">
         <div class="flex flex-1 flex-col space-y-2">
           <span class="label text-base font-semibold" id="wk-${w.n}-file">${esc(s.file)}</span>
-          <div class="flex-1 overflow-hidden rounded-md border bg-brand-navy" id="wk-${w.n}-code" data-code-file="${esc(s.file)}"><pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" aria-labelledby="wk-${w.n}-file"><code>${esc(s.code)}</code></pre></div>
+          <div class="flex-1 overflow-hidden rounded-md border bg-[#0B172C]" id="wk-${w.n}-code" data-code-file="${esc(s.file)}"><pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" aria-labelledby="wk-${w.n}-file"><code>${esc(s.code)}</code></pre></div>
         </div>
         <div class="flex items-center space-x-2">
           <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-copy="#wk-${w.n}-code" aria-label="Copy the Week ${w.n} code"><span data-icon="copy" data-icon-size="16" aria-hidden="true"></span><span data-copy-label>Copy</span></button>
@@ -67,7 +79,7 @@
     const s = sample(w);
     const skills = (w.skills || []).map((k) => S.skills && S.skills[k]).filter(Boolean);
     return `
-      <section class="learn-week" id="week-${w.n}" aria-labelledby="week-${w.n}-title">
+      <section class="m-box learn-week" id="week-${w.n}" aria-labelledby="week-${w.n}-title">
         <div class="learn-week-top">
           <div class="learn-week-intro">
             <h2 id="week-${w.n}-title">Week ${w.n}: ${esc(w.title)}</h2>
@@ -78,12 +90,11 @@
             <ul class="item-group" role="list">${skills.map((k) => `<li class="item" data-size="xs"><figure class="item-mark">${SW.icon("check", 20)}</figure><section><span>${can(k.can)}</span></section></li>`).join("")}</ul>
           </div>` : ""}
         </div>
-        <div class="learn-week-build">
-          ${s ? `<div class="learn-week-code">${codeWindow(w, s)}</div>` : ""}
-          ${w.task ? `<div class="card learn-project" data-size="sm">
-            <header><h3>Project: ${esc(w.task.title)}</h3><p>${ph(w.task.prompt)}</p></header>
-          </div>` : ""}
-        </div>
+        ${s ? `<div class="learn-week-code">${codeWindow(w, s)}</div>` : ""}
+        ${w.task ? `<div class="learn-project">
+          <div><h3>Project: ${esc(w.task.title)}</h3><p>${ph(w.task.prompt)}</p></div>
+          ${printed(w.n)}
+        </div>` : ""}
       </section>`;
   }).join("");
 

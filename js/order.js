@@ -1,6 +1,6 @@
 /* Sign-up form for the workshops. They're free: each student brings 3 canned goods on the first day and gets a wristband.
-   Layout (css/pages/order.css): on a laptop the plain summary sits left and the form card right
-   (Leapsome demo-request layout); on a phone the order is intro, form, then the details.
+   Layout (css/pages/order.css): on a laptop the plain summary sits left and the form right (Leapsome's demo-request
+   layout), in UptimeRobot's framed window; on a phone the order is intro, form, then the details.
    Data is unchanged: the same five fields, the same checks, POST /api/signups with { parent, kid, grade, email, qty }. */
 (() => {
   const S = window.SPARK;
@@ -23,11 +23,12 @@
   root.innerHTML = `
     <div class="order-grid">
       <div class="order-intro fade-up">
-        <h1>Sign up. <span class="order-free">It's free.</span></h1>
-        <p class="lead">Python and cybersecurity workshops for 6th to 8th graders, through the end of the school year. 6 projects, ending with Showcase Day.</p>
+        <h1 class="m-title m-title--page"><span class="m-title-l">Sign up.</span> <span class="m-title-l">It's free.</span></h1>
+        <p class="m-lede">Python and cybersecurity workshops for 6th to 8th graders, through the end of the school year. 6 projects, ending with Showcase Day.</p>
       </div>
 
-      <section class="card order-card fade-up i-1" aria-labelledby="form-h">
+      <div class="m-frame order-frame fade-up i-1">
+      <section class="card order-card" aria-labelledby="form-h">
         <header class="order-card-head">
           <h2 id="form-h">Parent sign-up</h2>
           <p>It takes about a minute. Only the workshop leaders can see what you send.</p>
@@ -74,6 +75,7 @@
         </form>
         </section>
       </section>
+      </div>
 
       <section class="order-details fade-up i-2" aria-labelledby="sum">
         <h2 id="sum" class="sr-only">What you're signing up for</h2>

@@ -1,35 +1,22 @@
-/* Food drive page (food.html). Layout only: every colour, radius and type size comes from css/sw.css tokens. */
+/* Food drive page (food.html). Layout only: the look comes from css/main-site.css. */
 
-/* ---- Page head ----
-   Element from: StackBlitz (stackblitz.com/05-section)
-   Kept: two equal columns (flex 1 1 0) centred on each other, copy on the left, a wide gap (100px there, 96px here),
-   stacked with a 48px gap under 1024px. Changed: the columns start at the same top line (the h1 sits at the same height
-   on every inner page), our heading, the code lab on the right (a port of shadcn/ui's Playground example, see
-   food.html) in place of their comparison table, no gradient behind it. */
-.food-head { padding-block: var(--s-8) var(--s-9); }
-.food-cols { display: flex; flex-direction: column; gap: var(--s-8); }
-.food-cols > * { min-width: 0; }
-.food-head-copy > * + * { margin-top: var(--s-5); }
-.food-rule { font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-bold); max-width: 32rem; }
-.food-head-line { color: var(--text-2); max-width: 30rem; }
-.food-head-copy .actions { margin-top: var(--s-6); align-items: center; }
-/* The lab frame is a port of shadcn/ui's Playground example: every look in it is a Tailwind or Basecoat class
-   written in food.html and js/pages/food.js (built into css/pages/public-ui.css). Nothing is drawn here.
-   As on the home page (css/pages/home.css), these rules only make css/sw.css's element styles step back
-   inside the lab, so the copied classes decide. Run and Output need scripts, so they hide without them. */
+.food-goal { position: relative; padding-top: 0; }
+
+/* ---- What to bring ---- */
+.food-list > p { margin-top: 10px; color: var(--text-2); font-size: 1.125rem; }
+.page-public .food-list .item-group { margin-top: 18px; }
+.page-public .food-list .item { padding-block: 12px; }
+
+/* ---- The rule as Python: UptimeRobot's big box, words left, the working piece right ---- */
+.food-try { display: grid; gap: 32px; }
+.food-try-copy p { max-width: 28rem; margin-top: 16px; color: var(--text-2); font-size: 1.125rem; line-height: 1.7; }
+@media (min-width: 1000px) { .food-try { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; } }
+/* The lab is a port of shadcn/ui's Playground example: every look in it is a Tailwind or Basecoat class written in
+   food.html and js/pages/food.js (built into css/pages/public-ui.css). As on the home page (css/pages/home.css),
+   these rules only make css/sw.css's element styles step back inside the lab, so the copied classes decide.
+   Run and Output need scripts, so they hide without them. */
+.food-lab { min-width: 0; }
 .food-lab :is(h2, h3) { color: revert-layer; font-size: revert-layer; line-height: revert-layer; font-weight: revert-layer; letter-spacing: revert-layer; }
 .food-lab :is(h2, h3, p) { margin: revert-layer; }
 .food-lab kbd { display: revert-layer; padding: revert-layer; border: revert-layer; border-radius: revert-layer; font: revert-layer; white-space: revert-layer; }
 html:not(.js) .food-lab-live { display: none; }
-@media (min-width: 1024px) {
-  .food-head { padding-block: var(--s-10); }
-  .food-cols { flex-direction: row; align-items: flex-start; gap: var(--s-11); }
-  .food-cols > * { flex: 1 1 0%; }
-}
-
-/* ---- What to bring ----
-   Two shadcn/ui Cards with Item groups (Basecoat, css/pages/public-ui.css). Nothing to lay out here
-   but the space above: the grid is Tailwind utilities in food.html. */
-
-/* The head already ends with 64-80px of space, so the next section starts closer. */
-.food-head + .food-bring { padding-top: 0; }

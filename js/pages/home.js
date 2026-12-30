@@ -1,9 +1,8 @@
 /* Home page (index.html). Draws, from js/content.js:
-   - the hero's Week 3 code lab: a CodeMirror 6 editor (vendor/codemirror/cm.js) and real Python
+   - the Week 3 code lab: a CodeMirror 6 editor (vendor/codemirror/cm.js) and real Python
      (Skulpt, js/pyrun.js); Run or Ctrl + Enter
    - the logged-in welcome in the hero (who is logged in on this laptop)
-   - the six weeks as a vertical feature switcher: what students do, learn and build (no code here,
-     the hero already shows real code)
+   - the moving rows of code names
    - who runs it, and four FAQ answers
    Tabs, indents and [data-icon] are wired by js/sw.js on DOMContentLoaded, which fires after this
    file runs. Needs js/content.js, js/ui.js, js/auth.js, js/pyrun.js, vendor/codemirror/cm.js. */
@@ -17,11 +16,11 @@
   const act = document.getElementById("hero-actions");
   if (me && act) {
     act.innerHTML = `<a class="sw-btn sw-btn--primary sw-btn--lg home-cta" href="app.html">${me.role === "leader" ? "Open the run sheets" : "Go to my page"} <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
-      <button type="button" class="home-quiet" id="home-out">Log out ${esc(me.name)}</button>`;
+      <button type="button" class="m-quiet" id="home-out">Log out ${esc(me.name)}</button>`;
     document.getElementById("home-out").addEventListener("click", () => { Auth.signOut().then(() => location.reload()); });
   }
 
-  /* ---- Hero: the Week 3 code lab ----
+  /* ---- The Week 3 code lab ----
      Real software, nothing imitated: the editor is CodeMirror 6 (vendor/codemirror/cm.js exposes
      window.SWEditor: line numbers, Python highlighting, bracket matching, undo, Tab indents,
      Ctrl + Enter runs) and the code runs in real Python, the site's Skulpt runner (js/pyrun.js,
@@ -129,36 +128,26 @@
     else { out.textContent = ""; say(WAIT); }
   }
 
-  /* ---- The six weeks ----
-     Words only: what students do, what they learn, the "I can" skills and the project. The hero
-     already shows real code, so these panels don't repeat a code window. */
-  const weeksBox = document.getElementById("home-weeks");
-  if (weeksBox && S.weeks) {
-    const tabs = S.weeks.map((w, i) => `<button type="button" class="sw-tab" role="tab" id="wk-tab-${w.n}" aria-controls="wk-${w.n}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>Week ${w.n}: ${esc(w.title)}</button>`).join("");
-    const panels = S.weeks.map((w) => {
-      const skills = (w.skills || []).map((k) => S.skills && S.skills[k]).filter(Boolean);
-      return `<div class="sw-tabs-panel home-wk-panel" role="tabpanel" id="wk-${w.n}" aria-labelledby="wk-tab-${w.n}" tabindex="0">
-        <h3 class="home-wk-title">Week ${w.n}: ${esc(w.title)}</h3>
-        <p class="home-wk-do">${esc(w.do || "")}</p>
-        <div class="home-wk-grid">
-          ${w.learn ? `<div><h4 class="home-wk-sub">What they learn</h4><p>${esc(w.learn)}</p></div>` : ""}
-          ${skills.length ? `<div><h4 class="home-wk-sub">By the end of the week</h4><ul class="item-group" role="list">${skills.map((k) => `<li class="item" data-size="xs"><figure class="item-mark"><span data-icon="check" aria-hidden="true"></span></figure><section><span>${esc(k.can)}</span></section></li>`).join("")}</ul></div>` : ""}
-        </div>
-        ${w.task && w.task.title ? `<p class="home-wk-project"><strong>Project:</strong> ${esc(w.task.title)}</p>` : ""}
-      </div>`;
-    }).join("");
-    weeksBox.innerHTML = `<div class="sw-tabs sw-tabs--vertical sw-tabs--stack home-wk" data-tabs>
-      <div class="sw-tabs-list" role="tablist" aria-label="What students build" aria-orientation="vertical">${tabs}</div>
-      <div class="sw-tabs-panels">${panels}</div>
-    </div>`;
+  /* ---- The rows of code names ----
+     Magic UI's Marquee (github.com/magicuidesign/magicui, MIT): the words twice in one line that slides by exactly one
+     copy, so it never jumps. The second copy is hidden from screen readers. Still, or reduced motion: plain rows. */
+  if (!html.classList.contains("still") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll(".home-words-row").forEach((row) => {
+      const line = document.createElement("div");
+      line.className = "home-words-line is-moving";
+      row.replaceWith(line);
+      const twice = [...row.children, ...[...row.children].map((c) => c.cloneNode(true))];   // long enough for wide screens
+      row.replaceChildren(...twice.map((c, i) => { if (i >= twice.length / 2) c.setAttribute("aria-hidden", "true"); return c; }));
+      const copy = row.cloneNode(true);
+      copy.setAttribute("aria-hidden", "true");
+      line.append(row, copy);
+    });
   }
 
   /* ---- Who runs it ---- */
   const team = document.getElementById("home-team");
-  // shadcn/ui Item (Basecoat .item, size xs), ItemTitle only: one row per name. The card's own first line already says
-  // who they are (Bridgeland High School students), so no icon and no second line repeated three times.
-  if (team) team.innerHTML = (S.team || []).map((p) => `<li class="item" data-size="xs"><section><h3>${esc(p.name)}</h3></section></li>`).join("");
-  // The card's footer button writes to the address in js/content.js.
+  if (team) team.innerHTML = (S.team || []).map((p) => `<li>${esc(p.name)}</li>`).join("");
+  // The card's button writes to the address in js/content.js.
   const teamMail = document.getElementById("home-team-mail");
   if (teamMail && S.email && !UI.isPh(S.email)) teamMail.href = "mailto:" + S.email;
 

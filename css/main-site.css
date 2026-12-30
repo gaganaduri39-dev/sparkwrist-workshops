@@ -1,0 +1,354 @@
+/* =====================================================================
+   SparkWrist Workshops: the look of the main site (index, learn, food,
+   parents, order). The learning site (app.html) does not load this file.
+
+   Structure and feel from two real sites the owner picked:
+   - Epic React (epicreact.dev): a dark navy page, a small two-part yellow
+     tag, a big white centred headline, one metal piece hanging over a
+     planet with light behind the horizon, rows of real code names.
+   - UptimeRobot (uptimerobot.com): the floating bordered header, the lit
+     frame round the product, big rounded boxes with a thin border, a grid
+     of bordered cards with a round arrow, vertical feature tabs, two cards
+     side by side, a full-width list of questions, a four-column footer.
+   The numbers (sizes, radii, borders) were measured on those pages. The
+   colours are ours: navy, blue #2F6FEB, white, yellow #FFD23F.
+
+   Load order: css/sw.css, css/pages/public-ui.css, this file, then the
+   page's own css/pages/<page>.css.
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. Colours: css/sw.css's roles, turned dark for the main site
+   ===================================================================== */
+:root {
+  color-scheme: dark;
+
+  --page: #0A1426;          /* the page */
+  --raise: #0F1D36;         /* cards and boxes */
+  --raise-2: #152747;       /* a panel on a card, hover */
+  --edge: #22375F;          /* thin borders */
+  --edge-2: #33508A;        /* borders that light up on hover */
+  --pale: #CCDCFF;          /* the line under a headline (Epic React's) */
+  --soft: #9DBBFF;          /* links and marks on dark */
+
+  --ink: #FFFFFF;
+  --ink-2: #B9C8E0;         /* 10.9:1 on the page, 9.9:1 on a card */
+  --ink-disabled: #8595B0;
+  --line: var(--edge);
+  --line-strong: #6883B0;   /* control edges: 4.7:1 on the page */
+  --surface: var(--page);
+  --surface-2: var(--raise);
+  --surface-3: var(--raise-2);
+  --sky: var(--raise);
+  --blue-ink: var(--soft);
+  --green: #7FDBA2;  --green-50: #12302A;
+  --red: #FF9D90;    --red-50: #37202B;
+
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --link: var(--soft);
+  --link-hover: var(--white);
+  --focus: var(--soft);
+  --pri-bg: var(--blue);  --pri-ink: var(--white);  --pri-hover: #2560D3;  --pri-press: #1D4AA6;
+  --sec-bg: transparent;  --sec-bd: #4A669A;  --sec-ink: var(--white);  --sec-hover: var(--raise-2);  --sec-press: #1C3563;
+  --ghost-ink: var(--white);  --ghost-hover: var(--raise-2);
+  --check: var(--soft);
+  --shadow-float: 0 16px 40px rgb(4 9 20 / 0.5);
+  --under-bar: 80px;        /* where the floating header ends, with 8px of air */
+}
+@media (min-width: 900px) { :root { --under-bar: 92px; } }
+
+html { background: var(--page); scroll-padding-top: 6.5rem; }
+.page-public { background: var(--page); color: var(--text); }
+.page-public :is(strong, b) { color: var(--ink); }
+:not(pre) > code { background: var(--raise-2); border-color: var(--edge); color: var(--ink); }
+.skip-link { background: var(--white); color: var(--navy); }
+.skip-link:focus { color: var(--navy); }
+::selection { background: var(--blue); color: var(--white); }
+
+
+/* =====================================================================
+   2. Header
+   From UptimeRobot (uptimerobot.com): a floating bar in its own thin
+   border, 12px from the top, 10px corners, a light line along the inside
+   of its top edge, text links, "Log in" as an outlined pill and one filled
+   pill. The markup, the phone menu and its script are the ones from
+   css/sw.css and js/sw.js.
+   ===================================================================== */
+.sw-header { top: 12px; margin-top: 12px; background: none; box-shadow: none; pointer-events: none; }
+.sw-header-inner {
+  pointer-events: auto; width: calc(100% - 24px); min-height: 60px; padding: 0 10px 0 16px;
+  border: 1.5px solid var(--edge); border-radius: 12px;
+  background: linear-gradient(#101E38, #0D1931); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.logo-name, .page-public .logo-svg .logo-name { fill: var(--white); }
+.logo-mark { fill: #4C86F7; }   /* the logo's blue, one step lighter so it stays as clear on navy as the original is on white */
+.logo, .logo:hover { color: var(--white); }
+.sw-nav-link { min-height: 40px; padding: 8px 14px; color: #D5E0F2; font-size: var(--fs-16); font-weight: var(--fw-medium); }
+.sw-nav-link:hover, .sw-nav-link:focus-visible { background: var(--raise-2); color: var(--white); }
+.sw-nav-link[aria-current="page"] { background: var(--raise-2); color: var(--white); font-weight: var(--fw-semibold); }
+.sw-header-login { min-height: 40px; padding: 0 20px; border: 1px solid var(--sec-bd); border-radius: var(--r-pill); color: var(--white); font-size: var(--fs-16); font-weight: var(--fw-semibold); }
+.sw-header-login:hover { background: var(--raise-2); color: var(--white); text-decoration: none; }
+.sw-header-actions .sw-btn { min-height: 40px; padding-block: 7px; }
+@media (min-width: 900px) { .sw-header-inner { min-height: 72px; padding: 0 16px 0 24px; } }
+@media (pointer: coarse) { .sw-header-actions .sw-btn, .sw-header-login, .sw-nav-link { min-height: 44px; } }
+
+@media (max-width: 899px) {
+  .js .sw-nav {
+    top: calc(100% + 8px); left: -1.5px; right: -1.5px; height: auto; max-height: calc(100dvh - 96px); padding: 8px 16px 12px;
+    border: 1.5px solid var(--edge); border-radius: 12px; background: var(--raise);
+  }
+  .js .sw-nav-link { min-height: 56px; padding: 14px 4px; color: var(--white); box-shadow: inset 0 -1px var(--edge); }
+  .js .sw-nav-list > li:last-child .sw-nav-link { box-shadow: none; }
+  .js .sw-nav-link:hover { color: var(--soft); }
+}
+
+
+/* =====================================================================
+   3. The headline area
+   From Epic React's hero: the two-part yellow tag, the headline in white,
+   one pale blue line, then the action.
+   ===================================================================== */
+.m-hero { position: relative; isolation: isolate; overflow: hidden; overflow: clip; margin-top: -84px; padding-top: 84px; }
+.m-hero-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: clamp(2.25rem, 5.6svh, 4.5rem); }
+@media (max-width: 899px) { .m-hero { margin-top: -72px; padding-top: 72px; } }
+
+.m-tag { display: inline-flex; overflow: hidden; border-radius: var(--r-pill); background: var(--yellow); color: var(--navy); font-size: 0.9375rem; line-height: 30px; font-weight: var(--fw-bold); }
+.m-tag span { padding: 0 14px 0 10px; }
+.m-tag span:first-child { padding: 0 9px 0 14px; background: #F2BA1C; }
+
+.page-public .m-title { margin-top: clamp(1rem, 2.4svh, 1.625rem); color: var(--white); font-size: clamp(2.75rem, 12.6vw, 4rem); line-height: 0.98; font-weight: var(--fw-heavy); letter-spacing: -0.04em; text-wrap: balance; }
+.m-title-l { display: block; }
+@media (min-width: 600px) { .page-public .m-title { font-size: clamp(3.75rem, min(6.6vw, 10.6svh), 6.25rem); } }
+.m-lede { max-width: 25rem; margin-top: clamp(0.875rem, 2.2svh, 1.5rem); color: var(--pale); font-size: 1.125rem; line-height: 1.5; font-weight: var(--fw-medium); text-wrap: balance; }
+@media (min-width: 600px) { .m-lede { max-width: 48rem; font-size: 1.3125rem; } }
+.m-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: clamp(1.25rem, 3.2svh, 2.125rem); }
+.m-quiet { padding: 8px 4px; border: 0; border-radius: 4px; background: none; color: var(--white); font: var(--fw-semibold) 1.125rem/1.5 var(--font-sans); text-decoration: underline; text-decoration-color: #4A669A; text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer; }
+.m-quiet:hover { color: var(--white); text-decoration-color: var(--white); text-decoration-thickness: 2px; }
+/* an inner page's heading: the same, a size smaller, and light from behind the first box under it */
+.m-top { position: relative; z-index: 0; padding-block: clamp(2.75rem, 8svh, 5.5rem) clamp(3rem, 8svh, 5rem); }
+.m-top-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.page-public .m-title--page { margin-top: 0; font-size: clamp(2.75rem, 12.6vw, 3.75rem); line-height: 1; }
+@media (min-width: 600px) { .page-public .m-title--page { font-size: clamp(3.75rem, 6vw, 5.25rem); } }
+.m-top .m-lede { max-width: 25rem; }
+@media (min-width: 600px) { .m-top .m-lede { max-width: 44rem; } }
+@media (max-width: 599px) { .m-act { align-self: stretch; flex-direction: column; } .m-act > :is(.sw-afb, .sw-btn) { width: 100%; } }
+@media (prefers-reduced-motion: no-preference) { .m-quiet { transition: text-decoration-color var(--motion-150) var(--ease-out); } }
+
+
+/* =====================================================================
+   4. The scene (js/pages/scene.js)
+   Epic React's idea: a metal piece hanging over a planet, light behind the
+   horizon. Ours is our own logo mark in Paper Shaders' liquid metal, over a
+   planet made of the same pixels as the log in page's sphere (Paper Shaders'
+   dithering), with its god rays behind. The light is UptimeRobot's hero
+   gradient in our blue. Library: vendor/paper-shaders/scene.js (Apache-2.0).
+   Without WebGL the pictures in assets/scene stay; reduced motion and
+   ?still=1 hold one frame.
+   --hy is where the horizon sits, measured from the top of the scene.
+   ===================================================================== */
+.m-scene {
+  --mark: clamp(9.25rem, 23.5svh, 15.5rem); --gap: clamp(1.125rem, 4svh, 2.75rem); --R: max(26rem, 62.5vw); --world: clamp(12rem, 25vw, 24rem);
+  --hy: calc(var(--mark) + var(--gap));
+  position: relative; z-index: 1; height: calc(var(--hy) + var(--world)); margin-top: clamp(1.25rem, 3.8svh, 2.75rem); pointer-events: none;
+}
+.m-sky, .m-rays, .m-air { position: absolute; left: 0; right: 0; top: calc(var(--hy) - 34rem); }
+.m-sky { height: calc(34rem + var(--world)); background:
+  radial-gradient(min(20rem, 60vw) 6rem at 50% 34rem, rgb(255 255 255 / 0.95) 0, rgb(214 228 255 / 0.8) 30%, rgb(120 164 255 / 0.38) 62%, transparent 100%),
+  radial-gradient(max(47rem, 52vw) 25rem at 50% 34rem, rgb(47 111 235 / 0.62) 0, rgb(47 111 235 / 0.29) 42%, rgb(47 111 235 / 0.08) 72%, transparent 100%); }
+.m-rays { height: 44rem; opacity: 0; transition: opacity 900ms ease-out; --fade: radial-gradient(min(40rem, 70vw) 24.5rem at 50% 34rem, #000 25%, transparent 100%), linear-gradient(#000 34rem, transparent 43rem);   /* out to the sides, and away under the horizon */
+  -webkit-mask-image: var(--fade); -webkit-mask-composite: source-in; mask-image: var(--fade); mask-composite: intersect; }
+.m-rays.is-on { opacity: 1; }
+/* on the inner pages: only the light, its centre on the top edge of the first box */
+.m-beam { --hy: 34rem; --world: 22rem; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: 34rem; pointer-events: none; }
+.m-beam .m-sky { background:
+  radial-gradient(min(34rem, 80vw) 5rem at 50% 34rem, rgb(214 228 255 / 0.85) 0, rgb(120 164 255 / 0.42) 40%, transparent 100%),
+  radial-gradient(max(47rem, 52vw) 25rem at 50% 34rem, rgb(47 111 235 / 0.6) 0, rgb(47 111 235 / 0.28) 42%, rgb(47 111 235 / 0.08) 72%, transparent 100%); }
+/* the thin lit edge that hugs the curve */
+.m-air { height: calc(34rem + var(--world)); background: radial-gradient(circle calc(var(--R) + 11rem) at 50% calc(34rem + var(--R)), transparent calc(var(--R) - 2px), rgb(200 219 255 / 0.95) var(--R), rgb(94 146 248 / 0.62) calc(var(--R) + 14px), rgb(47 111 235 / 0.3) calc(var(--R) + 60px), transparent 100%);
+  -webkit-mask-image: radial-gradient(min(44rem, 80vw) 21rem at 50% 34rem, #000 18%, rgb(0 0 0 / 0.45) 55%, transparent 100%); mask-image: radial-gradient(min(44rem, 80vw) 21rem at 50% 34rem, #000 18%, rgb(0 0 0 / 0.45) 55%, transparent 100%); }
+
+.m-world { position: absolute; left: 0; right: 0; top: var(--hy); height: var(--world); overflow: hidden; background: var(--page); isolation: isolate;
+  -webkit-mask-image: radial-gradient(circle var(--R) at 50% var(--R), #000 calc(100% - 1px), transparent 100%); mask-image: radial-gradient(circle var(--R) at 50% var(--R), #000 calc(100% - 1px), transparent 100%); }
+.m-px { position: absolute; inset: 0; isolation: isolate; mix-blend-mode: screen; }
+/* the pixels are drawn white on black; this colours them: sunlight at the top, our yellow, then blue into the dark */
+.m-px::after { content: ""; position: absolute; inset: 0; mix-blend-mode: multiply; background:
+  radial-gradient(150% 100% at 50% 0, transparent 30%, rgb(0 0 0 / 0.75) 78%, #000 100%),
+  radial-gradient(14.5rem 2.9rem at 50% 0, #fff 0, rgb(255 255 255 / 0.75) 40%, transparent 100%),
+  linear-gradient(#FFD23F 0, #FFD23F 13%, #F3E2A6 22%, #7FA5F3 36%, #2F6FEB 50%, #14306A 72%, #000 94%); }
+.m-px > img { position: absolute; left: 50%; top: 0; width: calc(var(--R) * 2); max-width: none; height: auto; transform: translateX(-50%); image-rendering: pixelated; }
+.m-px.is-on > img { display: none; }
+
+.m-mark { position: absolute; left: 50%; top: 0; width: var(--mark); height: var(--mark); margin-left: calc(var(--mark) / -2); }
+.m-mark > img { width: 100%; height: 100%; }
+.m-mark.is-on > img { display: none; }
+[data-scene] canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.m-px canvas { image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) { .m-rays { transition: none; } }
+.still .m-rays { transition: none; }
+
+
+/* =====================================================================
+   5. Sections, headings, boxes, cards
+   ===================================================================== */
+.m-sec { position: relative; padding-block: 72px; }
+@media (min-width: 900px) { .m-sec { padding-block: 116px; } }
+.m-sec--tight { padding-block: 40px; }
+@media (min-width: 900px) { .m-sec--tight { padding-block: 58px; } }
+/* UptimeRobot's quiet light at the top of a section */
+.m-sec--lit::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 34rem; pointer-events: none; background: radial-gradient(62rem 30rem at 50% 0, rgb(47 111 235 / 0.17), transparent 72%); }
+
+.m-head { max-width: 46rem; margin-bottom: 40px; }
+.m-head--center { margin-inline: auto; text-align: center; }
+.page-public .m-h2 { color: var(--white); font-size: 2.125rem; line-height: 1.12; font-weight: var(--fw-heavy); letter-spacing: -0.03em; text-wrap: balance; }
+.m-head > p { max-width: 40rem; margin-top: 14px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; text-wrap: pretty; }
+.m-head--center > p { margin-inline: auto; text-wrap: balance; }
+@media (min-width: 900px) {
+  .m-head { margin-bottom: 56px; }
+  .page-public .m-h2 { font-size: 3rem; line-height: 1.08; letter-spacing: -0.035em; }
+  .m-head > p { margin-top: 18px; font-size: 1.25rem; }
+}
+
+/* UptimeRobot's product frame: a thin bright border that fades down the sides, light coming from behind its top edge */
+.m-frame { position: relative; padding: 2px; border-radius: 18px; background: linear-gradient(180deg, #6E9DFA 0, #2F6FEB 12%, var(--edge) 46%, var(--edge) 100%); }
+.m-frame::before { content: ""; position: absolute; z-index: -1; left: 50%; top: -9rem; width: min(72rem, 100vw); height: 26rem; transform: translateX(-50%); pointer-events: none; background: radial-gradient(50% 50% at 50% 50%, rgb(47 111 235 / 0.42), rgb(47 111 235 / 0.16) 48%, transparent 100%); }
+.m-frame > * { border-radius: 16px; }
+.m-frame > .m-pad { background: var(--raise); }
+.m-frame--calm::before { display: none; }   /* the page's own light is already behind it */
+
+/* UptimeRobot's big box */
+.m-box { border: 1px solid var(--edge); border-radius: 20px; background: var(--raise); }
+.m-pad { padding: 28px 22px; }
+@media (min-width: 900px) { .m-box { border-radius: 24px; } .m-pad { padding: 48px; } }
+.page-public .m-h3 { color: var(--white); font-size: 1.625rem; line-height: 1.2; font-weight: var(--fw-bold); letter-spacing: -0.02em; }
+@media (min-width: 900px) { .page-public .m-h3 { font-size: 2rem; } }
+.m-split { display: grid; gap: 32px; }
+@media (min-width: 1000px) { .m-split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: stretch; } }
+@media (min-width: 800px) { .m-split--even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* shadcn/ui Card and Item pieces the pages already use (Basecoat), on the dark box */
+.page-public .card { border: 1px solid var(--edge); border-radius: 20px; background: var(--raise); box-shadow: none; }
+@media (min-width: 900px) { .page-public .card { border-radius: 24px; } }
+.item-icon { border-color: var(--edge); background: var(--raise-2); color: var(--soft); }
+.page-public .item[data-variant="muted"] { border-color: var(--edge); background: var(--raise-2); }
+
+/* UptimeRobot's round arrow button in the corner of a card: fills when the card is under the pointer */
+.m-go { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid var(--sec-bd); border-radius: 50%; color: var(--white); }
+.m-go .ic { width: 18px; height: 18px; }
+@media (prefers-reduced-motion: no-preference) { .m-go { transition: background-color var(--motion-200) var(--ease-out), border-color var(--motion-200) var(--ease-out), color var(--motion-200) var(--ease-out); } }
+
+/* a program's window: the file's name, then what Python printed. The same colours as the code editor. */
+.m-win { overflow: hidden; border: 1px solid var(--code-rule); border-radius: 10px; background: #0B172C; }
+.m-win-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; border-bottom: 1px solid var(--code-rule); color: var(--code-muted); font-size: 0.875rem; line-height: 1.4; }
+.m-win-bar code { padding: 0; border: 0; background: none; color: var(--white); font-size: 0.875rem; }
+.m-win pre { margin: 0; padding: 14px; overflow-x: auto; color: var(--code-ink); font: 400 0.9375rem/1.7 var(--font-mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.m-win .in { color: var(--yellow); }   /* what the student typed */
+
+
+/* =====================================================================
+   6. Food drive band: css/sw.css's panel in UptimeRobot's box
+   ===================================================================== */
+.sw-drive-band { padding-block: 24px 40px; }
+@media (min-width: 900px) { .sw-drive-band { padding-block: 24px 58px; } }
+.sw-drive { border: 1px solid var(--edge); border-radius: 20px; background: var(--navy); }
+@media (min-width: 900px) { .sw-drive { border-radius: 24px; } }
+.m-frame > .sw-drive { border: 0; border-radius: 16px; }
+.sw-drive-title { font-weight: var(--fw-heavy); }
+
+
+/* =====================================================================
+   7. Vertical tabs (UptimeRobot's feature list): css/sw.css's .sw-tabs--vertical on dark
+   ===================================================================== */
+.sw-tab { color: #8FA3C4; }
+.sw-tab:hover { color: var(--white); }
+.sw-tab[aria-selected="true"] { color: var(--white); }
+.sw-tabs--vertical .sw-tab { font-size: 1.375rem; line-height: 1.75rem; font-weight: var(--fw-semibold); }
+.sw-tabs--vertical .sw-tab[aria-selected="true"] { color: var(--white); font-weight: var(--fw-bold); }
+.sw-tabs-indicator, .sw-tabs--vertical .sw-tab::before { background: #5B8DF5; }
+.js .sw-tabs-list:not(.is-ready) .sw-tab[aria-selected="true"] { box-shadow: inset 2px 0 #5B8DF5; }
+
+
+/* =====================================================================
+   8. Questions (UptimeRobot's list): full width, a thin line round every row
+   ===================================================================== */
+.m-faq { border: 1px solid var(--edge); border-radius: 20px; background: var(--raise); overflow: hidden; }
+@media (min-width: 900px) { .m-faq { border-radius: 24px; } }
+.m-faq .sw-faq-item:not(:last-child) { box-shadow: none; border-bottom: 1px solid var(--edge); }
+.m-faq .sw-faq-item > summary { gap: 20px; align-items: center; padding: 22px 20px; border-radius: 0; color: #D5E0F2; font-size: 1.125rem; line-height: 1.45; font-weight: var(--fw-semibold); }
+.m-faq .sw-faq-item > summary:hover { background: var(--raise-2); color: var(--white); }
+.m-faq .sw-faq-item[open] > summary { color: var(--white); }
+.m-faq .sw-faq-icon { margin-top: 0; color: var(--soft); }
+.m-faq .sw-faq-item[open] .sw-faq-icon { color: var(--white); }
+.m-faq .sw-faq-a { max-width: 54rem; padding: 0 20px 24px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.65; }
+@media (min-width: 900px) {
+  .m-faq .sw-faq-item > summary { padding: 27px 40px; font-size: 1.375rem; }
+  .m-faq .sw-faq-a { padding: 0 40px 32px; font-size: 1.125rem; }
+}
+.m-more { display: flex; justify-content: center; margin-top: 28px; }
+
+
+/* =====================================================================
+   9. The last band and the footer
+   UptimeRobot's closing (a centred heading with light behind it) sitting on
+   the same horizon as the top of the page, then its four-column footer on
+   the planet.
+   ===================================================================== */
+.m-close { position: relative; isolation: isolate; overflow: hidden; overflow: clip; padding-top: 96px; text-align: center; }
+@media (min-width: 900px) { .m-close { padding-top: 140px; } }
+.m-close-in { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.page-public .m-close-title { color: var(--white); font-size: clamp(2rem, 8.9vw, 3.25rem); line-height: 1.04; font-weight: var(--fw-heavy); letter-spacing: -0.04em; text-wrap: balance; }
+@media (min-width: 900px) { .page-public .m-close-title { font-size: 4.5rem; } }
+.m-close-text { max-width: 38rem; margin-top: 18px; color: var(--pale); font-size: 1.125rem; line-height: 1.55; font-weight: var(--fw-medium); text-wrap: balance; }
+.m-close-text a { color: var(--white); }
+@media (min-width: 900px) { .m-close-text { margin-top: 22px; font-size: 1.25rem; } }
+.m-close-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 32px; }
+@media (max-width: 599px) { .m-close-act { align-self: stretch; flex-direction: column; } .m-close-act .sw-afb { width: 100%; } }
+.m-close .m-scene { --mark: 0rem; --gap: clamp(8rem, 13vw, 11rem); margin-top: 0; }
+
+.m-foot { position: relative; padding: 24px 0 40px; background: var(--page); color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); }
+.m-foot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 20px; padding-bottom: 40px; }
+.m-foot-brand, .m-foot-contact { grid-column: 1 / -1; }
+.m-foot-brand .logo-svg { height: 38px; }
+.m-foot-brand p { margin-top: 18px; color: var(--white); font-size: 1.25rem; line-height: 1.35; font-weight: var(--fw-semibold); }
+.page-public .m-foot-title { margin-bottom: 14px; color: var(--white); font-size: 1.125rem; line-height: 1.5; font-weight: var(--fw-bold); letter-spacing: 0; }
+.m-foot-links { display: grid; gap: 4px; }
+.m-foot-links a { display: inline-flex; align-items: center; min-height: 36px; color: var(--text-2); font-size: 1.0625rem; text-decoration: none; }
+.m-foot-links a:hover { color: var(--white); text-decoration: underline; }
+.m-foot-contact p + p { margin-top: 12px; }
+.m-foot-contact a { color: var(--white); white-space: nowrap; }
+.m-foot-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 32px; padding-top: 24px; border-top: 1px solid var(--edge); font-size: 0.9375rem; line-height: 1.55; }
+.m-foot-bar p + p { margin-top: 2px; }
+.m-foot-bar > div { max-width: 50rem; }
+.m-foot-bar a { display: inline-flex; align-items: center; min-height: 32px; color: var(--white); }
+@media (pointer: coarse) { .m-foot-links a, .m-foot-bar a { min-height: 44px; } }
+@media (max-width: 767px) { .m-foot-bar { padding-right: 4.5rem; } }   /* clear of the round chat button */
+@media (min-width: 900px) {
+  .m-foot { padding: 40px 0 48px; }
+  .m-foot-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr) minmax(0, 1.15fr) minmax(min-content, 1.25fr); gap: 40px; padding-bottom: 64px; }
+  .m-foot-brand, .m-foot-contact { grid-column: auto; }
+}
+
+
+/* =====================================================================
+   10. Forms on dark
+   ===================================================================== */
+.sw-input, .input, .select, .textarea { background-color: #0B172C; color: var(--ink); }
+.sw-input::placeholder { color: var(--ink-disabled); }
+
+
+/* =====================================================================
+   11. Sparky's chat keeps its own light look (js/sparky.js sets the chat's colours)
+   ===================================================================== */
+.sparky-fab:focus-visible { outline-color: var(--white); }
+.sparky-dock {
+  color-scheme: light;
+  --ink: var(--navy); --ink-2: #4B5B74; --ink-disabled: #6B778A; --line: #D6DDE7; --line-strong: #7F8CA2;
+  --surface: var(--white); --surface-2: #F4F6FA; --surface-3: #E9EEF5; --sky: #EAF2FF; --blue-ink: #2459C4;
+  --text: var(--navy); --text-2: #4B5B74; --link: var(--blue); --link-hover: var(--navy); --focus: var(--blue);
+  --pri-bg: var(--blue); --pri-ink: var(--white); --pri-hover: #2459C4; --pri-press: #1D4AA6;
+  --sec-bg: var(--white); --sec-bd: var(--navy); --sec-ink: var(--navy); --sec-hover: #F4F6FA; --sec-press: #E9EEF5;
+  --background: #FFFFFF; --foreground: #13294B; --card: #FFFFFF; --card-foreground: #13294B; --muted: #F4F6FA; --muted-foreground: #4B5B74;
+  --accent: #EAF2FF; --accent-foreground: #13294B; --border: #D6DDE7; --input: #7F8CA2; --ring: #2F6FEB;
+}
+.page-public .sparky-dock .card { border-color: #D6DDE7; border-radius: 16px; background: var(--white); color: var(--navy); }
