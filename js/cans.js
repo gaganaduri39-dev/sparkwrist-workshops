@@ -13,15 +13,15 @@
    something moves, and the settled pile for people who asked for less motion. Ours is plain JavaScript on Matter.js
    (vendor/matter, MIT), because cans are boxes and Sticker Pile's own physics is for circles, and it is drawn on one
    canvas. Left out: dropping extra ones with a click, since the pile has to show the real number.
-   Artwork: "Canned food", Microsoft Fluent Emoji (MIT), recoloured (assets/cans).
+   Artwork: "canned-tomatoes", UIX Icons (MIT), recoloured (assets/cans).
 
    Nothing here reads or saves data. js/site.js and js/app.js own the numbers and call set(). */
 (() => {
   "use strict";
   const M = window.Matter;
-  const RATIO = 28.09 / 21.34;                         // the artwork: height over width
+  const RATIO = 19.25 / 16.5;                         // the artwork: height over width
   const STEP = 1000 / 60;                              // the physics always moves in sixtieths of a second
-  const WAYS = ["blue", "yellow", "white"];
+  const COLOURS = ["wait", "blue", "yellow", "white"];   // a can not donated yet, then the colours a donated one takes
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const rand = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // steady, so every visit looks the same
   const CONTROL = "a, button, input, textarea, select, label, [role=button]";
@@ -29,8 +29,8 @@
   // The pictures, loaded once for the page. They sit beside this script and carry its version number.
   const src = (document.currentScript && document.currentScript.src) || "js/cans.js";
   const home = src.replace(/js\/cans\.js.*$/, ""), version = (src.match(/\?.*$/) || [""])[0];
-  let art = null;
-  const loadArt = () => art || (art = Promise.all(["wait"].concat(WAYS).map((name) => new Promise((ok, no) => {
+  const art = {};
+  const loadArt = (names) => art[names] || (art[names] = Promise.all(names.map((name) => new Promise((ok, no) => {
     const img = new Image(); img.onload = () => ok(img); img.onerror = no; img.src = `${home}assets/cans/can-${name}.svg${version}`;
   }))));
 
@@ -39,10 +39,11 @@
        goal     how many cans there are in all
        calm     true for people who asked for less motion: the pile is simply there
        onCount  called with the number of lit cans each time it changes
+       colours  the files in assets/cans to use, the "not yet" one first (for a ground that is not navy)
      Returns { start(lit), set(lit) }, or null if the physics is missing. */
   function mount(host, opts) {
     if (!M || !host || !opts.floor || !document.createElement("canvas").getContext) return null;
-    const goal = opts.goal, calm = !!opts.calm, onCount = opts.onCount || (() => {});
+    const goal = opts.goal, colours = opts.colours || COLOURS, WAYS = colours.slice(1), calm = !!opts.calm, onCount = opts.onCount || (() => {});
     const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
     canvas.className = "sw-cans"; canvas.setAttribute("aria-hidden", "true");
     host.insertBefore(canvas, opts.floor.parentNode === host ? opts.floor : null);      // after the background, under the words (css/sw.css)
@@ -291,7 +292,7 @@
       // A new width means new sizes: pour again.
       const first = !poured && !lit;                                              // it had not got as far as counting
       plans = []; cans = []; held = null; at = null; poured = false; world();
-      loadArt().then((imgs) => { cut(imgs); pour(!first); run(); }).catch(() => {});
+      loadArt(colours).then((imgs) => { cut(imgs); pour(!first); run(); }).catch(() => {});
     }
     if ("ResizeObserver" in window) { let timer = 0; new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(reshape, 120); }).observe(host); }
 
@@ -300,7 +301,7 @@
       if (started) { set(n); return; }
       want = clamp(Math.floor(n) || 0, 0, goal);
       started = true; measure(); world();
-      loadArt().then((imgs) => { cut(imgs); pour(); run(); }).catch(() => { onCount(want); });
+      loadArt(colours).then((imgs) => { cut(imgs); pour(); run(); }).catch(() => { onCount(want); });
     }
     function set(n) {
       const next = clamp(Math.floor(n) || 0, 0, goal), by = next - want;

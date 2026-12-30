@@ -1,19 +1,13 @@
 /* What we teach (learn.html).
-   Draws the week list (left, sticky) and one section per week (right): what students do,
-   the "I can" skills, a real code sample from that week's lesson and the project,
-   all read from js/content.js. Then marks the week you are reading as you scroll.
-   Needs js/content.js, js/ui.js and vendor/codemirror/cm.js. js/sw.js wires the Copy buttons
-   and the [data-icon] icons on DOMContentLoaded, which runs after this file.
+   Draws the list of weeks (left, it follows you down the page) and one panel per week: what students do, the "I can"
+   skills, the project and a real code sample from that week's lesson, all read from js/content.js. Then marks the week
+   you are reading as you scroll. Styles: css/pages/learn.css.
+   Needs js/content.js, js/ui.js and vendor/codemirror/cm.js. js/sw.js wires the Copy buttons and the [data-icon] icons
+   on DOMContentLoaded, which runs after this file.
 
-   Layout and scroll marking from: Airtable "Workflow capabilities scroll scene"
-   (www.airtable.com/04-section). Each week's top row from the same section's last card
-   (intro on the left, a checked list on the right).
-   The code sample is the piece the home page's code lab uses, a port of the main column of
-   shadcn/ui's Playground example (shadcn@2.1.0, MIT; design/research/github/raw/shadcn-examples/
-   playground/page.tsx): "flex flex-col space-y-4" > "flex flex-1 flex-col space-y-2" (a Label over
-   the text area) and the action row "flex items-center space-x-2" under it. Ours: a Basecoat .label
-   with the file name over the real CodeMirror 6 editor, read-only (SW.editor in js/sw.js), and the
-   site's small outline pill, Copy. Nothing here is a drawing of an editor. */
+   The list: UptimeRobot (uptimerobot.com/05-section). The scroll marking: Airtable (www.airtable.com/04-section).
+   The panels: the home page's ring card (UptimeRobot, uptimerobot.com/03-section), opened up.
+   The code sample is the real CodeMirror 6 editor, read-only (SW.editor in js/sw.js). */
 (() => {
   const S = window.SPARK;
   const { esc, ph } = UI;
@@ -21,18 +15,15 @@
   const box = document.querySelector("#learn-weeks");
   if (!S || !toc || !box || !S.weeks) return;
 
-  const fin = document.querySelector("#learn-finish");
-  if (fin && S.teach && S.teach.finish) fin.innerHTML = ph(S.teach.finish.text);
-
   /* Which walkthrough step's code to show for each week, by its title, and the file name on the tab.
      If a title is renamed in content.js, the week falls back to its first step with code. */
   const SAMPLE = {
-    1: ["Text and numbers are different types", "pins.py"],
-    2: ["elif adds more choices", "vault.py"],
+    1: ["How many guesses?", "pins.py"],
+    2: ["while: brute force a PIN", "vault.py"],
     3: ["Why Caesar is weak", "crack.py"],
-    4: ["Checking text", "checker.py"],
-    5: ["Lists hold many things", "flags.py"],
-    6: ["A menu ties it together", "toolkit.py"]
+    4: ["Functions that answer True or False", "checker.py"],
+    5: ["split() takes an address apart", "links.py"],
+    6: ["One menu, many functions", "toolkit.py"]
   };
   const sample = (w) => {
     const steps = (w.walkthrough || []).filter((s) => s.code);
@@ -42,47 +33,36 @@
   };
 
   // "print()" and "input()" in a skill sentence are real code, so they get the inline code style
-  const can = (t) => esc(t).replace(/\b([a-z_]+\(\))/g, "<code>$1</code>");
+  const can = (t) => esc(t).replace(/\.?\b[a-z_]+\(\)/g, "<code>$&</code>");
 
   /* The <pre> is the plain copy of the code: what shows if the editor cannot load, and what Copy reads.
      mountCode() below puts the real editor over it. */
   const codeWindow = (w, s) => `
-      <h3 class="learn-sub" id="wk-${w.n}-src">From the lesson: ${esc(s.title)}</h3>
-      <div class="learn-code flex flex-col space-y-4">
-        <div class="flex flex-1 flex-col space-y-2">
-          <span class="label text-base font-semibold" id="wk-${w.n}-file">${esc(s.file)}</span>
-          <div class="flex-1 overflow-hidden rounded-md border bg-brand-navy" id="wk-${w.n}-code" data-code-file="${esc(s.file)}"><pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" aria-labelledby="wk-${w.n}-file"><code>${esc(s.code)}</code></pre></div>
-        </div>
-        <div class="flex items-center space-x-2">
-          <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-copy="#wk-${w.n}-code" aria-label="Copy the Week ${w.n} code"><span data-icon="copy" data-icon-size="16" aria-hidden="true"></span><span data-copy-label>Copy</span></button>
-        </div>
-      </div>`;
+      <h3 id="wk-${w.n}-src">From the lesson: ${esc(s.title)}</h3>
+      <span class="week-name" id="wk-${w.n}-file">${esc(s.file)}</span>
+      <div class="week-file" id="wk-${w.n}-code" data-code-file="${esc(s.file)}"><pre aria-labelledby="wk-${w.n}-file"><code>${esc(s.code)}</code></pre></div>
+      <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-copy="#wk-${w.n}-code" aria-label="Copy the Week ${w.n} code"><span data-icon="copy" data-icon-size="16" aria-hidden="true"></span><span data-copy-label>Copy</span></button>`;
 
-  /* The week list. Airtable: one row per item, hairlines between, an 8px square that
-     shows beside the current one. Links (not buttons) so every week has a real anchor. */
+  // Which picture and which ground each week gets: the same as its card on the home page (js/pages/home.js)
+  const LOOK = { 1: ["passport", ""], 2: ["key", "is-soft"], 3: ["arrows", "is-sun"], 4: ["shield", "is-sun"], 5: ["phish", ""], 6: ["wrench", "is-soft"] };
+
+  // The list of weeks: links, not buttons, so every week has a real anchor.
   toc.innerHTML = S.weeks.map((w) => `
-    <li><a class="learn-toc-link" href="#week-${w.n}" data-week="${w.n}"><span class="learn-toc-mark" aria-hidden="true"></span><span class="learn-toc-n" aria-hidden="true">${w.n}</span><span class="sr-only">Week ${w.n}: </span><span class="learn-toc-t">${esc(w.title)}</span></a></li>`).join("");
+    <li><a class="learn-toc-link" href="#week-${w.n}" data-week="${w.n}"><span class="learn-toc-n"><span class="sr-only">Week </span>${w.n}<span class="sr-only">:</span></span> ${esc(w.title)}</a></li>`).join("");
 
   box.innerHTML = S.weeks.map((w) => {
-    const s = sample(w);
+    const s = sample(w), [art, ground] = LOOK[w.n] || ["code", ""];
     const skills = (w.skills || []).map((k) => S.skills && S.skills[k]).filter(Boolean);
     return `
-      <section class="learn-week" id="week-${w.n}" aria-labelledby="week-${w.n}-title">
-        <div class="learn-week-top">
-          <div class="learn-week-intro">
-            <h2 id="week-${w.n}-title">Week ${w.n}: ${esc(w.title)}</h2>
-            <p>${ph(w.do || w.learn || "")}</p>
-          </div>
-          ${skills.length ? `<div class="learn-week-can">
-            <h3 class="learn-sub">By the end of the week</h3>
-            <ul class="item-group" role="list">${skills.map((k) => `<li class="item" data-size="xs"><figure class="item-mark">${SW.icon("check", 20)}</figure><section><span>${can(k.can)}</span></section></li>`).join("")}</ul>
-          </div>` : ""}
+      <section class="week" id="week-${w.n}" aria-labelledby="week-${w.n}-title">
+        <div class="week-top ${ground}">
+          <div><h2 id="week-${w.n}-title"><span>Week ${w.n}:</span> ${esc(w.title)}</h2><p>${ph(w.do || w.learn || "")}</p></div>
+          <img src="assets/art/${art}.svg?v=63" width="320" height="320" alt="">
         </div>
-        <div class="learn-week-build">
-          ${s ? `<div class="learn-week-code">${codeWindow(w, s)}</div>` : ""}
-          ${w.task ? `<div class="card learn-project" data-size="sm">
-            <header><h3>Project: ${esc(w.task.title)}</h3><p>${ph(w.task.prompt)}</p></header>
-          </div>` : ""}
+        <div class="week-in">
+          ${skills.length ? `<div><h3>By the end of the week</h3><ul class="ticks" role="list">${skills.map((k) => `<li><span>${can(k.can)}</span></li>`).join("")}</ul></div>` : ""}
+          ${w.task ? `<div class="week-task"><h3>Project: ${esc(w.task.title)}</h3><p>${ph(w.task.prompt)}</p></div>` : ""}
+          ${s ? `<div class="week-code">${codeWindow(w, s)}</div>` : ""}
         </div>
       </section>`;
   }).join("");
@@ -99,7 +79,6 @@
      for 1 second while the page scrolls there. */
   const links = [...toc.querySelectorAll("a[data-week]")];
   const secs = links.map((a) => document.getElementById("week-" + a.dataset.week));
-  const still = () => document.documentElement.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
   let current = -1;
   let lockUntil = 0;
 
@@ -107,12 +86,6 @@
     if (i === current || i < 0) return;
     current = i;
     links.forEach((a, j) => { if (j === i) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
-    // In the phone row (it scrolls sideways) keep the current week in view, without moving the page
-    if (toc.scrollWidth > toc.clientWidth + 1) {
-      const a = links[i];
-      const left = a.offsetLeft - (toc.clientWidth - a.offsetWidth) / 2;
-      toc.scrollTo({ left: Math.max(0, left), behavior: still() ? "auto" : "smooth" });
-    }
   };
 
   const spy = () => {

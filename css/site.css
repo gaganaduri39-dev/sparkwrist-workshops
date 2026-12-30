@@ -1,0 +1,428 @@
+/* =====================================================================
+   SparkWrist public site: the look (index, learn, food, parents, order).
+
+   Two real sites put together, in our colours, type and words:
+   - Sentry (sentry.io, via 21st.dev/community/sites): the very large
+     headline with one coloured word tilted and dropped, artwork at the
+     sides of it, two-line headings with the second line in colour, the
+     moving strip, patterned grounds, 2px coloured edges, the wavy line and
+     the giant name cut off by the bottom of the footer.
+   - UptimeRobot (uptimerobot.com, via 21st.dev/community/sites): the
+     framed menu bar that floats, the product in a frame with a coloured
+     edge, the heading left with a short paragraph right, cards with rings
+     round the artwork and a round arrow, the split panel, the coloured
+     full stops.
+   Nothing of theirs is used: no art, no logo, no words.
+
+   Artwork: assets/art (Streamline Stickies and Hero Patterns, both CC BY 4.0;
+   see assets/art/README.md). Nothing is drawn here.
+
+   Load order in every public <head>:
+     css/sw.css               tokens, base, buttons, forms, focus, Sparky
+     css/pages/public-ui.css  the copied shadcn/ui pieces
+     css/site.css             this file
+     css/pages/<page>.css     that page's own layout
+
+   1. Colours by surface   2. Type   3. Menu bar   4. Frames and stickers
+   5. Moving strips   6. Section heads   7. Ring cards   8. Tiles
+   9. Split panel   10. Food drive   11. Questions   12. Last call
+   13. Footer   14. Motion
+   ===================================================================== */
+
+:root {
+  --night: #0E1E38;        /* the page: the code editor's navy */
+  --night-2: #13294B;      /* brand navy: panels on the page */
+  --night-3: #1D3966;      /* a panel under the pointer */
+  --edge: #2C477A;         /* lines on navy */
+  --soft: #A9C8FF;         /* the light blue in the artwork. 8.57:1 on brand navy */
+  --fw-black: 900;
+  --r-card: 22px;
+  --r-frame: 26px;
+  --bar-gap: 12px;         /* the menu bar floats this far from the top */
+}
+
+
+/* =====================================================================
+   1. Colours by surface
+   Both sets of names are switched together: ours (css/sw.css) and
+   shadcn/ui's (css/pages/public-ui.css), so every button, link, card and
+   focus ring follows the ground it stands on.
+     .page-public, .on-night   white on navy
+     .on-day                   navy on white or pale blue
+     .on-blue, .on-sun         white on blue, navy on yellow
+   ===================================================================== */
+.page-public, .page-public .on-night {
+  --ink: #FFFFFF; --ink-2: #C9D5E8; --ink-disabled: #8FA3C4;
+  --line: var(--edge); --line-strong: #7F93B5;
+  --surface: var(--night-2); --surface-2: #182F55; --surface-3: var(--night-3);
+  --text: #FFFFFF; --text-2: #C9D5E8; --link: #FFFFFF; --link-hover: var(--yellow); --focus: var(--yellow);
+  --tone: var(--yellow);
+  --pri-bg: var(--blue); --pri-ink: #FFFFFF; --pri-hover: var(--blue-ink); --pri-press: var(--blue-press);
+  --sec-bg: transparent; --sec-bd: #6F86AE; --sec-ink: #FFFFFF; --sec-hover: var(--night-3); --sec-press: var(--edge);
+  --ghost-ink: #FFFFFF; --ghost-hover: var(--night-3); --check: var(--yellow);
+  --background: var(--night-2); --foreground: #FFFFFF; --card: var(--night-2); --card-foreground: #FFFFFF;
+  --muted: #0B1930; --muted-foreground: #C9D5E8; --secondary: var(--night-3); --secondary-foreground: #FFFFFF;
+  --accent: var(--night-3); --accent-foreground: #FFFFFF; --border: var(--edge); --input: #7F93B5; --ring: var(--yellow);
+  --destructive: #FF9B8D;
+  color: var(--text);
+}
+.page-public { background: var(--night); }
+.page-public :is(.on-day, .sparky) {
+  --ink: var(--navy); --ink-2: #4B5B74; --ink-disabled: #6B778A;
+  --line: #CBD8EC; --line-strong: #7F8CA2;
+  --surface: #FFFFFF; --surface-2: #F4F6FA; --surface-3: #E9EEF5;
+  --text: var(--navy); --text-2: #44546D; --link: var(--blue-ink); --link-hover: var(--navy); --focus: var(--blue);
+  --tone: var(--blue);
+  --pri-bg: var(--blue); --pri-ink: #FFFFFF; --pri-hover: var(--blue-ink); --pri-press: var(--blue-press);
+  --sec-bg: transparent; --sec-bd: var(--navy); --sec-ink: var(--navy); --sec-hover: #FFFFFF; --sec-press: var(--sky);
+  --ghost-ink: var(--navy); --ghost-hover: var(--surface-2); --check: var(--blue);
+  --background: #FFFFFF; --foreground: var(--navy); --card: #FFFFFF; --card-foreground: var(--navy);
+  --muted: #F4F6FA; --muted-foreground: #4B5B74; --secondary: var(--sky); --secondary-foreground: var(--navy);
+  --accent: var(--sky); --accent-foreground: var(--navy); --border: #CBD8EC; --input: #7F8CA2; --ring: var(--blue);
+  --destructive: #B42318;
+  color: var(--text);
+}
+.page-public .on-blue {
+  --text: #FFFFFF; --text-2: #FFFFFF; --link: #FFFFFF; --link-hover: #FFFFFF; --focus: #FFFFFF; --tone: var(--yellow);
+  --sec-bg: transparent; --sec-bd: #FFFFFF; --sec-ink: #FFFFFF; --sec-hover: var(--blue-ink); --sec-press: var(--blue-press); --check: var(--yellow);
+  background: var(--blue); color: #FFFFFF;
+}
+.page-public .on-sun {
+  --text: var(--navy); --text-2: var(--navy); --link: var(--navy); --link-hover: var(--navy); --focus: var(--navy); --tone: var(--blue-press);
+  --sec-bg: transparent; --sec-bd: var(--navy); --sec-ink: var(--navy); --sec-hover: #FFFFFF; --sec-press: #FFFFFF; --check: var(--navy);
+  background: var(--yellow); color: var(--navy);
+}
+
+
+/* =====================================================================
+   2. Type: Figtree Black for anything that is a headline
+   ===================================================================== */
+.page-public { overflow-x: clip; }
+.page-public :is(.hero-title, .head-title, .duo, .close-title) { font-weight: var(--fw-black); letter-spacing: -0.045em; text-wrap: balance; }
+/* The home page's headline */
+.page-public .hero-title { font-size: clamp(3.125rem, 14.2vw, 5.5rem); line-height: 0.96; }
+@media (min-width: 700px) { .page-public .hero-title { font-size: clamp(5rem, 8.7vw, 7.75rem); line-height: 0.94; } }
+.hero-line { display: block; }
+/* Sentry: one word in colour, a little bigger, tilted and dropped out of the line */
+.tilt { display: inline-block; margin-inline: 0.04em; color: var(--yellow); font-size: 1.14em; line-height: 0.8; transform: rotate(-8deg) translateY(0.1em); transform-origin: 50% 60%; }
+/* The other pages' headline */
+.page-public .head-title { font-size: clamp(2.75rem, 11.6vw, 4.25rem); line-height: 0.98; }
+@media (min-width: 900px) { .page-public .head-title { font-size: clamp(4.25rem, 6.4vw, 6rem); line-height: 0.95; } }
+/* Two-line headings: a line in the text colour, a line in the surface's second colour */
+.page-public .duo { font-size: clamp(2.25rem, 9vw, 3rem); line-height: 1.02; letter-spacing: -0.04em; }
+@media (min-width: 900px) { .page-public .duo { font-size: clamp(3rem, 4.5vw, 4rem); line-height: 1; } }
+.tone { display: block; color: var(--tone); }
+.lede { max-width: 32ch; color: var(--text); font-size: 1.25rem; line-height: 1.4; font-weight: var(--fw-medium); text-wrap: balance; }
+@media (min-width: 900px) { .lede { font-size: 1.625rem; line-height: 1.35; } }
+
+
+/* =====================================================================
+   3. Menu bar
+   Element from: UptimeRobot (uptimerobot.com/01-section): a bar in a
+   double frame, floating over the top of the page: logo, plain links, an
+   outlined pill and a filled pill. The current page has a wavy underline
+   (Sentry's footer line). Behaviour of the phone menu: js/sw.js.
+   ===================================================================== */
+.page-public { --bar-h: 62px; }
+@media (min-width: 900px) { .page-public { --bar-h: 70px; } }
+.page-public .sw-header {
+  position: sticky; top: var(--bar-gap); z-index: 40;
+  width: min(100% - 2 * var(--gutter), 1176px); margin: var(--bar-gap) auto 0; padding: 4px;
+  border: 1px solid var(--edge); border-radius: 20px; background: var(--night-3); box-shadow: none;
+}
+.page-public .sw-header-inner { max-width: none; min-height: calc(var(--bar-h) - 10px); padding-inline: 18px 8px; border: 1px solid var(--edge); border-radius: 15px; background: var(--night); }
+.page-public .sw-header .logo-mark { fill: var(--blue); }
+.page-public .sw-header .logo-name { fill: #FFFFFF; }
+.page-public .sw-header .logo-svg { height: 28px; }
+.page-public .sw-nav-link { color: #FFFFFF; font-weight: var(--fw-semibold); }
+.page-public .sw-nav-link:is(:hover, :focus-visible) { background: var(--night-3); color: #FFFFFF; }
+.page-public .sw-nav-link[aria-current="page"] { background: none; color: #FFFFFF; text-decoration: underline wavy var(--yellow) 2px; text-underline-offset: 7px; }
+.page-public .sw-header-login { min-height: 40px; padding: 0 18px; border: 1px solid var(--sec-bd); border-radius: var(--r-pill); color: #FFFFFF; font-size: 1rem; line-height: 1.25; font-weight: var(--fw-semibold); }
+.page-public .sw-header-login:hover { background: var(--night-3); color: #FFFFFF; text-decoration: none; }
+.page-public .sw-header-actions .sw-btn--sm { min-height: 40px; padding-inline: 18px; }
+@media (max-width: 899px) {
+  .page-public .sw-header-inner { padding-inline: 12px 6px; }
+  .page-public .sw-header .logo-svg { height: 23px; }
+  .js .page-public .sw-nav { left: -5px; right: -5px; top: calc(100% + 13px); height: auto; max-height: calc(100dvh - var(--bar-h) - 40px); padding: var(--s-2) var(--s-5) var(--s-4); border: 1px solid var(--edge); border-radius: 20px; background: var(--night-2); }
+  .js .page-public .sw-nav-link { font-size: 1.375rem; font-weight: var(--fw-bold); }
+  .js .page-public .sw-nav-list > li:last-child .sw-nav-link { box-shadow: none; }
+}
+@media (max-width: 479px) { .page-public .sw-header-actions .sw-btn--primary .sw-btn-arrow { display: none; } }
+@media (max-width: 379px) { .page-public .sw-header .logo-svg { height: 19px; } .page-public .sw-header-actions { gap: 4px; } .page-public .sw-header-actions .sw-btn--sm { padding-inline: 13px; } }
+
+
+/* =====================================================================
+   4. Frames, stickers, page tops
+   ===================================================================== */
+/* The first section runs up behind the floating bar. */
+.page-public main > :first-child { margin-top: calc(-1 * (var(--bar-h) + var(--bar-gap))); padding-top: calc(var(--bar-h) + var(--bar-gap)); }
+
+/* UptimeRobot: the product in a frame whose edge is coloured at the corners */
+.frame { padding: 8px; border: 2px solid transparent; border-radius: var(--r-frame);
+  background: linear-gradient(var(--night), var(--night)) padding-box, linear-gradient(125deg, var(--blue) 0%, var(--edge) 34%, var(--edge) 66%, var(--yellow) 100%) border-box; }
+
+/* A sticker: one picture from assets/art with a white cut edge, like the ones on a laptop lid. */
+.stk { display: block; width: calc(var(--w, 9rem) * var(--k, 1)); height: auto; max-width: none; transform: rotate(var(--r, 0deg)); user-select: none; -webkit-user-drag: none;
+  filter: drop-shadow(var(--cut) 0 0 #fff) drop-shadow(calc(-1 * var(--cut)) 0 0 #fff) drop-shadow(0 var(--cut) 0 #fff) drop-shadow(0 calc(-1 * var(--cut)) 0 #fff); --cut: 3px; }
+.stk[src*="/can-"] { --k: 0.8; }   /* the can fills its whole picture, the others leave some air */
+
+/* The other pages' first section: words left, artwork right (Sentry's sub-pages) */
+.head { position: relative; isolation: isolate; padding-bottom: var(--s-10); }
+.head-in { display: grid; gap: var(--s-7); padding-top: var(--s-9); }
+.head-copy > .lede { margin-top: 2.25rem; }
+.hero-second { min-height: 3.75rem; padding-inline: 2rem; font-size: 1.125rem; }
+.head-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); margin-top: var(--s-6); }
+.head-art { position: relative; display: flex; justify-content: center; gap: 1.25rem; }
+.head-1 { --w: 6.5rem; --r: -7deg; } .head-2 { --w: 5.75rem; --r: 8deg; } .head-3 { --w: 5.5rem; --r: -9deg; }
+@media (min-width: 900px) {
+  .head { padding-bottom: var(--s-11); }
+  .head-in { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: var(--s-8); padding-top: var(--s-11); }
+  .head-art { display: block; height: 25rem; }
+  .head-art .stk { --cut: 5px; position: absolute; }
+  .head-1 { --w: 17rem; left: 16%; top: 3.25rem; } .head-2 { --w: 9.5rem; right: 0; top: 0; } .head-3 { --w: 9rem; left: 0; bottom: 0; }
+}
+@media (min-width: 900px) and (max-width: 1199px) { .head-art { height: 21rem; } .head-1 { --w: 13rem; } .head-2 { --w: 7.5rem; } .head-3 { --w: 7rem; } }
+
+
+/* =====================================================================
+   5. Moving strips
+   Element from: Bundui "Marquee Effect" (21st.dev/@bundui/components/
+   marquee-effect): two bands of colour with large bold words, one moving
+   left and one moving right at a steady speed, each holding its words four
+   times so the loop has no gap. Kept: all of that. Changed: our words from
+   js/content.js with stickers between them, sentence case, the bands
+   tilted instead of level, and a pause button.
+   ===================================================================== */
+.strips { position: relative; z-index: 2; padding-block: 3.5rem; overflow: clip; }
+.strip { position: relative; display: flex; width: calc(100% + 6rem); margin-left: -3rem; overflow: hidden; background: var(--yellow); color: var(--navy); transform: rotate(-1.6deg); }
+.strip + .strip { background: var(--blue); color: #fff; }
+.strip-run { display: flex; flex: none; align-items: center; margin: 0; padding: 0; list-style: none; font-size: 1.5rem; line-height: 1; font-weight: var(--fw-black); letter-spacing: -0.03em; white-space: nowrap; }
+.strip-run > li { display: flex; align-items: center; gap: 1.25rem; padding: 0.85rem 0 0.85rem 1.25rem; }
+.strip-run img { width: 2.25rem; height: 2.25rem; }
+@media (min-width: 900px) { .strips { padding-block: 5rem; } .strip-run { font-size: 2.375rem; } .strip-run > li { gap: 1.75rem; padding: 1rem 0 1rem 1.75rem; } .strip-run img { width: 3.25rem; height: 3.25rem; } }
+.strips-stop { position: absolute; right: var(--gutter); bottom: 0; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--sec-bd); border-radius: 50%; background: var(--night); color: #fff; }
+.strips-stop:hover { background: var(--night-3); }
+html:not(.js) .strips-stop, .still .strips-stop { display: none; }
+@media (prefers-reduced-motion: reduce) { .strips-stop { display: none; } }
+
+
+/* =====================================================================
+   6. Sections and their heads
+   UptimeRobot: heading on the left, one short paragraph on the right.
+   ===================================================================== */
+.sect { position: relative; isolation: isolate; padding-block: 4.5rem; }
+@media (min-width: 900px) { .sect { padding-block: 7.5rem; } }
+.sect-head { display: grid; gap: var(--s-4); margin-bottom: var(--s-7); }
+.sect-head > p { max-width: 34ch; color: var(--text-2); font-size: 1.125rem; line-height: 1.55; }
+@media (min-width: 900px) {
+  .sect-head { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: end; gap: var(--s-8); margin-bottom: var(--s-9); }
+  .sect-head > p { justify-self: end; font-size: 1.25rem; }
+}
+/* A pattern across the ground, fading out before the section ends */
+.has-shapes::before, .has-circuit::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("../assets/art/pattern-shapes.svg") center top / 180px; opacity: 0.55; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.has-circuit::before { background-image: url("../assets/art/pattern-circuit.svg"); background-size: 304px; }
+
+
+/* =====================================================================
+   7. Ring cards
+   Element from: UptimeRobot (uptimerobot.com/03-section): six cards, each
+   with rings round its picture, a title, a line and a round arrow. Changed
+   for us: the picture stands on one of our colours, and the whole card is
+   the link.
+   ===================================================================== */
+.rings { display: grid; gap: var(--s-5); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .rings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .rings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); } }
+.ring { position: relative; display: flex; flex-direction: column; height: 100%; padding: 8px; border: 1px solid var(--edge); border-radius: var(--r-card); background: var(--night-2); color: #fff; text-decoration: none; }
+.ring:hover { color: #fff; border-color: var(--yellow); text-decoration: none; }
+.ring-art { --rc: rgb(255 255 255 / 0.26); position: relative; display: grid; place-items: center; height: 14.5rem; border-radius: 15px; overflow: hidden; background: repeating-radial-gradient(circle at 50% 50%, transparent 0 58px, var(--rc) 58px 59.5px) var(--blue); }
+.ring-art.is-sun { --rc: rgb(19 41 75 / 0.2); background-color: var(--yellow); }
+.ring-art.is-soft { --rc: rgb(19 41 75 / 0.18); background-color: var(--soft); }
+.ring-art img { width: 8.5rem; height: auto; }
+.ring-words { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: end; gap: var(--s-2) var(--s-4); padding: var(--s-5) var(--s-4) var(--s-4); }
+.ring-words h3 { grid-column: 1 / -1; align-self: start; font-size: 1.5rem; line-height: 1.15; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: #fff; }
+.ring-words p { align-self: start; color: var(--text-2); font-size: 1.0625rem; line-height: 1.5; }
+.round { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 1.5px solid var(--yellow); border-radius: 50%; color: var(--yellow); }
+.round .ic { width: 20px; height: 20px; }
+.ring:hover .round { background: var(--yellow); color: var(--navy); }
+/* On a phone the picture moves beside the words, so six projects fit in two screens. */
+@media (max-width: 639px) {
+  .rings { gap: var(--s-3); }
+  .ring { flex-direction: row; }
+  .ring-art { flex: none; width: 7.5rem; height: auto; min-height: 7.5rem; background-image: repeating-radial-gradient(circle at 50% 50%, transparent 0 40px, var(--rc) 40px 41.5px); }
+  .ring-art img { width: 4.75rem; }
+  .ring-words { grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--s-1); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); }
+  .ring-words h3 { font-size: 1.25rem; }
+  .ring-words p { font-size: 1rem; line-height: 1.4; }
+  .ring .round { display: none; }
+}
+
+
+/* =====================================================================
+   8. Tiles: the facts, set very large
+   ===================================================================== */
+.tiles { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+.tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); min-height: 12.5rem; padding: var(--s-5); border-radius: var(--r-card); overflow: hidden; }
+.tile h3 { font-size: clamp(2.25rem, 9.5vw, 3rem); line-height: 0.98; font-weight: var(--fw-black); letter-spacing: -0.045em; }
+.tile p { max-width: 26ch; font-size: 1.125rem; line-height: 1.45; font-weight: var(--fw-medium); }
+.tile--soft { --text: var(--navy); --text-2: var(--navy); background: var(--soft); color: var(--navy); }
+.tile--line { border: 1px solid var(--edge); background: var(--night-2); }
+.tile > img { position: absolute; }
+@media (min-width: 900px) {
+  .tiles { gap: var(--s-5); }
+  .tile { padding: var(--s-6); }
+  .tile h3 { font-size: clamp(2.75rem, 4.2vw, 3.75rem); }
+}
+
+
+/* =====================================================================
+   9. Split panel
+   Element from: UptimeRobot (uptimerobot.com/07-section): one bordered
+   panel, artwork on the left, a two-line heading, a list and an outlined
+   pill on the right.
+   ===================================================================== */
+.split { display: grid; border-radius: var(--r-frame); overflow: hidden; background: var(--card); }
+.split-art { position: relative; display: grid; place-items: center; min-height: 19rem; overflow: hidden; background: repeating-radial-gradient(circle at 50% 50%, transparent 0 74px, rgb(255 255 255 / 0.24) 74px 75.5px) var(--blue); }
+.split-words { padding: var(--s-6) var(--s-5); }
+@media (min-width: 900px) { .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .split-words { padding: var(--s-9); } }
+.ticks { display: grid; gap: var(--s-4); margin: var(--s-6) 0 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.5; }
+.ticks > li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--s-3); }
+.ticks > li::before { content: ""; width: 26px; height: 26px; background: url("../assets/art/check.svg") center / contain no-repeat; }
+.ticks strong { font-weight: var(--fw-heavy); }
+.split-act { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+
+
+/* A list set as large as a heading */
+.big-list { margin: 0; padding: 0; list-style: none; }
+.big-list > li { padding-block: var(--s-4); border-bottom: 2px solid currentColor; font-size: clamp(1.375rem, 5.6vw, 1.875rem); line-height: 1.2; font-weight: var(--fw-heavy); letter-spacing: -0.025em; text-wrap: balance; }
+.big-list > li:first-child { border-top: 2px solid currentColor; }
+
+
+/* =====================================================================
+   10. Food drive
+   The pile, the counting and the bar are js/cans.js and js/site.js. The
+   bar is the Segmented Progress Bar (21st.dev/@jatin-yadav05/components/
+   progress-bar). Here: the band, edge to edge, with the cans along its floor.
+   ===================================================================== */
+html:not(.js) .drive { display: none; }
+.drive { position: relative; isolation: isolate; overflow: hidden; }
+.drive.is-piled { touch-action: pan-y pinch-zoom; }
+.drive-in { display: grid; gap: var(--s-7); padding-block: 4.5rem 0; }
+.drive-line { max-width: 30ch; margin: var(--s-5) 0 var(--s-6); font-size: 1.25rem; line-height: 1.45; font-weight: var(--fw-medium); }
+.sw-drive-count { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-5); }
+.sw-drive-now { color: var(--yellow); font-size: clamp(7.5rem, 34vw, 13rem); line-height: 0.82; font-weight: var(--fw-black); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.sw-drive-of { display: grid; font-size: 1.375rem; line-height: 1.25; font-weight: var(--fw-heavy); }
+.sw-drive-goalline { font-weight: var(--fw-medium); }
+.sw-drive-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-6); font-size: 1rem; font-weight: var(--fw-semibold); }
+.sw-drive-bar { display: flex; gap: 3px; margin-top: var(--s-2); padding-block: 0.25rem; }
+.sw-drive-bar > span { flex: 1 1 0; min-width: 0; height: 1.75rem; border-radius: 5px; background: var(--blue-press); cursor: pointer; transform-origin: center; transition: all 500ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sw-drive-bar > span.is-on { background: var(--yellow); }
+.sw-drive-bar > span:not(.is-on):hover { background: var(--navy); }
+.sw-drive-key { margin-top: var(--s-3); font-size: 1rem; font-weight: var(--fw-medium); }
+.sw-drive-plus { position: absolute; font-size: 2.5rem; font-weight: var(--fw-black); line-height: 1; letter-spacing: -0.03em; color: #fff; pointer-events: none; }
+.sw-drive-floor, .sw-drive-key { display: none; }
+.is-piled .sw-drive-floor { display: block; height: 17rem; }
+.is-piled .sw-drive-key { display: block; }
+@media (min-width: 900px) {
+  .drive-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: var(--s-9); padding-top: 7rem; }
+  .is-piled .sw-drive-floor { height: 21rem; }
+}
+@media (max-width: 599px) { .sw-drive-bar { gap: 2px; } .sw-drive-bar > span { border-radius: 3px; } }
+@media (prefers-reduced-motion: reduce) { .sw-drive-bar > span { transition: none; } }
+
+
+/* =====================================================================
+   11. Questions
+   Element from: UptimeRobot (its FAQ list): a line between questions, the
+   plus turns into a cross. Native <details>.
+   ===================================================================== */
+.asks { display: grid; gap: var(--s-6); }
+@media (min-width: 900px) { .asks { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-9); align-items: start; } }
+.asks-more { margin-top: var(--s-5); }
+.page-public .sw-faq-item { border-bottom: 1px solid var(--line); box-shadow: none; }
+.page-public .sw-faq-item:first-child { border-top: 1px solid var(--line); }
+.page-public .sw-faq-item > summary { padding-block: var(--s-5); color: var(--text); font-size: 1.3125rem; line-height: 1.3; font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.page-public .sw-faq-item > summary:hover, .page-public .sw-faq-item[open] > summary { color: var(--tone); }
+.page-public .sw-faq-icon, .page-public .sw-faq-item[open] .sw-faq-icon { color: var(--tone); }
+.page-public .sw-faq-a { color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }
+
+
+/* =====================================================================
+   12. Last call: big, centred, with stickers round it
+   Sentry's closing call and UptimeRobot's (uptimerobot.com/11-section).
+   ===================================================================== */
+.close { position: relative; isolation: isolate; overflow: clip; padding-block: 5.5rem; text-align: center; }
+.close::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("../assets/art/pattern-shapes-yellow.svg") center / 180px; }
+.page-public .close-title { margin-inline: auto; font-size: clamp(2.875rem, 13vw, 4.75rem); line-height: 0.96; }
+.close-title > span { display: block; }
+.close-act { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-4); margin-top: var(--s-7); }
+.close-in { position: relative; }
+.close .stk { position: absolute; z-index: -1; }
+.close .stk:nth-of-type(1) { --w: 5.25rem; --r: -14deg; left: 2%; top: -4.25rem; }
+.close .stk:nth-of-type(2) { --w: 5rem; --r: 12deg; right: 3%; top: -4rem; }
+.close .stk:nth-of-type(3) { display: none; --w: 9rem; --r: 10deg; left: 13%; bottom: -1rem; }
+.close .stk:nth-of-type(4) { display: none; --w: 9.5rem; --r: -9deg; right: 12%; bottom: -1.5rem; }
+@media (min-width: 600px) and (max-width: 999px) { .close { padding-block: 8.5rem 6rem; } .close .stk:nth-of-type(1) { --w: 7.5rem; left: 4%; top: -7rem; } .close .stk:nth-of-type(2) { --w: 7rem; right: 4%; top: -6.75rem; } }
+@media (min-width: 1000px) {
+  .close { padding-block: 9rem; }
+  .page-public .close-title { font-size: clamp(4.25rem, 6.4vw, 6rem); }
+  .close .stk { --cut: 4px; }
+  .close .stk:nth-of-type(1) { --w: 11rem; left: max(-5rem, calc(50% - 50vw + 1rem)); top: -4.5rem; }
+  .close .stk:nth-of-type(2) { --w: 10.5rem; right: max(-5rem, calc(50% - 50vw + 1rem)); top: -4rem; }
+  .close .stk:nth-of-type(3), .close .stk:nth-of-type(4) { display: block; }
+}
+
+
+/* =====================================================================
+   13. Footer
+   Columns with coloured headings (Sentry) that end in a full stop
+   (UptimeRobot), Sentry's wavy line, a small bottom row, and our name very
+   large, cut off by the end of the page (Sentry's newest page).
+   ===================================================================== */
+.page-public .sw-footer { padding-block: 5rem 0; background: var(--night); color: var(--text); overflow: hidden; }
+.foot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-7) var(--s-5); }
+.foot-brand, .sw-footer-contact { grid-column: 1 / -1; }
+.foot-brand p { font-size: 1.75rem; line-height: 1.1; font-weight: var(--fw-black); letter-spacing: -0.035em; }
+@media (min-width: 900px) {
+  .foot-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1.15fr) minmax(max-content, 1.4fr); gap: var(--s-7); }
+  .foot-brand, .sw-footer-contact { grid-column: auto; }
+  .foot-brand p { font-size: 2.25rem; }
+}
+.page-public .sw-footer .sw-footer-title { margin: 0 0 var(--s-3); color: var(--yellow); font-size: 1.125rem; line-height: 1.5; font-weight: var(--fw-heavy); }
+.page-public .sw-footer-links { gap: var(--s-1); }
+.page-public .sw-footer-links a, .page-public .sw-footer-contact a { color: #fff; font-size: 1.0625rem; font-weight: var(--fw-medium); }
+.page-public .sw-footer-links a { min-height: 36px; }
+.page-public .sw-footer-links a:hover { color: var(--yellow); }
+.page-public .sw-footer-contact p { color: var(--text-2); font-size: 1.0625rem; }
+.foot-wave { height: 1.25rem; margin: var(--s-8) 0 var(--s-5); overflow: hidden; color: transparent; font-size: 1.25rem; line-height: 1; white-space: nowrap; text-decoration: underline wavy var(--edge) 2px; text-underline-offset: -0.2em; user-select: none; }
+.foot-low { display: grid; gap: var(--s-2) var(--s-7); padding-right: 4.75rem; color: var(--text-2); font-size: 0.9375rem; line-height: 1.55; }
+@media (min-width: 900px) { .foot-low { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); padding-right: 6rem; } }
+.foot-low a { color: #fff; }
+.foot-name { margin-top: var(--s-7); line-height: 0; }
+.foot-name .logo-svg { width: 100%; height: auto; margin-bottom: -4.6%; }
+.page-public .sw-footer .foot-name .logo-svg path { fill: var(--blue); }
+
+
+/* Ask Sparky's button (css/sw.css 18) crosses every ground on the way down the page, so it gets a white edge here. */
+.page-public .sparky-fab { border: 3px solid #fff; }
+
+
+/* =====================================================================
+   14. Motion
+   Slow and small. All of it stops for people who asked for less motion,
+   and in the still pictures (?still=1).
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes strip { to { transform: translateX(-100%); } }
+  @keyframes strip-back { from { transform: translateX(-100%); } to { transform: none; } }
+  .strip-run { animation: strip var(--loop, 60s) linear infinite; }
+  .strip + .strip .strip-run { animation-name: strip-back; }
+  .strips.is-stopped .strip-run { animation-play-state: paused; }
+  @keyframes bob { 50% { translate: 0 -10px; } }
+  .stk--bob { animation: bob 6s ease-in-out infinite; }
+  .stk--bob.is-late { animation-duration: 7.5s; animation-delay: -3s; }
+  .ring, .round { transition: border-color var(--motion-150) var(--ease-out), background-color var(--motion-150) var(--ease-out), color var(--motion-150) var(--ease-out); }
+  .ring-art img { transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .ring:hover .ring-art img { transform: rotate(-6deg) scale(1.1); }
+}

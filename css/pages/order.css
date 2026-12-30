@@ -1,99 +1,69 @@
-/* order.html: parent sign-up. Layout only; every colour, radius and duration is a token from css/sw.css.
-   Fields, buttons and the error notice are the foundation's (Clerk fields, UptimeRobot buttons). */
+/* order.html: parent sign-up. The look is css/site.css; here only this page's own pieces.
+   The fields, their checks and what is sent are js/order.js. */
 
-.order-main { padding-block: var(--s-8) var(--s-9); }
+.order-main { margin-top: calc(-1 * (var(--bar-h) + var(--bar-gap))); padding-block: calc(var(--bar-h) + var(--bar-gap) + var(--s-9)) var(--s-10); }
+.page-public .order-main > :first-child { margin: 0; padding: 0; }
 
-/* Element from: Leapsome demo request (www.leapsome.com/13-section)
-   Intro left (flex 1, 32px from the card, 50px top offset), a fixed-width white card right with a hairline
-   and a centred head; stacks under 1000px with the card centred at its own width.
-   Kept: the split, the proportions, the centred card head. Dropped: eyebrow line, gradient background,
-   both card shadows, logo row, G2 badges, looping review ticker. */
-.order-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "intro" "card" "details";
-  gap: var(--s-7);
-}
+/* Words left, the form right in a frame with a sticker on its corner (Sentry's newsletter panel, UptimeRobot's frame) */
+.order-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "form" "details"; gap: var(--s-7); }
 .order-intro { grid-area: intro; }
-.order-card { grid-area: card; }
+.order-side { grid-area: form; position: relative; width: 100%; max-width: calc(var(--w-form) + 20px); justify-self: center; }
 .order-details { grid-area: details; }
-
-.order-intro .lead { margin-top: var(--s-5); color: var(--text-2); }
-
-/* The card itself is the shadcn/ui Card (Basecoat .card > header, section; css/pages/public-ui.css).
-   Here only its width in the grid, a roomier inset on wider screens and the centred head. */
-.order-card { width: 100%; max-width: var(--w-form); justify-self: center; }
-.order-card-head { text-align: center; }
-.page-public .order-card-head p { font-size: var(--fs-16); line-height: var(--lh-16); }
-@media (min-width: 600px) {
-  .order-card.card { padding-block: var(--s-7); }
-  .order-card > :is(header, section) { padding-inline: var(--s-7); }
-}
-
+.order-intro .lede { margin-top: 2rem; }
+.order-stk { --w: 5rem; --r: 12deg; position: absolute; z-index: 1; right: 0.75rem; top: -2.75rem; }
+.order-card.card { width: 100%; border: 0; border-radius: 16px; }
+.order-card-head { text-align: left; }
+.page-public .order-card-head h2 { font-size: 1.75rem; line-height: 1.1; font-weight: var(--fw-black); letter-spacing: -0.035em; }
+.page-public .order-card-head p { margin-top: var(--s-2); font-size: var(--fs-16); line-height: var(--lh-16); }
+@media (max-width: 599px) { .order-side { width: auto; margin-inline: calc(-1 * var(--gutter) + 6px); } }
+@media (min-width: 600px) { .order-card.card { padding-block: var(--s-7); } .order-card > :is(header, section) { padding-inline: var(--s-7); } }
 @media (min-width: 1000px) {
-  .order-main { padding-block: var(--s-10) var(--s-11); }
-  .order-grid {
-    grid-template-columns: minmax(0, 1fr) var(--w-form);
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "intro card" "details card";
-    column-gap: var(--s-9);
-    row-gap: var(--s-7);
-    align-items: start;
-  }
-  .order-intro { padding-top: var(--s-7); }
-  .order-intro h1 { max-width: 12ch; }
-  .order-card { justify-self: stretch; max-width: none; }
+  .order-main { padding-top: calc(var(--bar-h) + var(--bar-gap) + var(--s-10)); padding-bottom: 7.5rem; }
+  .order-grid { grid-template-columns: minmax(0, 1fr) calc(var(--w-form) + 20px); grid-template-rows: auto 1fr; grid-template-areas: "intro form" "details form"; column-gap: var(--s-9); row-gap: var(--s-8); align-items: start; }
+  .order-side { max-width: none; justify-self: stretch; }
+  .order-stk { --w: 8.5rem; --cut: 4px; right: -4rem; top: -4.5rem; }
 }
 
-/* Element from: Semgrep demo request form (semgrep.dev/14-section)
-   Full-width pill submit after the last field. Their small grey line under the button is dropped
-   (owner ban on meta lines under buttons): the privacy sentence sits in the card head instead. */
 /* The "not sent" message: a shadcn/ui Alert (Basecoat .alert, destructive) with our warn icon, in our type scale. */
 .order-form .alert { margin-top: var(--s-5); font-size: var(--fs-16); line-height: var(--lh-16); }
 .page-public .order-form .alert > h3 { margin: 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); color: inherit; }
 .order-form .alert > section { font-size: var(--fs-16); line-height: var(--lh-16); }
 .order-submit { margin-top: var(--s-6); }
-/* The second half of the h1 in blue (blue-ink: 5.65:1 on the sky band), as on the home hero (no yellow box behind a headline) */
-.order-free { color: var(--blue-ink); }
 
 /* Number of students. A port of the stepper in shadcn/ui's Cards example, components/activity-goal.tsx
    (shadcn@2.1.0, MIT; design/research/github/raw/shadcn-examples/cards/components/activity-goal.tsx):
    "flex items-center space-x-2" with a round outline icon Button ("shrink-0 rounded-full", Minus / Plus) on
    each side of the number. Ours: the two Buttons are the site's outlined pill (.sw-btn--secondary) as 44px
-   circles with our minus and plus icons, and the number is the real form field (input#f-qty, the foundation
-   field), so the form still posts it. Their small uppercase unit line is left out (owner ban). */
+   circles with our minus and plus icons, and the number is the real form field (input#f-qty). */
 .order-qty-btn.sw-btn { width: var(--h-md); min-width: var(--h-md); height: var(--h-md); min-height: var(--h-md); padding: 0; }
 .order-qty-btn .ic { width: 20px; height: 20px; }
 .order-qty-input { width: 5.5rem; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 .order-qty-input::-webkit-outer-spin-button,
 .order-qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
-/* What you're signing up for: one shadcn/ui Card holding a shadcn/ui ItemGroup (plain Items with an
-   ItemSeparator between them: Basecoat .item-group > .item, hr; css/pages/public-ui.css), our icons
-   (js/sw-icons.js). One list, not a stack of cards. */
-.order-facts .item { padding-inline: 0; }
-.order-facts-card.card { padding-block: var(--s-3); }
-@media (min-width: 1000px) {
-  .order-details { max-width: 36rem; }
-}
+/* What they are signing up for: a picture and two lines each */
+.facts { display: grid; gap: var(--s-5); max-width: 32rem; margin: 0; padding: 0; list-style: none; }
+.fact { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: var(--s-4); align-items: center; }
+.fact img { width: 3.25rem; height: 3.25rem; }
+.page-public .fact h3 { font-size: 1.25rem; line-height: 1.25; font-weight: var(--fw-heavy); letter-spacing: -0.015em; }
+.fact p { margin-top: 2px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.5; }
 
-/* Success: a shadcn/ui Card (Basecoat .card), one column, read top to bottom; the cans line is a
-   shadcn/ui Alert (Basecoat .alert); the next steps are the same ItemGroup, straight in the card. */
-.order-done { max-width: 40rem; margin-inline: auto; padding: var(--s-6) var(--s-5); }
-.order-done h1 { font-size: var(--fs-36); line-height: var(--lh-36); }
+/* Sent: the same frame, one column, read top to bottom */
+.order-done { position: relative; max-width: 46rem; margin-inline: auto; }
+.order-done-in { padding: var(--s-6) var(--s-5); border-radius: 16px; background: #fff; }
+.order-done-stk { --w: 6rem; --r: 9deg; position: absolute; z-index: 1; right: 0.5rem; top: -3.5rem; }
 .order-done h1:focus { outline: none; }
 .order-done h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
-.order-done .lead { margin-top: var(--s-3); color: var(--text-2); }
-.order-done-cans.alert { margin-top: var(--s-5); background: var(--sky); border-color: var(--sky); color: var(--text); }
-.page-public .order-done-cans > h2 { margin: 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
-.order-done-cans > section { color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); }
-.order-done-cans > .ic { color: var(--blue-ink); }
-.page-public .order-done > h2 { margin-top: var(--s-7); margin-bottom: var(--s-4); font-size: var(--fs-24); line-height: var(--lh-24); }
-.order-done-help { margin-top: var(--s-5); font-size: var(--fs-16); line-height: var(--lh-16); }
-.order-done .actions { margin-top: var(--s-6); }
-@media (min-width: 600px) {
-  .order-done { padding: var(--s-8); }
-}
+.order-done-who { margin-top: var(--s-4); font-size: 1.25rem; line-height: 1.45; }
+.order-done-cans { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: var(--s-4); align-items: center; margin-top: var(--s-6); padding: var(--s-5); border-radius: 14px; }
+.order-done-cans img { width: 3.75rem; height: auto; }
+.page-public .order-done-cans h2 { font-size: 1.25rem; line-height: 1.25; font-weight: var(--fw-heavy); }
+.order-done-cans p { margin-top: var(--s-1); }
+.page-public .order-done-in > h2 { margin: var(--s-7) 0 var(--s-5); font-size: 1.75rem; line-height: 1.1; font-weight: var(--fw-black); letter-spacing: -0.035em; }
+.order-done .facts { max-width: none; }
+.order-done-help { margin-top: var(--s-6); }
+.order-done .actions { margin-top: var(--s-5); }
+@media (min-width: 600px) { .order-done-in { padding: var(--s-8); } .order-done-stk { --w: 10rem; --cut: 4px; right: -2.5rem; top: -4.5rem; } }
 
 /* The sign-up form is the one action here: Ask Sparky (js/sparky.js) would sit on top of the form fields on phones, so it is hidden on this page. */
 .page-order .sparky { display: none; }

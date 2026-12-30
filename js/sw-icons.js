@@ -50,6 +50,7 @@
     "user-plus": '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M18.5 8v6M15.5 11h6"/>',
     "award": '<circle cx="12" cy="9" r="6"/><path d="M8.75 14 7.5 21l4.5-2.25L16.5 21l-1.25-7"/>',
     "graduation": '<path d="M12 4.5 2.5 9.25 12 14l9.5-4.75zM6 11.25v4.5c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M21.5 9.25v5"/>',
+    "pause": '<rect x="5.5" y="4.5" width="4.5" height="15" rx="1.5"/><rect x="14" y="4.5" width="4.5" height="15" rx="1.5"/>',
     "play": '<path d="M7.5 4.75v14.5L19 12z"/>',
     "keyboard": '<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><circle cx="6.75" cy="9.75" r="1" fill="currentColor" stroke="none"/><circle cx="10.25" cy="9.75" r="1" fill="currentColor" stroke="none"/><circle cx="13.75" cy="9.75" r="1" fill="currentColor" stroke="none"/><circle cx="17.25" cy="9.75" r="1" fill="currentColor" stroke="none"/><path d="M7.5 14.5h9"/>',
     "gears": '<path d="M9.8 5.62L10.08 2.95L13.92 2.95L14.2 5.62L16.43 6.91L18.87 5.81L20.8 9.14L18.63 10.71L18.63 13.29L20.8 14.86L18.87 18.19L16.43 17.09L14.2 18.38L13.92 21.05L10.08 21.05L9.8 18.38L7.57 17.09L5.13 18.19L3.2 14.86L5.37 13.29L5.37 10.71L3.2 9.14L5.13 5.81L7.57 6.91Z"/><circle cx="12" cy="12" r="2.75"/>',

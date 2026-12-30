@@ -1,21 +1,20 @@
 /* Food drive page (food.html).
    Draws: the "Good cans" and "Please don't bring" lists from js/content.js (S.food.bring, S.food.dontBring),
-   and wires the head's code lab: the real editor (CodeMirror 6, vendor/codemirror/cm.js, mounted by SW.editor
+   and wires the page's code lab: the real editor (CodeMirror 6, vendor/codemirror/cm.js, mounted by SW.editor
    in js/sw.js) and real Python (Skulpt, js/pyrun.js). Everything else on the page is static HTML.
    Needs js/content.js, js/ui.js, vendor/codemirror/cm.js and js/pyrun.js. */
 (() => {
   const S = window.SPARK;
   const { esc, ph, fill } = UI;
-  const icon = (name, size) => SW.icon(name, size);   // our own icons (js/sw-icons.js)
 
-  // shadcn/ui Item (Basecoat .item, size xs): ItemMedia with our check or cross icon, then the words.
-  const row = (t, ic) => `<li class="item" data-size="xs"><figure class="item-mark${ic === "xmark" ? " item-mark--no" : ""}">${icon(ic, 20)}</figure><section><span>${ph(fill(t))}</span></section></li>`;
+  // One line per item, set large (css/pages/food.css)
+  const row = (t) => `<li>${ph(fill(t))}</li>`;
   const yes = document.getElementById("food-yes");
-  if (yes) yes.innerHTML = S.food.bring.map((t) => row(t, "check")).join("");
+  if (yes) yes.innerHTML = S.food.bring.map(row).join("");
   // dontBring is one sentence ("Glass jars, expired or opened food, homemade food."): one row per item.
   const no = document.getElementById("food-no");
   if (no) no.innerHTML = S.food.dontBring.replace(/\.$/, "").split(/,\s*/)
-    .map((t) => row(t.charAt(0).toUpperCase() + t.slice(1), "xmark")).join("");
+    .map((t) => row(t.charAt(0).toUpperCase() + t.slice(1))).join("");
 
   /* ---- The code lab: wristband.py ----
      The same wiring as the home page's lab (js/pages/home.js): Run or Ctrl + Enter runs what is in the editor

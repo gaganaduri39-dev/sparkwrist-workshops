@@ -14,6 +14,10 @@
   all("[data-text]").forEach((el) => { el.innerHTML = ph(fill(get(el.dataset.text))); });
   all("[data-school]").forEach((el) => { el.textContent = S.school; });
   all("[data-slogan-plain]").forEach((el) => { el.textContent = S.slogan; });
+  all("[data-slogan-lines]").forEach((el) => {      // one line for each sentence
+    el.textContent = "";
+    S.slogan.split(/(?<=\.)\s+/).forEach((t, i) => { const line = document.createElement("span"); line.textContent = t; if (i) el.append(" "); el.append(line); });
+  });
 
   // Footer: the contact email, who runs and supervises it, and the permission slip link.
   const mail = (txt = S.email) => isPh(S.email) ? ph(txt) : `<a href="mailto:${esc(S.email)}">${esc(txt)}</a>`;
@@ -70,7 +74,7 @@
       const floor = band.querySelector("[data-goal-floor]"), panel = floor && floor.parentNode;
       if (floor && window.SWCans) {
         panel.classList.add("is-piled");
-        b.pile = window.SWCans.mount(panel, { floor, goal: goalMax, calm, onCount: (n) => {
+        b.pile = window.SWCans.mount(panel, { floor, goal: goalMax, calm, colours: ["wait-blue", "sky", "yellow", "white"], onCount: (n) => {
           const have = Math.min(total, goalMax), all = n >= have;
           now.textContent = String(all ? total : n);
           pct.textContent = Math.round((Math.min(n, have) / goalMax) * 100) + "%";

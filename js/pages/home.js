@@ -16,8 +16,9 @@
   /* ---- Hero: someone is logged in on this laptop ---- */
   const act = document.getElementById("hero-actions");
   if (me && act) {
-    act.innerHTML = `<a class="sw-btn sw-btn--primary sw-btn--lg home-cta" href="app.html">${me.role === "leader" ? "Open the run sheets" : "Go to my page"} <span class="sw-btn-arrow" data-icon="arrow" aria-hidden="true"></span></a>
-      <button type="button" class="home-quiet" id="home-out">Log out ${esc(me.name)}</button>`;
+    const words = me.role === "leader" ? "Open the run sheets" : "Go to my page";
+    act.innerHTML = `<a class="sw-afb" href="app.html" data-afb><span class="sw-afb-label">${words}</span><span class="sw-afb-fill" aria-hidden="true"></span><span class="sw-afb-over" aria-hidden="true"><span>${words}</span></span><span class="sw-afb-icon" aria-hidden="true"><span data-icon="arrow" data-icon-size="22"></span><span data-icon="arrow" data-icon-size="22"></span></span></a>
+      <button type="button" class="sw-btn sw-btn--secondary hero-second" id="home-out">Log out ${esc(me.name)}</button>`;
     document.getElementById("home-out").addEventListener("click", () => { Auth.signOut().then(() => location.reload()); });
   }
 
@@ -129,36 +130,53 @@
     else { out.textContent = ""; say(WAIT); }
   }
 
-  /* ---- The six weeks ----
-     Words only: what students do, what they learn, the "I can" skills and the project. The hero
-     already shows real code, so these panels don't repeat a code window. */
-  const weeksBox = document.getElementById("home-weeks");
-  if (weeksBox && S.weeks) {
-    const tabs = S.weeks.map((w, i) => `<button type="button" class="sw-tab" role="tab" id="wk-tab-${w.n}" aria-controls="wk-${w.n}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>Week ${w.n}: ${esc(w.title)}</button>`).join("");
-    const panels = S.weeks.map((w) => {
-      const skills = (w.skills || []).map((k) => S.skills && S.skills[k]).filter(Boolean);
-      return `<div class="sw-tabs-panel home-wk-panel" role="tabpanel" id="wk-${w.n}" aria-labelledby="wk-tab-${w.n}" tabindex="0">
-        <h3 class="home-wk-title">Week ${w.n}: ${esc(w.title)}</h3>
-        <p class="home-wk-do">${esc(w.do || "")}</p>
-        <div class="home-wk-grid">
-          ${w.learn ? `<div><h4 class="home-wk-sub">What they learn</h4><p>${esc(w.learn)}</p></div>` : ""}
-          ${skills.length ? `<div><h4 class="home-wk-sub">By the end of the week</h4><ul class="item-group" role="list">${skills.map((k) => `<li class="item" data-size="xs"><figure class="item-mark"><span data-icon="check" aria-hidden="true"></span></figure><section><span>${esc(k.can)}</span></section></li>`).join("")}</ul></div>` : ""}
-        </div>
-        ${w.task && w.task.title ? `<p class="home-wk-project"><strong>Project:</strong> ${esc(w.task.title)}</p>` : ""}
-      </div>`;
-    }).join("");
-    weeksBox.innerHTML = `<div class="sw-tabs sw-tabs--vertical sw-tabs--stack home-wk" data-tabs>
-      <div class="sw-tabs-list" role="tablist" aria-label="What students build" aria-orientation="vertical">${tabs}</div>
-      <div class="sw-tabs-panels">${panels}</div>
-    </div>`;
+  /* ---- What they learn, moving ----
+     Element from: Bundui "Marquee Effect" (21st.dev/@bundui/components/marquee-effect): two bands of colour, one
+     going left and one going right, each with its words four times so the loop never shows a gap. The movement is a
+     CSS animation (css/site.css 5), so it stops for people who asked for less motion. Only the first copy is read out. */
+  const strips = document.getElementById("home-strips"), words = (S.home && S.home.strip) || [];
+  if (strips && words.length) {
+    const ART = [["code", "shield", "laptop", "arrows", "window", "wrench", "cursor", "phone"], ["passport", "key", "window", "phish", "mail", "pen", "qr", "backpack"]];   // the first set reads on yellow, the second on blue
+    const half = Math.ceil(words.length / 2);
+    const run = (list, art, hide) => `<ul class="strip-run"${hide ? ' aria-hidden="true"' : ""}>${list.map(([, w], i) => `<li>${esc(w)}<img src="assets/art/${art[i % art.length]}.svg?v=63" width="320" height="320" alt=""></li>`).join("")}</ul>`;
+    const band = (list, art) => `<div class="strip">${run(list, art)}${run(list, art, true).repeat(3)}</div>`;
+    strips.innerHTML = band(words.slice(0, half), ART[0]) + band(words.slice(half), ART[1])
+      + `<button type="button" class="strips-stop" aria-label="Stop the moving words"><span data-icon="pause" data-icon-size="18"></span></button>`;
+    const stop = strips.querySelector(".strips-stop");
+    stop.addEventListener("click", () => {
+      const off = strips.classList.toggle("is-stopped");
+      stop.setAttribute("aria-label", off ? "Start the moving words" : "Stop the moving words");
+      stop.firstElementChild.innerHTML = SW.icon(off ? "play" : "pause", 18);
+    });
   }
 
-  /* ---- Who runs it ---- */
+  /* ---- The six projects ----
+     Element from: UptimeRobot's ring cards (uptimerobot.com/03-section; css/site.css 7). Titles and words from
+     js/content.js; here only which picture and which ground each one gets. The whole card opens that week. */
+  const weeksBox = document.getElementById("home-weeks");
+  if (weeksBox && S.weeks) {
+    const LOOK = { 1: ["passport", ""], 2: ["key", "is-soft"], 3: ["arrows", "is-sun"], 4: ["shield", "is-sun"], 5: ["phish", ""], 6: ["wrench", "is-soft"] };
+    const SHORT = {
+      1: "Asks for two made-up words and a number, then prints an agent file.",
+      2: "A vault game that locks after 7 wrong guesses.",
+      3: "Turns any message into a secret, and back again.",
+      4: "Works out how many guesses a password would take.",
+      5: "Shows a message and asks: phish or real?",
+      6: "Every tool behind one menu, presented on Showcase Day."
+    };
+    weeksBox.innerHTML = S.weeks.map((w) => {
+      const [art, ground] = LOOK[w.n] || ["code", ""];
+      return `<li><a class="ring" href="learn.html#week-${w.n}">
+        <span class="ring-art ${ground}"><img src="assets/art/${art}.svg?v=63" width="320" height="320" alt=""></span>
+        <span class="ring-words"><h3>${esc(w.task && w.task.title || w.title)}</h3><p>${esc(SHORT[w.n] || w.do || "")}</p><span class="round" aria-hidden="true">${SW.icon("arrow", 20)}</span></span>
+      </a></li>`;
+    }).join("");
+  }
+
+  /* ---- Who runs it: the names, large ---- */
   const team = document.getElementById("home-team");
-  // shadcn/ui Item (Basecoat .item, size xs), ItemTitle only: one row per name. The card's own first line already says
-  // who they are (Bridgeland High School students), so no icon and no second line repeated three times.
-  if (team) team.innerHTML = (S.team || []).map((p) => `<li class="item" data-size="xs"><section><h3>${esc(p.name)}</h3></section></li>`).join("");
-  // The card's footer button writes to the address in js/content.js.
+  const adults = [["Mr. Thomas Mosley", "FBLA adviser"], ["Mr. Rayvan Watson", "Computer science teacher"]];
+  if (team) team.innerHTML = [...(S.team || []).map((p) => [p.name, p.role]), ...adults].map(([name, role]) => `<li><h3>${esc(name)}</h3><p>${esc(role)}</p></li>`).join("");
   const teamMail = document.getElementById("home-team-mail");
   if (teamMail && S.email && !UI.isPh(S.email)) teamMail.href = "mailto:" + S.email;
 

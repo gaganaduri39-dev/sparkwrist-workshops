@@ -1,6 +1,6 @@
 /* Sign-up form for the workshops. They're free: each student brings 3 canned goods on the first day and gets a wristband.
-   Layout (css/pages/order.css): on a laptop the plain summary sits left and the form card right
-   (Leapsome demo-request layout); on a phone the order is intro, form, then the details.
+   Layout (css/pages/order.css): on a laptop the words sit left and the form right; on a phone the order is headline,
+   form, then the details.
    Data is unchanged: the same five fields, the same checks, POST /api/signups with { parent, kid, grade, email, qty }. */
 (() => {
   const S = window.SPARK;
@@ -14,20 +14,20 @@
   // The Grade field is a port of shadcn/ui's NativeSelect (native-select.tsx): a "relative" wrapper, the select, and the
   // chevron as an icon element at the right; the chevron is our own "angle-down". The errors beside a field and the
   // "not sent" message (a shadcn/ui Alert, Basecoat .alert, destructive) use our "warn" icon.
-  // shadcn/ui Item (Basecoat .item, the plain kind): ItemMedia variant="icon" with our icon, ItemTitle, ItemDescription.
-  // A list of them is one shadcn/ui ItemGroup with an ItemSeparator between rows (ui.shadcn.com/docs/components/item,
-  // "Item Group"), so it reads as one list, not a stack of cards.
-  const fact = (ic, title, text) => `<div class="item" role="listitem"><figure class="item-icon">${icon(ic, 20)}</figure><section><h3>${title}</h3><p>${text}</p></section></div>`;
-  const facts = (...rows) => rows.join(`<hr role="separator">`);
+  // What they are signing up for: a picture (assets/art), a bold line and a plain one.
+  const fact = (art, title, text) => `<li class="fact"><img src="assets/${art}.svg?v=63" width="320" height="320" alt=""><div><h3>${title}</h3><p>${text}</p></div></li>`;
 
   root.innerHTML = `
     <div class="order-grid">
       <div class="order-intro fade-up">
-        <h1>Sign up. <span class="order-free">It's free.</span></h1>
-        <p class="lead">Python and cybersecurity workshops for 6th to 8th graders, through the end of the school year. 6 projects, ending with Showcase Day.</p>
+        <h1 class="head-title">Sign up. <span class="nowrap">It's <span class="tilt">free.</span></span></h1>
+        <p class="lede">Python and cybersecurity workshops for 6th to 8th graders, through the end of the school year. 6 projects, ending with Showcase Day.</p>
       </div>
 
-      <section class="card order-card fade-up i-1" aria-labelledby="form-h">
+      <div class="order-side fade-up i-1">
+      <img class="stk stk--bob order-stk" src="assets/art/pen.svg?v=63" width="320" height="320" alt="" draggable="false">
+      <div class="frame">
+      <section class="card order-card on-day" aria-labelledby="form-h">
         <header class="order-card-head">
           <h2 id="form-h">Parent sign-up</h2>
           <p>It takes about a minute. Only the workshop leaders can see what you send.</p>
@@ -74,22 +74,18 @@
         </form>
         </section>
       </section>
+      </div>
+      </div>
 
       <section class="order-details fade-up i-2" aria-labelledby="sum">
         <h2 id="sum" class="sr-only">What you're signing up for</h2>
-        <div class="card order-facts-card">
-          <section>
-            <div class="item-group order-facts" role="list" aria-labelledby="sum">
-              ${facts(
-                fact("calendar", "Every Monday and Tuesday", "After school, through the end of the school year."),
-                fact("clock", `<span class="nowrap">Drop-off 3:10 PM,</span> <span class="nowrap">pick-up 4:05 PM</span>`, `A ${ph(S.session.minutes)}-minute session. Middle school lets out at <span class="nowrap">3:05 PM.</span>`),
-                fact("pin", ph(where), "Students stay in the room the whole session."),
-                fact("can", `${ph(S.foodItems)} canned goods for a wristband`, cans),
-                fact("people", "Supervised by two teachers", `${ph(adults)}.`)
-              )}
-            </div>
-          </section>
-        </div>
+        <ul class="facts" role="list" aria-labelledby="sum">
+          ${fact("art/schedule", "Every Monday and Tuesday", "After school, through the end of the school year.")}
+          ${fact("art/clock", `<span class="nowrap">Drop-off 3:10 PM,</span> <span class="nowrap">pick-up 4:05 PM</span>`, `A ${ph(S.session.minutes)}-minute session. Middle school lets out at <span class="nowrap">3:05 PM.</span>`)}
+          ${fact("art/school", ph(where), "Students stay in the room the whole session.")}
+          ${fact("cans/can-yellow", `${ph(S.foodItems)} canned goods for a wristband`, cans)}
+          ${fact("art/shield", "Supervised by two teachers", `${ph(adults)}.`)}
+        </ul>
       </section>
     </div>`;
 
@@ -146,22 +142,21 @@
     }
 
     root.innerHTML = `
-      <section class="card order-done fade-up" role="status" aria-labelledby="done-h">
-        <div class="order-done-head">
-          <h1 id="done-h" tabindex="-1">You're in, ${esc(signup.parent.split(" ")[0])}.</h1>
-          <p class="lead">${kids(q)} signed up: ${esc(signup.kid)} (${esc(signup.grade)}).</p>
+      <section class="order-done frame fade-up" role="status" aria-labelledby="done-h">
+        <img class="stk order-done-stk" src="assets/art/reward.svg?v=63" width="320" height="320" alt="" draggable="false">
+        <div class="order-done-in on-day">
+          <h1 id="done-h" class="duo" tabindex="-1">You're in, <span class="tone">${esc(signup.parent.split(" ")[0])}.</span></h1>
+          <p class="order-done-who">${kids(q)} signed up: ${esc(signup.kid)} (${esc(signup.grade)}).</p>
+          <div class="order-done-cans on-sun"><img src="assets/cans/can-blue.svg?v=63" width="66" height="77" alt=""><div><h2>Bring ${ph(S.foodItems)} canned goods for each student on the first day</h2><p>Each student gets a wristband. Every can goes to ${ph(S.foodBank)}.</p></div></div>
+          <h2 id="next-h">What happens next</h2>
+          <ul class="facts" role="list" aria-labelledby="next-h">
+            ${fact("art/pen", "Fill out the permission slip", isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`)}
+            ${fact("art/schedule", "Come to the first workshop", `${ph(S.session.when)} ${ph(where)}.`)}
+            ${fact("art/key", "Week 1: make a workshop account", "Students pick a nickname, no real name, and get their wristband. Finishing all six projects earns a certificate.")}
+          </ul>
+          <p class="order-done-help">Questions? Email <a href="mailto:${esc(S.email)}">${ph(S.email)}</a></p>
+          <div class="actions"><a class="sw-btn sw-btn--secondary" href="parents.html">Read the parent guide</a><a class="sw-btn sw-btn--text" href="index.html">Back to the home page</a></div>
         </div>
-        <div class="alert order-done-cans">${icon("can", 20)}<h2>Bring ${ph(S.foodItems)} canned goods for each student on the first day</h2><section>Each student gets a wristband. Every can goes to ${ph(S.foodBank)}.</section></div>
-        <h2 id="next-h">What happens next</h2>
-        <div class="item-group order-facts order-next" role="list" aria-labelledby="next-h">
-          ${facts(
-            fact("clipboard", "Fill out the permission slip", isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`),
-            fact("calendar", "Come to the first workshop", `${ph(S.session.when)} ${ph(where)}.`),
-            fact("band", "Week 1: make a workshop account", "Students pick a nickname, no real name, and get their wristband. Finishing all six projects earns a certificate.")
-          )}
-        </div>
-        <p class="order-done-help">Questions? Email <a href="mailto:${esc(S.email)}">${ph(S.email)}</a></p>
-        <div class="actions"><a class="sw-btn sw-btn--secondary" href="parents.html">Read the parent guide</a><a class="sw-btn sw-btn--text" href="index.html">Back to the home page</a></div>
       </section>`;
     root.querySelector("h1").focus();
     window.scrollTo(0, 0);

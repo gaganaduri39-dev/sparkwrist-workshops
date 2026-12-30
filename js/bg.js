@@ -11,17 +11,13 @@
 (() => {
   const P = window.PaperShaders;
   if (!P) return;
-  const WHITE = "#FFFFFF", BLUE = "#2F6FEB";
+  const NIGHT = "#0E1E38", BLUE = "#2F6FEB";   // css/site.css --night, css/sw.css --blue
   const SETS = {
-    hero:    { shape: "warp",    back: WHITE,     front: BLUE,      px: 4, scale: 1.3, speed: 0.6, frame: 9000 },
-    learn:   { shape: "warp",    back: WHITE,     front: BLUE,      px: 4, scale: 1.5, speed: 0.6, frame: 21000 },
-    food:    { shape: "warp",    back: WHITE,     front: BLUE,      px: 4, scale: 1.3, speed: 0.6, frame: 33000 },
-    parents: { shape: "warp",    back: WHITE,     front: BLUE,      px: 4, scale: 1.4, speed: 0.6, frame: 47000 },
-    order:   { shape: "warp",    back: "#EAF2FF", front: BLUE,      px: 4, scale: 1.4, speed: 0.6, frame: 62000 },
-    close:   { shape: "simplex", back: BLUE,      front: "#2159CC", px: 4, scale: 1.2, speed: 0.5, frame: 15000 },
-    foot:    { shape: "simplex", back: BLUE,      front: "#2159CC", px: 4, scale: 1.2, speed: 0.5, frame: 41000 },
-    footer:  { shape: "warp",    back: "#13294B", front: "#234C9A", px: 4, scale: 1.1, speed: 0.5, frame: 9000 },
-    drive:   { shape: "warp",    back: "#13294B", front: "#234C9A", px: 4, scale: 1.1, speed: 0.6, frame: 27000 },
+    hero:    { shape: "warp",    back: NIGHT,     front: "#2459C4", px: 4, scale: 1.3, speed: 0.6, frame: 9000 },
+    learn:   { shape: "warp",    back: NIGHT,     front: "#2459C4", px: 4, scale: 1.5, speed: 0.6, frame: 21000 },
+    food:    { shape: "warp",    back: NIGHT,     front: "#2459C4", px: 4, scale: 1.3, speed: 0.6, frame: 33000 },
+    parents: { shape: "warp",    back: NIGHT,     front: "#2459C4", px: 4, scale: 1.4, speed: 0.6, frame: 47000 },
+    order:   { shape: "warp",    back: NIGHT,     front: "#2459C4", px: 4, scale: 1.4, speed: 0.6, frame: 62000 },
     auth:    { shape: "sphere",  back: "#13294B", front: BLUE,      px: 4, scale: 0.55, speed: 1, frame: 12000, fixed: true }
   };
   const still = document.documentElement.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;

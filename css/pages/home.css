@@ -1,98 +1,68 @@
-/* Home page layout (index.html). Colours, type, radii and motion come from css/sw.css tokens. */
+/* Home page layout (index.html). The look is css/site.css; here only where this page's own pieces go. */
 
-/* =====================================================================
-   1. Hero: centred product hero + a working mini code lab
-   Source: design/hero-concepts/centered-product.html (the concept the
-   owner chose), built from real 21st.dev site heroes: a big centred
-   two-line headline (navy, then blue),
-   one sentence, a pill and a quiet underlined link, then the product in
-   a pale stage right under it.
-   Ours: the Week 3 code lab: shadcn/ui's Playground example around
-   CodeMirror 6 + real Python (Skulpt), js/pages/home.js.
-   No facts line under the buttons (owner ban, design/FACTS.md).
-   ===================================================================== */
-.home-hero { padding: var(--s-9) 0 0; }
-@media (min-width: 900px) { .home-hero { padding-top: var(--s-10); } }
-.home-hero-copy { display: flex; flex-direction: column; align-items: center; max-width: 58rem; margin: 0 auto; text-align: center; }
-.page-public .home-title { color: var(--navy); font-size: clamp(2.625rem, 12.4vw, 3.75rem); line-height: 1; font-weight: var(--fw-heavy); letter-spacing: -0.045em; text-wrap: balance; }
-@media (min-width: 600px) { .page-public .home-title { font-size: clamp(3.75rem, 6.6vw, 5.625rem); line-height: 0.98; } }
-.home-title-l { display: block; }
-.home-title-l2 { color: var(--blue); }
-.home-lede { max-width: 34ch; margin-top: var(--s-5); color: var(--text-2); font-size: var(--fs-18); line-height: 1.5; text-wrap: balance; }
-@media (min-width: 900px) { .home-lede { font-size: 1.3125rem; } }
-.home-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-4) var(--s-6); margin-top: var(--s-6); }
-.home-cta.sw-btn--lg { min-height: 60px; padding-inline: var(--s-6); font-size: 1.1875rem; font-weight: var(--fw-bold); }
-.home-quiet { padding: 6px 2px; border-radius: var(--r-chip); color: var(--navy); font-size: 1.0625rem; font-weight: var(--fw-semibold); text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.home-quiet:hover { color: var(--navy); text-decoration-color: var(--blue); }
-button.home-quiet { border: 0; background: none; font-family: inherit; cursor: pointer; }
-@media (max-width: 599px) {
-  .home-act { flex-direction: column; align-self: stretch; gap: var(--s-4); }
-  .home-cta.sw-btn--lg { width: 100%; min-height: 58px; }
+/* ---- 1. The top: words in the middle, stickers at the sides, the code lab under them ---- */
+.hero-in { position: relative; padding-top: 4rem; }
+.hero-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero-lede { margin-top: var(--s-6); }
+.hero-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-4); margin-top: var(--s-6); }
+.hero-art { display: flex; justify-content: center; gap: 0.75rem; margin: 2.25rem 0 -1.25rem; position: relative; z-index: 2; }
+.hero-art .stk { --cut: 2px; }
+.hero-stk1 { --w: 5.5rem; --r: -9deg; } .hero-stk2 { --w: 4.5rem; --r: 8deg; } .hero-stk3 { --w: 4.75rem; --r: -5deg; } .hero-stk4 { --w: 5.25rem; --r: 9deg; }
+.hero-frame { position: relative; }
+@media (max-width: 599px) { .hero-act { align-self: stretch; flex-direction: column; align-items: stretch; } .hero-frame { margin-inline: calc(-1 * var(--gutter) + 6px); } }
+@media (min-width: 1000px) {
+  .hero-in { padding-top: 6rem; }
+  .hero-frame { margin-top: 5rem; }
+  .hero-art { position: static; display: block; margin: 0; }
+  .hero-art .stk { --cut: 4px; position: absolute; z-index: 2; }
+  /* They reach past the text column, but never past the edge of the window. */
+  .hero-stk1 { --w: 13rem; --r: -12deg; left: max(-5.5rem, calc(50% - 50vw + 1rem)); top: 4.5rem; }
+  .hero-stk2 { --w: 9.5rem; --r: 10deg; left: max(0rem, calc(50% - 50vw + 3rem)); top: 23.5rem; }
+  .hero-stk3 { --w: 11.5rem; --r: 11deg; right: max(-4.5rem, calc(50% - 50vw + 1rem)); top: 4.5rem; }
+  .hero-stk4 { --w: 11rem; --r: -8deg; right: max(0rem, calc(50% - 50vw + 2rem)); top: 22.5rem; }
 }
+@media (min-width: 1000px) and (max-width: 1359px) { .hero-stk1 { --w: 9rem; top: 3rem; } .hero-stk3 { --w: 8.5rem; top: 3rem; } .hero-stk2 { --w: 7.5rem; } .hero-stk4 { --w: 8.5rem; } }
 
-/* The stage: pale blue, the lab frame sits on it */
-.home-stage { margin-top: var(--s-8); padding: var(--s-4) 10px; border-radius: calc(var(--r-panel) + 8px); background: var(--sky); }
-@media (min-width: 600px) { .home-stage { padding: var(--s-6); } }
-@media (min-width: 1000px) { .home-stage { margin-top: var(--s-9); padding: var(--s-7) var(--s-8); border-radius: calc(var(--r-panel) * 2); } }
-
-/* The lab frame is a port of shadcn/ui's Playground example: every look in it is a Tailwind or
-   Basecoat class written in index.html and js/pages/home.js (built into css/pages/public-ui.css),
-   and the buttons are css/sw.css's .sw-btn. Nothing is drawn here. These rules only make css/sw.css's
-   element styles (heading sizes, margins, the list reset, its own kbd) step back inside the lab, so the copied
-   classes decide, as they do in the app. Buttons need scripts, so they hide without them. */
+/* The code lab is a port of shadcn/ui's Playground example: every look in it is a Tailwind or Basecoat class written in
+   index.html and js/pages/home.js. These rules only make css/sw.css's element styles step back inside it, so the copied
+   classes decide. Buttons need scripts, so they hide without them. */
 .home-lab :is(h2, h3) { color: revert-layer; font-size: revert-layer; line-height: revert-layer; font-weight: revert-layer; letter-spacing: revert-layer; }
 .home-lab :is(h2, h3, p) { margin: revert-layer; }
 .home-lab ol { margin: revert-layer; padding: revert-layer; list-style: revert-layer; }
 .home-lab kbd { display: revert-layer; padding: revert-layer; border: revert-layer; border-radius: revert-layer; font: revert-layer; white-space: revert-layer; }
 html:not(.js) .home-lab-actions { display: none; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .home-quiet { transition: text-decoration-color var(--motion-150) var(--ease-out); }
+/* ---- 5. When and where: two large tiles over three ---- */
+@media (min-width: 640px) { .home-tiles .tile { min-height: 17rem; } }
+.home-tiles .tile > img { right: 1.25rem; bottom: 1.25rem; width: 6.5rem; height: auto; }
+.home-tiles .tile > p { padding-right: 7.5rem; }
+@media (min-width: 640px) { .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home-tiles .tile:last-child { grid-column: 1 / -1; } }
+@media (min-width: 1000px) {
+  .home-tiles { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .home-tiles .tile { grid-column: span 4; min-height: 19rem; }
+  .home-tiles .tile:last-child { grid-column: span 4; }
+  .home-tiles .tile:nth-child(1) { grid-column: span 7; min-height: 22rem; }
+  .home-tiles .tile:nth-child(2) { grid-column: span 5; }
+  .home-tiles .tile h3 { font-size: 2.75rem; }
+  .home-tiles .tile:nth-child(1) > img { width: 12rem; right: 1.25rem; bottom: 1.25rem; }
+  .home-tiles .tile:nth-child(1) h3 { font-size: clamp(3.25rem, 5.4vw, 4.875rem); }
+  .home-tiles .tile:nth-child(2) h3 { font-size: clamp(3rem, 5vw, 4.5rem); }
+  .home-tiles .tile:nth-child(2) > img { width: 7rem; top: 1.75rem; right: 1.5rem; bottom: auto; }
+  .home-tiles .tile:nth-child(2) > p { padding-right: 0; max-width: 34ch; }
 }
 
-
-/* =====================================================================
-   2. When and where
-   The piece parents.html uses for the same facts: a shadcn/ui Table inside
-   a shadcn/ui Card (Basecoat .card > section, .table), beside the heading
-   and one muted shadcn/ui Item with an action (the food drive). Sizes and
-   the icon box: css/pages/public-ui.src.css. Basecoat draws the pieces;
-   here only the heading's sentence and the table's first column.
-   ===================================================================== */
-.home-when-lede { max-width: 30rem; margin-top: var(--s-3); color: var(--text-2); }
-.home-when .item[data-variant="muted"] { background: var(--sky); }
-.home-when .item > aside { flex-basis: 100%; }
-.home-when-card .table th { width: 34%; padding-left: 0; }
-.home-when-card .table td:last-child { padding-right: 0; }
-
-
-/* =====================================================================
-   3. The six weeks: .sw-tabs--vertical (UptimeRobot uptimerobot.com/08-section)
-   Words only (the hero already shows real code): what they do, what they
-   learn beside the "I can" checks, then the project.
-   ===================================================================== */
-.home-wk-title { font-size: var(--fs-24); line-height: var(--lh-24); }
-@media (min-width: 900px) { .page-public .home-wk-title { font-size: var(--fs-28); line-height: var(--lh-28); letter-spacing: -0.01em; } }
-.home-wk-do { max-width: 38rem; margin-top: var(--s-3); font-size: var(--fs-20); line-height: var(--lh-20); }
-.home-wk-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5) var(--s-7); margin-top: var(--s-6); padding-top: var(--s-6); border-top: var(--bw) solid var(--line); }
-@media (min-width: 600px) { .home-wk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.home-wk-sub { margin-bottom: var(--s-3); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-bold); }
-.home-wk-grid p { color: var(--text-2); }
-.home-wk-project { margin-top: var(--s-6); color: var(--navy); }
-.home-weeks-more { margin-top: var(--s-6); }
-@media (max-width: 1023px) {
-  .home-wk .sw-tab { min-height: 48px; padding-top: var(--s-3); padding-bottom: var(--s-3); }
-  .home-wk .sw-tabs-panels { margin-top: var(--s-6); }
-  /* Stacked under the list, the panel sits below the tab just tapped, so nothing above moves:
-     drop the tallest-panel height here and let each week take its own height (no empty gap). */
-  .js .home-wk.sw-tabs--stack .sw-tabs-panel[data-inactive] { display: none; }
-}
-
-
-/* =====================================================================
-   4. For parents
-   Two shadcn/ui Cards (Basecoat .card > header, section, footer) in a
-   Tailwind grid (7fr / 5fr from 1024px, each card its own height), each
-   holding a shadcn/ui Item group. Card and Item sizes: css/pages/public-ui.src.css.
-   ===================================================================== */
-.home-parents .card .item { padding-inline: 0; }
+/* ---- 6. For parents, on pale blue ---- */
+.home-day { background: var(--sky); }
+.home-bag { --w: 10.5rem; --r: -6deg; --cut: 4px; }
+.home-guard { --w: 5.5rem; --r: 12deg; position: absolute; right: 9%; top: 9%; }
+.home-clock { --w: 4.75rem; --r: -10deg; position: absolute; left: 10%; bottom: 10%; }
+@media (min-width: 640px) { .home-bag { --w: 14rem; } .home-guard { --w: 8rem; --cut: 4px; } .home-clock { --w: 7rem; --cut: 4px; } }
+@media (min-width: 1000px) { .home-bag { --w: 16rem; --cut: 5px; } }
+.home-team { display: grid; gap: var(--s-7); margin-top: 5rem; }
+.home-team-line { max-width: 32ch; margin: var(--s-5) 0 var(--s-6); color: var(--text-2); font-size: 1.1875rem; line-height: 1.5; }
+.names { margin: 0; padding: 0; list-style: none; }
+.names > li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s-5); padding-block: var(--s-4); border-bottom: 2px solid var(--navy); }
+.names > li:first-child { border-top: 2px solid var(--navy); }
+.names h3 { font-size: clamp(1.75rem, 7vw, 2.75rem); line-height: 1.1; font-weight: var(--fw-black); letter-spacing: -0.04em; }
+.names p { color: var(--text-2); font-size: 1.0625rem; font-weight: var(--fw-semibold); }
+@media (min-width: 1000px) { .home-team { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-9); margin-top: 8rem; } }

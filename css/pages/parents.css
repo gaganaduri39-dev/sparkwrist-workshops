@@ -1,35 +1,40 @@
-/* For parents page (parents.html). Layout only: every colour, radius and type size comes from css/sw.css tokens. */
+/* For parents page (parents.html). The look is css/site.css; here only this page's own pieces. */
 
-/* ---- Page head ----
-   Element from: StackBlitz (stackblitz.com/05-section)
-   Kept: two equal columns with a wide gap (100px there, 96px here), stacked with a 48px gap under 1024px.
-   Changed: the table on the right is the shadcn/ui Table inside a shadcn/ui Card (Basecoat, css/pages/public-ui.css);
-   both columns start at the same top line (the h1 sits at the same height on every inner page). */
-.parents-head { padding-block: var(--s-8) var(--s-9); }
-.parents-cols { display: flex; flex-direction: column; gap: var(--s-8); }
-.parents-cols > * { min-width: 0; }
-.parents-head-copy > * + * { margin-top: var(--s-5); }
-.parents-head-copy .actions { margin-top: var(--s-6); align-items: center; }
-.parents-note { display: block; color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-regular); }
-.parents-when .table th { width: 34%; padding-left: 0; }
-.parents-when .table td:last-child { padding-right: 0; }
-@media (min-width: 1024px) {
-  .parents-head { padding-block: var(--s-10); }
-  .parents-cols { flex-direction: row; align-items: flex-start; gap: var(--s-11); }
-  .parents-cols > * { flex: 1 1 0%; }
-}
-
-/* ---- Safety and privacy ----
-   The same StackBlitz two-column rhythm, each column a heading, one plain line and a shadcn/ui Item group. */
-.parents-head + .parents-safe { padding-top: 0; }
-.parents-pair { display: grid; gap: var(--s-8); }
-.parents-intro { margin-top: var(--s-3); margin-bottom: var(--s-5); max-width: 30rem; color: var(--text-2); }
-@media (min-width: 900px) { .parents-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-9); } }
-
-/* ---- What to bring ----
-   A shadcn/ui Card with an Item group (Basecoat) beside the heading column. */
-.parents-bring { display: grid; gap: var(--s-6); }
-.parents-slip { margin-top: var(--s-3); }
+/* ---- When and where: a table as large as a poster ---- */
+.when .wrap { position: relative; }
+.when h2 { margin-bottom: var(--s-6); }
+.when-stk { --w: 4.5rem; --r: 10deg; position: absolute; right: var(--gutter); top: -2rem; }
+@media (min-width: 900px) { .when-stk { --w: 13rem; --cut: 5px; right: calc(var(--gutter) + 1rem); top: -3.5rem; } }
+.when-table { width: 100%; border-collapse: collapse; }
+.when-table tr { display: grid; gap: 0 var(--s-6); padding-block: var(--s-4); border-top: 2px solid var(--navy); }
+.when-table tr:last-child { border-bottom: 2px solid var(--navy); }
+.when-table th { padding: 0; text-align: left; color: inherit; background: none; font-size: 1.125rem; line-height: 1.5; font-weight: var(--fw-semibold); }
+.when-table td { padding: 0; color: inherit; font-size: clamp(1.875rem, 8.2vw, 3.25rem); line-height: 1.05; font-weight: var(--fw-black); letter-spacing: -0.04em; text-wrap: balance; }
+.when-note { display: block; margin-top: var(--s-2); font-size: 1.125rem; line-height: 1.45; font-weight: var(--fw-medium); letter-spacing: 0; }
 @media (min-width: 900px) {
-  .parents-bring { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: var(--s-9); align-items: start; }
+  .when-table tr { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: baseline; padding-block: var(--s-5); }
+  .when-table th { font-size: 1.375rem; }
+  .when-table td { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s-6); }
+  .when-note { margin: 0; font-size: 1.25rem; }
 }
+
+/* ---- Safety and privacy ---- */
+.parents-day { background: var(--sky); }
+.parents-panels { display: grid; gap: var(--s-6); }
+.parents-big { --w: 10.5rem; --r: -6deg; --cut: 4px; }
+.parents-top { --w: 5.5rem; --r: 12deg; position: absolute; right: 9%; top: 9%; }
+.split-art--soft { background-color: var(--soft); background-image: repeating-radial-gradient(circle at 50% 50%, transparent 0 74px, rgb(19 41 75 / 0.18) 74px 75.5px); }
+@media (min-width: 640px) { .parents-big { --w: 14rem; } .parents-top { --w: 8rem; --cut: 4px; } }
+@media (min-width: 900px) { .split--turn { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } .split--turn .split-art { order: 2; } }
+
+/* ---- What to bring ---- */
+.parents-bring { overflow: hidden; }
+.parents-bring::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("../../assets/art/pattern-shapes-blue.svg") center / 180px; }
+.parents-bring-in { display: grid; gap: var(--s-7); }
+.parents-bring .drive-line { margin-block: var(--s-5) var(--s-6); }
+@media (min-width: 900px) { .parents-bring-in { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--s-9); } }
+@media (max-width: 479px) { .parents-bring .sw-afb { width: 100%; --afb-pl: 1.25rem; font-size: 1.0625rem; } }
+
+/* ---- Questions ---- */
+.asks-stk { display: none; --w: 9rem; --r: -8deg; --cut: 4px; margin-top: var(--s-8); }
+@media (min-width: 900px) { .asks-stk { display: block; } .asks-side { position: sticky; top: calc(var(--bar-h) + 3rem); } }
