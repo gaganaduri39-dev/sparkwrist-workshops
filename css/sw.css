@@ -309,14 +309,28 @@ html:not(.js) .sw-drive-band { display: none; }
 .sw-drive-bar > span.is-on { background: var(--yellow); }
 .sw-drive-bar.is-hover > span:not(.is-on) { background: rgb(255 255 255 / 0.11); }
 .sw-drive-bar > span:not(.is-on):hover { background: rgb(255 255 255 / 0.26); }
+/* The pile of cans along the bottom of the panel (js/cans.js): a canvas over the whole panel, above the moving ink and
+   under the words. .sw-drive-floor holds the room open for the pile; .is-piled is set once the pile is there. */
+.sw-cans { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; }
+.sw-drive-key { margin: var(--s-3) 0 0; font-size: var(--fs-14); color: rgb(255 255 255 / 0.78); }
+.sw-drive-floor, .sw-drive-key { display: none; }
+.sw-drive.is-piled { padding-bottom: 0; touch-action: pan-y pinch-zoom; }
+.sw-drive.is-piled .sw-drive-floor { display: block; grid-column: 1 / -1; height: 15rem; }
+.sw-drive.is-piled .sw-drive-key { display: block; }
+.sw-drive.is-piled .sw-drive-count { position: relative; }
+.sw-drive-plus { position: absolute; font-size: 2.25rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: var(--white); pointer-events: none; }
 .sw-bg--drive { -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 20%, transparent 48%); mask-image: linear-gradient(90deg, #000 0%, #000 20%, transparent 48%); }
 @media (min-width: 900px) {
   .sw-drive { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-10); padding: var(--s-10) var(--s-9); }
+  .sw-drive.is-piled { row-gap: var(--s-6); padding-bottom: 0; }
   .sw-drive-title { font-size: 3rem; line-height: 3.25rem; letter-spacing: -0.04em; }
 }
 @media (max-width: 899px) { .sw-bg--drive { -webkit-mask-image: linear-gradient(#000 0%, transparent 15rem); mask-image: linear-gradient(#000 0%, transparent 15rem); } }
 @media (max-width: 599px) {
   .sw-drive { padding: var(--s-7) var(--s-5); gap: var(--s-7); }
+  .sw-drive.is-piled { row-gap: var(--s-6); padding-bottom: 0; }
+  .sw-drive.is-piled .sw-drive-floor { height: 18rem; }
+  .sw-drive.is-piled .sw-drive-of { flex-basis: 100%; }
   .sw-drive-bar { gap: 2px; } .sw-drive-bar > span { border-radius: 3px; }
   .sw-drive .sw-afb { width: 100%; }
 }

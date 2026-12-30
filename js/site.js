@@ -33,7 +33,9 @@
      goal. When the band scrolls into view the number counts up (CountUp.js) and the blocks fill one after another
      (Segmented Progress Bar, 21st.dev/@jatin-yadav05/components/progress-bar). It asks again every 30 seconds, so
      when a student logs their cans the number and the blocks move on their own. If the total can't be read the
-     band is taken away, so the page never shows a made-up number. */
+     band is taken away, so the page never shows a made-up number.
+     With the pile of cans (js/cans.js) in the panel, the pile does the counting: the number, the percentage and the
+     blocks follow each can as it lights up. Without it they run as described above. */
   const goalBands = [...all("[data-goal]")], goalMax = (S.food && S.food.goal) || 0;
   if (goalBands.length && goalMax) {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -63,12 +65,46 @@
       const opts = { startVal: 0, duration: 1.6, useGrouping: false };
       const counter = CU && !calm ? new CU(now, 0, opts) : null;
       const pctCounter = CU && !calm ? new CU(pct, 0, Object.assign({ suffix: "%" }, opts)) : null;
-      return { band, bar, now, pct, cells, counter, pctCounter, seen: false };
+      const b = { band, bar, now, pct, cells, counter, pctCounter, seen: false, watch: bar, pile: null };
+      // The pile, when the physics and the room for it are there. Each lit can moves the number, the percentage and the bar.
+      const floor = band.querySelector("[data-goal-floor]"), panel = floor && floor.parentNode;
+      if (floor && window.SWCans) {
+        panel.classList.add("is-piled");
+        b.pile = window.SWCans.mount(panel, { floor, goal: goalMax, calm, onCount: (n) => {
+          const have = Math.min(total, goalMax), all = n >= have;
+          now.textContent = String(all ? total : n);
+          pct.textContent = Math.round((Math.min(n, have) / goalMax) * 100) + "%";
+          const filled = Math.round((n / goalMax) * SEGMENTS);
+          cells.forEach((c, i) => { c.style.transitionDelay = "0ms"; c.classList.toggle("is-on", i < filled); });
+        } });
+        if (b.pile) b.watch = floor; else panel.classList.remove("is-piled");
+      }
+      return b;
     });
     let total = null;
+    // "+3" beside the number when more come in while the page is open.
+    const more = (b, by) => {
+      const el = document.createElement("span");
+      el.className = "sw-drive-plus"; el.textContent = "+" + by; el.setAttribute("aria-hidden", "true");
+      el.style.left = b.now.offsetLeft + b.now.offsetWidth + 12 + "px"; el.style.top = b.now.offsetTop + "px";
+      b.now.parentNode.appendChild(el);
+      if (!calm && el.animate) el.animate([{ opacity: 0, transform: "translateY(14px) scale(0.8)" }, { opacity: 1, transform: "none", offset: 0.12, easing: "linear" }, { opacity: 1, transform: "none", offset: 0.75 }, { opacity: 0, transform: "translateY(-14px)" }], { duration: 2600, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "both" });
+      setTimeout(() => el.remove(), 2600);
+    };
     const paint = (b) => {
       if (total == null || !b.seen) return;
       const have = Math.min(total, goalMax), percent = Math.round((have / goalMax) * 100);
+      if (b.pile) {
+        b.bar.setAttribute("aria-valuenow", String(have));
+        b.bar.setAttribute("aria-valuetext", `${total} of ${goalMax} canned goods`);
+        // Room for the whole number from the start, so the words beside it stay still while it counts.
+        const digits = String(total).length;
+        b.now.style.minWidth = `calc(${digits}ch - ${(digits * 0.05).toFixed(2)}em)`;
+        if (b.last != null && total > b.last) more(b, total - b.last);
+        b.last = total;
+        b.pile.start(have);
+        return;
+      }
       const filled = Math.round((have / goalMax) * SEGMENTS);   // the source: Math.round((value / 100) * segments)
       b.cells.forEach((c, i) => { c.style.transitionDelay = calm ? "0ms" : `${i * 20}ms`; c.classList.toggle("is-on", i < filled); });
       if (b.counter && !b.counter.error) b.counter.update(total); else b.now.textContent = String(total);
@@ -78,9 +114,9 @@
     };
     const io = "IntersectionObserver" in window ? new IntersectionObserver((list) => list.forEach((en) => {
       if (!en.isIntersecting) return;
-      const b = bands.find((x) => x.bar === en.target); b.seen = true; io.unobserve(en.target); paint(b);
+      const b = bands.find((x) => x.watch === en.target); b.seen = true; io.unobserve(en.target); paint(b);
     }), { threshold: 0.35 }) : null;
-    bands.forEach((b) => { if (io) io.observe(b.bar); else b.seen = true; });
+    bands.forEach((b) => { if (io) io.observe(b.watch); else b.seen = true; });
     const load = (first) => fetch("/api/cans", { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : Promise.reject())).then((t) => {
       const next = Math.max(0, Math.floor(Number(t.total) || 0));
       if (next === total) return;

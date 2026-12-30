@@ -12,6 +12,7 @@ else's servers and the Content-Security-Policy in `server.js` stays as it is.
 | Our own icon set | Every icon on the public pages and in the learning site's controls (`window.SWI` / `swIcon`; `UI.lucide()` in `js/ui.js` answers shadcn's Lucide names from it). The owner chose this set over Lucide and Font Awesome. Sheet and how to add one: `design/icons/` | `js/sw-icons.js` | Ours |
 | Lucide (`lucide-static` 0.460.0, https://lucide.dev) | Only inside the practice inbox, the port of shadcn/ui's Mail example, which keeps the example's own icons (paths copied unchanged into the script) | `js/inbox.js` | ISC |
 | Paper Shaders 0.0.84 (`@paper-design/shaders`, https://github.com/paper-design/shaders) | The moving pixel backgrounds on the public pages and the log in screens (`js/bg.js`). Rebuild with `tools/paper-shaders/build.mjs`. | `paper-shaders/` | Apache-2.0 |
+| Matter.js 0.20.0 (`matter-js`, https://github.com/liabru/matter-js) | The weight behind the food drive's cans: the pile in the goal band on the home and food drive pages, and the 3 cans on a student's own page (`js/cans.js`). `build/matter.min.js` from the npm package, unchanged. | `matter/` | MIT (`vendor/matter/LICENSE`) |
 | Deep Chat 2.5.1 (`deep-chat`, https://github.com/OvidijusParsiunas/deep-chat) | Sparky's chat window (`js/sparky.js`): messages, typing dots, text box. Loaded when someone opens it; questions go only to our own `/api/sparky`. | `deep-chat/` | MIT |
 
 shadcn/ui itself (https://ui.shadcn.com, MIT) is not a file here: its example screens and components are the

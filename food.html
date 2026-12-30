@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="js/sw.js?v=61"></script>
+  <script src="js/sw.js?v=62"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Food drive | SparkWrist</title>
@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/sw.css?v=61">
-  <link rel="stylesheet" href="css/pages/public-ui.css?v=61">
-  <link rel="stylesheet" href="css/pages/food.css?v=61">
+  <link rel="stylesheet" href="css/sw.css?v=62">
+  <link rel="stylesheet" href="css/pages/public-ui.css?v=62">
+  <link rel="stylesheet" href="css/pages/food.css?v=62">
 </head>
 <body class="page-public page-food">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -114,6 +114,10 @@ else:
          comes: a label and a counting percentage over a row of rounded blocks that fill one after another on a
          springy easing and lift under the pointer. 30 blocks, 3 canned goods each. Our colours, no glow.
          The panel is the footer's navy panel with the same moving ink (Paper Shaders, js/bg.js).
+         Along the bottom, a pile of cans with real weight (js/cans.js), one for every canned good in the goal: they
+         rain in, and each one donated lights up while the number, the percentage and the bar go up with it. Grab one
+         and throw it. Element from: Sticker Pile (21st.dev/@reacthive/components/sticker-pile), on Matter.js
+         (github.com/liabru/matter-js, MIT; vendor/matter). The cans are Microsoft's Fluent Emoji (MIT; assets/cans).
          The total is real: each student logs up to 3 on their own page (GET /api/cans); js/site.js fills this in
          and checks again every 30 seconds. -->
     <section class="sw-drive-band" aria-labelledby="drive-title" data-goal>
@@ -134,7 +138,9 @@ else:
             <p class="sw-drive-count"><span class="sw-drive-now" data-goal-now>0</span> <span class="sw-drive-of"><span>canned goods donated</span><span class="sw-drive-goalline">of <span data-goal-max>90</span> goal</span></span></p>
             <div class="sw-drive-head"><span>Progress to the goal</span><span class="sw-drive-pct" data-goal-pct>0%</span></div>
             <div class="sw-drive-bar" role="progressbar" aria-labelledby="drive-title" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" data-goal-bar></div>
+            <p class="sw-drive-key">Each can in the pile lights up when a student donates one.</p>
           </div>
+          <div class="sw-drive-floor" data-goal-floor aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -236,17 +242,19 @@ else:
       </div>
     </div>
   </footer>
-  <script src="js/content.js?v=61"></script>
-  <script src="js/sw-icons.js?v=61"></script>
-  <script src="js/ui.js?v=61"></script>
-  <script src="js/auth.js?v=61"></script>
-  <script src="vendor/codemirror/cm.js?v=61"></script>
-  <script src="js/pyrun.js?v=61"></script>
-  <script src="vendor/countup/countUp.umd.js?v=61"></script>
-  <script src="js/site.js?v=61"></script>
-  <script src="js/pages/food.js?v=61"></script>
-  <script src="vendor/paper-shaders/dithering.js?v=61"></script>
-  <script src="js/bg.js?v=61"></script>
-  <script src="js/sparky.js?v=61"></script>
+  <script src="js/content.js?v=62"></script>
+  <script src="js/sw-icons.js?v=62"></script>
+  <script src="js/ui.js?v=62"></script>
+  <script src="js/auth.js?v=62"></script>
+  <script src="vendor/codemirror/cm.js?v=62"></script>
+  <script src="js/pyrun.js?v=62"></script>
+  <script src="vendor/countup/countUp.umd.js?v=62"></script>
+  <script src="vendor/matter/matter.min.js?v=62"></script>
+  <script src="js/cans.js?v=62"></script>
+  <script src="js/site.js?v=62"></script>
+  <script src="js/pages/food.js?v=62"></script>
+  <script src="vendor/paper-shaders/dithering.js?v=62"></script>
+  <script src="js/bg.js?v=62"></script>
+  <script src="js/sparky.js?v=62"></script>
 </body>
 </html>

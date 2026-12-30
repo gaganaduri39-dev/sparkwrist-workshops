@@ -548,7 +548,8 @@
     /* Canned goods: the student logs how many they handed in, from 0 to the limit (3). The choices are Basecoat's
        choice-card radios (the same component as the grade picker on sign up), so a bigger number cannot even be
        picked, and the server refuses one anyway (POST /api/me/cans). Under it, everyone's total against the goal:
-       Basecoat Progress, as in "This week's goals". */
+       Basecoat Progress, as in "This week's goals". Above it, the student's own 3 cans with real weight (js/cans.js,
+       the same pile as the home page's): dark until they are logged, then they fall in in colour. */
     const CAN_MAX = Number(S.foodItems) || 3, CAN_GOAL = (S.food && S.food.goal) || 0;
     const myCans = Math.max(0, Math.min(CAN_MAX, Math.floor(u.cans || 0)));
     const cansCard = `
@@ -558,6 +559,7 @@
           <p>Bring ${CAN_MAX} canned goods to get a wristband. Every can goes to ${esc(S.foodBank)}. After you hand yours in, log them here.</p>
         </header>
         <section class="grid gap-5">
+          <div class="home-cans-pile" id="cans-pile" aria-hidden="true"></div>
           <form id="cans-form" class="grid gap-3" novalidate>
             <span class="label" id="cans-label">How many have you handed in?</span>
             <div role="radiogroup" class="home-cans-row" aria-labelledby="cans-label">
@@ -705,6 +707,12 @@
         barEl.firstElementChild.style.width = pc + "%";
       };
       Auth.api("GET", "/api/cans").then(showTotal, () => { const out = view.querySelector("#cans-total"); if (out) out.textContent = ""; });
+      // Their own cans: they drop in the first time the card is seen, and again when more are logged.
+      const pileEl = view.querySelector("#cans-pile");
+      const pile = window.SWCans ? window.SWCans.mount(pileEl, { floor: pileEl, goal: CAN_MAX, calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches }) : null;
+      if (!pile) pileEl.hidden = true;
+      else if ("IntersectionObserver" in window) { const io = new IntersectionObserver((list) => { if (list.some((en) => en.isIntersecting)) { io.disconnect(); pile.start(Math.max(0, Math.min(CAN_MAX, Math.floor((Auth.current() || u).cans || 0)))); } }, { threshold: 0.4 }); io.observe(pileEl); }
+      else pile.start(myCans);
       cansForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const picked = cansForm.querySelector("input[name=cans]:checked"), btn = cansForm.querySelector("#cans-save"), status = view.querySelector("#cans-status");
@@ -714,6 +722,7 @@
         try {
           const r = await Auth.api("POST", "/api/me/cans", { cans: n });
           Auth.update((x) => { x.cans = r.cans; });
+          if (pile) pile.set(r.cans);
           status.textContent = r.cans ? `You logged ${r.cans} of ${CAN_MAX}.` : "Nothing logged yet.";
           showTotal(r);
           toast(r.cans ? `Logged: ${r.cans} canned ${r.cans === 1 ? "good" : "goods"}. Thank you.` : "Set back to 0.");
