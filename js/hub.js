@@ -1,23 +1,17 @@
 /* Leader screens: run sheets, grading, the class list and parent sign-ups.
    Routes: #/hub  #/hub/week/2  #/hub/grade  #/hub/grade/week/2  #/hub/grade/<nickname>/<week>
            #/hub/class  #/hub/class/week/2  #/hub/kid/<nickname>  #/hub/signups
-   Every screen is a port of a shadcn/ui example (shadcn@2.1.0, MIT; the JSX is in
-   design/research/github/raw/shadcn-examples/), rebuilt with Basecoat 1.3.0 markup and Tailwind classes
-   (design/APP-UI.md):
+   The look is the workshop pages' (css/site.css + css/app-look.css): every screen starts with head(), the coloured panel
+   with a picture (pageTop() in js/app.js), and its cards and tables stand on white panels. Inside are Basecoat 1.3.0
+   components (design/APP-UI.md), laid out after shadcn/ui's examples (shadcn@2.1.0, MIT):
      Tables (grading queue, class, progress by week, parent sign-ups)
-                    tasks/: data-table.tsx (toolbar, bordered Table, pagination), data-table-toolbar.tsx (filter
-                    Input, faceted filters, Reset, View), data-table-faceted-filter.tsx (Popover + Command with
-                    checkbox rows and counts), data-table-column-header.tsx (sort menu per column),
-                    data-table-pagination.tsx, data-table-view-options.tsx, data-table-row-actions.tsx, and
-                    data/data.tsx's statuses (an icon + a word per status). Grid.js is no longer used here.
-     Run sheet      dashboard/page.tsx: heading row with the actions on the right, Tabs, then the
-                    "grid gap-4 md:grid-cols-2 lg:grid-cols-7" of Cards (col-span-4 + col-span-3);
-                    the plan is a Table with a TableFooter total (ui/table.tsx); team-switcher.tsx's outline button for the week.
-     Grading        cards/: a Card around the student's code (our CodeMirror window, read only), a Card form
-                    with the rubric as Checkboxes (cookie-settings.tsx rows), a Textarea (report-an-issue.tsx)
-                    and the footer Buttons Save grade / Send back to fix.
-     One student    cards/team-members.tsx header (Avatar + name + muted line), Tables, Cards.
-     Class sub-nav  forms/components/sidebar-nav.tsx (ghost links, the current one bg-muted).
+                    tasks/: data-table.tsx (toolbar, Table, pagination), data-table-toolbar.tsx (filter Input, faceted
+                    filters, Reset, View), data-table-faceted-filter.tsx, data-table-column-header.tsx (sort menu per
+                    column), data-table-pagination.tsx, data-table-view-options.tsx, data-table-row-actions.tsx, and
+                    data/data.tsx's statuses (an icon + a word per status).
+     Run sheet      Tabs, then Cards; the plan is a Table with a total.
+     Grading        a Card around the student's code (our CodeMirror window, read only) beside a Card form: the rubric as
+                    Checkboxes, a Textarea, Save grade / Send back to fix.
      Confirmations  Basecoat alert-dialog (shadcn AlertDialog).
    Icons: our own set (js/sw-icons.js). UI.lucide takes the Lucide name the shadcn example uses and returns our
    icon (CHROME in js/ui.js).
@@ -61,14 +55,13 @@ const Hub = (() => {
     if (u) { const n = Math.round(s / u[1]); text = RTF ? RTF.format(n, u[0]) : `${Math.abs(n)} ${u[0]}${Math.abs(n) === 1 ? "" : "s"} ago`; }
     return `<time datetime="${esc(new Date(t).toISOString())}">${esc(text)}</time>`;
   }
-  const head = (title, sub, right = "") => `<div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="space-y-1"><h1 class="page-title">${title}</h1>${sub ? `<p class="text-muted-foreground">${sub}</p>` : ""}</div>
-      ${right ? `<div class="flex flex-wrap items-center gap-2">${right}</div>` : ""}
-    </div>`;
+  // The top of a leader page. pic: a picture in assets/art, ground: its colour (js/app.js pageTop()).
+  const head = (look, title, sub, right = "", before = "") => A().pageTop({ look, title, sub, before, cls: "hub-top",
+    after: right ? `<div class="hub-acts">${right}</div>` : "" });
   const crumbs = (items) => `<nav class="breadcrumb" aria-label="Breadcrumb"><ol>${items.map(([href, text], i) => i < items.length - 1
-    ? `<li class="inline-flex items-center"><a class="transition-colors hover:text-foreground" href="${href}">${esc(text)}</a></li><li class="inline-flex items-center" aria-hidden="true">${lu("chevron-right")}</li>`
-    : `<li class="inline-flex items-center"><span class="font-normal text-foreground" aria-current="page">${esc(text)}</span></li>`).join("")}</ol></nav>`;
-  const empty = (title, text, foot = "") => `<section class="empty rounded-md border border-dashed p-8"><header><figure class="mb-2 text-muted-foreground">${lu("clipboard-list", "size-6")}</figure><h2 class="text-lg font-semibold">${title}</h2><p class="text-sm text-muted-foreground">${text}</p></header>${foot ? `<footer class="mt-4">${foot}</footer>` : ""}</section>`;
+    ? `<li class="inline-flex items-center"><a href="${href}">${esc(text)}</a></li><li class="inline-flex items-center" aria-hidden="true">${lu("chevron-right")}</li>`
+    : `<li class="inline-flex items-center"><span aria-current="page">${esc(text)}</span></li>`).join("")}</ol></nav>`;
+  const empty = (title, text, foot = "") => `<section class="empty paper"><header><figure class="mb-2 text-muted-foreground">${lu("clipboard-list", "size-6")}</figure><h2 class="text-lg font-semibold">${title}</h2><p class="text-sm text-muted-foreground">${text}</p></header>${foot ? `<footer class="mt-4">${foot}</footer>` : ""}</section>`;
 
   /* A project's state, as data.tsx's statuses: an icon and a word (never colour alone, never a pill). */
   const subKey = (sub) => !sub ? "none" : sub.status === "graded" ? "graded" : sub.status === "returned" ? "back" : "wait";
@@ -235,7 +228,7 @@ const Hub = (() => {
           </div>
           ${cols.some((c) => c.hide !== false) ? viewHtml() : ""}
         </div>
-        <div class="rounded-md border" data-dt-table></div>
+        <div class="hub-table" data-dt-table></div>
         <div data-dt-pages></div>
       </div>`;
     const box = root.querySelector("#" + id);
@@ -405,17 +398,18 @@ const Hub = (() => {
     const tab = (k, label, on) => `<button type="button" role="tab" id="rs-tab-${k}" aria-controls="rs-${k}" aria-selected="${on}" tabindex="${on ? 0 : -1}">${label}</button>`;
     A().render(`
       <div class="hub-sheet space-y-4">
-      ${head(`Week ${W.n}: ${esc(W.title)}`, `Your run sheet: the plan, the script, the answer key and the rubric.${date ? ` Week ${W.n} is on ${esc(date)}.` : ""}`,
+      ${head(["schedule", UI.weekLook(W.n)[1]], `Week ${W.n}: ${esc(W.title)}`, `Your run sheet: the plan, the script, the answer key and the rubric.${date ? ` Week ${W.n} is on ${esc(date)}.` : ""}`,
         `${weekPicker("rs-week", W.n, (k) => `#/hub/week/${k}`)}
          <button type="button" class="btn no-print" data-variant="outline" data-print>${lu("printer")}Print</button>
          <a class="btn no-print" href="#/teach/${W.n}/1">${lu("presentation")}Start teaching</a>`)}
       <div class="tabs space-y-4" id="rs-tabs">
-        <nav role="tablist" aria-label="Run sheet" class="no-print max-w-full justify-start overflow-x-auto">
+        <nav role="tablist" aria-label="Run sheet" class="no-print">
           ${tab("overview", "Overview", true)}${tab("script", "Script", false)}${tab("project", "Project and quiz", false)}${tab("key", "Answer key", false)}
         </nav>
         <div role="tabpanel" id="rs-overview" aria-labelledby="rs-tab-overview" tabindex="0" class="space-y-4 ${PANEL}">
-          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-            <div class="card md:col-span-2 lg:col-span-4">
+          <div class="hub-cols">
+            <div>
+            <div class="card">
               <header><h2>Plan</h2><p>A ${esc(S.session.minutes)}-minute workshop. Teach mode shows the script one step at a time, with the example code ready to run.</p></header>
               <section><div class="table-container" tabindex="0" role="region" aria-label="Plan for Week ${W.n}"><table class="table">
                 <caption class="sr-only">Plan for Week ${W.n}</caption>
@@ -428,20 +422,20 @@ const Hub = (() => {
                 <tfoot><tr><td colspan="2">Total</td><td class="text-end tabular-nums">${total}</td></tr></tfoot>
               </table></div></section>
             </div>
-            <div class="card md:col-span-2 lg:col-span-3 no-print" id="logbox">
-              <header><h2>Session log</h2><p>Saved for all leaders. Use it for the FBLA report.</p></header>
-              <section>${loading("the log")}</section>
-            </div>
-          </div>
-          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-            <div class="card md:col-span-1 lg:col-span-4">
+            <div class="card">
               <header><h2>What students learn</h2><p>${ph(W.learn)}</p></header>
               <section class="space-y-4 text-sm">
                 <div class="space-y-2"><h3 class="text-sm font-medium">Students will be able to say</h3><ul class="ml-6 list-disc">${W.skills.map((k) => `<li>${esc(S.skills[k].can)}</li>`).join("")}</ul></div>
                 <p class="text-muted-foreground">Standards: ${W.standards.map(esc).join("; ")} (CSTA K-12 CS Standards, Level 2).</p>
               </section>
             </div>
-            <div class="card md:col-span-1 lg:col-span-3">
+            </div>
+            <div>
+            <div class="card no-print" id="logbox">
+              <header><h2>Session log</h2><p>Saved for all leaders. Use it for the FBLA report.</p></header>
+              <section>${loading("the log")}</section>
+            </div>
+            <div class="card">
               <header><h2>Before class</h2><p>Bring these, and get the room ready.</p></header>
               <section class="space-y-4 text-sm">
                 <ul class="ml-6 list-disc">${W.plan.materials.map((m) => `<li>${ph(m)}</li>`).join("")}</ul>
@@ -451,6 +445,7 @@ const Hub = (() => {
                   <li>Run through the project yourself once.</li>
                 </ol>
               </section>
+            </div>
             </div>
           </div>
         </div>
@@ -569,9 +564,9 @@ const Hub = (() => {
   /* ---------- Grading queue: the Tasks example ---------- */
   async function grade(u, filter) {
     const wk = parseInt(filter, 10) || 0;
-    A().render(`<div class="space-y-8">
-      <div id="gh">${head("Grade projects", "Every project students turn in lands here.")}</div>
-      <div id="q">${loading("projects")}</div></div>`, "Grade projects");
+    A().render(`<div class="space-y-6">
+      <div id="gh">${head(["check", ""], "Grade projects", "Every project students turn in lands here.")}</div>
+      <section class="paper" aria-label="Projects turned in" id="q">${loading("projects")}</section></div>`, "Grade projects");
     const mine = location.hash;
     let d;
     try { d = await load(); } catch (e) { if (location.hash === mine) $("#q").innerHTML = fail(e); return; }
@@ -583,7 +578,7 @@ const Hub = (() => {
     rows.sort((a, b) => (rank[a.sub.status] - rank[b.sub.status]) || (a.sub.status === "submitted" ? new Date(a.sub.at) - new Date(b.sub.at) : new Date(b.sub.at) - new Date(a.sub.at)));
     const waiting = rows.filter((r) => r.sub.status === "submitted");
     const next = (wk && waiting.find((r) => r.n === wk)) || waiting[0];
-    $("#gh").innerHTML = head("Grade projects",
+    $("#gh").innerHTML = head(["check", ""], "Grade projects",
       waiting.length ? `${plural(waiting.length, "project")} waiting for a grade. The oldest is at the top.` : "Nothing is waiting for a grade. You're all caught up.",
       `<a class="btn" data-variant="outline" href="/api/class/grades.csv" download="grades.csv">${lu("download")}Download grades (CSV)</a>
        ${next ? `<a class="btn" href="#/hub/grade/${enc(next.k.name)}/${next.n}">Grade next: ${esc(next.k.name)}, Week ${next.n}</a>` : ""}`);
@@ -628,9 +623,9 @@ const Hub = (() => {
   async function gradeOne(u, name, n) {
     const W = WK(n);
     if (!W) return A().go("#/hub/grade");
-    A().render(`<div class="space-y-6">
-      ${crumbs([["#/hub/grade", "Grade projects"], ["", `${name}, Week ${n}`]])}
-      <div id="g">${loading("the project")}</div></div>`, "Grade");
+    const where = crumbs([["#/hub/grade", "Grade projects"], ["", `${name}, Week ${n}`]]);
+    A().render(`<div id="g">${head(UI.weekLook(n), `${esc(name)}: ${esc(W.task.title)}`, `Week ${n} project.`, "", where)}
+      <div class="paper">${loading("the project")}</div></div>`, "Grade");
     const mine = location.hash;
     let d, key = null;
     try { [d, key] = await Promise.all([load(), Auth.api("GET", "/api/class/answers").catch(() => null)]); } catch (e) { if (location.hash === mine) $("#g").innerHTML = fail(e); return; }
@@ -646,19 +641,10 @@ const Hub = (() => {
     const nx0 = queue[0];
     const nextHref = (x) => `#/hub/grade/${enc(x[0])}/${x[1]}`;
     $("#g").innerHTML = `<div class="space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-          ${avatar(k.name, "lg")}
-          <div class="space-y-1">
-            <h1 class="page-title">${esc(k.name)}: ${esc(T.title)}</h1>
-            <p class="text-muted-foreground">${esc(k.name)}${k.grade ? `, in ${esc(k.grade)},` : ""} turned in this Week ${n} project ${ago(sub.at)}${sub.tries > 1 ? ` on try ${sub.tries}` : ""}.</p>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-4">
-          <p class="text-sm" id="gst">${subChip(sub)}</p>
-          ${nx0 ? `<a class="btn" data-variant="outline" href="${nextHref(nx0)}">Skip to ${esc(nx0[0])}, Week ${nx0[1]}${lu("arrow-right")}</a>` : ""}
-        </div>
-      </div>
+      ${head(UI.weekLook(n), `${esc(k.name)}: ${esc(T.title)}`,
+        `${esc(k.name)}${k.grade ? `, in ${esc(k.grade)},` : ""} turned in this Week ${n} project ${ago(sub.at)}${sub.tries > 1 ? ` on try ${sub.tries}` : ""}.`,
+        `<p class="hub-state" id="gst">${subChip(sub)}</p>
+          ${nx0 ? `<a class="btn" data-variant="outline" href="${nextHref(nx0)}">Skip to ${esc(nx0[0])}, Week ${nx0[1]}${lu("arrow-right")}</a>` : ""}`, where)}
       <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div class="min-w-0 space-y-4">
           <div class="card">
@@ -797,12 +783,12 @@ const Hub = (() => {
   }
 
   /* ---------- Class ---------- */
-  // forms/components/sidebar-nav.tsx, laid out in a row: ghost links, the current one bg-muted.
-  const classNav = (on, kids, signups) => `<nav class="flex flex-wrap gap-2" aria-label="Class pages">
-      ${[["#/hub/class", "Students", "kids", kids], ["#/hub/signups", "Parent sign-ups", "signups", signups]].map(([href, text, k, n]) => `<a class="btn justify-start ${on === k ? "bg-muted hover:bg-muted" : "hover:bg-transparent hover:underline"}" data-variant="ghost" href="${href}"${on === k ? ' aria-current="page"' : ""}>${text}${n === "" || n == null ? "" : `<span class="text-muted-foreground tabular-nums">${n}</span>`}</a>`).join("")}
+  // The two class pages, as the same pill group as the tabs.
+  const classNav = (on, kids, signups) => `<nav class="seg" aria-label="Class pages">
+      ${[["#/hub/class", "Students", "kids", kids], ["#/hub/signups", "Parent sign-ups", "signups", signups]].map(([href, text, k, n]) => `<a href="${href}"${on === k ? ' aria-current="page"' : ""}>${text}${n === "" || n == null ? "" : `<span class="tab-n">${n}</span>`}</a>`).join("")}
     </nav>`;
   async function klass(u, wkArg) {
-    A().render(`<div class="space-y-6">${head("Class", "Everyone signed up for the workshops: who is here, where they are and their project grades.")}<div id="c">${loading("the class")}</div></div>`, "Class");
+    A().render(`<div class="space-y-6">${head(["school", "is-sun"], "Class", "Everyone signed up for the workshops: who is here, where they are and their project grades.")}<div id="c"><div class="paper">${loading("the class")}</div></div></div>`, "Class");
     const mine = location.hash;
     let d;
     try { d = await load(); } catch (e) { if (location.hash === mine) $("#c").innerHTML = fail(e); return; }
@@ -824,13 +810,13 @@ const Hub = (() => {
         <p id="${id}-help" class="text-sm text-muted-foreground">${esc(help)}</p>
         <div><button type="button" class="btn" data-variant="link" data-size="sm" data-new="${which}">Make a new ${which} code</button></div>
       </div>`;
-    $("#c").innerHTML = `<div class="space-y-8">
+    $("#c").innerHTML = `<div class="space-y-6">
       ${classNav("kids", kids.length, d.signups)}
       <div id="flash" class="empty:hidden" role="status"></div>
-      <section class="space-y-4" aria-labelledby="kd">
+      <section class="paper space-y-4" aria-labelledby="kd">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div class="space-y-1">
-            <h2 id="kd" class="text-xl font-semibold tracking-tight">Attendance and progress</h2>
+            <h2 id="kd" class="paper-h">Attendance and progress</h2>
             <p class="text-sm text-muted-foreground"><strong class="font-semibold text-foreground"><span id="hc">${present.size}</span> of ${kids.length}</strong> marked here for Week ${n}. Tick Here as students arrive.</p>
           </div>
           <div class="flex items-center gap-2">
@@ -841,16 +827,16 @@ const Hub = (() => {
         <div id="roster">${kids.length ? "" : empty("No students yet.", "They make an account at the start of Week 1 with the class code below.")}</div>
       </section>
       ${kids.length ? `
-      <section class="space-y-4" aria-labelledby="bw">
+      <section class="paper space-y-4" aria-labelledby="bw">
         <div class="space-y-1">
-          <h2 id="bw" class="text-xl font-semibold tracking-tight">Progress by week</h2>
+          <h2 id="bw" class="paper-h">Progress by week</h2>
           <p class="text-sm text-muted-foreground">Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project. A Grade link means that week's project is waiting for you. Skills and the Week ${inboxWeek} practice inbox score are on each student's page.</p>
         </div>
         <div id="byweek"></div>
       </section>` : ""}
       <div class="card">
         <header><h2>Sign-up code</h2><p>The code stays hidden so it never shows on the projector. Press Show to see it.</p></header>
-        <section class="grid gap-6 md:grid-cols-2">
+        <section class="grid gap-6 md:grid-cols-2" id="cc-box">
           ${codeField("cc", "Class code", "Students type it once, when they make their account.", d.classCode, "class")}
         </section>
         <footer><p class="text-sm text-muted-foreground"><strong class="font-medium text-foreground">Leaders:</strong> ${d.leaders.map((l) => esc(l.name) + (l.admin ? " (admin)" : "")).join(", ")}</p></footer>
@@ -968,9 +954,9 @@ const Hub = (() => {
 
   /* ---------- One student ---------- */
   async function kid(u, name) {
-    A().render(`<div class="space-y-6">
-      ${crumbs([["#/hub/class", "Class"], ["", name]])}
-      <div id="k">${loading("this student")}</div></div>`, name);
+    const where = crumbs([["#/hub/class", "Class"], ["", name]]);
+    A().render(`<div id="k">${head(["backpack", ""], esc(name), "", "", where)}
+      <div class="paper">${loading("this student")}</div></div>`, name);
     const mine = location.hash;
     let d;
     try { d = await load(); } catch (e) { if (location.hash === mine) $("#k").innerHTML = fail(e); return; }
@@ -983,16 +969,10 @@ const Hub = (() => {
     const keyOf = (x) => x.trim().toLowerCase().replace(/\s+/g, " ");
     const I = whereIs(k), L = level(k);
     const yes = (on, word) => `<span class="inline-flex items-center whitespace-nowrap">${lu(on ? "circle-check" : "circle", "mr-2 h-4 w-4 shrink-0 text-muted-foreground")}<span>${word || (on ? "Done" : "Not yet")}</span></span>`;
-    const fact = (t, v) => `<div class="space-y-1"><dt class="text-sm text-muted-foreground">${t}</dt><dd class="font-medium">${v}</dd></div>`;
+    const fact = (t, v) => `<div class="space-y-1"><dt class="text-sm text-muted-foreground">${t}</dt><dd class="hub-fact">${v}</dd></div>`;
     $("#k").innerHTML = `
       <div class="hub-kid space-y-6">
-      <div class="flex items-center gap-4">
-        ${avatar(k.name, "lg")}
-        <div class="space-y-1">
-          <h1 class="page-title">${esc(k.name)}</h1>
-          <p class="text-muted-foreground">Last active ${I.seen ? ago(new Date(I.seen).toISOString()) : "not yet"}.</p>
-        </div>
-      </div>
+      ${head(["backpack", ""], esc(k.name), `Last active ${I.seen ? ago(new Date(I.seen).toISOString()) : "not yet"}.`, "", where)}
       <div class="card no-print">
         <header><h2>Where ${esc(k.name)} is</h2><p>Sign-up details and progress so far.</p></header>
         <section><dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -1007,10 +987,10 @@ const Hub = (() => {
         </dl></section>
       </div>
       ${weak.length ? note("warning", `${esc(k.name)} needs help with ${weak.map((key) => esc(S.skills[key].name)).join(", ")}.`, `<p>${weak.map((key) => `${esc(S.skills[key].name)}: ${Math.round(skill(k, key).acc * 100)}% right`).join(". ")}. Try a quick one-on-one and redo that week's drill together.</p>`, "no-print") : ""}
-      <section class="space-y-4 no-print" aria-labelledby="kw">
-        <div class="space-y-1"><h2 id="kw" class="text-xl font-semibold tracking-tight">Weeks and projects</h2>
+      <section class="paper space-y-4 no-print" aria-labelledby="kw">
+        <div class="space-y-1"><h2 id="kw" class="paper-h">Weeks and projects</h2>
           <p class="text-sm text-muted-foreground">Week ${inboxWeek} practice inbox: ${inboxOf(k) ? `${inboxOf(k).first} of ${inboxOf(k).total} emails right on the first try.` : "not sorted yet."}</p></div>
-        <div class="rounded-md border"><div class="table-container"><table class="table">
+        <div class="hub-table"><div class="table-container"><table class="table">
           <caption class="sr-only">${esc(k.name)}'s weeks</caption>
           <thead><tr><th>Week</th><th>Here</th>${STEPS.map(([key]) => `<th>${esc(tabName(null, key))}</th>`).join("")}<th>Project grade</th></tr></thead>
           <tbody>${S.weeks.map((w) => {
@@ -1022,9 +1002,9 @@ const Hub = (() => {
           }).join("")}</tbody>
         </table></div></div>
       </section>
-      <section class="space-y-4 no-print" aria-labelledby="ks">
-        <h2 id="ks" class="text-xl font-semibold tracking-tight">Skills</h2>
-        <div class="rounded-md border"><div class="table-container"><table class="table">
+      <section class="paper space-y-4 no-print" aria-labelledby="ks">
+        <h2 id="ks" class="paper-h">Skills</h2>
+        <div class="hub-table"><div class="table-container"><table class="table">
           <caption class="sr-only">${esc(k.name)}'s skills</caption>
           <thead><tr><th>Skill</th><th>Week</th><th class="text-end">Right</th><th class="text-end">Tries</th><th class="text-end">Accuracy</th><th>Status</th></tr></thead>
           <tbody>${Object.keys(S.skills).map((key) => {
@@ -1067,7 +1047,7 @@ const Hub = (() => {
 
   /* ---------- Parent sign-ups from the homepage form ---------- */
   async function signups() {
-    A().render(`<div class="space-y-6">${head("Parent sign-ups", "Families who filled in the sign-up form on the website. Only leaders can see this.")}<div id="s">${loading("sign-ups")}</div></div>`, "Parent sign-ups");
+    A().render(`<div class="space-y-6">${head(["mail", "is-soft"], "Parent sign-ups", "Families who filled in the sign-up form on the website. Only leaders can see this.")}<div id="s"><div class="paper">${loading("sign-ups")}</div></div></div>`, "Parent sign-ups");
     const mine = location.hash;
     let d, kids = null;
     try { [d, kids] = await Promise.all([Auth.api("GET", "/api/class/signups"), load().then((x) => x.students.length).catch(() => null)]); } catch (e) { if (location.hash === mine) $("#s").innerHTML = fail(e); return; }
@@ -1075,8 +1055,9 @@ const Hub = (() => {
     const rows = d.signups.slice().reverse();
     const total = rows.reduce((s, r) => s + (+r.qty || 1), 0);
     $("#s").innerHTML = `<div class="space-y-6">${classNav("signups", kids == null ? "" : kids, rows.length)}<div id="flash" class="empty:hidden" role="status"></div>` + (rows.length ? `
-      <p class="text-sm text-muted-foreground"><strong class="font-semibold text-foreground">${rows.length} famil${rows.length === 1 ? "y" : "ies"}</strong> signed up <strong class="font-semibold text-foreground">${plural(total, "student")}</strong>. Use these emails only to contact families about the workshops.</p>
-      <div id="sgrid"></div>` : empty("No sign-ups yet.", "They appear here when a parent fills in the form on the Sign up page.")) + "</div>";
+      <section class="paper space-y-4" aria-label="Parent sign-ups">
+      <p class="text-muted-foreground"><strong class="font-semibold text-foreground">${rows.length} famil${rows.length === 1 ? "y" : "ies"}</strong> signed up <strong class="font-semibold text-foreground">${plural(total, "student")}</strong>. Use these emails only to contact families about the workshops.</p>
+      <div id="sgrid"></div></section>` : empty("No sign-ups yet.", "They appear here when a parent fills in the form on the Sign up page.")) + "</div>";
     if (!rows.length) return;
     const grades = [...new Set(rows.map((r) => String(r.grade || "")).filter(Boolean))].sort();
     dataTable($("#sgrid"), {

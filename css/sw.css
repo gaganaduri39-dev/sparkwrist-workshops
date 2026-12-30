@@ -1007,7 +1007,6 @@ html.still *, html.still *::before, html.still *::after { animation: none !impor
 .sw-bg--close { -webkit-mask-image: linear-gradient(#000 55%, transparent 100%); mask-image: linear-gradient(#000 55%, transparent 100%); }
 body:has(.sw-close) .sw-bg--foot { top: -3.5rem; -webkit-mask-image: linear-gradient(transparent 0, #000 7rem); mask-image: linear-gradient(transparent 0, #000 7rem); }   /* 3.5rem: less than the band's bottom padding, so it never reaches the button */
 @media (max-width: 1023px) { .sw-bg--footer { -webkit-mask-image: linear-gradient(#000 0%, transparent 13rem); mask-image: linear-gradient(#000 0%, transparent 13rem); } }
-.sw-bg--auth { z-index: 0; }   /* the turning sphere sits in the middle of the navy side, clear of the words at the bottom: no fade needed */
 @media (max-width: 599px) {
   .sw-bg--hero { height: 32rem;
     -webkit-mask-image: radial-gradient(ellipse 14rem 14rem at 50% 14.5rem, transparent 80%, #000 135%), linear-gradient(#000 45%, transparent 94%);

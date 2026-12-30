@@ -1,6 +1,6 @@
 /* =====================================================================
    SparkWrist learning site (app.html): the app frame.
-   Load order in app.html:  css/app.css  ->  css/app-ui.css  ->  screen sheets.
+   Load order in app.html:  app.css, app-ui.css, app-inbox.css, site.css, app-look.css.
 
    This file loads FIRST because it sets the order of the cascade layers:
      properties, theme, base     Tailwind (css/app-ui.css): preflight
@@ -10,12 +10,12 @@
      utilities                   Tailwind classes written in the markup
    So preflight cannot flatten the Sparky launcher, and sw.css's old .btn / .input
    rules cannot change a Basecoat control (Basecoat's layer is later).
-   The few rules after the import are the frame only: everything you see on a
-   screen is a Basecoat component or Tailwind utility classes (design/APP-UI.md).
+   The few rules after the import are the frame only. The controls are Basecoat components
+   (design/APP-UI.md); how the screens look is css/site.css and css/app-look.css.
 
    1. Layers and sw.css
    2. Links inside the app (shadcn: inherit colour, no underline)
-   3. Frame: logged out, focus on the h1, the logo size
+   3. Frame: focus on the h1, no footer when logged out
    4. Dialogs and toasts (plain dimmed backdrop, toaster above the Sparky launcher, beside it on a phone
       while Sparky's panel is open)
    5. Print
@@ -23,7 +23,7 @@
 
 /* 1. Layers and sw.css */
 @layer properties, theme, base, sw, components, utilities;
-@import url("sw.css?v=62") layer(sw);
+@import url("sw.css?v=63") layer(sw);
 
 /* 2. Links. sw.css underlines every link in blue; shadcn's preflight lets a link take its
    parent's colour and leaves the look to its classes (main-nav: "text-sm font-medium
@@ -65,25 +65,9 @@ html { scroll-padding-bottom: 6rem; }
 .app-main:focus { outline: none; }
 /* render() moves focus to the page's h1 for screen readers. It is not a control, so no ring. */
 .app-view h1[tabindex="-1"]:focus { outline: none; }
-/* Logged out (route() adds .sea to <main>): the authentication page fills the space, no padding */
-.app-main.sea > .app-view { padding: 0; }
-/* shadcn's authentication page is 800px tall. Ours grows to fill a taller screen, so the navy side runs down to the
-   footer and the form stays centred in the space. */
-.app-view:has(> .auth) { display: flex; flex-direction: column; }
-.app-view > .auth { flex: 1 0 auto; }
-.auth > .auth-side { align-self: stretch; height: auto; }
 /* No footer on log in and sign up (owner's call): the page is the two halves and nothing else. */
 body:has(.app-main.sea) .app-foot { display: none; }
-/* Home, Canned goods: the student's own cans (js/cans.js) in a small navy panel, like the goal band on the home page,
-   and under it the four choices (0 to 3) side by side */
-.home-cans-pile { position: relative; isolation: isolate; overflow: hidden; height: 9rem; border-radius: 12px; background: var(--navy); touch-action: pan-y pinch-zoom; }
-.home-cans-pile[hidden] { display: none; }
-.home-cans-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
-.app-logo { min-height: 0; }
-.app-logo .logo-svg { height: 26px; }
-.app-foot-logo { min-height: 0; }
-.app-foot-logo .logo-svg { height: 21px; }
-.app-foot-slogan:empty { display: none; }
+.app-logo, .app-foot-logo { min-height: 0; }
 
 /* 4. Dialogs and toasts.
    Basecoat blurs the page behind a dialog (backdrop-blur); shadcn's Dialog dims it with a plain overlay, and

@@ -1,4 +1,4 @@
-/* Shared bits used by every page: escaping, placeholders, logo, icons, Sparky and week artwork. */
+/* Shared bits used by every page: escaping, placeholders, logo, icons, pictures and the arrow button. */
 const UI = (() => {
   const S = window.SPARK;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -63,29 +63,16 @@ const UI = (() => {
       : "";
   };
 
-  /* Sparky, the workshop helper robot. size = width in px. "face" crops to just the head (for avatars). */
-  function sparky(size = 120, { face = false, wave = true, dark = false, label = "" } = {}) {
-    const ink = dark ? "#FFFFFF" : "#13294B"; // outline colour: white when Sparky stands on navy
-    const vb = face ? "14 0 172 146" : "0 0 200 226";
-    const h = Math.round(size * (face ? 146 / 172 : 226 / 200));
-    return `<svg class="sparky-bot${wave ? " waves" : ""}" viewBox="${vb}" width="${size}" height="${h}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'} focusable="false">
-      ${face ? "" : `<g class="bot-arm-l"><path d="M54 170 Q30 174 30 194" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/><circle cx="30" cy="197" r="9" fill="#2F6FEB" stroke="${ink}" stroke-width="5"/></g>
-      <g class="bot-arm-r"><path d="M146 168 Q172 164 174 140" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/><circle cx="174" cy="135" r="10" fill="#2F6FEB" stroke="${ink}" stroke-width="5"/></g>
-      <rect x="66" y="205" width="26" height="14" rx="7" fill="${ink}"/><rect x="108" y="205" width="26" height="14" rx="7" fill="${ink}"/>
-      <rect x="88" y="136" width="24" height="14" fill="${ink}"/>
-      <rect x="52" y="147" width="96" height="62" rx="20" fill="#FFFFFF" stroke="${ink}" stroke-width="6"/>
-      <path d="M105 158 L88 182 H99 L95 199 L113 174 H102 Z" fill="#FFD23F" stroke="#13294B" stroke-width="4" stroke-linejoin="round"/>`}
-      <path d="M100 36 V20" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>
-      <circle class="bot-spark" cx="100" cy="14" r="9" fill="#FFD23F" stroke="${ink}" stroke-width="5"/>
-      <rect x="17" y="70" width="18" height="36" rx="7" fill="#FFD23F" stroke="${ink}" stroke-width="5"/>
-      <rect x="165" y="70" width="18" height="36" rx="7" fill="#FFD23F" stroke="${ink}" stroke-width="5"/>
-      <rect x="30" y="34" width="140" height="106" rx="32" fill="#2F6FEB" stroke="${ink}" stroke-width="6"/>
-      <rect x="46" y="52" width="108" height="64" rx="22" fill="#13294B"/>
-      <g class="bot-eyes"><circle cx="78" cy="80" r="11" fill="#FFD23F"/><circle cx="122" cy="80" r="11" fill="#FFD23F"/><circle cx="82" cy="76" r="3.5" fill="#FFFFFF"/><circle cx="126" cy="76" r="3.5" fill="#FFFFFF"/></g>
-      <path d="M87 98 Q100 108 113 98" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="56" cy="124" r="4" fill="#FFFFFF" fill-opacity=".5"/><circle cx="144" cy="124" r="4" fill="#FFFFFF" fill-opacity=".5"/>
-    </svg>`;
-  }
+  /* The pictures: assets/art (stickers by Streamline, CC BY 4.0, recoloured; assets/art/README.md).
+     art("key", "stk") gives the <img>. Each week has one picture and the colour it stands on: "" blue, "is-soft"
+     light blue, "is-sun" yellow (css/site.css: .ring-art, .week-top). Home, What we teach and the learning site all
+     read it from here. */
+  const V = "?v=63";
+  const art = (name, cls = "") => `<img${cls ? ` class="${esc(cls)}"` : ""} src="assets/art/${name}.svg${V}" width="320" height="320" alt="">`;
+  const WEEK_LOOK = { 1: ["passport", ""], 2: ["key", "is-soft"], 3: ["arrows", "is-sun"], 4: ["shield", "is-sun"], 5: ["phish", ""], 6: ["wrench", "is-soft"] };
+  const weekLook = (n) => WEEK_LOOK[n] || ["code", ""];
+  // The Arrow Fill Button (css/sw.css .sw-afb). more: words for screen readers only.
+  const go = (href, words, more = "") => `<a class="sw-afb" href="${esc(href)}" data-afb><span class="sw-afb-label">${esc(words)}${more ? `<span class="sr-only"> ${esc(more)}</span>` : ""}</span><span class="sw-afb-fill" aria-hidden="true"></span><span class="sw-afb-over" aria-hidden="true"><span>${esc(words)}</span></span><span class="sw-afb-icon" aria-hidden="true"><span>${icon("arrow", 22)}</span><span>${icon("arrow", 22)}</span></span></a>`;
 
   function thisWeek() {
     if (!S.startDate) return { index: 0, started: false };
@@ -108,5 +95,5 @@ const UI = (() => {
   const py = (code) => (window.SWEditor && typeof window.SWEditor.highlight === "function"
     ? window.SWEditor.highlight(String(code ?? "")) : esc(code));
 
-  return { esc, ph, isPh, fill, logo, mark, icon, lucide, sparky, thisWeek, weekDate, py };
+  return { esc, ph, isPh, fill, logo, mark, icon, lucide, art, weekLook, go, thisWeek, weekDate, py };
 })();

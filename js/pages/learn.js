@@ -43,21 +43,18 @@
       <div class="week-file" id="wk-${w.n}-code" data-code-file="${esc(s.file)}"><pre aria-labelledby="wk-${w.n}-file"><code>${esc(s.code)}</code></pre></div>
       <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-copy="#wk-${w.n}-code" aria-label="Copy the Week ${w.n} code"><span data-icon="copy" data-icon-size="16" aria-hidden="true"></span><span data-copy-label>Copy</span></button>`;
 
-  // Which picture and which ground each week gets: the same as its card on the home page (js/pages/home.js)
-  const LOOK = { 1: ["passport", ""], 2: ["key", "is-soft"], 3: ["arrows", "is-sun"], 4: ["shield", "is-sun"], 5: ["phish", ""], 6: ["wrench", "is-soft"] };
-
   // The list of weeks: links, not buttons, so every week has a real anchor.
   toc.innerHTML = S.weeks.map((w) => `
     <li><a class="learn-toc-link" href="#week-${w.n}" data-week="${w.n}"><span class="learn-toc-n"><span class="sr-only">Week </span>${w.n}<span class="sr-only">:</span></span> ${esc(w.title)}</a></li>`).join("");
 
   box.innerHTML = S.weeks.map((w) => {
-    const s = sample(w), [art, ground] = LOOK[w.n] || ["code", ""];
+    const s = sample(w), [art, ground] = UI.weekLook(w.n);
     const skills = (w.skills || []).map((k) => S.skills && S.skills[k]).filter(Boolean);
     return `
       <section class="week" id="week-${w.n}" aria-labelledby="week-${w.n}-title">
         <div class="week-top ${ground}">
           <div><h2 id="week-${w.n}-title"><span>Week ${w.n}:</span> ${esc(w.title)}</h2><p>${ph(w.do || w.learn || "")}</p></div>
-          <img src="assets/art/${art}.svg?v=63" width="320" height="320" alt="">
+          ${UI.art(art)}
         </div>
         <div class="week-in">
           ${skills.length ? `<div><h3>By the end of the week</h3><ul class="ticks" role="list">${skills.map((k) => `<li><span>${can(k.can)}</span></li>`).join("")}</ul></div>` : ""}

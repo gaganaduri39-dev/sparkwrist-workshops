@@ -17,7 +17,7 @@
   const act = document.getElementById("hero-actions");
   if (me && act) {
     const words = me.role === "leader" ? "Open the run sheets" : "Go to my page";
-    act.innerHTML = `<a class="sw-afb" href="app.html" data-afb><span class="sw-afb-label">${words}</span><span class="sw-afb-fill" aria-hidden="true"></span><span class="sw-afb-over" aria-hidden="true"><span>${words}</span></span><span class="sw-afb-icon" aria-hidden="true"><span data-icon="arrow" data-icon-size="22"></span><span data-icon="arrow" data-icon-size="22"></span></span></a>
+    act.innerHTML = `${UI.go("app.html", words)}
       <button type="button" class="sw-btn sw-btn--secondary hero-second" id="home-out">Log out ${esc(me.name)}</button>`;
     document.getElementById("home-out").addEventListener("click", () => { Auth.signOut().then(() => location.reload()); });
   }
@@ -155,7 +155,6 @@
      js/content.js; here only which picture and which ground each one gets. The whole card opens that week. */
   const weeksBox = document.getElementById("home-weeks");
   if (weeksBox && S.weeks) {
-    const LOOK = { 1: ["passport", ""], 2: ["key", "is-soft"], 3: ["arrows", "is-sun"], 4: ["shield", "is-sun"], 5: ["phish", ""], 6: ["wrench", "is-soft"] };
     const SHORT = {
       1: "Asks for two made-up words and a number, then prints an agent file.",
       2: "A vault game that locks after 7 wrong guesses.",
@@ -165,9 +164,9 @@
       6: "Every tool behind one menu, presented on Showcase Day."
     };
     weeksBox.innerHTML = S.weeks.map((w) => {
-      const [art, ground] = LOOK[w.n] || ["code", ""];
+      const [art, ground] = UI.weekLook(w.n);
       return `<li><a class="ring" href="learn.html#week-${w.n}">
-        <span class="ring-art ${ground}"><img src="assets/art/${art}.svg?v=63" width="320" height="320" alt=""></span>
+        <span class="ring-art ${ground}">${UI.art(art)}</span>
         <span class="ring-words"><h3>${esc(w.task && w.task.title || w.title)}</h3><p>${esc(SHORT[w.n] || w.do || "")}</p><span class="round" aria-hidden="true">${SW.icon("arrow", 20)}</span></span>
       </a></li>`;
     }).join("");

@@ -18,7 +18,7 @@
     food:    { shape: "warp",    back: NIGHT,     front: "#2459C4", px: 4, scale: 1.3, speed: 0.6, frame: 33000 },
     parents: { shape: "warp",    back: NIGHT,     front: "#2459C4", px: 4, scale: 1.4, speed: 0.6, frame: 47000 },
     order:   { shape: "warp",    back: NIGHT,     front: "#2459C4", px: 4, scale: 1.4, speed: 0.6, frame: 62000 },
-    auth:    { shape: "sphere",  back: "#13294B", front: BLUE,      px: 4, scale: 0.55, speed: 1, frame: 12000, fixed: true }
+    auth:    { shape: "sphere",  back: NIGHT,     front: BLUE,      px: 4, scale: 0.84, speed: 1, frame: 12000, fixed: true }
   };
   const still = document.documentElement.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const phone = matchMedia("(max-width: 599px)").matches;

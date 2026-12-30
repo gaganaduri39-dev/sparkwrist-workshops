@@ -3,7 +3,7 @@
    Hash routes: #/login  #/signup  #/week/3/quiz  #/play  #/certificate  #/account  #/hub/... */
 (() => {
   const S = window.SPARK;
-  const { esc, ph, icon, sparky, thisWeek, weekDate } = UI;
+  const { esc, ph, thisWeek, weekDate } = UI;
   const view = document.getElementById("view");
   const STEPS = [["lesson", "Step by step"], ["activity", "Code lab"], ["drill", "Drill"], ["quiz", "Quiz"], ["takehome", "Project"]];
   // A week can rename a task in content.js with tabs: { activity: "Plan your talk" }.
@@ -71,16 +71,11 @@
   // Tab titles read "Page | SparkWrist", the way most sites write theirs (Khan Academy, Stripe, UptimeRobot).
   const title = (t) => { document.title = `${t} | SparkWrist`; };
 
-  /* The app shell (app.html). Port of shadcn/ui's Dashboard example (shadcn@2.1.0, MIT,
-     app/(app)/examples/dashboard): the bordered top bar with main-nav.tsx on the left and user-nav.tsx on the right.
-     main-nav: text links "text-sm font-medium transition-colors hover:text-primary", every link but the current one
-     also "text-muted-foreground"; the current one has aria-current="page".
-     user-nav: an avatar-only round ghost button (the theme's 44px icon circle around the h-8 w-8 avatar) opening a dropdown menu (w-56, aligned to the end) with the
-     nickname and account type as its label, a separator, the account's pages, a separator and Log out.
-     Built from Basecoat's dropdown-menu and avatar markup (basecoatui.com/components/dropdown-menu, "avatar" example);
-     Basecoat's script opens it, moves with the arrow keys, closes on Escape or a click outside and puts focus back.
-     Log out stays [data-out] (the document click handler below). Logged out, the bar is hidden: the log in and
-     sign-up screens are the shadcn Authentication page, which has its own top-right link.
+  /* The bar at the top (app.html): this site's links, with aria-current on the page you are on, and the round account
+     button at the right. The button is shadcn/ui's user-nav.tsx (shadcn@2.1.0, MIT) on Basecoat's dropdown-menu and
+     avatar markup: the nickname and account type, the account's pages, Log out. Basecoat's script opens it, moves with
+     the arrow keys, closes on Escape or a click outside and puts focus back. Log out stays [data-out] (the document
+     click handler below). Logged out, the bar is hidden: log in and sign up have their own top row (authPage()).
      Students: Home, My skills, Playground, Certificate. Leaders: Run sheets, Grade, Class, The weeks, Playground. */
   function menu(u) {
     const bar = document.querySelector(".app-bar");
@@ -99,15 +94,13 @@
     const links = leader
       ? [["#/hub", "Run sheets", /^#\/?$|^#\/hub\/?$|^#\/hub\/week|^#\/teach/], ["#/hub/grade", "Grade", /^#\/hub\/grade/], ["#/hub/class", "Class", /^#\/hub\/(class|kid|signups)/], ["#/path", "The weeks", /^#\/(path|week)/], ["#/play", "Playground", /^#\/play/]]
       : [["#/", "Home", /^#\/?$|^#\/(path|week)/], ["#/skills", "My skills", /^#\/skills/], ["#/play", "Playground", /^#\/play/], ["#/certificate", "Certificate", /^#\/certificate/]];
-    nav.innerHTML = links.map(([href, label, re]) => re.test(h)
-      ? `<a href="${href}" class="inline-flex min-h-10 shrink-0 items-center rounded-sm text-sm font-medium transition-colors hover:text-primary" aria-current="page">${label}</a>`
-      : `<a href="${href}" class="inline-flex min-h-10 shrink-0 items-center rounded-sm text-sm font-medium text-muted-foreground transition-colors hover:text-primary">${label}</a>`).join("");
+    nav.innerHTML = links.map(([href, label, re]) => `<a href="${href}"${re.test(h) ? ' aria-current="page"' : ""}>${label}</a>`).join("");
     if (!box) return;
     const items = leader ? [["#/hub", "Run sheets"], ["#/account", "Account"]] : [["#/", "Home"], ["#/skills", "My skills"], ["#/account", "Account"]];
     box.innerHTML = `
       <div id="user-nav" class="dropdown-menu">
         <button type="button" id="user-nav-trigger" class="btn app-user-btn relative" data-variant="ghost" data-size="icon" aria-haspopup="menu" aria-controls="user-nav-menu" aria-expanded="false" aria-label="Account menu for ${esc(u.name)}">
-          <span class="avatar size-8"><span aria-hidden="true">${esc(initials(u.name))}</span></span>
+          <span class="avatar"><span aria-hidden="true">${esc(initials(u.name))}</span></span>
         </button>
         <div id="user-nav-popover" class="w-56" data-popover data-align="end" aria-hidden="true">
           <div role="menu" id="user-nav-menu" aria-labelledby="user-nav-trigger">
@@ -143,17 +136,11 @@
   }
 
   /* ---------- Log in / sign up ----------
-     Port of shadcn/ui's Authentication example (shadcn@2.1.0, MIT, app/(app)/examples/authentication):
-     page.tsx: a two-column page (lg:grid-cols-2); on the left a dark panel ("bg-zinc-900", ours navy) with the
-     brand at the top and a short text at the bottom; on the right the form column ("sm:w-[350px]", "space-y-6"),
-     a centred heading ("text-2xl font-semibold tracking-tight") with one muted line, the form, and a muted footer
-     line with underlined links; a ghost button at the top right switches between log in and sign up.
-     user-auth-form.tsx: "grid gap-6" > form > "grid gap-2" of Label + Input and one full-width Button that shows
-     a spinning loader-circle while it works. Fields are Basecoat .label / .input / .input-group / radio .input;
-     helper and error lines use shadcn form.tsx's FormDescription (muted) and FormMessage (font-medium
-     text-destructive) looks. Left out: the email field, the "Or continue with" divider and the GitHub button.
-     Fields keep their names (name, password, grade, band, code) and ids (f-name ...); the same strings reach
-     Auth.signIn and Auth.signUp. Errors sit under their field; anything else goes in a destructive alert. */
+     The same page as the parents' sign-up form (order.html): words and pictures on the left, the form in a frame on the
+     right. The form is shadcn/ui's user-auth-form.tsx (shadcn@2.1.0, MIT) on Basecoat's .label, .input, .input-group and
+     radio .input; helper and error lines are shadcn form.tsx's FormDescription and FormMessage. No email field, no other
+     ways to log in. Fields keep their names (name, password, grade, band, code) and ids (f-name ...); the same strings
+     reach Auth.signIn and Auth.signUp. Errors sit under their field; anything else goes in an alert above the button. */
   // Native fields (and a radio group's checked value) come from form.elements; a Shoelace field still on another
   // screen (account()) is not in form.elements, so it is found by its name.
   const val = (f, name) => { const el = f.elements.namedItem(name) || f.querySelector(`[name="${name}"]`); return el ? String(el.value ?? "") : ""; };
@@ -204,8 +191,8 @@
     return { show, clear, place };
   }
   // Pieces of the auth form (shadcn user-auth-form + form.tsx looks, Basecoat classes).
-  const helpLine = (name, text) => `<p id="f-${name}-help" class="text-sm text-muted-foreground">${text}</p>`;
-  const errLine = (name) => `<p id="f-${name}-err" class="auth-err text-sm font-medium text-destructive" hidden></p>`;
+  const helpLine = (name, text) => `<p id="f-${name}-help" class="text-muted-foreground">${text}</p>`;
+  const errLine = (name) => `<p id="f-${name}-err" class="auth-err font-medium text-destructive" hidden></p>`;
   const textField = ({ name, label, help = "", attrs = "" }) => `
             <div class="grid gap-2">
               <label class="label" for="f-${name}" data-label="${name}">${label}</label>
@@ -222,37 +209,38 @@
               ${helpLine("password", help)}${errLine("password")}
             </div>`;
   const generalError = `<div class="alert auth-error" data-variant="destructive" role="alert" hidden>${UI.lucide("circle-alert")}<h2 class="auth-error-text"></h2></div>`;
-  // The page around the form: authentication/page.tsx.
-  function authPage({ heading, sub, form, footer, switchHref, switchLabel }) {
-    const about = String((S.home && S.home.about) || "").replace(/^[^.]*\.\s*/, "");
+  // The page around the form.
+  function authPage({ cls = "", title, lede, pics, corner, heading, sub, form, footer, switchHref, switchLabel }) {
     return `
-      <div class="auth relative mx-auto grid min-h-[800px] w-full max-w-[1400px] flex-col items-center justify-center px-8 lg:max-w-none lg:grid-cols-2 lg:px-0">
-        <a href="${switchHref}" class="btn absolute right-4 top-4 md:right-8 md:top-8" data-variant="ghost">${switchLabel}</a>
-        <div class="auth-side relative hidden h-full flex-col bg-muted p-10 text-white lg:flex">
-          <div class="absolute inset-0 bg-brand-navy"></div>
-          <div class="sw-bg sw-bg--auth" data-bg="auth" aria-hidden="true"></div>
-          <div class="relative z-20 flex items-center text-lg font-medium">
-            <a class="logo on-dark-logo text-white hover:text-white" href="index.html" aria-label="SparkWrist Workshops, workshop site">${UI.logo()}</a>
+      <div class="auth on-night sw-bg-host ${cls}">
+        <div class="sw-bg sw-bg--auth" data-bg="auth" aria-hidden="true"></div>
+        <div class="auth-bar">
+          <a class="logo on-dark-logo" href="index.html" aria-label="SparkWrist Workshops, workshop site">${UI.logo()}</a>
+          <a href="${switchHref}" class="btn" data-variant="outline">${switchLabel}</a>
+        </div>
+        <div class="auth-in">
+          <div class="auth-words">
+            <h1 class="head-title">${title}</h1>
+            <p class="lede">${lede}</p>
+            <div class="auth-art" aria-hidden="true">${pics.map((x, i) => UI.art(x, `stk auth-pic-${i + 1}`)).join("")}</div>
           </div>
-          <div class="relative z-20 mt-auto">
-            <div class="space-y-2">
-              <p class="text-lg">${esc(about)}</p>
-              <p class="text-sm">An FBLA Event Planning project at ${esc(S.school)}</p>
+          <div class="auth-side">
+            ${UI.art(corner, "stk stk--bob auth-stk")}
+            <div class="frame">
+              <div class="card on-day auth-card">
+                <header>
+                  <h2 id="auth-title">${heading}</h2>
+                  <p>${sub}</p>
+                </header>
+                <section class="grid gap-6">
+                  ${form}
+                </section>
+                <footer><p class="text-sm text-muted-foreground">${footer}</p></footer>
+              </div>
             </div>
           </div>
         </div>
-        <div class="py-16 lg:p-8">
-          <div class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-            <div class="flex flex-col space-y-2 text-center">
-              <h1 class="text-2xl font-semibold tracking-tight" id="auth-title">${heading}</h1>
-              <p class="text-sm text-muted-foreground">${sub}</p>
-            </div>
-            <div class="grid gap-6">
-              ${form}
-            </div>
-            <p class="px-8 text-center text-sm text-muted-foreground">${footer}</p>
-          </div>
-        </div>
+        <p class="auth-by">An FBLA Event Planning project at ${esc(S.school)}</p>
       </div>`;
   }
   const footLink = (href, text) => `<a href="${href}" class="underline underline-offset-4 hover:text-primary">${text}</a>`;
@@ -261,7 +249,9 @@
 
   function login() {
     render(authPage({
-      heading: "Log in to SparkWrist", sub: "Students and leaders both log in here.",
+      title: 'Welcome <span class="tilt">back.</span>', lede: "Your code is saved. Log in and pick up where you left off.",
+      pics: ["laptop", "shield", "code"], corner: "key",
+      heading: "Log in", sub: "Students and leaders both log in here.",
       switchHref: "#/signup", switchLabel: "Sign up",
       form: `
           <form id="f" novalidate aria-labelledby="auth-title">
@@ -313,8 +303,9 @@
               ${helpLine("band", "It's printed on your band.")}
             </div>`;
     render(authPage({
-      heading: "Make your account",
-      sub: "It takes a minute. You need the class code from the board.",
+      cls: "auth--new", title: 'Make your <span class="tilt">account.</span>', lede: "It takes a minute. You need the class code from the board.",
+      pics: ["backpack", "code", "books"], corner: "passport",
+      heading: "New student", sub: "Only the workshop leaders can see your work.",
       switchHref: "#/login", switchLabel: "Log in",
       form: `
           <form id="f" novalidate aria-labelledby="auth-title">
@@ -360,33 +351,32 @@
   const minutes = (W) => ((W.plan && W.plan.steps) || []).reduce((t, r) => t + (+r.min || 0), 0) || S.session.minutes;
   const nextTask = (u, n) => STEPS.find(([k]) => !stepDone(prog(u, n), k)) || STEPS[0];
 
-  /* ---------- Student home and its side pages: ports of shadcn/ui's example apps ----------
-     Source: shadcn/ui examples at shadcn@2.1.0 (MIT), design/research/github/raw/shadcn-examples/, rebuilt with
-     Basecoat 1.3.0 markup (.card > header/section/footer, .tabs, .badge, .avatar, .progress, .alert, .btn,
-     .table, dialog.dialog) and Tailwind classes copied from the JSX. Nothing here is a layout of our own:
-     - Home (dashboard()): dashboard/page.tsx: the heading row, Tabs, then "grid gap-4 md:grid-cols-2 lg:grid-cols-7"
-       of Cards (col-span-4 + col-span-3). The six weeks and the next-workshop rows are Basecoat Items
-       (basecoatui.com/components/item: figure with one icon from our set, title, description, a chevron on the
-       link rows). This week's goals are Basecoat field + Progress rows. The feedback is recent-sales.tsx rows
-       (Avatar h-9 w-9 with the leader's initials, "ml-4 space-y-1" with a "text-sm font-medium leading-none" line
-       and a muted line, "ml-auto font-medium" at the end). The Projects tab is a ui/table.tsx table.
-     - The 6 weeks (path()): the same rows in one Card.
-     - My skills (skillsCard()): cards/team-members.tsx (a Card whose rows are "flex items-center justify-between
-       space-x-4" with a status at the end).
-     - Certificate: a Card with header, content and footer.
-     - Account: forms/layout.tsx + sidebar-nav.tsx + account/page.tsx + account-form.tsx; delete is a Dialog.
-     Badges only for live status (Up next, Finished, Learned...).
-     Icons: our own set (js/sw-icons.js). UI.lucide (and lx() below) takes the Lucide name the shadcn example uses
-     and returns our icon (CHROME in js/ui.js). */
+  /* ---------- Student home and its side pages ----------
+     The look is the workshop pages' (css/site.css: Sentry's and UptimeRobot's layouts in our colours) with
+     css/app-look.css on top. Every page starts with pageTop(): a coloured panel with the page's picture in rings, the
+     opened-up ring card from What we teach. Each week keeps its own picture and colour (UI.weekLook) everywhere.
+     Inside are Basecoat 1.3.0's components (.card, .tabs, .field, .progress, .alert, .btn, .table, dialog), and
+     parts() for anything counted in whole things: the food drive's Segmented Progress Bar. */
 
   const lx = (name, cls = "") => UI.lucide(name, cls);
-  // shadcn new-york CardTitle: "font-semibold leading-none tracking-tight" (Basecoat's header sets the size).
-  const CARD_T = "font-semibold leading-none tracking-tight";
-  // A back link above a page heading (the shell's .app-crumb).
+  // A back link above a page heading.
   const crumb = (href, words, extra = "") => `<a class="app-crumb${extra}" href="${href}">${UI.lucide("arrow-left")} ${words}</a>`;
-  // Basecoat progress with shadcn new-york's Progress track (ui/progress.tsx: "h-2 rounded-full bg-primary/20").
-  // The words always sit next to it, so it is hidden from screen readers.
-  const bar = (value) => `<div class="progress h-2 bg-primary/20" aria-hidden="true"><span data-w="${Math.max(0, Math.min(100, Math.round(value)))}"></span></div>`;
+  // The words always sit next to a bar, so both kinds are hidden from screen readers.
+  const bar = (value) => `<div class="progress" aria-hidden="true"><span data-w="${Math.max(0, Math.min(100, Math.round(value)))}"></span></div>`;
+  const partsIn = (have, of) => Array.from({ length: of }, (_, i) => `<span${i < have ? ' class="is-on"' : ""}></span>`).join("");
+  const parts = (have, of) => `<div class="parts" aria-hidden="true">${partsIn(have, of)}</div>`;
+  /* The top of a page. look: [picture, ground] ("" blue, "is-soft" light blue, "is-sun" yellow). before and after:
+     HTML above the title and under the text. title and sub are HTML too: escape names before passing them in. */
+  const pageTop = ({ look: [pic, ground], title: words, sub = "", before = "", after = "", cls = "" }) => `
+      <div class="week-top app-top ${ground} ${cls}">
+        <div class="app-top-words">
+          ${before}
+          <h1 class="page-title">${words}</h1>
+          ${sub ? `<p class="page-sub">${sub}</p>` : ""}
+          ${after}
+        </div>
+        ${UI.art(pic)}
+      </div>`;
 
   // A project's status in words, for a week row: "Project graded 3 of 4."
   function projWord(u, n) {
@@ -396,36 +386,28 @@
       : st.k === "wait" ? "Project turned in."
       : "Project not turned in.";
   }
-  /* The six weeks: Basecoat's Item component (basecoatui.com/components/item, shadcn/ui's Item), the docs' link
-     item: an "item-group" of <a class="item" data-size="sm"> rows, each a <figure> with one icon, a <section>
-     with the title (h3) and a description (p), and at the end a chevron. The icon is the week's own icon from
-     our set (js/sw-icons.js, content.js weeks[].icon), plain, with no disc behind it. Students also get a Badge
-     for live status only (Up next, In progress, Finished); the week that is up next is the "muted" item
-     variant. Leaders see the title and "what you learn" only. detail = true adds "what you learn" (#/path). */
+  /* The six weeks: the home page's ring cards (UptimeRobot), each a link with the week's picture, its name and, for a
+     student, how far they are: a flag for live status only (Up next, In progress, Finished), the tasks done and the
+     project. Leaders see the title and "what you learn" only. detail = true adds "what you learn" (#/path). */
   function map(u, detail) {
     const kid = u.role === "kid";
     const next = kid ? S.weeks.find((w) => !punched(u, w.n)) : null;
-    return `<nav class="item-group" aria-label="The weeks">${S.weeks.map((w) => {
+    return `<nav aria-label="The weeks"><ul class="wcards" role="list">${S.weeks.map((w) => {
       const done = kid && punched(u, w.n), here = !!(next && next.n === w.n), c = kid ? doneCount(u, w.n) : 0;
       const started = done || c || (u.subs || {})[w.n] || Object.keys(prog(u, w.n)).length > 0;
-      // Leaders get no status line: the page's first sentence already says every week has five tasks, and the
-      // week's "what you learn" sentence is the description.
-      const line = !kid ? ""
-        : started ? `${c} of ${STEPS.length} tasks done. ${projWord(u, w.n)}` : "Not started yet.";
-      const badge = !kid ? ""
-        : done ? '<span class="badge" data-variant="secondary">Finished</span>'
-        : here ? '<span class="badge">Up next</span>'
-        : c ? '<span class="badge" data-variant="outline">In progress</span>' : "";
-      return `<a href="#/week/${w.n}" class="item"${here ? ' data-variant="muted" aria-current="step"' : ""} data-size="sm">
-          <figure>${icon(w.icon, 20, "size-5")}</figure>
-          <section>
+      const line = !kid ? "" : started ? `${c} of ${STEPS.length} tasks done. ${projWord(u, w.n)}` : "Not started yet.";
+      const flag = !kid ? "" : done ? '<span class="flag is-done">Finished</span>' : here ? '<span class="flag is-now">Up next</span>' : c ? '<span class="flag">In progress</span>' : "";
+      const [pic, ground] = UI.weekLook(w.n);
+      return `<li><a href="#/week/${w.n}" class="wcard"${here ? ' aria-current="step"' : ""}>
+          <div class="ring-art ${ground}">${UI.art(pic)}${flag}</div>
+          <div class="wcard-words">
             <h3>Week ${w.n}: ${esc(w.title)}</h3>
-            ${line ? `<p class="line-clamp-none">${line}</p>` : ""}
-            ${detail ? `<p class="line-clamp-none">${esc(w.learn)}</p>` : ""}
-          </section>
-          <div class="flex items-center gap-2">${badge}${UI.lucide("chevron-right", "size-4")}</div>
-        </a>`;
-    }).join("")}</nav>`;
+            ${detail ? `<p>${esc(w.learn)}</p>` : ""}
+            ${line ? `<p class="wcard-now">${line}</p>` : ""}
+            ${kid ? parts(c, STEPS.length) : ""}
+          </div>
+        </a></li>`;
+    }).join("")}</ul></nav>`;
   }
 
   /* The exact next task inside a week, in words: "Step 3 of 9", "Challenge 2 of 3"... */
@@ -442,11 +424,10 @@
     return sub && sub.status === "returned" ? `${W.task.title}. Your leader sent it back: read the note, fix it and turn it in again.` : `Build ${W.task.title} and turn it in.`;
   }
 
-  /* Student home: port of the shadcn Dashboard example (dashboard/page.tsx). The heading row (h1 + one line, and the
-     level as one muted line where the example has its buttons), Tabs (Overview, Projects), then the Overview's
-     "grid gap-4 lg:grid-cols-7": on the left (col-span-4) the Continue Card (title, description, Progress, the one
-     Button) and the 6 weeks Card; on the right (col-span-3) this week's goals, the next workshop and the leader's
-     feedback in the "Recent Sales" Card. */
+  /* Student home: at the top the week they are on in its own colour, with the next task, the five tasks as a bar and the
+     one main button, and their level beside it. Then two tabs (Basecoat). Overview: the six weeks as ring cards, then
+     canned goods on the left and this week's goals, the next workshop and the leader's feedback on the right. Projects:
+     every week's project in a table. */
   const an = (w) => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
   const isoOf = (t) => { try { return new Date(t).toISOString(); } catch { return ""; } };
   // "13 hours ago", "yesterday": the browser's Intl.RelativeTimeFormat.
@@ -476,139 +457,123 @@
     const W = next || S.weeks[S.weeks.length - 1];
     const dc = doneCount(u, W.n);
 
-    // Continue: the one main action on the page (a Card with title, description, Progress and a Button).
-    const cont = next ? `
-      <div class="card" id="home-continue">
-        <header>
-          <h2 class="${CARD_T}">Week ${next.n}: ${esc(next.title)}</h2>
-          <p>Next task: ${esc(tabName(next, nt[0]))}. ${esc(taskDetail(u, next, nt[0]))}</p>
-        </header>
-        <section class="grid gap-2">
-          ${bar(pct(u, next.n))}
-          <p class="text-sm text-muted-foreground">${dc} of ${STEPS.length} tasks done this week.</p>
-        </section>
-        <footer>
-          <a class="btn w-full sm:w-auto" data-size="lg" href="#/week/${next.n}/${nt[0]}">${started ? "Continue" : "Start"}<span class="sr-only"> Week ${next.n}: ${esc(tabName(next, nt[0]))}</span>${UI.lucide("arrow-right")}</a>
-        </footer>
-      </div>` : `
-      <div class="card" id="home-continue">
-        <header>
-          <h2 class="${CARD_T}">You finished every week</h2>
-          <p>Your certificate is ready to print. Bring it to Showcase Day.</p>
-        </header>
-        <section class="grid gap-2">
-          ${bar(100)}
-          <p class="text-sm text-muted-foreground">6 of 6 finished.</p>
-        </section>
-        <footer>
-          <a class="btn w-full sm:w-auto" data-size="lg" href="#/certificate">Open my certificate${UI.lucide("arrow-right")}</a>
-        </footer>
-      </div>`;
+    // The top: who they are, where they are, and the one main action on the page.
+    const [pic, ground] = next ? UI.weekLook(next.n) : ["reward", ""];
+    const where = !next ? "You finished every week. Nice work." : !started ? `Start with Week 1: ${esc(S.weeks[0].title)}. Your leader will walk you through it.` : `You're on Week ${next.n} of 6: ${esc(next.title)}.`;
+    const hello = pageTop({
+      look: [pic, ground], cls: "home-hi", title: `${started ? "Welcome back" : "Welcome"}, <span class="tone">${esc(u.name)}.</span>`, sub: where,
+      after: `<div class="home-next" id="home-continue">
+            <p>${next ? `<strong>Next task: ${esc(tabName(next, nt[0]))}.</strong> ${esc(taskDetail(u, next, nt[0]))}` : "Your certificate is ready to print. Bring it to Showcase Day."}</p>
+            ${next ? parts(dc, STEPS.length) : parts(6, 6)}
+            <p class="home-count">${next ? `${dc} of ${STEPS.length} tasks done this week.` : "6 of 6 weeks finished."}</p>
+            ${next ? UI.go(`#/week/${next.n}/${nt[0]}`, started ? "Continue" : "Start", `Week ${next.n}: ${tabName(next, nt[0])}`) : UI.go("#/certificate", "Open my certificate")}
+          </div>`
+    });
+    const levelCard = `
+      <section class="on-night home-level" aria-labelledby="home-level-h">
+        ${UI.art("rocket", "stk")}
+        <h2 id="home-level-h">Level ${L.n}: <span class="tone">${esc(L.name)}</span></h2>
+        ${bar(L.pct)}
+        <p>You have ${L.xp} XP. ${L.next ? `${L.next - L.xp} more XP makes you ${an(esc(L.nextName))}.` : "That's the top level."}</p>
+      </section>`;
 
     const weeks = `
-      <div class="card">
-        <header>
-          <h2 class="${CARD_T}">Your weeks</h2>
-          <p>${n} of 6 finished. A week is finished when its code lab, drill and quiz are done.</p>
-        </header>
-        <section>${map(u, false)}</section>
-        <footer>
-          <a class="btn -ml-3" data-variant="link" href="#/path">See what each week teaches${UI.lucide("chevron-right")}</a>
-        </footer>
-      </div>`;
+      <section class="home-weeks" aria-labelledby="home-weeks-h">
+        <div class="app-head">
+          <h2 class="duo" id="home-weeks-h">Your weeks. <span class="tone">${n} of 6 finished.</span></h2>
+          <p>A week is finished when its code lab, drill and quiz are done. <a href="#/path">See what each week teaches</a></p>
+        </div>
+        ${map(u, false)}
+      </section>`;
 
-    // This week's goals: one Basecoat field + Progress per goal, the label at the start and the value at the end
-    // (the "Upload progress" example on basecoatui.com/components/progress). The label is a link to the place.
+    // This week's goals: one line per goal, the label (a link to the place) at the start, the count at the end, the bar under it.
     const wkSkills = W.skills.filter((k) => S.skills[k]);
     const sk = wkSkills.filter((k) => skill(u, k).status === "mastered").length;
     const subW = (u.subs || {})[W.n];
     const goal = (text, have, of, href) => {
       const met = have >= of;
-      return `<div class="field w-full gap-2">
-          <div class="flex items-center gap-3 text-sm font-medium leading-none">
-            <a class="py-4 underline-offset-4 hover:text-primary hover:underline" href="${href}">${text}</a>
-            <output class="ms-auto inline-flex shrink-0 items-center gap-1 tabular-nums${met ? " text-success" : " font-normal text-muted-foreground"}">${met ? UI.lucide("circle-check", "size-4") : ""}${have} of ${of}${met ? '<span class="sr-only">, done</span>' : ""}</output>
-          </div>
-          ${bar((Math.min(have, of) / of) * 100)}
-        </div>`;
+      return `<li>
+          <a href="${href}">${text}</a>
+          <output class="${met ? "is-met" : ""}">${met ? UI.lucide("circle-check") : ""}${have} of ${of}${met ? '<span class="sr-only">, done</span>' : ""}</output>
+          ${parts(Math.min(have, of), of)}
+        </li>`;
     };
     const goals = `
-      <div class="card">
+      <section class="card home-goals" aria-labelledby="home-goals-h">
         <header>
-          <h2 class="${CARD_T}">This week's goals</h2>
+          <h2 id="home-goals-h">This week's goals</h2>
           <p>Week ${W.n}: ${esc(W.title)}</p>
         </header>
-        <section class="grid gap-5">
-          ${goal(`Finish the ${STEPS.length} tasks`, dc, STEPS.length, `#/week/${W.n}`)}
-          ${wkSkills.length ? goal(`Learn this week's ${wkSkills.length === 1 ? "skill" : `${wkSkills.length} skills`}`, sk, wkSkills.length, "#/skills") : ""}
-          ${goal("Turn in the project", subW ? 1 : 0, 1, `#/week/${W.n}/takehome`)}
+        <section>
+          <ul class="goals" role="list">
+            ${goal(`Finish the ${STEPS.length} tasks`, dc, STEPS.length, `#/week/${W.n}`)}
+            ${wkSkills.length ? goal(`Learn this week's ${wkSkills.length === 1 ? "skill" : `${wkSkills.length} skills`}`, sk, wkSkills.length, "#/skills") : ""}
+            ${goal("Turn in the project", subW ? 1 : 0, 1, `#/week/${W.n}/takehome`)}
+          </ul>
         </section>
-      </div>`;
+      </section>`;
 
     /* Canned goods: the student logs how many they handed in, from 0 to the limit (3). The choices are Basecoat's
        choice-card radios (the same component as the grade picker on sign up), so a bigger number cannot even be
-       picked, and the server refuses one anyway (POST /api/me/cans). Under it, everyone's total against the goal:
-       Basecoat Progress, as in "This week's goals". Above it, the student's own 3 cans with real weight (js/cans.js,
-       the same pile as the home page's): dark until they are logged, then they fall in in colour. */
+       picked, and the server refuses one anyway (POST /api/me/cans). Under it, everyone's total against the goal
+       (Basecoat Progress). Along the bottom of the card, the student's own 3 cans with real weight (js/cans.js, the same
+       pile as the home page's): dark until they are logged, then they fall in in colour. */
     const CAN_MAX = Number(S.foodItems) || 3, CAN_GOAL = (S.food && S.food.goal) || 0;
     const myCans = Math.max(0, Math.min(CAN_MAX, Math.floor(u.cans || 0)));
     const cansCard = `
-      <div class="card" id="home-cans">
+      <section class="card on-night home-cans" id="home-cans" aria-labelledby="home-cans-h">
         <header>
-          <h2 class="${CARD_T}">Canned goods</h2>
+          <h2 id="home-cans-h">Canned goods</h2>
           <p>Bring ${CAN_MAX} canned goods to get a wristband. Every can goes to ${esc(S.foodBank)}. After you hand yours in, log them here.</p>
         </header>
-        <section class="grid gap-5">
-          <div class="home-cans-pile" id="cans-pile" aria-hidden="true"></div>
+        <section class="grid gap-6">
           <form id="cans-form" class="grid gap-3" novalidate>
             <span class="label" id="cans-label">How many have you handed in?</span>
             <div role="radiogroup" class="home-cans-row" aria-labelledby="cans-label">
               ${Array.from({ length: CAN_MAX + 1 }, (_, n) => `<label for="cans-${n}">
                 <span class="field" data-orientation="horizontal">
-                  <span class="flex-1 text-sm font-medium" id="cans-${n}-t">${n}</span>
+                  <span class="flex-1 font-semibold" id="cans-${n}-t">${n}</span>
                   <input type="radio" class="input" id="cans-${n}" name="cans" value="${n}"${n === myCans ? " checked" : ""} aria-labelledby="cans-${n}-t">
                 </span>
               </label>`).join("")}
             </div>
             <div class="flex flex-wrap items-center gap-3">
               <button class="btn" type="submit" id="cans-save">Log my cans</button>
-              <p class="text-sm text-muted-foreground" id="cans-status" role="status">${myCans ? `You logged ${myCans} of ${CAN_MAX}.` : "Nothing logged yet."}</p>
+              <p class="text-muted-foreground" id="cans-status" role="status">${myCans ? `You logged ${myCans} of ${CAN_MAX}.` : "Nothing logged yet."}</p>
             </div>
           </form>
-          <div class="field w-full gap-2" id="cans-class"${CAN_GOAL ? "" : " hidden"}>
-            <div class="flex items-center gap-3 text-sm font-medium leading-none">
+          <div class="home-cans-all" id="cans-class"${CAN_GOAL ? "" : " hidden"}>
+            <div>
               <span>Everyone together</span>
-              <output class="ms-auto tabular-nums font-normal text-muted-foreground" id="cans-total">Counting…</output>
+              <output class="tabular-nums" id="cans-total">Counting…</output>
             </div>
-            <div class="progress h-2 bg-primary/20" role="progressbar" aria-label="Canned goods from everyone, toward the goal" aria-valuemin="0" aria-valuemax="${CAN_GOAL}" aria-valuenow="0" id="cans-bar"><span data-w="0"></span></div>
+            <div class="progress" role="progressbar" aria-label="Canned goods from everyone, toward the goal" aria-valuemin="0" aria-valuemax="${CAN_GOAL}" aria-valuenow="0" id="cans-bar"><span data-w="0"></span></div>
           </div>
         </section>
-      </div>`;
+        <div class="home-cans-pile" id="cans-pile" aria-hidden="true"></div>
+      </section>`;
 
-    // The next workshop: Basecoat Items again (figure icon, title, description), not clickable, so <article>.
+    // The next workshop, set large on yellow like the timetable on the parents' page.
     const [room, ...placeRest] = String(S.session.where || "").split(/,\s*/);
-    const whenRow = (ic, top, sub) => `<article class="item px-0" data-size="sm">
-          <figure>${lx(ic, "size-5")}</figure>
-          <section>
-            <h3>${top}</h3>
-            <p class="line-clamp-none">${sub}</p>
-          </section>
-        </article>`;
+    const whenRow = (top, sub) => `<li><h3>${top}</h3><p>${sub}</p></li>`;
     const startsOn = !tw.started && UI.weekDate(0) ? `Week 1 starts ${esc(UI.weekDate(0))}.` : "";
     const workshop = `
-      <div class="card">
+      <section class="card on-sun home-when" aria-labelledby="home-when-h">
         <header>
-          <h2 class="${CARD_T}">Next workshop</h2>
+          <h2 id="home-when-h">Next workshop</h2>
           <p>${tw.started && !tw.over ? `This week's workshop is Week ${tw.index + 1}.` : startsOn || "In person, after school."}</p>
         </header>
-        <section class="item-group">
-          ${whenRow("calendar", "Monday and Tuesday", "Every week")}
-          ${whenRow("clock", "3:10 to 4:05 PM", "Right after middle school lets out")}
-          ${whenRow("map-pin", esc(room), esc(placeRest.join(", ")) || "Where we meet")}
+        <section>
+          <ul class="when-rows" role="list">
+            ${whenRow("Monday and Tuesday", "Every week")}
+            ${whenRow("3:10 to 4:05 PM", "Right after middle school lets out")}
+            ${whenRow(esc(room), esc(placeRest.join(", ")) || "Where we meet")}
+          </ul>
         </section>
-      </div>`;
+        ${UI.art("schedule", "stk")}
+      </section>`;
 
-    // Feedback from a leader, newest first: recent-sales.tsx rows (the leader's initials, the project, the score).
+    // Feedback from a leader, newest first: the leader's initials, the project, the score (shadcn/ui's recent-sales.tsx rows).
     const subs = Object.keys(u.subs || {}).map((k) => [+k, u.subs[k]]);
     const graded = subs.filter(([, s]) => s.status === "graded" || s.status === "returned").sort((a, b) => new Date(b[1].gradedAt || b[1].at || 0) - new Date(a[1].gradedAt || a[1].at || 0)).slice(0, 3);
     const waiting = subs.filter(([, s]) => s.status === "submitted").map(([k]) => k).sort((a, b) => a - b);
@@ -619,31 +584,32 @@
     const feedRows = graded.map(([k, s]) => {
       const when = s.gradedAt && isoOf(s.gradedAt) ? ago(s.gradedAt) : "";
       const back = s.status === "returned";
-      return `<div class="flex items-start">
-          <span class="avatar size-9"><span aria-hidden="true">${esc(initials(s.by || "Leader"))}</span></span>
-          <div class="ml-4 min-w-0 flex-1 space-y-1">
-            <h3 class="text-sm font-medium leading-snug">Week ${k}: ${esc(wkOf(k).task.title)}</h3>
-            <p class="text-sm text-muted-foreground">${back ? "Sent back" : "Graded"} by ${s.by ? esc(s.by) : "your leader"}${when ? ` ${esc(when)}` : ""}.</p>
-            ${s.comment ? `<p class="text-sm">${esc(s.comment)}</p>` : ""}
-            <a class="inline-flex min-h-8 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline" href="#/week/${k}/takehome">${back ? "Fix your" : "Open your"} Week ${k} project${UI.lucide("chevron-right", "size-4")}</a>
+      return `<div class="note">
+          <span class="avatar"><span aria-hidden="true">${esc(initials(s.by || "Leader"))}</span></span>
+          <div class="min-w-0 space-y-1">
+            <h3 class="font-semibold leading-snug">Week ${k}: ${esc(wkOf(k).task.title)}</h3>
+            <p class="text-muted-foreground">${back ? "Sent back" : "Graded"} by ${s.by ? esc(s.by) : "your leader"}${when ? ` ${esc(when)}` : ""}.</p>
+            ${s.comment ? `<p>${esc(s.comment)}</p>` : ""}
+            <a class="inline-flex min-h-8 items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline" href="#/week/${k}/takehome">${back ? "Fix your" : "Open your"} Week ${k} project${UI.lucide("chevron-right", "size-4")}</a>
           </div>
-          <div class="ml-auto shrink-0 pl-4">${back ? '<span class="badge" data-variant="outline">Sent back</span>' : `<span class="font-medium">${esc(String(s.score))} of ${esc(String(s.max))}</span>`}</div>
+          <div>${back ? '<span class="flag is-now">Sent back</span>' : `<span class="font-bold">${esc(String(s.score))} of ${esc(String(s.max))}</span>`}</div>
         </div>`;
     }).join("");
     const feedback = `
-      <div class="card">
+      <section class="card home-notes" aria-labelledby="home-notes-h">
         <header>
-          <h2 class="${CARD_T}">Feedback from your leader</h2>
+          <h2 id="home-notes-h">Feedback from your leader</h2>
           <p>${feedDesc}</p>
         </header>
         ${graded.length ? `<section class="space-y-8">${feedRows}</section>` : ""}
-      </div>`;
+        ${UI.art("mail")}
+      </section>`;
 
-    // Projects tab: every week's project in a table (ui/table.tsx), status as a Badge.
+    // Projects tab: every week's project in a table, its status as a flag.
     const projects = `
       <div class="card">
         <header>
-          <h2 class="${CARD_T}">Your projects</h2>
+          <h2>Your projects</h2>
           <p>Each week ends with a project you build and turn in. A leader grades it and writes you a note.</p>
         </header>
         <section>
@@ -652,9 +618,9 @@
               <thead><tr><th>Week</th><th>Project</th><th class="text-end">Status</th></tr></thead>
               <tbody>${S.weeks.map((w) => {
                 const st = subState(u, w.n), s = (u.subs || {})[w.n];
-                const badge = st.k === "graded" ? `<span class="badge" data-variant="secondary">Graded ${esc(String(s.score))} of ${esc(String(s.max))}</span>`
-                  : st.k === "fix" ? '<span class="badge" data-variant="outline">Sent back to fix</span>'
-                  : st.k === "wait" ? '<span class="badge" data-variant="outline">Turned in</span>'
+                const badge = st.k === "graded" ? `<span class="flag is-done">Graded ${esc(String(s.score))} of ${esc(String(s.max))}</span>`
+                  : st.k === "fix" ? '<span class="flag is-now">Sent back to fix</span>'
+                  : st.k === "wait" ? '<span class="flag">Turned in</span>'
                   : '<span class="text-muted-foreground">Not turned in</span>';
                 return `<tr><td class="whitespace-nowrap">Week ${w.n}</td><td><a class="font-medium underline-offset-4 hover:text-primary hover:underline" href="#/week/${w.n}/takehome">${esc(w.task.title)}</a></td><td class="text-end">${badge}</td></tr>`;
               }).join("")}</tbody>
@@ -663,36 +629,29 @@
         </section>
       </div>`;
 
-    const fresh1 = newStamps.length ? `<div class="alert" role="status">${UI.lucide("star")}
-        <h2>New skill learned: ${newStamps.map((k) => esc(S.skills[k].name)).join(", ")}.</h2>
-        <section><p>It's on <a href="#/skills">your skills card</a> now.</p></section>
+    const fresh1 = newStamps.length ? `<div class="on-sun home-new" role="status">${UI.art("medal", "stk")}
+        <div><h2>New skill learned: ${newStamps.map((k) => esc(S.skills[k].name)).join(", ")}.</h2>
+        <p>It's on <a href="#/skills">your skills card</a> now.</p></div>
       </div>` : "";
 
-    const where = !next ? "You finished every week. Nice work." : !started ? `Start with Week 1: ${esc(S.weeks[0].title)}. Your leader will walk you through it.` : `You're on Week ${next.n} of 6: ${esc(next.title)}.`;
-    const xp = `You're ${an(`Level ${L.n} ${esc(L.name)}`)} with ${L.xp} XP. ${L.next ? `${L.next - L.xp} more XP makes you ${an(esc(L.nextName))}.` : "That's the top level."}`;
     const nProj = subs.length;
     render(`
-      <div class="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-        <div class="space-y-1">
-          <h1 class="page-title">${started ? "Welcome back" : "Welcome"}, ${esc(u.name)}</h1>
-          <p class="page-sub">${where}</p>
-        </div>
-        <p class="text-sm text-muted-foreground">${xp}</p>
-      </div>
       ${fresh1}
-      <div class="tabs space-y-2" id="home-tabs">
+      <div class="home-top">${hello}${levelCard}</div>
+      <div class="tabs" id="home-tabs">
         <nav role="tablist" aria-orientation="horizontal" aria-label="Home">
-          <button type="button" role="tab" id="home-tabs-tab-1" aria-controls="home-tabs-panel-1" aria-selected="true" tabindex="0" class="text-muted-foreground aria-selected:text-foreground">Overview</button>
-          <button type="button" role="tab" id="home-tabs-tab-2" aria-controls="home-tabs-panel-2" aria-selected="false" tabindex="-1" class="text-muted-foreground aria-selected:text-foreground">Projects${nProj ? ` <span class="badge" data-variant="secondary">${nProj}<span class="sr-only"> turned in</span></span>` : ""}</button>
+          <button type="button" role="tab" id="home-tabs-tab-1" aria-controls="home-tabs-panel-1" aria-selected="true" tabindex="0">Overview</button>
+          <button type="button" role="tab" id="home-tabs-tab-2" aria-controls="home-tabs-panel-2" aria-selected="false" tabindex="-1">Projects${nProj ? ` <span class="tab-n">${nProj}<span class="sr-only"> turned in</span></span>` : ""}</button>
         </nav>
         <div role="tabpanel" id="home-tabs-panel-1" aria-labelledby="home-tabs-tab-1" tabindex="-1">
-          <div class="grid gap-4 lg:grid-cols-7">
-            <div class="grid content-start gap-4 lg:col-span-4">${cont}${weeks}</div>
-            <div class="grid content-start gap-4 lg:col-span-3">${goals}${cansCard}${workshop}${feedback}</div>
+          ${weeks}
+          <div class="home-low">
+            <div>${cansCard}${feedback}</div>
+            <div>${workshop}${goals}</div>
           </div>
         </div>
         <div role="tabpanel" id="home-tabs-panel-2" aria-labelledby="home-tabs-tab-2" tabindex="-1" hidden>
-          <div class="max-w-3xl">${projects}</div>
+          ${projects}
         </div>
       </div>`, "Home");
     // Canned goods: show everyone's total, and save this student's number when they press the button.
@@ -744,38 +703,28 @@
     return { k: "wait", label: "Turned in, waiting for a grade" };
   }
 
-  /* The 6 weeks: the dashboard's heading row and one Card of week rows, each with what it teaches. */
+  /* The 6 weeks (#/path): the same ring cards, each with what it teaches. */
   function path(u) {
     const leader = u.role === "leader";
     const done = leader ? 0 : punches(u).filter(Boolean).length;
-    render(`
-      <div class="app-head">
-        ${crumb(leader ? "#/hub" : "#/", leader ? "Run sheets" : "Home")}
-        <h1 class="page-title">The weeks</h1>
-        <p class="page-sub">Each week has five tasks: step by step, a code lab, a drill, a quiz and a project.</p>
-      </div>
-      <div class="card max-w-3xl">
-        <header>
-          <h2 class="${CARD_T}">${leader ? "What students see" : "Your weeks"}</h2>
-          <p>${leader ? "Open a week to preview its five tasks." : `${done} of 6 finished.`}</p>
-        </header>
-        <section>${map(u, true)}</section>
-      </div>`, "The weeks");
+    render(`${pageTop({
+        look: ["books", ""], before: crumb(leader ? "#/hub" : "#/", leader ? "Run sheets" : "Home"),
+        title: "The weeks", sub: "Each week has five tasks: step by step, a code lab, a drill, a quiz and a project."
+      })}
+      <section aria-labelledby="path-h">
+        <div class="app-head">
+          <h2 class="duo" id="path-h">${leader ? "What students see." : `Your weeks. <span class="tone">${done} of 6 finished.</span>`}</h2>
+          ${leader ? "<p>Open a week to preview its five tasks.</p>" : ""}
+        </div>
+        ${map(u, true)}
+      </section>`, "The weeks");
   }
 
   /* ---------- A week ----------
-     Port of shadcn/ui's Forms example (shadcn@2.1.0, MIT, app/(app)/examples/forms, layout.tsx + sidebar-nav.tsx):
-     the page heading (h2 "text-2xl font-bold tracking-tight" over a muted line), a Separator, then from lg two
-     columns, "flex flex-col space-y-8 lg:flex-row lg:space-x-12": the week's five tasks as the SidebarNav in an
-     "lg:w-1/5" aside (ghost-button links, "justify-start", the current one "bg-muted hover:bg-muted", the others
-     "hover:bg-transparent hover:underline") and the open task in a "flex-1 lg:max-w-2xl" column that starts like a
-     forms sub-page (h3 "text-lg font-medium", a "text-sm text-muted-foreground" line, a Separator).
-     Each task link starts with the status icon of the Tasks example (tasks/data/data.tsx: Circle = to do,
-     Stopwatch = in progress, CheckCircled = done), as Lucide circle, timer and circle-check.
-     The week's progress sits at the right end of the heading row, where the Tasks page (tasks/page.tsx) puts its
-     controls: Basecoat's field + Progress ("Upload progress" example), the progress said in words.
-     Skills this week is the Cards example's team-members.tsx: a Card of rows with the status at the end (a Badge).
-     Breadcrumb, Card, Alert, Badge, Progress, Accordion, Button, Radio and Textarea are Basecoat 1.3.0 markup.
+     The top is the week's own panel (What we teach, learn.html) with the week's progress in it: one part of the bar per
+     task, said in words beside it. Under it two columns from 1024px: the five tasks as UptimeRobot's plain list with a
+     line down its side (learn.html's list of weeks), each with its status icon, and the open task on a white panel.
+     Breadcrumb, Card, Alert, Progress, Accordion, Button, Radio and Textarea are Basecoat 1.3.0 markup.
      Each task keeps its own address (#/week/3/quiz): the task links are plain links. */
   // What a task says under its title: real progress only, in sentences (never facts joined by dots).
   function taskInfo(u, W, n, k) {
@@ -796,26 +745,24 @@
     const sub = u.role === "kid" ? subState(u, n) : null;
     return { started: !dn && !!p.task, sub: sub ? `${sub.label}.` : W.task.title };
   }
-  // Skills this week: team-members.tsx rows (name and line on the left, the status as a Badge on the right).
+  // Skills this week: the name and what it means on the left, how it stands on the right.
+  const skillFlag = (status) => status === "mastered" ? '<span class="flag is-done">Learned</span>' : status === "practicing" ? '<span class="flag is-now">Practicing</span>' : '<span class="flag">Not started</span>';
   function wkSkills(u, W) {
     const kid = u.role === "kid";
     return W.skills.map((k) => {
       const d = S.skills[k], s = skill(u, k), right = [...s.h.slice(-4)].filter((c) => c === "1").length;
-      const st = !kid ? "" : s.status === "mastered" ? '<span class="badge shrink-0">Learned</span>'
-        : s.status === "practicing" ? '<span class="badge shrink-0" data-variant="secondary">Practicing</span>'
-        : '<span class="badge shrink-0" data-variant="outline">Not started</span>';
-      const how = kid && s.status === "practicing" ? `<p class="text-sm text-muted-foreground">${right ? `${right} of your last ${Math.min(4, s.h.length)} drill answers were right.` : "Keep going in the drill. Every try counts."}</p>` : "";
-      return `<li class="flex items-center justify-between gap-4">
-        <div class="min-w-0 space-y-1"><p class="text-sm font-medium leading-none">${esc(d.name)}</p><p class="text-sm text-muted-foreground">${esc(d.can)}</p>${how}</div>${st}</li>`;
+      const st = !kid ? "" : skillFlag(s.status);
+      const how = kid && s.status === "practicing" ? `<p>${right ? `${right} of your last ${Math.min(4, s.h.length)} drill answers were right.` : "Keep going in the drill. Every try counts."}</p>` : "";
+      return `<li class="skill"><div><h3>${esc(d.name)}</h3><p>${esc(d.can)}</p>${how}</div>${st}</li>`;
     }).join("");
   }
-  // A task's status icon (the Tasks example's statuses) and the same state in words for screen readers.
-  const statusIcon = (dn, started) => dn ? UI.lucide("circle-check", "text-success") : started ? UI.lucide("timer", "text-muted-foreground") : UI.lucide("circle", "text-muted-foreground");
+  // A task's status icon and the same state in words for screen readers.
+  const statusIcon = (dn, started) => dn ? UI.lucide("circle-check", "is-done") : started ? UI.lucide("timer") : UI.lucide("circle");
   const statusWord = (dn, started) => (dn ? "done" : started ? "started" : "not started");
-  // One SidebarNav link: a ghost button, the current task "bg-muted".
+  // One task in the list.
   function taskLink(u, W, n, k, i, step) {
     const p = prog(u, n), dn = stepDone(p, k), info = taskInfo(u, W, n, k), cur = k === step, kid = u.role !== "leader";
-    return `<a href="#/week/${n}/${k}" data-k="${k}" class="btn justify-start ${cur ? "bg-muted hover:bg-muted" : "hover:bg-transparent hover:underline"}" data-variant="ghost"${cur ? ' aria-current="page"' : ""}>${kid ? statusIcon(dn, info.started) : ""}<span>${i + 1}. ${esc(tabName(W, k))}</span>${kid ? `<span class="sr-only">, ${statusWord(dn, info.started)}</span>` : ""}</a>`;
+    return `<a href="#/week/${n}/${k}" data-k="${k}" class="wk-link"${cur ? ' aria-current="page"' : ""}>${kid ? statusIcon(dn, info.started) : ""}<span>${i + 1}. ${esc(tabName(W, k))}</span>${kid ? `<span class="sr-only">, ${statusWord(dn, info.started)}</span>` : ""}</a>`;
   }
   // The Next button turns from outline to filled (Basecoat's default button) when this task is done.
   // If the task already shows its own filled link to the same place (the code lab's "Next: Drill" after the last
@@ -850,7 +797,8 @@
     const words = weekWords(u, W, n);
     const w = view.querySelector("#wk-progress-words");
     if (w) w.textContent = words;
-    setBar(view.querySelector(".wk-progress-bar"), pct(u, n));
+    const pb = view.querySelector(".wk-progress-bar");
+    if (pb) { pb.setAttribute("aria-valuenow", String(doneCount(u, n))); pb.querySelector(".parts").innerHTML = partsIn(doneCount(u, n), STEPS.length); }
     const sk = view.querySelector(".week-skills");
     if (sk) sk.innerHTML = wkSkills(u, W);
   }
@@ -864,9 +812,8 @@
     const idx = STEPS.findIndex(([k]) => k === step);
     const nextStep = STEPS[idx + 1];
     const right = UI.lucide("arrow-right"), left = UI.lucide("arrow-left");
-    // The end of every task but the lesson: a ghost link back to the task before, and one "Next" (outline until
-    // this task is done), laid out like the report-an-issue card's footer ("justify-between").
-    const foot = (canNext = true) => `<div class="flex flex-wrap items-center justify-between gap-2 border-t pt-6">
+    // The end of every task but the lesson: a quiet link back to the task before, and one "Next" (outline until this task is done).
+    const foot = (canNext = true) => `<div class="wk-foot">
       ${idx > 0 ? `<a class="btn" data-variant="ghost" href="#/week/${n}/${STEPS[idx - 1][0]}">${left}${esc(tabName(W, STEPS[idx - 1][0]))}</a>` : `<a class="btn" data-variant="ghost" href="${leader ? "#/hub" : "#/"}">${left}${leader ? "Run sheets" : "Home"}</a>`}
       ${nextStep ? `<a class="btn"${canNext ? "" : ' data-variant="outline"'} href="#/week/${n}/${nextStep[0]}" data-next>Next: ${esc(tabName(W, nextStep[0]))}${right}</a>`
         : `<a class="btn"${canNext ? "" : ' data-variant="outline"'} href="${n < 6 ? `#/week/${n + 1}` : "#/certificate"}" data-next>${n < 6 ? `On to Week ${n + 1}` : "My certificate"}${right}</a>`}
@@ -878,10 +825,10 @@
       let i = Number.isInteger(sub) ? sub - 1 : (p.wstep || 0);
       i = Math.max(0, Math.min(M - 1, i));
       const st = WT[i], v = Math.round(((i + 1) / M) * 100);
-      /* A lesson step: Basecoat's field + Progress ("Step 3 of 11"), the list of all steps folded in a Basecoat
-         Accordion (the same ghost links as the task list), the step, then Back (outline) and Next step (filled). */
-      body = `<div class="field gap-2">
-          <div class="flex items-center gap-3 text-sm font-medium leading-none"><span id="wk-step-count">Step ${i + 1} of ${M}</span></div>
+      /* A lesson step: Basecoat's Progress ("Step 3 of 11"), the list of all steps folded in a Basecoat Accordion, the
+         step, then Back (outline) and Next step (filled). */
+      body = `<div class="wk-steps-at">
+          <span id="wk-step-count">Step ${i + 1} of ${M}</span>
           <div class="progress" role="progressbar" aria-labelledby="wk-step-count" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><span data-w="${v}"></span></div>
         </div>
         <section class="accordion">
@@ -896,27 +843,25 @@
           </details>
         </section>
         <article class="wk-step space-y-4">${stepBody(W, n, st, 3)}</article>
-        <nav class="flex flex-wrap items-center justify-between gap-2 border-t pt-6" aria-label="Lesson steps">
+        <nav class="wk-foot" aria-label="Lesson steps">
           ${i > 0 ? `<a class="btn" data-variant="outline" href="#/week/${n}/lesson/${i}">${left}Back</a>` : "<span></span>"}
           ${i < M - 1 ? `<a class="btn" href="#/week/${n}/lesson/${i + 2}">Next step${right}</a>`
             : `<a class="btn" href="#/week/${n}/activity">Done. Next: ${esc(tabName(W, "activity"))}${right}</a>`}
         </nav>`;
       save(n, { wstep: i, ...(i === M - 1 ? { lesson: true } : {}) });
     } else if (step === "activity") {
-      body = `<div class="space-y-2"><h3 class="text-base font-semibold">${esc(W.activity.title)}</h3><p class="leading-7">${ph(W.activity.intro)}</p></div><div id="act"></div>${foot(!!p.activity)}`;
+      body = `<div class="wk-say"><h3>${esc(W.activity.title)}</h3><p>${ph(W.activity.intro)}</p></div><div id="act"></div>${foot(!!p.activity)}`;
     } else if (step === "drill") {
-      body = `<div class="space-y-2"><h3 class="text-base font-semibold">Make it stick</h3>
-        <p class="leading-7">Get ${Drills.GOAL} right to finish. Miss one and it comes back a little later.${n > 1 ? " Some questions review earlier weeks so you don't forget them." : ""} Tip: press 1, 2 or 3 to answer.</p></div>
+      body = `<div class="wk-say"><h3>Make it stick</h3>
+        <p>Get ${Drills.GOAL} right to finish. Miss one and it comes back a little later.${n > 1 ? " Some questions review earlier weeks so you don't forget them." : ""} Tip: press 1, 2 or 3 to answer.</p></div>
         <div id="drill"></div>${foot(!!p.drill)}`;
     } else if (step === "quiz") {
       const passed = (p.quiz || 0) >= 2, N = W.quiz.length;
-      /* The quiz: shadcn's notifications-form.tsx RadioGroup (FormItem "space-y-3", FormMessage "text-[0.8rem]
-         font-medium text-destructive"); each answer is Basecoat's choice-card radio, the same component as the
-         drill (js/drills.js: a label around a horizontal field with the words and the radio, full width, 50px
-         tall, so the whole row is the tap target), one question
-         per Basecoat Card (header = the question and "Choose 1 answer."), the reason after checking in a Basecoat
-         Alert inside the card, one "Check my answers" Button, and the result in an Alert with a Progress. */
-      body = `<p class="leading-7">Get 2 right to pass. You can try again as many times as you like.</p>
+      /* The quiz: one question per Basecoat Card (header = the question and "Choose 1 answer."); each answer is
+         Basecoat's choice-card radio, the same component as the drill (js/drills.js: a label around a horizontal field
+         with the words and the radio, full width, so the whole row is the tap target); the reason after checking in a
+         Basecoat Alert inside the card; one "Check my answers" Button; the result in an Alert with a Progress. */
+      body = `<p class="wk-text">Get 2 right to pass. You can try again as many times as you like.</p>
         ${passed ? `<div class="alert">${UI.lucide("circle-check", "text-success")}<h2>You passed with ${p.quiz} of ${N} right.</h2><p>Take it again any time.</p></div>` : ""}
         <form class="space-y-6" id="quiz" novalidate>
           ${W.quiz.map((q, qi) => `
@@ -934,7 +879,7 @@
                   </span>
                 </label>`).join("")}
               </div>
-              <p id="q${qi}-err" class="text-[0.8rem] font-medium text-destructive" hidden>Pick one answer for this question.</p>
+              <p id="q${qi}-err" class="text-sm font-medium text-destructive" hidden>Pick one answer for this question.</p>
               <div class="wk-why" aria-live="polite"></div>
             </section>
           </div>`).join("")}
@@ -949,57 +894,50 @@
     } else {
       // Sent back by a leader: turning it in again is the main action, so Next stays outline until that is done.
       const sentBack = !leader && ((u.subs || {})[n] || {}).status === "returned";
-      body = `<p class="leading-7">${ph(W.task.prompt)}</p><div id="task"></div>${foot(leader || (!!p.taskDone && !sentBack))}`;
+      body = `<p class="wk-text">${ph(W.task.prompt)}</p><div id="task"></div>${foot(leader || (!!p.taskDone && !sentBack))}`;
     }
 
     const words = weekWords(u, W, n), wide = step === "activity" || step === "takehome";
     const info = taskInfo(u, W, n, step);
     render(`
-      <div class="wk space-y-6">
-        <div class="space-y-4">
-          <nav class="breadcrumb" aria-label="Where you are">
+      <div class="wk">
+        ${pageTop({
+          look: UI.weekLook(n), cls: "wk-top", title: `Week ${n}: ${esc(W.title)}`, sub: esc(W.learn),
+          before: `<nav class="breadcrumb" aria-label="Where you are">
             <ol>
-              <li class="inline-flex items-center"><a class="hover:text-foreground" href="${leader ? "#/hub" : "#/"}">${leader ? "Run sheets" : "Home"}</a></li>
+              <li class="inline-flex items-center"><a href="${leader ? "#/hub" : "#/"}">${leader ? "Run sheets" : "Home"}</a></li>
               <li class="inline-flex items-center" aria-hidden="true">${UI.lucide("chevron-right")}</li>
-              <li class="inline-flex items-center"><a class="hover:text-foreground" href="#/week/${n}">Week ${n}</a></li>
+              <li class="inline-flex items-center"><a href="#/week/${n}">Week ${n}</a></li>
               <li class="inline-flex items-center" aria-hidden="true">${UI.lucide("chevron-right")}</li>
               <li class="inline-flex items-center"><span aria-current="page">${esc(tabName(W, step))}</span></li>
             </ol>
-          </nav>
-          <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div class="max-w-2xl space-y-1">
-              <h1 class="page-title">Week ${n}: ${esc(W.title)}</h1>
-              <p class="text-muted-foreground">${esc(W.learn)}</p>
-              <p class="text-sm text-muted-foreground">This week's workshop is ${esc(S.session.minutes)} minutes. It ends with a project: ${esc(W.task.title)}.</p>
-            </div>
-            ${leader ? "" : `<div class="field w-full gap-2 md:w-72 md:shrink-0">
-              <div class="flex items-center gap-3 text-sm font-medium leading-snug"><span id="wk-progress-words">${esc(words)}</span></div>
-              <div class="progress wk-progress-bar" role="progressbar" aria-labelledby="wk-progress-words" aria-valuenow="${pct(u, n)}" aria-valuemin="0" aria-valuemax="100"><span data-w="${pct(u, n)}"></span></div>
-            </div>`}
-          </div>
-        </div>
-        <hr role="separator">
-        <div class="flex flex-col gap-8 lg:flex-row lg:gap-12">
-          <aside class="lg:-mx-4 lg:w-1/5 lg:shrink-0">
-            <nav class="wk-nav grid gap-1 sm:flex sm:flex-wrap sm:gap-2 lg:flex-col lg:gap-1" aria-label="Tasks in Week ${n}">
+          </nav>`,
+          after: leader ? "" : `<div class="wk-at">
+            <div class="wk-progress-bar" role="progressbar" aria-labelledby="wk-progress-words" aria-valuenow="${doneCount(u, n)}" aria-valuemin="0" aria-valuemax="${STEPS.length}">${parts(doneCount(u, n), STEPS.length)}</div>
+            <p id="wk-progress-words">${esc(words)}</p>
+          </div>`
+        })}
+        <div class="wk-cols">
+          <aside class="wk-aside">
+            <nav class="wk-nav" aria-label="Tasks in Week ${n}">
               ${STEPS.map(([k], i) => taskLink(u, W, n, k, i, step)).join("")}
             </nav>
+            <p class="wk-ends">This week's workshop is ${esc(S.session.minutes)} minutes. It ends with a project: ${esc(W.task.title)}.</p>
           </aside>
-          <div class="min-w-0 flex-1 space-y-10 ${wide ? "lg:max-w-none" : "lg:max-w-2xl"}">
-            <section class="wk-body wk-body--${step} space-y-6" aria-labelledby="wk-task-h">
-              <div>
-                <h2 class="text-lg font-medium" id="wk-task-h">Task ${idx + 1}: ${esc(tabName(W, step))}</h2>
-                <p class="text-sm text-muted-foreground" id="wk-task-sub">${esc(leader && step === "takehome" ? `Project: ${W.task.title}` : info.sub)}</p>
+          <div class="wk-main">
+            <section class="paper wk-body wk-body--${step}${wide ? " is-wide" : ""}" aria-labelledby="wk-task-h">
+              <div class="wk-head">
+                <h2 id="wk-task-h">Task ${idx + 1}: ${esc(tabName(W, step))}</h2>
+                <p id="wk-task-sub">${esc(leader && step === "takehome" ? `Project: ${W.task.title}` : info.sub)}</p>
               </div>
-              <hr role="separator">
               ${body}
             </section>
-            <section class="card" aria-labelledby="ws">
-              <header>
+            <section class="paper wk-skills" aria-labelledby="ws">
+              <div class="wk-head">
                 <h2 id="ws">Skills this week</h2>
                 <p>${leader ? "What students learn this week." : "A skill is learned when you get 3 of your last 4 drill answers right."}</p>
-              </header>
-              <section><ul class="week-skills grid gap-6">${wkSkills(u, W)}</ul></section>
+              </div>
+              <ul class="week-skills skills" role="list">${wkSkills(u, W)}</ul>
             </section>
           </div>
         </div>
@@ -1038,14 +976,14 @@
   }
 
   /* One walkthrough step: what kids see on their screens (the week page and the teach projector). The text and the
-     example code, then the "do" lines in a Basecoat Card ("Your turn"), and a link to the task it leads to.
+     example code, then the "do" lines on yellow ("Your turn"), and a link to the task it leads to.
      The wt-* class names stay: teach mode can find them. */
   function stepBody(W, n, st, h = 2) {
     const L = st.lesson != null ? W.lesson[st.lesson] : null;
-    return `<h${h} class="wt-title text-xl font-semibold tracking-tight">${esc(st.title)}</h${h}>
-      ${L ? `<p class="wt-text leading-7">${ph(L.p)}</p>` : st.kids ? `<p class="wt-text leading-7">${ph(st.kids)}</p>` : ""}
+    return `<h${h} class="wt-title">${esc(st.title)}</h${h}>
+      ${L ? `<p class="wt-text">${ph(L.p)}</p>` : st.kids ? `<p class="wt-text">${ph(st.kids)}</p>` : ""}
       ${st.code ? `<div class="wt-code" data-code="${esc(st.code)}"></div>` : ""}
-      ${st.do ? `<div class="card wt-do-card"><header><h${Math.min(6, h + 1)}>Your turn</h${Math.min(6, h + 1)}></header><section><ol class="wt-do ml-6 list-decimal leading-6">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol></section></div>` : ""}
+      ${st.do ? `<div class="on-sun wt-do-card"><h${Math.min(6, h + 1)}>Your turn</h${Math.min(6, h + 1)}><ol class="wt-do">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol>${UI.art("pen", "stk")}</div>` : ""}
       ${st.go ? `<p class="wt-go"><a class="btn" data-variant="outline" href="#/week/${n}/${st.go}">Open the ${esc(tabName(W, st.go))} task${UI.lucide("arrow-right")}</a></p>` : ""}`;
   }
   // Turn each example in a step into a small editor students (and the projector) can run and change.
@@ -1055,7 +993,7 @@
       const code = el.dataset.code;
       // Run is a quiet button here: the step's own Next button is the one filled button on the screen.
       PyRun.editor(el, { code, starter: code, file: "example.py", minRows: 3, maxRows: 14, main: false, label: "Example code. You can change it and run it." });
-      el.insertAdjacentHTML("beforeend", '<p class="wt-code-note mt-2 text-sm text-muted-foreground">Change anything and press Run. Start over brings the example back.</p>');
+      el.insertAdjacentHTML("beforeend", '<p class="wt-code-note">Change anything and press Run. Start over brings the example back.</p>');
     });
   }
 
@@ -1088,12 +1026,11 @@
     const mode = teachView();
     const L = st.lesson != null ? W.lesson[st.lesson] : null;
     const lu = (name, cls) => (window.Hub && Hub.icon ? Hub.icon(name, cls) : UI.lucide(name, cls));
-    /* Teach mode: a presenter view built from shadcn/ui pieces (Basecoat markup):
-       dashboard/page.tsx's heading row (title on the left, actions on the right); a Tabs list that switches what
-       this screen shows (Projector, My script, Both) over one shared panel; a Progress bar with "Step 3 of 8";
-       a DropdownMenu of all steps (radio items; pinned like the table menus in js/hub.js, so it opens inside the
-       screen on a phone, where its button sits at the left); Cards for the student screen and the script; Back (outline) and
-       Next (the one filled button) at the bottom of the screen. */
+    /* Teach mode: a presenter view. A row with the week's picture and name and a menu of all steps; Basecoat Tabs that
+       switch what this screen shows (Projector, My script, Both) over one shared panel; a Progress bar with "Step 3 of 8";
+       the student screen and the script on white panels; Back (outline) and Next (the one filled button) in a bar that
+       stays at the bottom of the screen. The steps menu is pinned like the table menus in js/hub.js, so it opens inside
+       the screen on a phone, where its button sits at the left. */
     const VIEWS = [["screen", "Projector", " (no script)"], ["notes", "My script", ""], ["both", "Both", ""]];
     const notes = (big) => `<div class="space-y-2"><h3 class="text-base font-semibold">You say</h3><p class="${big ? "text-xl leading-relaxed" : "text-sm"}">${ph(st.say || "")}</p></div>
             ${st.tip ? `<div class="alert">${lu("lightbulb")}<h2 class="text-sm">Tip</h2><section><p class="${big ? "text-lg" : ""}">${ph(st.tip)}</p></section></div>` : ""}`;
@@ -1109,9 +1046,10 @@
           </div>
         </div>
         <div class="flex flex-wrap items-end justify-between gap-4">
-          <div class="space-y-1">
-            <h1 class="page-title">Week ${n}: ${esc(W.title)}</h1>
-            <p class="text-muted-foreground">A ${esc(S.session.minutes)}-minute workshop.${mode === "notes" ? "" : " The arrow keys move between steps."}</p>
+          <div class="teach-name">
+            ${UI.art(UI.weekLook(n)[0], "stk")}
+            <div><h1 class="page-title">Week ${n}: ${esc(W.title)}</h1>
+            <p>A ${esc(S.session.minutes)}-minute workshop.${mode === "notes" ? "" : " The arrow keys move between steps."}</p></div>
           </div>
           <div class="dropdown-menu" id="teach-jump" data-pin>
             <button type="button" id="teach-jump-trigger" class="btn" data-variant="outline" data-size="sm" aria-haspopup="menu" aria-controls="teach-jump-menu" aria-expanded="false">All steps${lu("chevron-down")}</button>
@@ -1144,12 +1082,12 @@
           <div class="grid items-start gap-4 ${mode === "both" ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : ""}">
             <div class="card teach-screen min-w-0" aria-label="What students see">
               <header><p class="flex items-center gap-2 text-sm font-medium">${lu("presentation", "size-4 text-muted-foreground")}<span>Students: go to <strong>step ${i + 1}</strong> of ${M}</span></p></header>
-              <section${mode === "screen" ? ' class="space-y-4 text-xl leading-relaxed [&_.wt-text]:text-xl [&_.wt-text]:leading-relaxed [&_.wt-do]:text-xl [&_.wt-do]:leading-relaxed [&_.wt-title]:text-3xl [&_.wt-do-card_h3]:text-xl"' : ""}>${stepBody(W, n, st, 2)}</section>
+              <section${mode === "screen" ? ' class="teach-big"' : ""}>${stepBody(W, n, st, 2)}</section>
             </div>
             ${mode === "both" ? `<div class="card lg:sticky lg:top-6" aria-label="Leader notes"><header><h2>Your script</h2><p>Only on your screen.</p></header><section class="space-y-4">${notes(false)}</section></div>` : ""}
           </div>`}
         </div>
-        <div class="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-2 border-t bg-background px-4 py-3 pe-24 md:-ml-8 md:-mr-24 md:px-8 md:pe-28">
+        <div class="teach-bar">
           ${i > 0 ? `<a class="btn" data-variant="outline" data-size="lg" href="#/teach/${n}/${i}" data-prev>${lu("arrow-left")}Back</a>` : "<span></span>"}
           ${i < M - 1 ? `<a class="btn min-w-0" data-size="lg" href="#/teach/${n}/${i + 2}" data-next-step><span class="truncate">Next<span class="max-sm:sr-only">: ${esc(WT[i + 1].title)}</span></span>${lu("arrow-right")}</a>` : n < 6 ? `<a class="btn" data-size="lg" href="#/hub/week/${n}">Finish<span class="max-sm:sr-only"> Week ${n}</span></a>` : `<a class="btn" data-size="lg" href="#/hub">Finish<span class="max-sm:sr-only"> the workshops</span></a>`}
         </div>
@@ -1422,8 +1360,8 @@
     });
   }
 
-  /* Certificate: a Card. Locked: the weeks finished in words and a Progress, and one Button on. Unlocked: the
-     certificate itself as a printable Card (header with the logo, content, footer), then one Print button. */
+  /* Certificate. Locked: a tile per week that takes its colour when the week is finished, and the button to the next one. Unlocked:
+     the certificate itself, made to print, then one Print button. */
   // Skill names can hold "and" themselves ("Variables and types"), so the last one is set off with a comma.
   const listWords = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")}, and ${a[a.length - 1]}`);
   const printBtn = (words) => `<div class="no-print print:hidden"><button type="button" class="btn" data-size="lg" data-print>${lx("printer")}${words}</button></div>`;
@@ -1431,92 +1369,80 @@
     const pun = punches(u);
     if (pun.some((x) => !x)) {
       const nx = S.weeks.find((w) => !pun[w.n - 1]), got = pun.filter(Boolean).length;
-      render(`<div class="app-head">
-          ${crumb("#/", "Home")}
-          <h1 class="page-title">Your certificate</h1>
-          <p class="page-sub">It's ready when every week is finished: the code lab, the drill and the quiz of each week.</p>
-        </div>
-        <div class="card max-w-xl" id="home-lock">
-          <header>
-            <h2 class="${CARD_T}">${got} of 6 finished</h2>
-            <p>Next up is Week ${nx.n}: ${esc(nx.title)}.</p>
-          </header>
-          <section>${bar((got / 6) * 100)}</section>
-          <footer><a class="btn" href="#/week/${nx.n}">Go to Week ${nx.n}${UI.lucide("arrow-right")}</a></footer>
-        </div>`, "Certificate");
+      render(`${pageTop({
+          look: ["degree", "is-sun"], before: crumb("#/", "Home"), title: "Your certificate",
+          sub: "It's ready when every week is finished: the code lab, the drill and the quiz of each week."
+        })}
+        <section class="paper cert-lock" id="home-lock" aria-labelledby="cert-h">
+          <h2 class="duo" id="cert-h">${got} of 6 finished.</h2>
+          <ol class="stamps" role="list">${S.weeks.map((w) => {
+            const [pic, ground] = UI.weekLook(w.n), on = punched(u, w.n);
+            return `<li><a href="#/week/${w.n}"><span class="ring-art ${on ? ground : "is-off"}" aria-hidden="true">${UI.art(pic)}</span>Week ${w.n}<span class="sr-only">: ${esc(w.title)}, ${on ? "finished" : "not finished yet"}</span></a></li>`;
+          }).join("")}</ol>
+          <p>Next up is Week ${nx.n}: ${esc(nx.title)}.</p>
+          <a class="btn" data-size="lg" href="#/week/${nx.n}">Go to Week ${nx.n}${UI.lucide("arrow-right")}</a>
+        </section>`, "Certificate");
       return;
     }
     const learned = Object.keys(S.skills).filter((k) => skill(u, k).status === "mastered").map((k) => esc(S.skills[k].name));
     render(`${crumb("#/", "Home", " no-print print:hidden")}
-      <div class="card printable cert max-w-3xl text-center print:shadow-none print:ring-2 print:ring-foreground">
-        <header class="justify-items-center gap-6">
-          <a class="logo" href="#/" tabindex="-1" aria-hidden="true">${UI.logo()}</a>
-          <h1 class="text-2xl font-bold tracking-tight md:text-4xl">Certificate of completion</h1>
-        </header>
-        <section class="grid justify-items-center gap-4 text-base">
-          <p>This certifies that</p>
-          <p class="cert-name border-b-2 border-foreground px-6 pb-2 text-3xl font-bold tracking-tight [overflow-wrap:anywhere] md:text-4xl">${esc(u.name)}</p>
-          <p class="max-w-xl">finished SparkWrist Workshops: Python programming and cybersecurity, from a first line of code to a working security toolkit.</p>
-          ${learned.length ? `<p class="max-w-xl text-muted-foreground">Skills learned: ${listWords(learned)}.</p>` : ""}
-        </section>
-        <footer class="flex-col gap-1 text-sm text-muted-foreground">
-          <p>Given at ${esc(S.school)}.</p>
-          <p>${esc(S.slogan)}</p>
-        </footer>
+      <div class="printable cert">
+        ${UI.art("medal", "stk cert-a")}${UI.art("reward", "stk cert-b")}${UI.art("shield", "stk cert-c")}${UI.art("laptop", "stk cert-d")}
+        <a class="logo" href="#/" tabindex="-1" aria-hidden="true">${UI.logo()}</a>
+        <h1>Certificate of completion</h1>
+        <p>This certifies that</p>
+        <p class="cert-name">${esc(u.name)}</p>
+        <p>finished SparkWrist Workshops: Python programming and cybersecurity, from a first line of code to a working security toolkit.</p>
+        ${learned.length ? `<p class="cert-skills">Skills learned: ${listWords(learned)}.</p>` : ""}
+        <p class="cert-by">Given at ${esc(S.school)}.<br>${esc(S.slogan)}</p>
       </div>
       ${printBtn("Print my certificate")}`, "Certificate");
     view.querySelector("[data-print]").addEventListener("click", () => window.print());
   }
 
   /* ---------- Skills card: everything learned so far ----------
-     Port of cards/team-members.tsx: a Card (title, description) whose rows are "flex items-center justify-between
-     space-x-4": the skill on the left ("text-sm font-medium leading-none" + a muted line), its live status as a
-     Badge on the right. Also shown to leaders on a student's page (js/hub.js), so it keeps class "skills-card". */
+     One row per skill: its name, the week and what it means, how it stands. Made to print. Also shown to leaders on a
+     student's page (js/hub.js), so it keeps class "skills-card". */
   function skillsCard(u, who) {
     const keys = Object.keys(S.skills);
     const got = keys.filter((k) => skill(u, k).status === "mastered");
-    const H = who === "You" ? "h1" : "h2";
-    return `<div class="card printable skills-card max-w-3xl print:shadow-none print:ring-2 print:ring-foreground">
-        <header>
-          <${H} class="text-xl font-semibold leading-tight tracking-tight">${esc(u.name)}'s skills card</${H}>
+    return `<div class="paper printable skills-card">
+        <div class="wk-head">
+          <h2>${esc(u.name)}'s skills card</h2>
           <p>${who} learned ${got.length} of ${keys.length} skills and finished ${punches(u).filter(Boolean).length} of 6.</p>
-        </header>
-        <section class="grid gap-6">
-          ${bar((got.length / keys.length) * 100)}
-          <ul class="grid gap-6">${keys.map((k) => {
-            const st = skill(u, k), last = [...st.h.slice(-4)], right = last.filter((c) => c === "1").length;
-            const badge = st.status === "mastered" ? '<span class="badge">Learned</span>'
-              : st.status === "practicing" ? '<span class="badge" data-variant="secondary">Practicing</span>'
-              : '<span class="badge" data-variant="outline">Not started</span>';
-            return `<li class="flex items-center justify-between space-x-4">
-              <div class="min-w-0 space-y-1">
-                <p class="text-sm font-medium leading-snug">${esc(S.skills[k].name)}</p>
-                <p class="text-sm text-muted-foreground">Week ${S.skills[k].week}: ${esc(S.skills[k].can)}</p>
-                ${st.status === "practicing" && last.length ? `<p class="text-sm text-muted-foreground">${right ? `${right} of ${who === "You" ? "your" : "the"} last ${last.length} drill answers right.` : "Keep going in the drill. Every try counts."}</p>` : ""}
-              </div>
-              <div class="shrink-0">${badge}</div>
-            </li>`;
-          }).join("")}</ul>
-        </section>
-        <footer class="text-sm text-muted-foreground"><p>${esc(S.school)}</p></footer>
+        </div>
+        ${parts(got.length, keys.length)}
+        <ul class="skills" role="list">${keys.map((k) => {
+          const st = skill(u, k), last = [...st.h.slice(-4)], right = last.filter((c) => c === "1").length;
+          const [pic, ground] = UI.weekLook(S.skills[k].week);
+          return `<li class="skill"><span class="skill-pic ${ground}" aria-hidden="true">${UI.art(pic)}</span><div>
+              <h3>${esc(S.skills[k].name)}</h3>
+              <p>Week ${S.skills[k].week}: ${esc(S.skills[k].can)}</p>
+              ${st.status === "practicing" && last.length ? `<p>${right ? `${right} of ${who === "You" ? "your" : "the"} last ${last.length} drill answers right.` : "Keep going in the drill. Every try counts."}</p>` : ""}
+            </div>${skillFlag(st.status)}</li>`;
+        }).join("")}</ul>
+        <p class="skills-by">${esc(S.school)}</p>
       </div>`;
   }
   function skillsPage(u) {
-    render(`${crumb("#/", "Home", " no-print print:hidden")}
+    render(`${pageTop({
+        look: ["medal", "is-sun"], cls: "no-print", before: crumb("#/", "Home"), title: "My skills",
+        sub: "A skill is learned when you get 3 of your last 4 drill answers right. Drills are in each week's tasks."
+      })}
       ${skillsCard(u, "You")}
-      <p class="no-print max-w-3xl text-sm text-muted-foreground print:hidden">A skill is learned when you get 3 of your last 4 drill answers right. Drills are in each week's tasks.</p>
       ${printBtn("Print my skills card")}`, "Skills card");
     view.querySelector("[data-print]").addEventListener("click", () => window.print());
   }
   /* ---------- Playground: write any Python you like ---------- */
   function play(u) {
-    render(`<div class="app-head">
-        ${crumb("#/", "Home")}
-        <h1 class="page-title">Playground</h1>
-        <p class="page-sub">Write any Python you like and press Run. Nothing here is graded. It saves on this laptop.</p>
-      </div>
-      <div id="play" class="min-w-0"></div>
-      <p class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"><span>Stuck on an error?</span><button type="button" class="btn" data-variant="outline" data-size="sm" data-ask-sparky>${lx("sparkles")}Ask Sparky</button></p>`, "Playground");
+    render(`${pageTop({
+        look: ["coding", "is-soft"], before: crumb("#/", "Home"), title: "Playground",
+        sub: "Write any Python you like and press Run. Nothing here is graded. It saves on this laptop."
+      })}
+      <div class="paper">
+        <div id="play" class="min-w-0"></div>
+        <p class="play-help"><span>Stuck on an error?</span><button type="button" class="btn" data-variant="outline" data-size="sm" data-ask-sparky>${lx("message-square")}Ask Sparky</button></p>
+      </div>`, "Playground");
     const starter = '# Try anything. For example:\nname = input("Pick a codename: ")\nfor i in range(3):\n    print("Hello, agent " + name)\n';
     const host = view.querySelector("#play");
     const ed = PyRun.editor(host, { storeKey: "spk_play_" + u.name.toLowerCase(), starter, minRows: 12, maxRows: 34, file: "playground.py" });
@@ -1525,14 +1451,11 @@
   }
 
   /* ---------- Account ----------
-     Port of the shadcn Forms example: forms/layout.tsx (the "space-y-0.5" heading, a Separator, then
-     "flex flex-col space-y-8 lg:flex-row lg:space-x-12 lg:space-y-0" with the sidebar-nav.tsx aside "-mx-4 lg:w-1/5"
-     and the content "flex-1 lg:max-w-2xl"; written with gap here, as week() does, because Tailwind 4's space-x
-     puts its margin on the aside, where the aside's own -mx-4 cancels it), each section like forms/account/page.tsx (an "text-lg font-medium"
-     heading, a muted line, a Separator) and account-form.tsx (form "space-y-8" of Label, Input, FormDescription,
-     FormMessage, then the Button). The sidebar buttons jump to a section on this page (the router owns "#").
-     Delete asks in a Basecoat Dialog (type the password to confirm). Our existing fields only: names old, next
-     and password; the same strings reach Auth.changePassword and Auth.remove. */
+     One white panel per section (Profile, Password, Delete account), a list of them at the side like the week page's
+     tasks. The fields are shadcn/ui's account-form.tsx (Label, Input, a helper line, the message, then the Button) on
+     Basecoat markup. The list's buttons jump to a section on this page (the router owns "#"). Delete asks in a Basecoat
+     Dialog (type the password to confirm). Our existing fields only: names old, next and password; the same strings
+     reach Auth.changePassword and Auth.remove. */
   function account(u) {
     const kid = u.role === "kid";
     const pwField = (id, name, label, help, auto) => `
@@ -1544,42 +1467,36 @@
               </div>
               ${help ? `<p id="${id}-help" class="text-sm text-muted-foreground">${help}</p>` : ""}
             </div>`;
-    const sectionHead = (id, title, sub) => `<div>
-            <h2 id="${id}" class="text-lg font-medium">${title}</h2>
-            <p class="text-sm text-muted-foreground">${sub}</p>
-          </div>
-          <hr role="separator">`;
-    const fact = (label, value, help) => `<div class="space-y-2">
-              <dt class="label">${label}</dt>
-              <dd class="text-sm">${value}</dd>
-              ${help ? `<dd class="text-sm text-muted-foreground">${help}</dd>` : ""}
+    const sectionHead = (id, title, sub) => `<div class="wk-head">
+            <h2 id="${id}">${title}</h2>
+            <p>${sub}</p>
+          </div>`;
+    const fact = (label, value, help) => `<div>
+              <dt>${label}</dt>
+              <dd class="acct-v">${value}</dd>
+              ${help ? `<dd>${help}</dd>` : ""}
             </div>`;
     const navItems = [["acct-profile", "Profile"], ["acct-password", "Password"]].concat(u.admin ? [] : [["acct-delete", "Delete account"]]);
-    render(`<div class="space-y-6">
-      <div class="space-y-0.5">
-        <h1 class="text-2xl font-bold tracking-tight">My account</h1>
-        <p class="text-muted-foreground">Your profile, your password and logging out.</p>
-      </div>
-      <hr role="separator" class="my-6">
-      <div class="flex flex-col gap-8 lg:flex-row lg:gap-12">
-        <aside class="lg:-mx-4 lg:w-1/5 lg:shrink-0">
-          <nav class="flex space-x-2 overflow-x-auto px-0.5 py-0.5 lg:flex-col lg:space-x-0 lg:space-y-1" aria-label="Account sections">
-            ${navItems.map(([id, t], i) => `<button type="button" class="btn justify-start ${i === 0 ? "bg-muted hover:bg-muted" : "hover:bg-transparent hover:underline"}" data-variant="ghost" data-jump="${id}"${i === 0 ? ' aria-current="true"' : ""}>${t}</button>`).join("")}
+    render(`${pageTop({ look: ["switches", "is-soft"], before: crumb(kid ? "#/" : "#/hub", kid ? "Home" : "Run sheets"), title: "My account", sub: "Your profile, your password and logging out." })}
+      <div class="wk-cols">
+        <aside class="wk-aside">
+          <nav class="wk-nav" aria-label="Account sections">
+            ${navItems.map(([id, t], i) => `<button type="button" class="wk-link" data-jump="${id}"${i === 0 ? ' aria-current="true"' : ""}>${t}</button>`).join("")}
           </nav>
         </aside>
-        <div class="flex-1 space-y-12 lg:max-w-2xl">
-          <section id="acct-profile" class="space-y-6" aria-labelledby="h-me">
+        <div class="wk-main acct">
+          <section id="acct-profile" class="paper" aria-labelledby="h-me">
             ${sectionHead("h-me", "Profile", kid ? "Your account, code and progress are saved on the workshop site, so you can log in from any laptop. Only the workshop leaders can see your work." : "Leader accounts can see every student's progress and code, so keep this password private and log out on shared laptops.")}
-            <dl class="space-y-8">
+            <dl class="acct-facts">
               ${fact(kid ? "Nickname" : "Name", esc(u.name), kid ? "This is the name leaders and other students see. Ask a leader if you need to change it." : "")}
               ${kid ? fact("Grade", esc(u.grade || "Not added"), "") + fact("Wristband number", esc(u.band || "Not added"), "The number on your SparkWrist wristband, if you have one.")
                 : fact("Account type", u.admin ? "Workshop admin" : "Workshop leader", "")}
             </dl>
-            <button type="button" class="btn" data-variant="outline" data-out>${UI.lucide("log-out")}Log out</button>
+            <button type="button" class="btn acct-out" data-variant="outline" data-out>${UI.lucide("log-out")}Log out</button>
           </section>
-          <section id="acct-password" class="space-y-6" aria-labelledby="h-pw">
+          <section id="acct-password" class="paper" aria-labelledby="h-pw">
             ${sectionHead("h-pw", "Change my password", "You'll use the new password the next time you log in.")}
-            <form id="pw" class="space-y-8" novalidate>
+            <form id="pw" class="space-y-6" novalidate>
               ${pwField("acct-old", "old", "Current password", "", "current-password")}
               ${pwField("acct-next", "next", "New password", `At least ${kid ? 8 : 10} characters. Three random words work great.`, "new-password")}
               <div class="alert home-pw-err" data-variant="destructive" role="alert" hidden>${UI.lucide("circle-alert")}<h3 class="home-pw-err-text"></h3></div>
@@ -1587,7 +1504,7 @@
               <button type="submit" class="btn">Change password</button>
             </form>
           </section>
-          ${u.admin ? "" : `<section id="acct-delete" class="space-y-6" aria-labelledby="h-del">
+          ${u.admin ? "" : `<section id="acct-delete" class="paper" aria-labelledby="h-del">
             ${sectionHead("h-del", "Delete account", "This deletes your account, your code and all your progress. It can't be undone.")}
             <button type="button" class="btn home-del text-destructive" data-variant="outline" id="del">${UI.lucide("trash-2")}Delete my account</button>
           </section>`}
@@ -1611,12 +1528,11 @@
           </footer>
           <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close dialog" data-keep>${UI.lucide("x")}</button>
         </div>
-      </dialog>`}
-    </div>`, "My account");
-    // Sidebar: jump to a section and mark it as the current item (sidebar-nav.tsx: bg-muted on the current one).
+      </dialog>`}`, "My account");
+    // The list at the side: jump to a section and mark it as the current one.
     const jumps = [...view.querySelectorAll("[data-jump]")];
     jumps.forEach((b) => b.addEventListener("click", () => {
-      jumps.forEach((x) => { const on = x === b; x.classList.toggle("bg-muted", on); x.classList.toggle("hover:bg-muted", on); x.classList.toggle("hover:bg-transparent", !on); x.classList.toggle("hover:underline", !on); if (on) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
+      jumps.forEach((x) => { if (x === b) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
       const sec = view.querySelector("#" + b.dataset.jump), h = sec && sec.querySelector("h2");
       if (!sec) return;
       sec.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -1672,7 +1588,7 @@
   }
 
   // Shared with js/hub.js (the leader screens).
-  window.App = { S, STEPS, tabName, prog, stepDone, punched, punches, skill, masteredCount, level, render, go, skillsCard, subState, when, toast, minutes, view };
+  window.App = { S, STEPS, tabName, prog, stepDone, punched, punches, skill, masteredCount, level, render, go, pageTop, skillsCard, subState, when, toast, minutes, view };
 
   /* ---------- Router ---------- */
   function route() {

@@ -101,18 +101,14 @@
 }
 
 /* ---------------------------------------------------------------------
-   Shared page heading, the shadcn dashboard page's heading row
-   (dashboard/page.tsx: "flex items-center justify-between space-y-2" with
-   an h2 "text-3xl font-bold tracking-tight"). Screens write these names.
+   Card titles. Page headings, panels and everything else that gives the
+   screens their look: css/app-look.css.
    --------------------------------------------------------------------- */
 @layer components {
-  .app-head { @apply flex flex-col gap-1; }
-  .page-title { @apply text-2xl font-bold tracking-tight md:text-3xl; }
-  .page-sub { @apply text-sm text-muted-foreground md:text-base; }
   /* shadcn new-york CardTitle: "font-semibold leading-none tracking-tight" (Basecoat's Vega card uses medium). */
   .card > header > :is(h2, h3, h4, h5, h6, [data-title], .card-title) { @apply text-base leading-normal font-semibold tracking-tight; }
   .card[data-size='sm'] > header > :is(h2, h3, h4, h5, h6, [data-title], .card-title) { @apply text-sm; }
-  .app-crumb { @apply inline-flex w-fit items-center gap-1 text-sm font-medium text-muted-foreground no-underline transition-colors hover:text-primary [&_svg]:size-4; }
+  .app-crumb { @apply inline-flex w-fit items-center gap-1 no-underline [&_svg]:size-4; }
 }
 
 /* ---------------------------------------------------------------------
@@ -311,9 +307,8 @@ body.app .sparky-dock {
 body.app .sparky-dock:not([open]) { display: none; }
 body.app .sparky-dock > .card { height: 100%; overflow: hidden; }
 @media (min-width: 1200px) {
-  body.app.has-sparky-open .app-main, body.app.has-sparky-open .app-foot { padding-right: calc(400px + 2rem); }
-  /* The room #view keeps for the round launcher (md:pr-24 in app.html) is inside that space already. */
-  body.app.has-sparky-open .app-main:not(.sea) > .app-view { padding-right: 2rem; }
+  body.app.has-sparky-open .app-main, body.app.has-sparky-open .app-foot { padding-right: calc(400px + 1rem); }
+  body.app.has-sparky-open { --side: 24px; }
 }
 @media (max-width: 599px) {
   body.app .sparky-dock { inset: 0.75rem 0.75rem calc(1.5rem + 60px) 0.75rem; width: auto; height: auto; }
