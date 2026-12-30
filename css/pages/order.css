@@ -15,6 +15,7 @@
 .order-frame { grid-area: card; width: 100%; max-width: 34rem; justify-self: center; }
 .order-details { grid-area: details; }
 .order-intro .m-lede { max-width: 34rem; text-wrap: pretty; }
+@media (max-width: 999px) { .order-grid { max-width: 34rem; margin-inline: auto; } }   /* heading, form and details share the same edges */
 
 /* The form is the shadcn/ui Card (Basecoat .card > header, section; css/pages/public-ui.css) */
 .page-public .order-card.card { width: 100%; border: 0; border-radius: 16px; }

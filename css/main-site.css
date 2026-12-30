@@ -107,7 +107,10 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .sw-header-login { min-height: 40px; padding: 0 20px; border: 1px solid var(--sec-bd); border-radius: var(--r-pill); color: var(--white); font-size: var(--fs-16); font-weight: var(--fw-semibold); }
 .sw-header-login:hover { background: var(--raise-2); color: var(--white); text-decoration: none; }
 .sw-header-actions .sw-btn { min-height: 40px; padding-block: 7px; }
-@media (min-width: 900px) { .sw-header-inner { min-height: 72px; padding: 0 16px 0 24px; } }
+@media (min-width: 900px) {   /* the menu sits in the middle, so it stays put on the sign-up page, which has one button less */
+  .sw-header-inner { min-height: 72px; padding: 0 16px 0 24px; grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); }
+  .sw-header-actions { justify-self: end; }
+}
 @media (pointer: coarse) { .sw-header-actions .sw-btn, .sw-header-login, .sw-nav-link { min-height: 44px; } }
 /* Small phones: the two buttons give up their little signs so the name stays big enough to read. */
 @media (max-width: 379px) { .sw-header-actions .sw-btn-arrow { display: none; } }
@@ -286,6 +289,7 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-frame > .sw-drive { border: 0; border-radius: 16px; }
 .sw-drive-title { font-weight: var(--fw-heavy); }
 @media (max-width: 899px) { .sw-drive { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 900px) and (max-width: 1179px) { .sw-drive-title { font-size: 2.25rem; line-height: 1.12; } }   /* "Food drive goal:" stays on one line */
 @media (max-width: 379px) {   /* small phones: the title and the button fit the box */
   .sw-drive-title { font-size: 9.4vw; line-height: 1.12; }
   .sw-drive .sw-afb { --afb-pl: 16px; --afb-pr: 58px; }
@@ -362,7 +366,7 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-foot-contact a { color: var(--white); white-space: nowrap; }
 .m-foot-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 32px; padding-top: 24px; border-top: 1px solid var(--edge); font-size: 0.9375rem; line-height: 1.55; }
 .m-foot-bar p + p { margin-top: 2px; }
-.m-foot-bar > div { max-width: 50rem; }
+.m-foot-bar > div { max-width: 46rem; }
 .m-foot-bar a { display: inline-flex; align-items: center; min-height: 32px; color: var(--white); }
 @media (pointer: coarse) { .m-foot-links a, .m-foot-bar a { min-height: 44px; } }
 @media (max-width: 767px) { .m-foot-bar { padding-right: 4.5rem; } }   /* clear of the round chat button */

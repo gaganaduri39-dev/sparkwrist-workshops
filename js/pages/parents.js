@@ -23,7 +23,7 @@
 
   // Safety, privacy and what to bring: shadcn/ui Items (Basecoat .item, size xs), our check icon (js/sw-icons.js).
   const tick = (t) => `<li class="item" data-size="xs"><figure class="item-mark">${icon("check", 20)}</figure><section><span>${t}</span></section></li>`;
-  $("#safety").innerHTML = S.parents.safety.map((t) => tick(ph(t))).join("");
+  $("#safety").innerHTML = S.parents.safety.map((t) => tick(ph(t).replace(/Mr\. /g, "Mr.&nbsp;"))).join("");
   $("#privacy").innerHTML = (S.parents.privacy || []).map((t) => tick(ph(t))).join("");
   $("#bring-list").innerHTML = S.parents.bring.map((t) => tick(ph(fill(t)))).join("");
 

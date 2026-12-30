@@ -51,8 +51,10 @@
     return file ? `<div class="m-win"><p class="m-win-bar"><code>${file}</code><span>What it prints</span></p><pre>${esc(text).replace(/\[\[(.+?)\]\]/g, '<span class="in">$1</span>')}</pre></div>` : "";
   };
 
-  // "print()", ".isalpha()", "**" and "% 26" in a skill sentence are real code, so they get the inline code style
-  const can = (t) => esc(t).replace(/(\.?\b[a-z_]+\(\))/g, "<code>$1</code>").replace(/(^|\s)(\*\*|\/\/|% 26|%)(?=[\s,.]|$)/g, "$1<code>$2</code>").replace(/ and <code>/g, " and&nbsp;<code>").replace(/\bf-strings?\b/g, '<span class="nowrap">$&</span>');
+  // "print()", ".isalpha()", "**" and "% 26" in a skill sentence are real code, so they get the inline code style. So do
+  // Python's own words where they would read like a slip ("with and, or and not").
+  const WORDS = /\bif, elif and else\b|\bif \/ elif \/ else\b|\band, or and not\b|\bwhile loop\b|\bwith break\b|\bdef, parameters and return\b|\bprint, variables\b/g;
+  const can = (t) => esc(t).replace(WORDS, (m) => m.replace(/^and\b|\b(?:if|elif|else|or|not|while|break|def|return|print)\b/g, "<code>$&</code>")).replace(/(\.?\b[a-z_]+\(\))/g, "<code>$1</code>").replace(/(^|\s)(\*\*|\/\/|% 26|%)(?=[\s,.]|$)/g, "$1<code>$2</code>").replace(/ and <code>/g, " and&nbsp;<code>").replace(/\bf-strings?\b/g, '<span class="nowrap">$&</span>');
 
   /* The <pre> is the plain copy of the code: what shows if the editor cannot load, and what Copy reads.
      mountCode() below puts the real editor over it. */

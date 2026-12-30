@@ -64,7 +64,8 @@ html:not(.js) .learn-aside { display: none; }   /* the list is drawn by js/pages
 
 @media (min-width: 1024px) {
   .learn-week { gap: 40px; padding: 40px; scroll-margin-top: 16px; }
-  .learn-week-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+  .learn-week-top { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 40px; }   /* the same split as .learn-project */
   .page-public .learn-week h2 { font-size: 2.5rem; line-height: 1.08; }
   .learn-project { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 40px; padding-top: 40px; }
 }
+@media (min-width: 1024px) and (max-width: 1179px) { .page-public .learn-week h2 { font-size: 1.875rem; } }
