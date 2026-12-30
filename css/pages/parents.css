@@ -3,6 +3,8 @@
 /* ---- When and where: the window that rises over the moving background ---- */
 .parents-first { position: relative; z-index: 2; }
 .parents-first .m-h2 { margin-bottom: 28px; }
+.parents-first .m-pad { padding-bottom: 0; }   /* the facts run down to the edge of the window */
+.parents-first .m-facts { border-bottom: 0; }
 
 /* ---- Safety, privacy, what to bring ---- */
 .parents-intro { max-width: 30rem; margin-top: 12px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }

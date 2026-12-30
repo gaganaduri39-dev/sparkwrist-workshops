@@ -28,7 +28,7 @@
 .learn-toc-link[aria-current] .learn-toc-mark { opacity: 1; }
 .learn-toc-n { font-variant-numeric: tabular-nums; }
 .learn-weeks { display: grid; min-width: 0; }
-.js .learn-weeks:empty { min-height: 100vh; }   /* js/pages/learn.js fills it: hold the room so the rest of the page does not jump */
+.js .learn-weeks { min-height: 100vh; }   /* js/pages/learn.js fills it: hold the room so the rest of the page does not jump */
 html:not(.js) .learn-aside { display: none; }   /* the list is drawn by js/pages/learn.js */
 
 @media (min-width: 1024px) {
