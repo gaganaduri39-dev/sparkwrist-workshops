@@ -82,14 +82,14 @@ html:not(.js) .home-lab-actions { display: none; }
 .home-words { overflow: hidden; }
 .home-words .m-h2 { margin-bottom: 40px; }
 .home-words-rows { display: grid; gap: 14px; }
-.home-words-rows:not(.is-moving) { padding-inline: var(--gutter); }
+/* standing still: one block of words, in line with the heading */
+.home-words-rows:not(.is-moving) { display: flex; flex-wrap: wrap; width: 100%; max-width: var(--w-page); margin-inline: auto; padding-inline: var(--gutter); }
+.home-words-rows:not(.is-moving) .home-words-row { display: contents; }
 .home-words-rows.is-moving { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
 .home-words-line { display: flex; gap: 14px; width: max-content; }
 .home-words-row { display: flex; flex: none; justify-content: center; gap: 14px; }
 .home-words-row code { display: block; padding: 0 22px; border: 1px solid var(--edge); border-radius: 10px; background: var(--page); color: var(--ink); font-size: 1.1875rem; line-height: 56px; white-space: nowrap; }
 .home-words-row :is(li:nth-child(4n + 2)) code { border-color: transparent; background: var(--raise-2); color: var(--soft); }
-html:not(.js) .home-words-row, .still .home-words-row { flex-wrap: wrap; }
-@media (prefers-reduced-motion: reduce) { .home-words-row { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: no-preference) {
   .home-words-line.is-moving { animation: home-words 60s linear infinite; }
   .home-words-line.is-moving:nth-child(2) { animation-duration: 74s; animation-direction: reverse; }
