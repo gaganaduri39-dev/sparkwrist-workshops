@@ -3,7 +3,11 @@
 
 .order-main { position: relative; isolation: isolate; padding-block: 44px 72px; overflow-x: clip; }   /* the moving background may run off the page */
 #order-view { position: relative; z-index: 1; }
-.js #order-view:has(> noscript:only-child) { min-height: 100vh; }   /* until js/order.js draws the form: hold the room so the footer does not jump */
+/* shows only if the form has not come after 8 seconds (a script did not arrive); js/order.js replaces it with the form */
+.order-late { visibility: hidden; animation: order-late 0s 8s forwards; }
+html:not(.js) .order-late { display: none; }
+@keyframes order-late { to { visibility: visible; } }
+.js #order-view:has(> noscript) { min-height: 100vh; }   /* until js/order.js draws the form: hold the room so the footer does not jump */
 
 /* =====================================================================
    1. The page: Leapsome's demo request layout (www.leapsome.com/13-section),

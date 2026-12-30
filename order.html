@@ -54,10 +54,15 @@
     <div class="m-fx m-fx--order" data-scene="order" aria-hidden="true"></div>
     <div class="wrap" id="order-view">
       <!-- js/order.js draws the form here. Without JavaScript this says so, and gives the contact address (js/content.js S.email). -->
+      <!-- Shows only when the form has not come after 8 seconds (css/pages/order.css). js/order.js replaces it. -->
+      <div class="order-intro order-late">
+        <h1 class="m-title m-title--page"><span class="m-title-l">Sign up.</span> <span class="m-title-l">It's free.</span></h1>
+        <p class="m-lede">The form did not load. Load the page again, or email <a href="mailto:gaganaduri835@gmail.com">gaganaduri835@gmail.com</a>.</p>
+      </div>
       <noscript>
         <div class="order-intro">
           <h1>Sign up</h1>
-          <p class="lead">The sign-up form needs JavaScript. Turn it on in your browser, or email <a href="mailto:gaganaduri835@gmail.com">gaganaduri835@gmail.com</a> and we will sign you up.</p>
+          <p class="lead">The sign-up form needs JavaScript. Turn it on in your browser, or email <a href="mailto:gaganaduri835@gmail.com">gaganaduri835@gmail.com</a> and we will write back.</p>
         </div>
       </noscript>
     </div>

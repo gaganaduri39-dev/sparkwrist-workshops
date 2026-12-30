@@ -24,7 +24,8 @@
   const SPACING = 1.67, DENSITY = 3, LIFE = 0.5;
   const EVERY = 3.1, OPEN = 1500;   // ours: a new panel every 3.1 seconds, and 1.5 seconds to fan out
   const FULL = 700;                 // px, the width a panel has before it is scaled (css/main-site.css .m-sheet)
-  const still = document.documentElement.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const still = document.documentElement.classList.contains("still") || calm.matches;
   const mod = (a, b) => ((a % b) + b) % b;
   const clamp = (v) => Math.min(1, Math.max(0, v));
 
@@ -81,11 +82,13 @@
       ms += last ? Math.min(100, now - last) : 0;
       last = now;
       draw(ms, opened());
-      id = seen ? requestAnimationFrame(tick) : 0;
+      id = seen && !calm.matches ? requestAnimationFrame(tick) : 0;
     };
+    const go = () => { if (seen && !id && !calm.matches) { last = 0; id = requestAnimationFrame(tick); } };
     new IntersectionObserver((entries) => {
       seen = entries[entries.length - 1].isIntersecting;
-      if (seen && !id) { last = 0; id = requestAnimationFrame(tick); }
+      go();
     }, { rootMargin: "0px 0px -12% 0px" }).observe(root);
+    calm.addEventListener("change", go);   // Reduce Motion switched on (they stop) or off again (they go on) while the page is open
   });
 })();
