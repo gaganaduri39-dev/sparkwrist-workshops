@@ -141,6 +141,7 @@
       const copy = row.cloneNode(true);
       copy.setAttribute("aria-hidden", "true");
       line.append(row, copy);
+      line.parentElement.classList.add("is-moving");   // the rows fade out at both ends only while they move
     });
   }
 

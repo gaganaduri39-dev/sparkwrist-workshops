@@ -19,6 +19,8 @@
 .learn-aside { position: sticky; top: var(--under-bar); z-index: 5; margin-inline: calc(12px - var(--gutter)); border: 1.5px solid var(--edge); border-radius: 12px; background: var(--raise); }
 .learn-aside .learn-toc { position: relative; display: flex; gap: 22px; padding-inline: 16px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .learn-toc::-webkit-scrollbar { display: none; }
+/* while the row sticks under the header, the page's colour fills the gap between them and the row's corners (js/pages/learn.js) */
+@media (max-width: 1023px) { .learn-aside.is-stuck { box-shadow: 0 -12px 0 12px var(--page); } }
 .learn-toc > li { flex-shrink: 0; }
 .learn-toc-link { display: flex; align-items: center; gap: 8px; min-height: 48px; color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-medium); text-decoration: none; white-space: nowrap; transition: color var(--motion-150) var(--ease-out); }
 .learn-toc-link:focus-visible { outline-offset: -3px; border-radius: 6px; }
@@ -27,6 +29,7 @@
 .learn-toc-link[aria-current] .learn-toc-mark { opacity: 1; }
 .learn-toc-n { font-variant-numeric: tabular-nums; }
 .learn-weeks { display: grid; gap: 24px; min-width: 0; }
+html:not(.js) .learn-aside { display: none; }   /* the list is drawn by js/pages/learn.js */
 
 @media (min-width: 1024px) {
   .learn-scene { flex-direction: row; align-items: flex-start; gap: 40px; padding-bottom: 40px; }
@@ -46,7 +49,7 @@
    students can do after it, a piece of the lesson's real code, then the
    project beside what the finished program prints.
    ===================================================================== */
-.learn-week { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 28px 20px; scroll-margin-top: calc(var(--under-bar) + 64px); }   /* minmax(0, 1fr): a long line of code scrolls inside the editor, it never widens the page */
+.learn-week { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 28px 20px; scroll-margin-top: 64px; }   /* minmax(0, 1fr): a long line of code scrolls inside the editor, it never widens the page */
 .learn-week-top { display: grid; gap: 28px; }
 .page-public .learn-week h2 { font-size: 2rem; line-height: 1.12; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .learn-week-intro > p { margin-top: 14px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }
@@ -55,10 +58,10 @@
 .learn-week-code > .learn-sub { margin-bottom: 14px; }
 .learn-project { display: grid; gap: 22px; padding-top: 28px; border-top: 1px solid var(--edge); }
 .page-public .learn-project h3 { font-size: 1.5rem; line-height: 1.25; font-weight: var(--fw-bold); letter-spacing: -0.02em; }
-.learn-project p { margin-top: 10px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.6; }
+.learn-project h3 + p { margin-top: 10px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.6; }
 
 @media (min-width: 1024px) {
-  .learn-week { gap: 40px; padding: 40px; scroll-margin-top: calc(var(--under-bar) + 16px); }
+  .learn-week { gap: 40px; padding: 40px; scroll-margin-top: 16px; }
   .learn-week-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
   .page-public .learn-week h2 { font-size: 2.5rem; line-height: 1.08; }
   .learn-project { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 40px; padding-top: 40px; }

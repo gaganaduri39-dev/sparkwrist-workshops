@@ -59,7 +59,7 @@
 }
 @media (min-width: 900px) { :root { --under-bar: 92px; } }
 
-html { background: var(--page); scroll-padding-top: 6.5rem; }
+html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px); }
 .page-public { background: var(--page); color: var(--text); }
 .page-public :is(strong, b) { color: var(--ink); }
 :not(pre) > code { background: var(--raise-2); border-color: var(--edge); color: var(--ink); }
@@ -82,6 +82,11 @@ html { background: var(--page); scroll-padding-top: 6.5rem; }
   border: 1.5px solid var(--edge); border-radius: 12px;
   background: linear-gradient(#101E38, #0D1931); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
+/* once the page has moved, its own colour covers the gap above the bar, so no text shows through there */
+@supports (animation-timeline: scroll()) {
+  .sw-header::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -12px; height: 48px; background: linear-gradient(var(--page) 30%, transparent); animation: m-band linear both; animation-timeline: scroll(root); animation-range: 0 96px; }
+  @keyframes m-band { from { opacity: 0; } to { opacity: 1; } }
+}
 .logo-name, .page-public .logo-svg .logo-name { fill: var(--white); }
 .logo-mark { fill: #4C86F7; }   /* the logo's blue, one step lighter so it stays as clear on navy as the original is on white */
 .logo, .logo:hover { color: var(--white); }
@@ -99,6 +104,7 @@ html { background: var(--page); scroll-padding-top: 6.5rem; }
     top: calc(100% + 8px); left: -1.5px; right: -1.5px; height: auto; max-height: calc(100dvh - 96px); padding: 8px 16px 12px;
     border: 1.5px solid var(--edge); border-radius: 12px; background: var(--raise);
   }
+  .sw-menu-open .sw-header::after { content: ""; position: fixed; z-index: -2; inset: 0; background: rgb(6 12 24 / 0.72); }   /* the page steps back while the menu is open */
   .js .sw-nav-link { min-height: 56px; padding: 14px 4px; color: var(--white); box-shadow: inset 0 -1px var(--edge); }
   .js .sw-nav-list > li:last-child .sw-nav-link { box-shadow: none; }
   .js .sw-nav-link:hover { color: var(--soft); }
@@ -171,9 +177,9 @@ html { background: var(--page); scroll-padding-top: 6.5rem; }
 
 .m-world { position: absolute; left: 0; right: 0; top: var(--hy); height: var(--world); overflow: hidden; background: var(--page); isolation: isolate;
   -webkit-mask-image: radial-gradient(circle var(--R) at 50% var(--R), #000 calc(100% - 1px), transparent 100%); mask-image: radial-gradient(circle var(--R) at 50% var(--R), #000 calc(100% - 1px), transparent 100%); }
-.m-px { position: absolute; inset: 0; isolation: isolate; mix-blend-mode: screen; }
+.m-px { position: absolute; inset: 0; overflow: hidden; isolation: isolate; mix-blend-mode: screen; }
 /* the pixels are drawn white on black; this colours them: sunlight at the top, our yellow, then blue into the dark */
-.m-px::after { content: ""; position: absolute; inset: 0; mix-blend-mode: multiply; background:
+.m-px::after { content: ""; position: absolute; inset: 0 0 -2px; mix-blend-mode: multiply; background:
   radial-gradient(150% 100% at 50% 0, transparent 30%, rgb(0 0 0 / 0.75) 78%, #000 100%),
   radial-gradient(14.5rem 2.9rem at 50% 0, #fff 0, rgb(255 255 255 / 0.75) 40%, transparent 100%),
   linear-gradient(#FFD23F 0, #FFD23F 13%, #F3E2A6 22%, #7FA5F3 36%, #2F6FEB 50%, #14306A 72%, #000 94%); }
@@ -276,14 +282,15 @@ html { background: var(--page); scroll-padding-top: 6.5rem; }
 @media (min-width: 900px) { .m-faq { border-radius: 24px; } }
 .m-faq .sw-faq-item:not(:last-child) { box-shadow: none; border-bottom: 1px solid var(--edge); }
 .m-faq .sw-faq-item > summary { gap: 20px; align-items: center; padding: 22px 20px; border-radius: 0; color: #D5E0F2; font-size: 1.125rem; line-height: 1.45; font-weight: var(--fw-semibold); }
-.m-faq .sw-faq-item > summary:hover { background: var(--raise-2); color: var(--white); }
+.m-faq .sw-faq-item:hover { background: #12213D; }
+.m-faq .sw-faq-item > summary:hover { color: var(--white); }
 .m-faq .sw-faq-item[open] > summary { color: var(--white); }
 .m-faq .sw-faq-icon { margin-top: 0; color: var(--soft); }
 .m-faq .sw-faq-item[open] .sw-faq-icon { color: var(--white); }
-.m-faq .sw-faq-a { max-width: 54rem; padding: 0 20px 24px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.65; }
+.m-faq .sw-faq-a { max-width: 54rem; padding: 2px 20px 26px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.65; }
 @media (min-width: 900px) {
   .m-faq .sw-faq-item > summary { padding: 27px 40px; font-size: 1.375rem; }
-  .m-faq .sw-faq-a { padding: 0 40px 32px; font-size: 1.125rem; }
+  .m-faq .sw-faq-a { padding: 2px 40px 34px; font-size: 1.125rem; }
 }
 .m-more { display: flex; justify-content: center; margin-top: 28px; }
 
@@ -350,5 +357,8 @@ html { background: var(--page); scroll-padding-top: 6.5rem; }
   --sec-bg: var(--white); --sec-bd: var(--navy); --sec-ink: var(--navy); --sec-hover: #F4F6FA; --sec-press: #E9EEF5;
   --background: #FFFFFF; --foreground: #13294B; --card: #FFFFFF; --card-foreground: #13294B; --muted: #F4F6FA; --muted-foreground: #4B5B74;
   --accent: #EAF2FF; --accent-foreground: #13294B; --border: #D6DDE7; --input: #7F8CA2; --ring: #2F6FEB;
+  --secondary: #EAF2FF; --secondary-foreground: #13294B; --popover: #FFFFFF; --popover-foreground: #13294B; --destructive: #B3261E;
+  /* the utility classes read these names, which are worked out at :root, so they are said again here */
+  --color-background: var(--background); --color-foreground: var(--foreground); --color-card: var(--card); --color-card-foreground: var(--card-foreground); --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground); --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground); --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring); --color-destructive: var(--destructive); --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground); --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
 }
 .page-public .sparky-dock .card { border-color: #D6DDE7; border-radius: 16px; background: var(--white); color: var(--navy); }

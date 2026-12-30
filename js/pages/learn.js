@@ -54,12 +54,12 @@
   };
 
   // "print()" and "input()" in a skill sentence are real code, so they get the inline code style
-  const can = (t) => esc(t).replace(/\b([a-z_]+\(\))/g, "<code>$1</code>");
+  const can = (t) => esc(t).replace(/\b([a-z_]+\(\))/g, "<code>$1</code>").replace(/\bf-strings?\b/g, '<span class="nowrap">$&</span>');
 
   /* The <pre> is the plain copy of the code: what shows if the editor cannot load, and what Copy reads.
      mountCode() below puts the real editor over it. */
   const codeWindow = (w, s) => `
-      <h3 class="learn-sub" id="wk-${w.n}-src">From the lesson: ${esc(s.title)}</h3>
+      <h3 class="learn-sub" id="wk-${w.n}-src">From the lesson: ${esc(s.title).replace(/\w+-\w+/g, '<span class="nowrap">$&</span>')}</h3>
       <div class="learn-code flex flex-col space-y-4">
         <div class="flex flex-1 flex-col space-y-2">
           <span class="label text-base font-semibold" id="wk-${w.n}-file">${esc(s.file)}</span>
@@ -158,4 +158,11 @@
   });
   window.addEventListener("load", spy);
   spy();
+
+  // On phones the row sticks under the header. .is-stuck says when, so the gap above it can be filled (css/pages/learn.css).
+  const aside = toc.closest(".learn-aside");
+  if (aside && "IntersectionObserver" in window) {
+    const line = parseInt(getComputedStyle(aside).top, 10) || 0;
+    new IntersectionObserver(([e]) => aside.classList.toggle("is-stuck", e.intersectionRatio < 1 && e.boundingClientRect.top <= line + 1), { rootMargin: `-${line + 1}px 0px 0px 0px`, threshold: [1] }).observe(aside);
+  }
 })();
