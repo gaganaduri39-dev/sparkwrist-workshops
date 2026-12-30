@@ -1,15 +1,18 @@
 /* For parents page (parents.html). Layout only: the look comes from css/main-site.css. */
 
-/* ---- When and where: the first box, with the page's light behind it ---- */
-.parents-first { position: relative; }
+/* ---- When and where: the window that rises over the moving background ---- */
+.parents-first { position: relative; z-index: 2; }
+.parents-first .m-h2 { margin-bottom: 28px; }
 
 /* ---- Safety, privacy, what to bring ---- */
 .parents-intro { max-width: 30rem; margin-top: 12px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }
 .page-public .parents-safe .item-group { margin-top: 20px; }
-.page-public .parents-safe .item { padding-block: 13px; }
+.page-public .parents-safe .item { padding: 16px 0; border-radius: 0; }
+.page-public .parents-safe .item + .item { border-top: 1px solid var(--edge); }
+@media (min-width: 800px) { .parents-safe .m-split { gap: 72px; } }
 .parents-bring { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .parents-slip { margin-top: 26px; }
-.page-public .parents-bring .item { padding-block: 14px; }
+.page-public .parents-bring .item { padding: 16px 0; }
 .page-public .parents-bring .item + .item { border-top: 1px solid var(--edge); border-radius: 0; }
 @media (min-width: 900px) {
   .parents-bring { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }

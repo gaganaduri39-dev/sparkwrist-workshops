@@ -6,7 +6,7 @@
    and the [data-icon] icons on DOMContentLoaded, which runs after this file.
 
    The list and its scroll marking are from Airtable's "Workflow capabilities scroll scene"
-   (www.airtable.com/04-section); the boxes from UptimeRobot (uptimerobot.com).
+   (www.airtable.com/04-section).
    The code sample is the piece the home page's code lab uses, a port of the main column of shadcn/ui's Playground
    example (shadcn@2.1.0, MIT): a Label over the text area and an action row under it. Ours: a Basecoat .label with
    the file name over the real CodeMirror 6 editor, read-only (SW.editor in js/sw.js), and the site's small outline
@@ -63,7 +63,7 @@
       <div class="learn-code flex flex-col space-y-4">
         <div class="flex flex-1 flex-col space-y-2">
           <span class="label text-base font-semibold" id="wk-${w.n}-file">${esc(s.file)}</span>
-          <div class="flex-1 overflow-hidden rounded-md border bg-[#0B172C]" id="wk-${w.n}-code" data-code-file="${esc(s.file)}"><pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" aria-labelledby="wk-${w.n}-file"><code>${esc(s.code)}</code></pre></div>
+          <div class="flex-1 overflow-hidden rounded-md border bg-brand-navy" id="wk-${w.n}-code" data-code-file="${esc(s.file)}"><pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" aria-labelledby="wk-${w.n}-file"><code>${esc(s.code)}</code></pre></div>
         </div>
         <div class="flex items-center space-x-2">
           <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-copy="#wk-${w.n}-code" aria-label="Copy the Week ${w.n} code"><span data-icon="copy" data-icon-size="16" aria-hidden="true"></span><span data-copy-label>Copy</span></button>
@@ -79,7 +79,7 @@
     const s = sample(w);
     const skills = (w.skills || []).map((k) => S.skills && S.skills[k]).filter(Boolean);
     return `
-      <section class="m-box learn-week" id="week-${w.n}" aria-labelledby="week-${w.n}-title">
+      <section class="learn-week" id="week-${w.n}" aria-labelledby="week-${w.n}-title">
         <div class="learn-week-top">
           <div class="learn-week-intro">
             <h2 id="week-${w.n}-title">Week ${w.n}: <span class="learn-name">${esc(w.title)}</span></h2>

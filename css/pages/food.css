@@ -1,17 +1,19 @@
 /* Food drive page (food.html). Layout only: the look comes from css/main-site.css. */
 
-.food-goal { position: relative; padding-top: 0; }
+.food-goal { position: relative; z-index: 2; padding-top: 0; }
 @media (max-width: 599px) { .food-goal .sw-afb { width: calc(100% - 32px); } }   /* clear of the round chat button, which sits over this corner when the page opens */
 
 /* ---- What to bring ---- */
 .food-list > p { margin-top: 10px; color: var(--text-2); font-size: 1.125rem; }
 .page-public .food-list .item-group { margin-top: 18px; }
-.page-public .food-list .item { padding-block: 12px; }
+.page-public .food-list .item { padding: 14px 0; border-radius: 0; }
+.page-public .food-list .item + .item { border-top: 1px solid var(--edge); }
+@media (max-width: 799px) { .food-list--no { padding-top: 0; } }
 
-/* ---- The rule as Python: UptimeRobot's big box, words left, the working piece right ---- */
+/* ---- The rule as Python: words left, the working piece right ---- */
 .food-try { display: grid; gap: 32px; }
 .food-try-copy p { max-width: 28rem; margin-top: 16px; color: var(--text-2); font-size: 1.125rem; line-height: 1.7; }
-@media (min-width: 1000px) { .food-try { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; } }
+@media (min-width: 1000px) { .food-try { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; } }
 /* The lab is a port of shadcn/ui's Playground example: every look in it is a Tailwind or Basecoat class written in
    food.html and js/pages/food.js (built into css/pages/public-ui.css). As on the home page (css/pages/home.css),
    these rules only make css/sw.css's element styles step back inside the lab, so the copied classes decide.

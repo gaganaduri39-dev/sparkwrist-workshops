@@ -1,78 +1,68 @@
 /* Home page only (index.html). The look comes from css/main-site.css. */
 
 /* =====================================================================
-   1. The code lab (a port of shadcn/ui's Playground): every look in it is
-   a Tailwind or Basecoat class, built into css/pages/public-ui.css. These
-   rules only make css/sw.css's element styles step back inside the lab.
+   1. The code lab, in the window under the headline. Inside it
+   (a port of shadcn/ui's Playground) every look is a Tailwind or Basecoat
+   class, built into css/pages/public-ui.css; the .home-lab rules only make
+   css/sw.css's element styles step back there.
    ===================================================================== */
-.home-try { padding-top: 24px; }
-@media (min-width: 900px) { .home-try { padding-top: 40px; } }
+@media (min-width: 900px) { .m-hero-copy { padding-bottom: clamp(4rem, 13svh, 8rem); } }
+.home-try { position: relative; z-index: 2; }
+.home-try-top { padding: 26px 16px 22px; }
+.home-try-top p { margin-top: 10px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.55; }
+.page-public .home-try-top .m-h2 { font-size: 1.75rem; }
+@media (min-width: 640px) { .home-try-top { padding: 30px 24px 26px; } }
+@media (min-width: 900px) {
+  .home-try-top { display: flex; align-items: center; justify-content: space-between; gap: 48px; }
+  .home-try-top p { flex: 0 1 31rem; margin: 0; }
+  .page-public .home-try-top .m-h2 { flex: none; font-size: 2.25rem; }
+}
 .home-lab :is(h2, h3, h4) { color: revert-layer; font-size: revert-layer; line-height: revert-layer; font-weight: revert-layer; letter-spacing: revert-layer; }
 .home-lab :is(h2, h3, h4, p) { margin: revert-layer; }
 .home-lab ol { margin: revert-layer; padding: revert-layer; list-style: revert-layer; }
 .home-lab kbd { display: revert-layer; padding: revert-layer; border: revert-layer; border-radius: revert-layer; font: revert-layer; white-space: revert-layer; }
-.m-frame > .home-lab { border: 0; border-radius: 16px; background: var(--raise); }
+.m-frame > .home-lab { border: 0; border-radius: 0 0 19px 19px; background: var(--raise); }
 html:not(.js) .home-lab-actions { display: none; }
 
+.sw-drive-band { padding-top: 72px; }
+@media (min-width: 900px) { .sw-drive-band { padding-top: 104px; } }
+
 
 /* =====================================================================
-   2. What students build: UptimeRobot's card grid (three across, 24px
-   apart, a thin border, the round arrow bottom right). On top of each card,
-   the program's own window.
+   2. What students build: UptimeRobot's card grid (three across, the round
+   arrow bottom right). On top of each card, the program's own window.
    ===================================================================== */
-.home-cards { display: grid; gap: 20px; }
+.home-cards { display: grid; gap: 40px 24px; }
 @media (min-width: 640px) { .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .home-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
-.home-card { position: relative; display: grid; grid-template-rows: auto auto 1fr; padding: 14px 14px 20px; border: 1px solid var(--edge); border-radius: 18px; background: var(--raise); }
-.home-card .m-win pre { min-height: 9.95rem; }
-.page-public .home-card h3 { margin: 22px 8px 0; font-size: 1.375rem; line-height: 1.3; font-weight: var(--fw-bold); letter-spacing: -0.015em; }
-.home-card h3 a { color: var(--white); text-decoration: none; }
-.home-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }   /* the whole card is the link */
+@media (min-width: 1000px) { .home-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 32px; } }
+.home-card { position: relative; display: grid; grid-template-rows: auto auto 1fr; }
+.home-card .m-win pre { min-height: 10.4rem; }
+.page-public .home-card h3 { margin: 22px 60px 0 0; font-size: 1.5rem; line-height: 1.25; font-weight: var(--fw-bold); letter-spacing: -0.025em; }
+.home-card h3 a { color: var(--ink); text-decoration: none; }
+.home-card h3 a::after { content: ""; position: absolute; inset: -10px; border-radius: 20px; }   /* the whole card is the link */
 .home-card h3 a:focus-visible { outline: none; }
-.home-card h3 a:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 3px; }
-.home-card > p { margin: 6px 60px 0 8px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.5; }
-.home-card .m-go { position: absolute; right: 18px; bottom: 20px; }
-.home-card:hover { border-color: var(--edge-2); }
-.home-card:hover .m-go { border-color: var(--white); background: var(--white); color: var(--navy); }
-
-
-/* =====================================================================
-   3. Epic React's rows of code names: 48px tall, a thin border, 4px
-   corners, 16px apart, the ends faded out. The movement is Magic UI's
-   Marquee (MIT): each row holds its words twice and slides by one copy.
-   ===================================================================== */
-.home-words { overflow: hidden; }
-.home-words .m-h2 { margin-bottom: 36px; text-align: center; }
-.home-words-rows { display: grid; gap: 14px; }
-.home-words-rows:not(.is-moving) { padding-inline: var(--gutter); }
-.home-words-rows.is-moving { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
-.home-words-line { display: flex; gap: 14px; width: max-content; }
-.home-words-row { display: flex; flex: none; justify-content: center; gap: 14px; }
-.home-words-row code { display: block; padding: 0 18px; border: 1px solid var(--edge); border-radius: 6px; background: var(--raise); color: #D5E0F2; font-size: 1.0625rem; line-height: 46px; white-space: nowrap; }
-html:not(.js) .home-words-row, .still .home-words-row { flex-wrap: wrap; }
-@media (prefers-reduced-motion: reduce) { .home-words-row { flex-wrap: wrap; } }
+.home-card h3 a:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 0; }
+.home-card > p { margin: 6px 60px 0 0; color: var(--text-2); font-size: 1.0625rem; line-height: 1.5; }
+.home-card .m-go { position: absolute; right: 0; bottom: 6px; }
+.home-card:hover .m-go { border-color: var(--blue); background: var(--blue); color: var(--white); }
 @media (prefers-reduced-motion: no-preference) {
-  .home-words-line.is-moving { animation: home-words 60s linear infinite; }
-  .home-words-line.is-moving:nth-child(2) { animation-duration: 74s; animation-direction: reverse; }
-  .home-words-line.is-moving:nth-child(3) { animation-duration: 66s; }
-  .still .home-words-line.is-moving, .home-words-rows:hover .home-words-line.is-moving { animation-play-state: paused; }
+  .home-card .m-win { transition: transform var(--motion-300) var(--ease-out), box-shadow var(--motion-300) var(--ease-out); }
+  .home-card:hover .m-win { transform: translateY(-4px); box-shadow: 0 24px 40px -24px rgb(19 41 75 / 0.5); }
 }
-@keyframes home-words { to { transform: translateX(calc(-50% - 7px)); } }
 
 
 /* =====================================================================
-   4. The five parts of a week: UptimeRobot's vertical tabs beside the real
+   3. A week on the site: UptimeRobot's vertical tabs beside the real
    screen, which fades away towards the bottom.
    ===================================================================== */
 .home-parts .m-pad { padding-bottom: 0; overflow: hidden; }
-@media (min-width: 1024px) { .js .home-parts-tabs.sw-tabs--vertical { grid-template-columns: minmax(0, 32fr) minmax(0, 68fr); column-gap: 56px; } }
-.home-part-text { margin-bottom: 22px; color: var(--text-2); font-size: 1.125rem; line-height: 1.55; }
+.home-part-text { margin-bottom: 22px; color: var(--text-2); font-size: 1.1875rem; line-height: 1.5; }
 .home-parts .sw-tabs-panel { display: flex; flex-direction: column; }
 .home-shot {
-  margin-top: auto; overflow: hidden; border: 1px solid var(--edge-2); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--white);
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 7rem), transparent); mask-image: linear-gradient(#000 calc(100% - 7rem), transparent);
+  margin-top: auto; overflow: hidden; border: 1px solid var(--edge); border-bottom: 0; border-radius: 16px 16px 0 0; background: var(--white); box-shadow: 0 24px 48px -32px rgb(19 41 75 / 0.35);
 }
 .home-shot img { width: 100%; }
+@media (min-width: 1024px) { .js .home-parts-tabs.sw-tabs--vertical { grid-template-columns: minmax(0, 28fr) minmax(0, 72fr); column-gap: 56px; } }
 @media (max-width: 1023px) {
   .home-parts-tabs .sw-tab { min-height: 48px; padding-block: 10px; font-size: 1.125rem; }
   .js .home-parts-tabs.sw-tabs--stack .sw-tabs-panel[data-inactive] { display: none; }
@@ -85,10 +75,36 @@ html:not(.js) .home-words-row, .still .home-words-row { flex-wrap: wrap; }
 
 
 /* =====================================================================
+   4. Epic React's rows of code names, the ends faded out. The movement is
+   Magic UI's Marquee (MIT): each row holds its words twice and slides by
+   one copy.
+   ===================================================================== */
+.home-words { overflow: hidden; }
+.home-words .m-h2 { margin-bottom: 40px; }
+.home-words-rows { display: grid; gap: 14px; }
+.home-words-rows:not(.is-moving) { padding-inline: var(--gutter); }
+.home-words-rows.is-moving { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.home-words-line { display: flex; gap: 14px; width: max-content; }
+.home-words-row { display: flex; flex: none; justify-content: center; gap: 14px; }
+.home-words-row code { display: block; padding: 0 22px; border: 1px solid var(--edge); border-radius: 10px; background: var(--page); color: var(--ink); font-size: 1.1875rem; line-height: 56px; white-space: nowrap; }
+.home-words-row :is(li:nth-child(4n + 2)) code { border-color: transparent; background: var(--raise-2); color: var(--soft); }
+html:not(.js) .home-words-row, .still .home-words-row { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .home-words-row { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: no-preference) {
+  .home-words-line.is-moving { animation: home-words 60s linear infinite; }
+  .home-words-line.is-moving:nth-child(2) { animation-duration: 74s; animation-direction: reverse; }
+  .home-words-line.is-moving:nth-child(3) { animation-duration: 66s; }
+  .still .home-words-line.is-moving, .home-words-rows:hover .home-words-line.is-moving { animation-play-state: paused; }
+}
+@keyframes home-words { to { transform: translateX(calc(-50% - 7px)); } }
+
+
+/* =====================================================================
    5. When and where
    ===================================================================== */
-.home-when-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; }
-.home-when-lede { margin-top: 14px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }
+.home-when-top { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; margin-bottom: 32px; }
+.home-when-top p { flex: 1 1 16rem; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }
+@media (min-width: 900px) { .home-when-top { margin-bottom: 44px; } .home-when-top p { padding-top: 10px; font-size: 1.25rem; } }
 
 
 /* =====================================================================
@@ -99,6 +115,8 @@ html:not(.js) .home-words-row, .still .home-words-row { flex-wrap: wrap; }
 .home-parents-card .item { padding-inline: 0; }
 .home-parents-card > .sw-btn, .home-team-card > .sw-btn { margin-top: auto; }
 .home-team { width: 100%; margin-block: 24px; }
-.home-team li { padding: 18px 0; border-top: 1px solid var(--edge); color: var(--white); font-size: 1.5rem; line-height: 1.3; font-weight: var(--fw-bold); letter-spacing: -0.015em; }
+.home-team li { padding: 20px 0; border-top: 1px solid var(--edge); color: var(--ink); font-size: 1.75rem; line-height: 1.25; font-weight: var(--fw-semibold); letter-spacing: -0.03em; }
 .home-team li:last-child { border-bottom: 1px solid var(--edge); }
 .home-team-card > p { margin-bottom: 28px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.6; }
+@media (min-width: 1000px) { .home-team-card { padding: 56px 0 56px 32px; } }
+.home-faq { padding-bottom: 32px; }
