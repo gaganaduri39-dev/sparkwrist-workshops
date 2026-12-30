@@ -78,20 +78,17 @@ html:not(.js) .home-words-row, .still .home-words-row { flex-wrap: wrap; }
 /* =====================================================================
    5. When and where
    ===================================================================== */
-.home-when-box { display: grid; gap: 28px; }
-@media (min-width: 900px) { .home-when-box { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; } }
-.home-when-side { display: flex; flex-direction: column; align-items: flex-start; }
-.home-when-side .sw-btn { margin-top: 28px; }
-@media (min-width: 900px) { .home-when-side .sw-btn { margin-top: auto; } }
-.home-when-lede { max-width: 26rem; margin-top: 16px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }
-.home-when-table th { width: 30%; }
-.home-when-table :is(th, td) { border-bottom: 1px solid var(--edge); }
-.home-when-table tr:last-child :is(th, td) { border-bottom: 0; }
-.page-public .home-when-table tr:first-child :is(th, td) { padding-top: 0; }
-.page-public .home-when-table tr:last-child :is(th, td) { padding-bottom: 0; }
-.page-public .home-when-table th { padding-left: 0; font-weight: var(--fw-medium); }
-.page-public .home-when-table td { padding-right: 0; font-weight: var(--fw-semibold); }
-.home-when-more { display: block; color: var(--text-2); font-size: var(--fs-16); font-weight: var(--fw-regular); }
+.home-when-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; }
+.home-when-lede { margin-top: 14px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }
+/* six cells; the lines are the gaps between them showing the grid's own colour */
+.home-when-grid { display: grid; gap: 1px; margin-top: 28px; border: 1px solid var(--edge); border-radius: 14px; background: var(--edge); overflow: hidden; }
+.home-when-grid > div { padding: 18px; background: var(--raise); }
+.home-when-grid dt { color: var(--text-2); font-size: var(--fs-16); line-height: 1.5; }
+.home-when-grid dd { margin: 4px 0 0; color: var(--white); font-size: 1.25rem; line-height: 1.4; font-weight: var(--fw-semibold); text-wrap: balance; }
+.home-when-more { display: block; color: var(--text-2); font-size: var(--fs-16); line-height: 1.55; font-weight: var(--fw-regular); }
+.home-when-more:not(:last-child) { margin-bottom: 10px; }
+@media (min-width: 640px) { .home-when-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .home-when-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 40px; border-radius: 16px; } .home-when-grid > div { padding: 24px 26px 28px; } }
 
 
 /* =====================================================================
