@@ -7,7 +7,7 @@
 .parents-intro { max-width: 30rem; margin-top: 12px; color: var(--text-2); font-size: 1.125rem; line-height: 1.6; }
 .page-public .parents-safe .item-group { margin-top: 20px; }
 .page-public .parents-safe .item { padding-block: 13px; }
-.parents-bring { display: grid; gap: 28px; }
+.parents-bring { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .parents-slip { margin-top: 26px; }
 .page-public .parents-bring .item { padding-block: 14px; }
 .page-public .parents-bring .item + .item { border-top: 1px solid var(--edge); border-radius: 0; }

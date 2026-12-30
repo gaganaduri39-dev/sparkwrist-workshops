@@ -50,6 +50,7 @@ html:not(.js) .home-lab-actions { display: none; }
 .home-words-row { display: flex; flex: none; justify-content: center; gap: 14px; }
 .home-words-row code { display: block; padding: 0 18px; border: 1px solid var(--edge); border-radius: 6px; background: var(--raise); color: #D5E0F2; font-size: 1.0625rem; line-height: 46px; white-space: nowrap; }
 html:not(.js) .home-words-row, .still .home-words-row { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .home-words-row { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: no-preference) {
   .home-words-line.is-moving { animation: home-words 60s linear infinite; }
   .home-words-line.is-moving:nth-child(2) { animation-duration: 74s; animation-direction: reverse; }

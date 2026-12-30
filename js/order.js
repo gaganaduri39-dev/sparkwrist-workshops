@@ -19,6 +19,8 @@
   // "Item Group"), so it reads as one list, not a stack of cards.
   const fact = (ic, title, text) => `<div class="item" role="listitem"><figure class="item-icon">${icon(ic, 20)}</figure><section><h3>${title}</h3><p>${text}</p></section></div>`;
   const facts = (...rows) => rows.join(`<hr role="separator">`);
+  // "3:10 PM" and "Drop-off" stay in one piece when a line wraps
+  const whole = (t) => t.replace(/(\d) (AM|PM)/g, "$1\u00a0$2").replace(/-(off|up)\b/g, "-\u2060$1");
 
   root.innerHTML = `
     <div class="order-grid">
@@ -158,7 +160,7 @@
         <div class="item-group order-facts order-next" role="list" aria-labelledby="next-h">
           ${facts(
             fact("clipboard", "Fill out the permission slip", isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`),
-            fact("calendar", "Come to the first workshop", `${ph(S.session.when)} ${ph(where)}.`),
+            fact("calendar", "Come to the first workshop", whole(`${ph(S.session.when)} ${ph(where)}.`)),
             fact("band", "Week 1: make a workshop account", "Students pick a nickname, no real name, and get their wristband. Finishing all six weeks earns a certificate.")
           )}
         </div>

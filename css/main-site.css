@@ -93,9 +93,11 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
   border: 1.5px solid var(--edge); border-radius: 12px;
   background: linear-gradient(#101E38, #0D1931); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
-/* once the page has moved, its own colour covers the gap above the bar, so no text shows through there */
+/* the page's own colour covers the gap above the bar, so no text shows through there. It fades in as the page moves, in the
+   browsers that can tie an animation to the scroll; in the others (Safari before 26, Firefox) it is simply there */
+.sw-header::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -12px; height: 48px; background: linear-gradient(var(--page) 30%, transparent); }
 @supports (animation-timeline: scroll()) {
-  .sw-header::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -12px; height: 48px; background: linear-gradient(var(--page) 30%, transparent); animation: m-band linear both; animation-timeline: scroll(root); animation-range: 0 96px; }
+  .sw-header::before { animation: m-band linear both; animation-timeline: scroll(root); animation-range: 0 96px; }
   @keyframes m-band { from { opacity: 0; } to { opacity: 1; } }
 }
 .logo-name, .page-public .logo-svg .logo-name { fill: var(--white); }
@@ -235,7 +237,7 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 
 /* UptimeRobot's product frame: a thin bright border that fades down the sides, light coming from behind its top edge */
 .m-frame { position: relative; padding: 2px; border-radius: 18px; background: linear-gradient(180deg, #6E9DFA 0, #2F6FEB 12%, var(--edge) 46%, var(--edge) 100%); }
-.m-frame::before { content: ""; position: absolute; z-index: -1; left: 50%; top: -9rem; width: min(72rem, 100vw); height: 26rem; transform: translateX(-50%); pointer-events: none; background: radial-gradient(50% 50% at 50% 50%, rgb(47 111 235 / 0.42), rgb(47 111 235 / 0.16) 48%, transparent 100%); }
+.m-frame::before { content: ""; position: absolute; z-index: -1; left: 50%; top: -9rem; width: min(72rem, 100vw - 2rem); height: 26rem; transform: translateX(-50%); pointer-events: none; background: radial-gradient(50% 50% at 50% 50%, rgb(47 111 235 / 0.42), rgb(47 111 235 / 0.16) 48%, transparent 100%); }
 .m-frame > * { border-radius: 16px; }
 .m-frame > .m-pad { background: var(--raise); }
 .m-frame--calm::before { display: none; }   /* the page's own light is already behind it */
@@ -246,7 +248,8 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 @media (min-width: 900px) { .m-box { border-radius: 24px; } .m-pad { padding: 48px; } }
 .page-public .m-h3 { color: var(--white); font-size: 1.625rem; line-height: 1.2; font-weight: var(--fw-bold); letter-spacing: -0.02em; }
 @media (min-width: 900px) { .page-public .m-h3 { font-size: 2rem; } }
-.m-split { display: grid; gap: 32px; }
+.m-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+@media (max-width: 339px) { #home-team-mail, #slip-link { white-space: normal; } }   /* the two longest buttons fit the smallest phones */
 @media (min-width: 1000px) { .m-split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: stretch; } }
 @media (min-width: 800px) { .m-split--even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
@@ -289,6 +292,12 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-frame > .sw-drive { border: 0; border-radius: 16px; }
 .sw-drive-title { font-weight: var(--fw-heavy); }
 @media (max-width: 899px) { .sw-drive { grid-template-columns: minmax(0, 1fr); } }
+/* The cans start to fall, and the number to count, once a third of the pile's room is on the screen (js/site.js). On a laptop
+   or a phone the number is in view well before that room is, and it would sit there saying 0. So the room, which is empty and
+   only keeps the space open, is moved up to where the number ends. The pile itself stays where it was. */
+.sw-drive.is-piled .sw-drive-floor { transform: translateY(-17.5rem); pointer-events: none; }
+@media (max-width: 899px) { .sw-drive.is-piled .sw-drive-floor { transform: translateY(-18.75rem); } }
+@media (max-width: 599px) { .sw-drive.is-piled .sw-drive-floor { transform: translateY(-22.5rem); } }
 @media (min-width: 900px) and (max-width: 1179px) { .sw-drive-title { font-size: 2.25rem; line-height: 1.12; } }   /* "Food drive goal:" stays on one line */
 @media (max-width: 379px) {   /* small phones: the title and the button fit the box */
   .sw-drive-title { font-size: 9.4vw; line-height: 1.12; }
@@ -368,7 +377,7 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-foot-bar p + p { margin-top: 2px; }
 .m-foot-bar > div { max-width: 46rem; }
 .m-foot-bar a { display: inline-flex; align-items: center; min-height: 32px; color: var(--white); }
-@media (pointer: coarse) { .m-foot-links a, .m-foot-bar a { min-height: 44px; } }
+@media (pointer: coarse) { .m-foot-links a, .m-foot-bar a, .m-foot-contact a { min-height: 44px; } .m-foot-contact a { display: inline-flex; align-items: center; } }
 @media (max-width: 767px) { .m-foot-bar { padding-right: 4.5rem; } }   /* clear of the round chat button */
 @media (min-width: 900px) {
   .m-foot { padding: 40px 0 48px; }

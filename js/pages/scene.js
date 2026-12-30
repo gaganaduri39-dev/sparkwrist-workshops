@@ -12,7 +12,8 @@
      </div>
 
    A piece that is not in the markup is skipped. It draws 30 times a second, only while it is on screen and the tab is
-   open. Reduced motion and ?still=1 get one frame. No WebGL, or a machine too slow for it: the pictures stay. */
+   open. Reduced motion and ?still=1 get one frame. No WebGL, or a machine too slow for it: the pictures stay, and they come back if
+   the browser drops the graphics later. */
 (() => {
   const P = window.PaperShaders;
   const scenes = document.querySelectorAll("[data-scene]");
@@ -29,8 +30,15 @@
     const add = (box, shader, uniforms, frameAt, ratio, maxPixels) => {
       try {
         const mount = new P.ShaderMount(box, shader, uniforms, undefined, 0, frameAt(0), ratio, maxPixels);
-        layers.push({ mount, frameAt });
+        const layer = { mount, frameAt };
+        layers.push(layer);
         box.classList.add("is-on");
+        // A browser can take the graphics away again (phones do, from a page left in the background): back to the picture
+        box.querySelector("canvas").addEventListener("webglcontextlost", (e) => {
+          layers.splice(layers.indexOf(layer), 1);
+          box.classList.remove("is-on");
+          e.target.remove();
+        }, { once: true });
         return mount;
       } catch (e) { box.querySelectorAll("canvas").forEach((c) => c.remove()); return null; }
     };

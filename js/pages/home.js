@@ -40,7 +40,7 @@
     const still = html.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const starter = src ? src.textContent : "";
     const WAIT = "Press Run to see what Python prints.";
-    let ed = null, busy = false;
+    let ed = null, busy = false, before = "";   // before: the message of the last run
     const say = (text) => { idle.textContent = text; idle.hidden = !text; };
     const clear = () => { out.textContent = ""; note.innerHTML = ""; if (ed && ed.clearMark) ed.clearMark(); };
     // shadcn/ui Alert as Basecoat markup: icon, title, then the description in a <section>.
@@ -79,7 +79,11 @@
       } else if (/Secret:/.test(r.out)) {
         // The key that undoes this one: together they move every letter once round the alphabet
         const k = /^key\s*=\s*(-?\d+)\s*(?:#.*)?$/m.exec(code), undo = k ? (26 - ((+k[1] % 26) + 26) % 26) % 26 : null;
-        note.innerHTML = undo === 0
+        const m = /^message\s*=\s*(["'])(.*)\1/m.exec(code), back = before && r.out.trim() === "Secret: " + before.toUpperCase();
+        before = m ? m[2] : "";
+        note.innerHTML = undo !== 0 && back
+          ? alertBox("circle-check", "You turned it back into the message.", "<p>Now try a message and a key of your own.</p>")
+          : undo === 0
           ? alertBox("info", "That key changes nothing.", "<p>It moves every letter all the way round the alphabet. Try a key from 1 to 25.</p>")
           : alertBox("circle-check", "You wrote a secret message.", `<p>Now put the secret on line 11 and set the key on line 12 to ${undo === null ? "26 minus yours" : undo}. It turns back into the message.</p>`);
       }

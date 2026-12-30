@@ -1,6 +1,7 @@
 /* Food drive page (food.html). Layout only: the look comes from css/main-site.css. */
 
 .food-goal { position: relative; padding-top: 0; }
+@media (max-width: 599px) { .food-goal .sw-afb { width: calc(100% - 32px); } }   /* clear of the round chat button, which sits over this corner when the page opens */
 
 /* ---- What to bring ---- */
 .food-list > p { margin-top: 10px; color: var(--text-2); font-size: 1.125rem; }
