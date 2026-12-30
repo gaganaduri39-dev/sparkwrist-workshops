@@ -202,7 +202,7 @@ shutil.move(tmp, src)`, file]);
   try { valid = execFileSync('python3', [path.join(SKILL, 'scripts/office/validate.py'), file], { encoding: 'utf8' }).trim().split('\n').pop(); } catch (e) { valid = 'VALIDATION FAILED: ' + String(e.stdout || e.message).slice(-600); }
   execFileSync('python3', [path.join(SKILL, 'scripts/office/soffice.py'), '--headless', '--convert-to', 'pdf', '--outdir', out, file], { stdio: 'ignore' });
   for (const f of fs.readdirSync(out)) if (/^slide-\d+\.png$/.test(f)) fs.unlinkSync(path.join(out, f));
-  execFileSync('pdftoppm', ['-png', '-r', '96', path.join(out, name + '.pdf'), path.join(out, 'slide')]);
+  execFileSync('pdftoppm', ['-png', '-scale-to-x', '1280', '-scale-to-y', '720', path.join(out, name + '.pdf'), path.join(out, 'slide')]);
   const pngs = fs.readdirSync(out).filter((f) => /^slide-\d+\.png$/.test(f)).sort().map((f) => path.join(out, f));
   console.log(valid + '\n' + pngs.join('\n'));
   return { file, pngs, valid };

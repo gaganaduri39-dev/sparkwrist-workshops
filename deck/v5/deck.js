@@ -8,7 +8,7 @@
  * SAMPLES: a slide with a small dashed "Sample" flag holds made-up numbers, and anything in [brackets] is a prompt
  * for the team's own words. Both are listed in SAMPLES-TO-REPLACE.md. Everything else comes from design/FACTS.md. */
 const K = require('./kit.js');
-const { C, F, T, W, GY, text, width, mark, hl, title, sub, head, sticker, doodle, ground, sky, scene, box, block, frame, photo, list, tab, sample, logoMark, chartLook } = K;
+const { C, F, T, W, GY, text, width, mark, hl, title, sub, head, sticker, place, doodle, swoop, ground, sky, scene, box, block, frame, photo, list, tab, sample, logoMark, chartLook } = K;
 const N = C.navy, B = C.blue, Y = C.yellow, WH = C.white, SOFT = '4A5B78', MIST = 'C9D9F8';
 
 const slides = [];
@@ -25,25 +25,22 @@ const logoTile = (x, y, size, rot) => [
 ];
 
 /* 1. Title ------------------------------------------------------------------------------------------------- */
+// Laid out like the studied deck's title slide: three centred lines that grow, the names stacked under them,
+// three things in a row on the strip (ours are the 3 canned goods), and one big thing standing at each side.
 add('day', [
   ground('day'),
   sticker('spark', 1640, -74, 370, { rot: 10, name: 'Corner sticker' }),
-  logoTile(70, 54, 190, -8),
-  stand('laptop', 22, 340, { rot: -6 }),
-  stand('shield', 1562, 350, { rot: 8 }),
-  text('FBLA EVENT PLANNING', 360, 62, 1200, 70, { size: 50, font: F.title, color: N, align: 'center', valign: 'middle', spacing: 1.5 }),
-  text('SPARKWRIST', 260, 118, 1400, 220, { size: 190, font: F.black, color: B, align: 'center', valign: 'middle', spacing: -3.8, lineH: 1, name: 'Title' }),
-  hl('WORKSHOPS', 960, 312, 190, { name: 'Title (marked word)' }),
-  sticker('spark', 250, 396, 96, { rot: -12, name: 'Small spark' }),
-  text('Learn to code. Stay safe online.', 360, 548, 1200, 76, { size: 58, font: F.title, color: N, align: 'center', valign: 'middle', spacing: -0.5 }),
-  text('Gagan Aduri', 380, 642, 380, 56, { size: 38, font: F.title, color: '24447A', align: 'center', valign: 'middle' }),
-  text('Krishay Kondapalli', 760, 642, 400, 56, { size: 38, font: F.title, color: '24447A', align: 'center', valign: 'middle' }),
-  text('Woody Liu', 1160, 642, 380, 56, { size: 38, font: F.title, color: '24447A', align: 'center', valign: 'middle' }),
-  text('Bridgeland High School', 560, 700, 800, 46, { size: 30, font: F.head, color: SOFT, align: 'center', valign: 'middle' }),
-  { rect: true, x: 652, y: 820, w: 640, h: 150, fill: N, radius: 26, rot: -3, name: 'Tag shadow' },
-  { rect: true, x: 640, y: 806, w: 640, h: 150, fill: B, line: WH, lineW: 8, radius: 26, rot: -3, name: 'Tag' },
-  text([['STILL RUNNING', Y, { font: F.black, size: 64, breakLine: true }], ['every Monday and Tuesday', WH, { font: F.title, size: 33 }]], 640, 806, 640, 150, { align: 'center', valign: 'middle', lineH: 1.0, rot: -3, name: 'Tag words' }),
-  sticker('rocket', 1232, 724, 170, { rot: 10 })
+  sticker('spark', 150, 84, 120, { rot: -12, name: 'Small spark' }), sticker('spark', 64, 196, 64, { rot: 10, name: 'Small spark' }),
+  text('FBLA EVENT PLANNING', 360, 110, 1200, 76, { size: 60, font: F.head, color: N, align: 'center', valign: 'middle', spacing: 2.2, lineH: 1 }),
+  text('SPARKWRIST', 260, 188, 1400, 120, { size: 100, font: F.black, color: B, align: 'center', valign: 'middle', spacing: -1.6, lineH: 1, name: 'Title, first part' }),
+  hl('WORKSHOPS', 960, 294, 180, { name: 'Title' }),
+  text([['Gagan Aduri', N, { breakLine: true }], ['Krishay Kondapalli', N, { breakLine: true }], ['Woody Liu', N]], 560, 528, 800, 168, { size: 43, font: F.title, align: 'center', valign: 'middle', lineH: 1.22, name: 'Names' }),
+  text('Bridgeland High School', 560, 714, 800, 44, { size: 32, font: F.head, color: N, align: 'center', valign: 'middle' }),
+  place('laptop', 128, GY + 5, { h: 300 }),
+  place('shield', 1718, GY + 5, { h: 400 }),
+  place('can', 824, GY + 5, { h: 178 }), place('can', 960, GY + 5, { h: 194 }), place('can', 1096, GY + 5, { h: 178 }),
+  text([['Still running', B, { font: F.black, breakLine: true }], ['every Monday and Tuesday', B]], 56, 500, 470, 96, { size: 35, font: F.title, lineH: 1.14, name: 'Note' }),
+  doodle('curve-31', 172, 610, 44, { color: B, name: 'Hand-drawn arrow' })
 ], { title: 'Title', seconds: 8, covers: 'Introduction: the event, the team, the school', who: 'All three', say: 'Hi judges. We are Gagan Aduri, Krishay Kondapalli and Woody Liu from Bridgeland High School. This is SparkWrist Workshops.' });
 
 /* 2. Why this event: the problem, then the solution in three steps ---------------------------------------- */
@@ -91,33 +88,40 @@ add('day', [
 ], { title: 'Event Overview', seconds: 34, covers: 'Event Overview: purpose, goals, target audience, event type, rationale', who: 'Gagan', say: 'Our purpose is to teach middle schoolers real Python and how to stay safe online. We set three goals: fill all 15 spots, collect 90 canned goods for MESA Outreach, and finish 6 projects ending with Showcase Day. Our target audience is 6th to 8th graders, starting with Sprague Middle School, which two of us attended. The event type is a free after-school workshop series with a canned goods drive, because a series gives time for real projects.' });
 
 /* 4. Planning Process ----------------------------------------------------------------------------------------- */
-const stop = (i, when, what, pic, now) => { const x = 70 + i * 356; return [
-  card(x, 284, 288, 238, 'day', { blockFill: now ? B : Y, box: now ? { fill: Y } : {} }),
-  sticker(pic, x + 10, 294, 88, { edge: !!now }),
-  text(when, x + 98, 296, 186, 84, { size: 31, font: F.black, color: now ? N : B, valign: 'middle', spacing: -0.5, lineH: 1.05 }),
-  text(what, x + 18, 384, 256, 130, { size: 28, font: F.title, color: N, lineH: 1.16 })
-]; };
-const who = (i, name, did) => { const x = 90 + i * 362; return [
-  card(x, 620, 340, 168, 'day', { blockFill: i === 1 ? B : Y }),
-  text(name, x + 20, 634, 300, 70, { size: 35, font: F.black, color: N, align: 'center', valign: 'middle', spacing: -0.6, lineH: 1 }),
-  text(did, x + 16, 704, 308, 72, { size: 28, font: F.title, color: B, align: 'center', valign: 'middle', lineH: 1.12 })
-]; };
+// Laid out like the studied deck's "Level 1, 2, 3" slide: a tall picture standing at the left, and stages that climb
+// to the right because the thing standing in each one is bigger than the last, with a hand-drawn arrow from each to
+// the next. The boxes are its three-step slide's: a heading with a line under it, words centred, each box a shade
+// stronger. The boxes run on behind the strip, so the strip is drawn after them.
+const SX = 540, SW = 272, SP = 264, TOP = [728, 673, 643, 608, 553], TINT = [WH, 'DCE8FF', 'C6DAFE', 'A9C8FF', Y];
+const STAGES = [                                   // the bar | in the words is a line break
+  ['Week 1', 'Team roles set', 'hands', { h: 128 }, 'underline-15'],
+  ['Weeks 2 to 3', 'Room 2008 and|permission slip', 'door', { h: 152 }, 'underline-17'],
+  ['Weeks 4 to 6', 'Lessons and|website built', 'laptop', { w: 212 }, 'underline-11'],
+  ['Weeks 7 to 8', 'Flyer and email|to the principal', 'megaphone', { w: 214 }, 'underline-15'],
+  ['Now', 'Every Monday|and Tuesday', 'rocket', { h: 270, rot: -45 }, 'underline-17']
+];
+const midOf = (i) => SX + i * SP + SW / 2;
+const bars = STAGES.map((st, i) => ({ rect: true, x: SX + i * SP, y: TOP[i], w: SW, h: GY - TOP[i] + 40, fill: TINT[i], line: N, lineW: 4, radius: 18, name: 'Stage ' + (i + 1) }));
+const inBars = STAGES.map(([when, what, pic, size, line], i) => { const w = Math.min(230, Math.round(width(when, F.black, 40, -0.7) * 1.1)); return [
+  text(when, SX + i * SP + 8, TOP[i] + 14, SW - 16, 52, { size: 40, font: F.black, color: N, align: 'center', valign: 'middle', spacing: -0.7, lineH: 1, name: 'Stage: when' }),
+  doodle(line, midOf(i) - w / 2, TOP[i] + 68, w, { h: 15, fat: w < 180 ? 4 : 0, color: i === 4 ? N : B, name: 'Hand-drawn underline' }),
+  text(what.split('|').map((ln, k, all) => [ln, N, k < all.length - 1 ? { breakLine: true } : {}]), SX + i * SP + 12, TOP[i] + 90, SW - 24, 76, { size: 30, font: F.title, color: N, align: 'center', lineH: 1.14, name: 'Stage: what' }),
+  place(pic, midOf(i), GY + 5, size)
+]; });
+const hop = (i) => { const join = SX + (i + 1) * SP + 4; return swoop('curve-4', [join - 64, TOP[i] - 14], [join + 62, TOP[i + 1] - 14], { color: N }); };
 add('day', [
-  scene('day', { right: 'calendar', size: 280 }), head('day', 'PLANNING', 'PROCESS', 'Timeline, task assignments, planning meetings'),
-  stop(0, 'Week 1', 'Team roles set', 'hands'),
-  stop(1, 'Weeks 2 to 3', 'Room 2008 booked, permission slip made', 'door'),
-  stop(2, 'Weeks 4 to 6', 'Lessons and website built', 'laptop'),
-  stop(3, 'Weeks 7 to 8', 'Flyer made, principal emailed', 'megaphone'),
-  stop(4, 'Now', 'Workshops every Monday and Tuesday', 'rocket', true),
-  [0, 1, 2, 3].map((i) => go(70 + i * 356 + 299, 378, 46)),
-  text('Task assignments', 90, 548, 700, 62, { size: 48, font: F.black, color: N, valign: 'middle', spacing: -0.8, lineH: 1 }),
-  who(0, 'Gagan Aduri', 'Website and lessons'), who(1, 'Krishay Kondapalli', 'Room and permission slips'), who(2, 'Woody Liu', 'Flyers and outreach'),
-  text([['8 weeks', B, { font: F.black }], [' from first meeting to first workshop. Next: ', N], ['Showcase Day', B, { font: F.black }]], 90, 824, 1120, 60, { size: 31, font: F.title, valign: 'middle' }),
-  sample({ x: 90, y: 902, w: 470, t: 'Sample: your weeks, and who did what' }),
-  text('Documented planning meetings', 1216, 548, 620, 62, { size: 40, font: F.black, color: N, valign: 'middle', spacing: -0.8, lineH: 1 }),
-  photo('A page of our meeting notes', 1230, 624, 590, 270, 'day', { rot: -2, blockFill: B }),
-  text('[8 weekly meetings, with notes after each]', 1210, 916, 630, 50, { size: 29, font: F.title, color: B, align: 'center', valign: 'middle' })
-], { title: 'Planning Process', seconds: 36, covers: 'Planning Process: timeline, task assignments, documented planning meetings', who: 'Krishay, then each of you says your own line', say: 'Here is our timeline. [Week one]: team roles. Then we booked Room 2008, made the permission slip, built the lessons and the website, and sent our flyer to the Sprague principal. Now workshops run every Monday and Tuesday. Gagan: I led the website and the lessons. Krishay: I handled the room and the permission slips. Woody: I ran the flyers and the outreach. [We met once a week and wrote notes after every meeting.] Here is a page of them.' });
+  sky('day', { right: 'calendar', size: 250 }), head('day', 'PLANNING', 'PROCESS', 'Timeline, task assignments, planning meetings'),
+  bars, photo('Close-up of a page of our meeting notes', 56, 496, 400, GY - 496 + 34, 'day', { block: false }), ground('day'),
+  text([['Documented', N, { breakLine: true }], ['planning meetings', N]], 56, 277, 430, 100, { size: 42, font: F.black, color: N, spacing: -0.8, lineH: 1.04, name: 'Heading: planning meetings' }),
+  text([['[8 weekly meetings,', N, { breakLine: true }], ['with notes after each]', N]], 56, 388, 430, 80, { size: 33, font: F.title, lineH: 1.12, name: 'Our meetings' }),
+  text('Task assignments', 540, 274, 700, 56, { size: 42, font: F.black, color: N, valign: 'middle', spacing: -0.8, lineH: 1 }),
+  list([[['Gagan', true], [': website and lessons', false]], [['Krishay', true], [': room and permission slips', false]], [['Woody', true], [': flyers and outreach', false]]], 552, 344, 800, 'day', { size: 40, gap: 64, iconSize: 56 }),
+  sample({ x: 1010, y: 282, w: 470, t: 'Sample: your weeks, and who did what' }),
+  text('Timeline', 540, 660, 400, 56, { size: 42, font: F.black, color: N, valign: 'middle', spacing: -0.8, lineH: 1 }),
+  inBars, [0, 1, 2, 3].map(hop),
+  place('flag', 1812, TOP[4] + 5, { h: 150 }),
+  text([['Next:', N, { breakLine: true }], ['Showcase Day', B, { font: F.black, size: 40 }]], 1316, 384, 408, 96, { size: 34, font: F.title, align: 'right', lineH: 1.06, name: 'What is next' })
+], { title: 'Planning Process', seconds: 36, covers: 'Planning Process: timeline, task assignments, documented planning meetings', who: 'Krishay, then each of you says your own line', say: 'Here is our timeline. [Week one]: team roles. Then we booked Room 2008, made the permission slip, built the lessons and the website, and sent our flyer to the Sprague principal. Now workshops run every Monday and Tuesday, and next is Showcase Day. Gagan: I led the website and the lessons. Krishay: I handled the room and the permission slips. Woody: I ran the flyers and the outreach. [We met once a week and wrote notes after every meeting.] Here is a page of them.' });
 
 /* 5. Budget ---------------------------------------------------------------------------------------------------- */
 const line = (y, what, amt, o = {}) => [
@@ -324,8 +328,8 @@ add('day', [
   ground('day'),
   sticker('spark', 1640, -74, 370, { rot: 10, name: 'Corner sticker' }),
   logoTile(70, 54, 190, -8),
-  stand('laptop', 22, 320, { rot: -6 }),
-  stand('shield', 1576, 330, { rot: 8 }),
+  place('laptop', 118, GY + 5, { h: 270 }),
+  place('shield', 1734, GY + 5, { h: 372 }),
   text('And we are...', 360, 60, 1200, 84, { size: 66, font: F.title, color: B, align: 'center', valign: 'middle', spacing: -1, lineH: 1 }),
   hl('STILL RUNNING', 960, 144, 168, { name: 'Title' }),
   text('Every Monday and Tuesday, through the end of the school year. Next: Showcase Day.', 200, 348, 1520, 60, { size: 38, font: F.title, color: N, align: 'center', valign: 'middle' }),

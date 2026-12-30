@@ -6,7 +6,7 @@
 
 ## Where the layout comes from
 
-The slide types follow a deck that placed 2nd at the 2026 FBLA nationals in another event: one big problem number with its source, the solution in three steps, a huge capital title on each slide with one part picked out in colour and a line under it, a short list beside a real picture in a frame, the same scenery in the same corners, sources and thank you at the end. That deck's made-up person and its pixel art are not used. The 13 slide count is the earlier SparkWrist deck's.
+The slide types follow a deck that placed 2nd at the 2026 FBLA nationals in another event: one big problem number with its source, the solution in three steps, a huge capital title on each slide with one part picked out in colour and a line under it, a short list beside a real picture in a frame, the same scenery in the same corners, sources and thank you at the end. That deck's made-up person and its pixel art are not used. Two slides copy one of its slides closely: the title (three centred lines that grow, the names stacked under them, three things in a row on the strip, a big thing standing at each side) and Planning Process (its "Level 1, 2, 3" slide: a tall picture standing at the left, steps that climb to the right, a hand-drawn arrow from each to the next). The 13 slide count is the earlier SparkWrist deck's.
 
 The content follows the Event Planning rating sheet in its own order and its own words: Event Overview, Planning Process, Budget, Logistics, Marketing & Promotion, Legal & Risk Management, Execution Summary, Evaluation & Reflection.
 
@@ -28,4 +28,5 @@ The credits are on the last slide, as FBLA asks.
 ## Files
 
 - `deck.js`: every slide and what is said on it (13 slides). `deck-30.js`: the long version. `kit.js`: the building blocks. `lib.js`: turns them into PowerPoint.
+- `tools/bbox.js`: measures where the drawing sits inside each sticker (`media/openmoji/bbox.json`), so `place()` in `kit.js` can stand a sticker exactly on the strip or on a step. Run it again after adding a sticker: `node tools/bbox.js`.
 - `SAMPLES-TO-REPLACE.md`: what the team must fill in before presenting.

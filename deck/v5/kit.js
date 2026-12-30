@@ -14,6 +14,8 @@
  *     (github.com/rough-stuff/rough-notation, MIT), drawn at build time. vendor/rough-notation.iife.js.
  *   - The strip along the bottom: a Hero Patterns pattern (heropatterns.com by Steve Schoger, CC BY 4.0; from the
  *     hero-patterns package, MIT). vendor/hero-patterns.cjs.js.
+ *   - Hand-drawn arrows and underlines: Handy Arrows by DaryaKro (github.com/eronred/handy-arrows, CC BY 4.0),
+ *     recoloured. media/handy/.
  *   - Colours, type (Figtree) and the logo are the website's. Screenshots are the real site.
  *
  * Everything is placed on a 1920 x 1080 canvas (lib.js). Text stays real text; charts stay real charts. */
@@ -115,7 +117,7 @@ const NAMES = { spark: '2728', star: '2B50', glow: '1F31F', bolt: '26A1', burst:
   cap: '1F393', door: '1F6AA', car: '1F697', bus: '1F68C', brain: '1F9E0', party: '1F389', apple: '1F34E', ruler: '1F4D0', abacus: '1F9EE', cone: '1F6A7' };
 const recolour = (s) => s.replace(/(fill|stroke)="(#[0-9A-Fa-f]{3,6})"/g, (m, k, v) => `${k}="${PAL[v.toUpperCase()] || v}"`);
 // The same drawing in solid white and a little fatter: put behind the sticker it gives the white cut-out edge of a real sticker.
-const edge = (inner, by) => `<g stroke="#FFFFFF" stroke-width="${by}" stroke-linejoin="round" stroke-linecap="round">` +
+const edge = (inner, by) => `<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="${by}" stroke-linejoin="round" stroke-linecap="round">` +
   inner.replace(/\s(id|class)="[^"]*"/g, '').replace(/fill="(?!none)[^"]*"/g, 'fill="#FFFFFF"').replace(/stroke="(?!none)[^"]*"/g, 'stroke="#FFFFFF"').replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${Number(v) + by}"`) + '</g>';
 // A sticker `size` px wide with its top-left at (x, y); rot turns it (degrees), flip mirrors it. It may hang off the slide.
 function sticker(name, x, y, size, o = {}) {
@@ -123,9 +125,22 @@ function sticker(name, x, y, size, o = {}) {
   if (!fs.existsSync(file)) throw new Error('No sticker ' + name + ' (' + file + ')');
   const inner = recolour(fs.readFileSync(file, 'utf8')).replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/stroke-width="2"/g, 'stroke-width="2.3"');
   const rot = o.rot || 0, r = rot * Math.PI / 180, k = Math.abs(Math.cos(r)) + Math.abs(Math.sin(r)), pad = 5, D = (72 + pad * 2) * k;
-  const art = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${D.toFixed(2)} ${D.toFixed(2)}"><g transform="translate(${(D / 2).toFixed(2)} ${(D / 2).toFixed(2)}) rotate(${rot}) ${o.flip ? 'scale(-1 1) ' : ''}translate(-36 -36)">${o.edge === false ? '' : edge(inner, o.edgeW || 5)}${inner}</g></svg>`;
+  const art = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${D.toFixed(2)} ${D.toFixed(2)}"><g transform="translate(${(D / 2).toFixed(2)} ${(D / 2).toFixed(2)}) rotate(${rot}) ${o.flip ? 'scale(-1 1) ' : ''}translate(-36 -36)">${o.edge === false ? '' : edge(inner, o.edgeW || 5)}<g fill="#13294B">${inner}</g></g></svg>`;    // a shape with no colour of its own would come out black
   const px = size * D / 72;
   return { art, x: Math.round(x - (px - size) / 2), y: Math.round(y - (px - size) / 2), w: Math.round(px), h: Math.round(px), name: o.name || `Sticker: ${name}`, alt: o.alt || o.name || name };
+}
+
+// A sticker stood on a line: its drawing is o.h px tall (or o.w px wide), centred on cx, with its foot on `foot`.
+// Where the drawing sits inside each sticker is measured once by tools/bbox.js (media/openmoji/bbox.json).
+let BB = null;
+function place(name, cx, foot, o = {}) {
+  if (!BB) BB = JSON.parse(fs.readFileSync(path.join(MEDIA, 'openmoji', 'bbox.json'), 'utf8'));
+  const code = NAMES[name] || name, key = o.rot ? `${code}@${o.rot}` : code, raw = BB[key];
+  if (!raw) throw new Error(`Sticker ${key} is not measured yet: node tools/bbox.js ${name}@${o.rot || 0}`);
+  const b = o.flip ? [72 - raw[2], raw[1], 72 - raw[0], raw[3]] : raw, size = o.h ? o.h * 72 / (b[3] - b[1]) : o.w * 72 / (b[2] - b[0]), k = size / 72;
+  const x = cx - (b[0] + b[2]) / 2 * k, y = foot - b[3] * k;
+  // .vis is where the drawing itself ended up on the slide: aim arrows at it
+  return Object.assign(sticker(name, Math.round(x), Math.round(y), Math.round(size), o), { vis: { l: x + b[0] * k, t: y + b[1] * k, r: x + b[2] * k, b: foot } });
 }
 
 /* ---------- hand-drawn arrows, underlines and circles (Handy Arrows, by DaryaKro) ---------- */
@@ -135,11 +150,22 @@ function sticker(name, x, y, size, o = {}) {
 function doodle(file, x, y, w, o = {}) {
   const s = fs.readFileSync(path.join(MEDIA, 'handy', file + '.svg'), 'utf8');
   const m = s.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), vw = Number(m[1]), vh = Number(m[2]);
-  const inner = s.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/fill="black"/g, `fill="#${o.color || C.navy}"`);
+  const inner = s.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/fill="(black|currentColor)"/g, `fill="#${o.color || C.navy}"`);
   const h = o.h || w * vh / vw, rot = o.rot || 0, r = rot * Math.PI / 180, c = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r));
   const bw = w * c + h * sn, bh = w * sn + h * c;
   const art = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${bw.toFixed(1)} ${bh.toFixed(1)}"><g ${o.fat ? `stroke="#${o.color || C.navy}" stroke-width="${o.fat}" stroke-linejoin="round" ` : ''}transform="translate(${(bw / 2).toFixed(1)} ${(bh / 2).toFixed(1)}) rotate(${rot}) scale(${((o.flip ? -1 : 1) * w / vw).toFixed(4)} ${((o.flipV ? -1 : 1) * h / vh).toFixed(4)}) translate(${-vw / 2} ${-vh / 2})">${inner}</g></svg>`;
   return { art, x: Math.round(x - (bw - w) / 2), y: Math.round(y - (bh - h) / 2), w: Math.round(bw), h: Math.round(bh), name: o.name || `Hand-drawn: ${file}`, alt: o.alt || 'Hand-drawn mark' };
+}
+
+// A curved hand-drawn arrow run from one point to another: the drawing is scaled and turned so that its tail
+// sits on `from` and its tip on `to`. ENDS says where each drawing's tail and tip are, in its own units.
+const ENDS = { 'curve-4': [[2, 80], [149, 46]], 'curve-31': [[40, 2], [106, 172]] };
+function swoop(file, from, to, o = {}) {
+  const m = fs.readFileSync(path.join(MEDIA, 'handy', file + '.svg'), 'utf8').match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), vw = Number(m[1]), vh = Number(m[2]), [a, b] = ENDS[file];
+  const k = Math.hypot(to[0] - from[0], to[1] - from[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const r = Math.atan2(to[1] - from[1], to[0] - from[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]), ax = (a[0] - vw / 2) * k, ay = (a[1] - vh / 2) * k;
+  const cx = from[0] - (ax * Math.cos(r) - ay * Math.sin(r)), cy = from[1] - (ax * Math.sin(r) + ay * Math.cos(r));
+  return doodle(file, cx - vw * k / 2, cy - vh * k / 2, vw * k, Object.assign({ rot: r * 180 / Math.PI, name: 'Hand-drawn arrow' }, o));
 }
 
 /* ---------- scenery: the same places on every slide ---------- */
@@ -217,4 +243,4 @@ const chartLook = (o = {}) => Object.assign({ catAxisLabelFontFace: F.body, valA
   catAxisLabelColor: C.navy, valAxisLabelColor: '4A5B78', catAxisLabelFontSize: 16, valAxisLabelFontSize: 13, dataLabelFontSize: 18, dataLabelColor: C.navy,
   valGridLine: { color: 'E3EAF5', size: 1 }, catGridLine: { style: 'none' }, showLegend: false, showValue: true, valAxisLineShow: false, catAxisLineShow: false }, o);
 
-module.exports = { L, C, F, T, W, H, GY, GROUND, MEDIA, b64, text, width, mark, hl, title, sub, head, sticker, doodle, NAMES, ground, sky, scene, box, block, frame, photo, list, tab, sample, arrow, logo, logoMark, chartLook };
+module.exports = { L, C, F, T, W, H, GY, GROUND, MEDIA, b64, text, width, mark, hl, title, sub, head, sticker, place, doodle, swoop, NAMES, ground, sky, scene, box, block, frame, photo, list, tab, sample, arrow, logo, logoMark, chartLook };

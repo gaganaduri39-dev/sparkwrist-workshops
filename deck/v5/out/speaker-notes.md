@@ -32,7 +32,7 @@ Our purpose is to teach middle schoolers real Python and how to stay safe online
 
 **Speaker (suggested): Krishay, then each of you says your own line**
 
-Here is our timeline. [Week one]: team roles. Then we booked Room 2008, made the permission slip, built the lessons and the website, and sent our flyer to the Sprague principal. Now workshops run every Monday and Tuesday. Gagan: I led the website and the lessons. Krishay: I handled the room and the permission slips. Woody: I ran the flyers and the outreach. [We met once a week and wrote notes after every meeting.] Here is a page of them.
+Here is our timeline. [Week one]: team roles. Then we booked Room 2008, made the permission slip, built the lessons and the website, and sent our flyer to the Sprague principal. Now workshops run every Monday and Tuesday, and next is Showcase Day. Gagan: I led the website and the lessons. Krishay: I handled the room and the permission slips. Woody: I ran the flyers and the outreach. [We met once a week and wrote notes after every meeting.] Here is a page of them.
 
 *Rating sheet: Planning Process: timeline, task assignments, documented planning meetings*
 

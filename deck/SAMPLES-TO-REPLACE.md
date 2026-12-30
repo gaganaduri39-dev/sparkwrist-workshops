@@ -10,7 +10,7 @@ Search the file for `[` to find every bracket. Charts: right-click the chart, th
 
 | Slide | Replace |
 |---|---|
-| 4. Planning Process | The week labels and "8 weeks". Check each person's line under "Who did what". A photo of a real page of meeting notes, and [8 weekly meetings, with notes after each]. Keep "principal emailed" only if the email was sent. |
+| 4. Planning Process | The week labels on the five steps, and what each step says. Check each person's line under "Task assignments". A photo of a real page of meeting notes in the tall frame (a photo taken upright fits best), and [8 weekly meetings, with notes after each]. Keep "Flyer and email to the principal" only if the email was sent. Each step has room for two short lines of about 15 letters. For the photo, take a close-up of the top of one page, so the date and what you decided can be read. |
 | 5. Budget | Every dollar amount, the chart (70, 52, 60), and [who donated]. The budget should not be bigger than the income unless you can say who covers the gap. |
 | 6. Logistics | [wristband maker] and [print shop]. The diagram shows 5 tables of 3: move the shapes to match the real room. |
 | 7. Marketing & Promotion | 300 flyers, 85 QR code scans, 15 sign-ups: drag each bar to match its number. Keep the handout only if it was sent. |

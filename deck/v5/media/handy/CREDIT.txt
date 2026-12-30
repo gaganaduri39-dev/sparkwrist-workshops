@@ -1,3 +1,5 @@
 Hand-drawn arrows, underlines and circles from "Handy Arrows" (github.com/eronred/handy-arrows, handyarrows.com),
 drawn by DaryaKro (dribbble.com/DaryaKro). Licence: Creative Commons Attribution 4.0 (CC BY 4.0), as linked from the
 project's own site. Recoloured to the SparkWrist colours when the deck is built; shapes unchanged.
+The pack has two sets of arrows. Files named arrow-N.svg here are N.svg in the pack; files named curve-N.svg here
+are arrow-N.svg in the pack (the thick curved ones).
