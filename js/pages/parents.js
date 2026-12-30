@@ -24,7 +24,8 @@
   // Safety, privacy and what to bring: shadcn/ui Items (Basecoat .item, size xs), our check icon (js/sw-icons.js).
   const tick = (t) => `<li class="item" data-size="xs"><figure class="item-mark">${icon("check", 20)}</figure><section><span>${t}</span></section></li>`;
   $("#safety").innerHTML = S.parents.safety.map((t) => tick(ph(t).replace(/Mr\. /g, "Mr.&nbsp;"))).join("");
-  $("#privacy").innerHTML = (S.parents.privacy || []).map((t) => tick(ph(t))).join("");
+  const keep = (t) => t.replace(/made-up/g, '<span class="nowrap">made-up</span>');   // the word never breaks at its hyphen
+  $("#privacy").innerHTML = (S.parents.privacy || []).map((t) => tick(keep(ph(t)))).join("");
   $("#bring-list").innerHTML = S.parents.bring.map((t) => tick(ph(fill(t)))).join("");
 
   // Permission slip: a real link, or a quiet note while the link is a placeholder.
@@ -42,7 +43,7 @@
   $("#faq-list").innerHTML = S.faq.map((f) => `
     <details class="sw-faq-item">
       <summary><span class="sw-faq-q">${esc(f.q)}</span><span class="sw-faq-icon" aria-hidden="true"></span></summary>
-      <div class="sw-faq-a"><p>${ph(fill(f.a))}</p></div>
+      <div class="sw-faq-a"><p>${keep(ph(fill(f.a)))}</p></div>
     </details>`).join("");
   $("#faq-contact").innerHTML = `<strong>Couldn't find your answer?</strong> Email us at ${mail()}.`;
   $("#parents-contact").innerHTML = `Questions? Email ${mail()}.`;

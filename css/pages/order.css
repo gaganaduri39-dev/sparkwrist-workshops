@@ -16,6 +16,9 @@
 .order-frame { grid-area: card; width: 100%; max-width: 34rem; justify-self: center; }
 .order-details { grid-area: details; }
 .order-intro .m-lede { max-width: 34rem; text-wrap: pretty; }
+/* on one column the list of days and times comes after the form, so the sentence under the title says them first */
+@media (max-width: 999px) { .order-wide { display: none; } }
+@media (min-width: 1000px) { .order-narrow { display: none; } }
 @media (max-width: 999px) {
   .order-grid { max-width: 34rem; margin-inline: auto; }   /* heading, form and details share the same edges */
 }

@@ -106,7 +106,8 @@
       frame.replaceSync(":host { display: flex; flex-direction: column; min-width: 0; }"
         + " .home-cm { flex: 1; display: flex; min-width: 0; min-height: 0; }"
         + " .home-cm > .cm-editor { flex: 1; min-width: 0; border-radius: 0; }"
-        + " .home-cm > .cm-editor.cm-focused { outline-offset: -3px; }");
+        + " .home-cm > .cm-editor.cm-focused { outline: none; }"   // the frame goes on top, so the line numbers do not cover its left side
+        + " .home-cm > .cm-editor.cm-focused::after { content: ''; position: absolute; inset: 0; z-index: 300; border: 3px solid #2F6FEB; pointer-events: none; }");
       shadow.adoptedStyleSheets = [frame];
       const mount = document.createElement("div");
       mount.className = "home-cm";
@@ -120,7 +121,7 @@
       if (busy) return;
       if (ed) ed.set(starter);
       clear(); say(WAIT);
-      if (ed) ed.focus();
+      if (ed && matchMedia("(hover: hover)").matches) ed.focus();   // on a phone that would open the keyboard
     });
     // Ctrl + Enter from anywhere in the lab (inside the editor CodeMirror's own keymap runs it).
     lab.addEventListener("keydown", (e) => {

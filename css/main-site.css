@@ -273,6 +273,7 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .page-public .m-h3 { color: var(--ink); font-size: 1.75rem; line-height: 1.15; font-weight: var(--fw-bold); letter-spacing: -0.03em; }
 @media (min-width: 900px) { .page-public .m-h3 { font-size: 2.25rem; } }
 .page-public .item section, .page-public .item section * { text-wrap: balance; }   /* no word alone on a last line */
+.page-public .item section .nowrap { white-space: nowrap; }
 .m-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 @media (max-width: 359px) { #home-team-mail, #slip-link { white-space: normal; } }   /* the two longest buttons fit the smallest phones */
 @media (min-width: 1000px) { .m-split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: stretch; } }
@@ -383,6 +384,18 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-close-text a { color: var(--link); }
 .m-close-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 32px; }
 @media (max-width: 599px) { .m-close-act { align-self: stretch; flex-direction: column; } .m-close-act .sw-afb { width: 100%; } }
+
+/* the open menu (phones): a tap beside it only closes it, it never presses what is under the finger */
+.sw-menu-open { cursor: pointer; }   /* iPhones report a tap on plain page only then */
+.sw-menu-open > :not(.sw-header) { pointer-events: none; }
+.sw-menu-open .sparky { visibility: hidden; }
+
+/* the chat: on a phone held sideways it takes the whole height, and on a small phone it has the navy bar's corners */
+@media (max-width: 599px) { .page-public .sparky-dock > .card { border-radius: 12px; } }
+@media (max-height: 480px) { .page-public .sparky-dock { inset: 0.75rem 0.75rem 0.75rem auto; width: min(400px, 100vw - 1.5rem); height: auto; } }
+
+/* a touch screen has no Ctrl key: the Run button just says Run */
+@media (hover: none) { .page-public :is(.home-lab, .food-lab) button kbd { display: none; } }
 
 /* the chat button: a thin white edge, so it stands clear of a blue panel or the navy footer behind it */
 .page-public .sparky-fab { box-shadow: 0 0 0 2px var(--white), var(--shadow-float), 0 2px 6px rgb(19 41 75 / 0.18); }

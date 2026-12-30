@@ -97,7 +97,9 @@
   const ui = ".sw-cm > .cm-editor.cm-editor, .sw-cm .cm-editor .cm-gutters { background: var(--code-bg); }"
     + " .sw-cm .cm-editor .cm-gutters { border-right-color: transparent; }"
     + " .sw-cm .cm-editor .cm-content { padding-block: 14px; }"
-    + " .sw-cm .cm-editor .cm-activeLine, .sw-cm .cm-editor .cm-activeLineGutter { background: none; color: inherit; }";
+    + " .sw-cm .cm-editor .cm-activeLine, .sw-cm .cm-editor .cm-activeLineGutter { background: none; color: inherit; }"
+    + " .sw-cm > .cm-editor.cm-focused { outline: none; }"   // the blue frame goes on top, so the line numbers do not cover its left side
+    + " .sw-cm > .cm-editor.cm-focused::after { content: ''; position: absolute; inset: 0; z-index: 300; border: 3px solid #2F6FEB; pointer-events: none; }";
   box.querySelectorAll("[data-code-file]").forEach((el) => {
     const code = el.textContent;
     if (!SW.editor(el, { doc: code, readOnly: true, label: `${el.dataset.codeFile}, Python code, read only` })) return;

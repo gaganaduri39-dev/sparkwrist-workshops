@@ -26,7 +26,7 @@
     <div class="order-grid">
       <div class="order-intro fade-up">
         <h1 class="m-title m-title--page"><span class="m-title-l">Sign up.</span> <span class="m-title-l">It's free.</span></h1>
-        <p class="m-lede">Python and cybersecurity workshops for 6th to 8th graders, through the end of the school year. 6 projects, ending with Showcase Day.</p>
+        <p class="m-lede">Python and cybersecurity workshops for 6th to 8th graders<span class="order-wide">, through the end of the school year. 6 projects, ending with Showcase Day.</span><span class="order-narrow">. Every Monday and Tuesday, <span class="nowrap">3:10 to 4:05 PM,</span> in Room 2008 at Bridgeland High School.</span></p>
       </div>
 
       <div class="m-frame order-frame fade-up i-1">

@@ -74,12 +74,17 @@
     };
 
     ed = SW.editor(box, { doc: starter, label: "wristband.py, Python code. Press Escape, then Tab, to leave it.", onRun: go, minLines: starter.split("\n").length, maxLines: 20 });
+    if (ed) {   // the blue frame goes on top, so the line numbers do not cover its left side
+      const ring = new CSSStyleSheet();
+      ring.replaceSync(".sw-cm > .cm-editor.cm-focused { outline: none; } .sw-cm > .cm-editor.cm-focused::after { content: ''; position: absolute; inset: 0; z-index: 300; border: 3px solid #2F6FEB; pointer-events: none; }");
+      box.shadowRoot.adoptedStyleSheets = [...box.shadowRoot.adoptedStyleSheets, ring];
+    }
     run.addEventListener("click", go);
     reset.addEventListener("click", () => {
       if (busy) return;
       if (ed) ed.set(starter);
       clear(); say(WAIT);
-      if (ed) ed.focus();
+      if (ed && matchMedia("(hover: hover)").matches) ed.focus();   // on a phone that would open the keyboard
     });
     // Ctrl + Enter from anywhere in the lab (inside the editor CodeMirror's own keymap runs it).
     lab.addEventListener("keydown", (e) => {

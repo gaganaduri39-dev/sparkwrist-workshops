@@ -19,6 +19,7 @@
 .learn-aside .learn-toc { position: relative; display: flex; gap: 22px; padding-inline: 16px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .learn-toc::-webkit-scrollbar { display: none; }
 /* while the row sticks under the header, the page's colour fills the gap between them and the row's corners (js/pages/learn.js) */
+@media (max-width: 389px) { .learn-aside .learn-toc { gap: 6px; } }   /* week 3 peeks in, so the row shows that it slides */
 @media (max-width: 1023px) { .learn-aside.is-stuck { box-shadow: 0 -12px 0 12px var(--page); } }
 .learn-toc > li { flex-shrink: 0; }
 .learn-toc-link { display: flex; align-items: center; gap: 8px; min-height: 48px; color: var(--text-2); font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-medium); text-decoration: none; white-space: nowrap; transition: color var(--motion-150) var(--ease-out); }
