@@ -18,24 +18,22 @@
   const box = document.querySelector("#learn-weeks");
   if (!S || !toc || !box || !S.weeks) return;
 
-  const fin = document.querySelector("#learn-finish");
-  if (fin && S.teach && S.teach.finish) fin.innerHTML = ph(S.teach.finish.text);
-
-  /* Which walkthrough step's code to show for each week, by its title, and the file name on the tab.
-     If a title is renamed in content.js, the week falls back to its first step with code. */
+  /* Which walkthrough step's code to show for each week: its title in js/content.js, the file name on the tab, and a
+     shorter title where the lesson's own has a colon in it. If a title is renamed in content.js, the week falls back
+     to its first step with code, as main.py, so a file name never sits over the wrong program. */
   const SAMPLE = {
-    1: ["Text and numbers are different types", "pins.py"],
-    2: ["elif adds more choices", "vault.py"],
+    1: ["How many guesses?", "guesses.py"],
+    2: ["while: brute force a PIN", "pin.py", "Brute force a PIN"],
     3: ["Why Caesar is weak", "crack.py"],
-    4: ["Checking text", "checker.py"],
-    5: ["Lists hold many things", "flags.py"],
-    6: ["A menu ties it together", "toolkit.py"]
+    4: ["Functions that answer True or False", "digits.py"],
+    5: ["split() takes an address apart", "link.py"],
+    6: ["One menu, many functions", "menu.py"]
   };
   const sample = (w) => {
     const steps = (w.walkthrough || []).filter((s) => s.code);
-    const [title, file] = SAMPLE[w.n] || [];
-    const step = steps.find((s) => s.title === title) || steps[0];
-    return step ? { code: step.code.replace(/\s+$/, ""), title: step.title, file: file || "main.py" } : null;
+    const [title, file, short] = SAMPLE[w.n] || [];
+    const hit = steps.find((s) => s.title === title), step = hit || steps[0];
+    return step ? { code: step.code.replace(/\s+$/, ""), title: hit && short || step.title, file: hit ? file : "main.py" } : null;
   };
 
   /* What each finished project prints. The programs were written by following the project's own steps in js/content.js
@@ -83,7 +81,8 @@
         <div class="learn-week-top">
           <div class="learn-week-intro">
             <h2 id="week-${w.n}-title">Week ${w.n}: <span class="learn-name">${esc(w.title)}</span></h2>
-            <p>${ph(w.do || w.learn || "")}</p>
+            <p>${ph(w.do || "")}</p>
+            ${/^How /.test(w.learn || "") ? `<p>Students learn h${can(w.learn.slice(1))}</p>` : ""}
           </div>
           ${skills.length ? `<div class="learn-week-can">
             <h3 class="learn-sub">By the end of the week</h3>

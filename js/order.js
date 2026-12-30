@@ -150,7 +150,7 @@
     root.innerHTML = `
       <section class="card order-done fade-up" role="status" aria-labelledby="done-h">
         <div class="order-done-head">
-          <h1 id="done-h" tabindex="-1">You're in, ${esc(signup.parent.split(" ")[0])}.</h1>
+          <h1 id="done-h" tabindex="-1">Thanks, ${esc(signup.parent.split(" ")[0])}. <span>We got your sign-up.</span></h1>
           <p class="lead">${kids(q)} signed up: ${esc(signup.kid)} (${esc(signup.grade)}).</p>
         </div>
         <div class="alert order-done-cans">${icon("can", 20)}<h2>Bring ${ph(S.foodItems)} canned goods for each student on the first day</h2><section>Each student gets a wristband. Every can goes to ${ph(S.foodBank)}.</section></div>
@@ -159,7 +159,7 @@
           ${facts(
             fact("clipboard", "Fill out the permission slip", isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`),
             fact("calendar", "Come to the first workshop", `${ph(S.session.when)} ${ph(where)}.`),
-            fact("band", "Week 1: make a workshop account", "Students pick a nickname, no real name, and get their wristband. Finishing all six projects earns a certificate.")
+            fact("band", "Week 1: make a workshop account", "Students pick a nickname, no real name, and get their wristband. Finishing all six weeks earns a certificate.")
           )}
         </div>
         <p class="order-done-help">Questions? Email <a href="mailto:${esc(S.email)}">${ph(S.email)}</a></p>

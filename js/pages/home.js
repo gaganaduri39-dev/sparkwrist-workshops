@@ -51,9 +51,9 @@
       busy = true;
       clear(); say("Running");
       out.setAttribute("aria-busy", "true");
-      let r;
+      let r, code = starter;
       try {
-        const code = ed ? ed.get() : starter;
+        if (ed) code = ed.get();
         r = await PyRun.run(code, { inputs: [], limitMs: 5000, onOut: (t) => { say(""); out.textContent += t; outBox.scrollTop = outBox.scrollHeight; } }).done;
       } catch (err) {
         r = { ok: false, out: "", error: { kind: "error", type: "Error", msg: String((err && err.message) || err) } };
@@ -77,7 +77,11 @@
       } else if (!r.out) {
         say("Your code ran, but it didn't print anything. Use print() to show something.");
       } else if (/Secret:/.test(r.out)) {
-        note.innerHTML = alertBox("circle-check", "You wrote a secret message.", "<p>Now put the secret on line 11 and set the key on line 12 to 23. It turns back into the message.</p>");
+        // The key that undoes this one: together they move every letter once round the alphabet
+        const k = /^key\s*=\s*(-?\d+)\s*(?:#.*)?$/m.exec(code), undo = k ? (26 - ((+k[1] % 26) + 26) % 26) % 26 : null;
+        note.innerHTML = undo === 0
+          ? alertBox("info", "That key changes nothing.", "<p>It moves every letter all the way round the alphabet. Try a key from 1 to 25.</p>")
+          : alertBox("circle-check", "You wrote a secret message.", `<p>Now put the secret on line 11 and set the key on line 12 to ${undo === null ? "26 minus yours" : undo}. It turns back into the message.</p>`);
       }
       // After a press of Run (not the run that opens a still page), bring the result into view if it is off screen
       // (scroll-mb-24 keeps it clear of the Ask Sparky button in the corner).
@@ -104,7 +108,7 @@
       mount.className = "home-cm";
       shadow.append(mount);
       // The editor keeps the height of the starter code when the code gets shorter, and scrolls past 20 lines.
-      ed = window.SWEditor.create(mount, { doc: starter, label: "caesar.py, Python code", onRun: go, minLines: starter.split("\n").length, maxLines: 20 });
+      ed = window.SWEditor.create(mount, { doc: starter, label: "caesar.py, Python code. Press Escape, then Tab, to leave it.", onRun: go, minLines: starter.split("\n").length, maxLines: 20 });
     }
     run.addEventListener("click", go);
     // Start over: the starter code again, and an empty output.

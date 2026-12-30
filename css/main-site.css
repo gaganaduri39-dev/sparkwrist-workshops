@@ -293,6 +293,12 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 @media (max-width: 339px) { .sw-drive .sw-afb { font-size: var(--fs-16); } }
 
 
+/* The code box keeps the Tab key (it adds spaces). While someone is typing in it, the way out shows beside the file
+   name, where there is room, so nothing moves. Not on touch screens: there is no Tab key there. */
+.m-code { position: relative; }
+.m-code > .m-code-out { position: absolute; top: 0; right: 0; margin: 0; color: var(--muted-foreground); font-size: var(--fs-14); line-height: 1.4; visibility: hidden; }
+@media (hover: hover) { .m-code:focus-within > .m-code-out { visibility: visible; } }
+
 /* =====================================================================
    7. Vertical tabs (UptimeRobot's feature list): css/sw.css's .sw-tabs--vertical on dark
    ===================================================================== */

@@ -102,12 +102,10 @@
         <div class="m-split m-split--even">
           <div class="m-box m-pad food-list">
             <h3 class="m-h3" id="food-yes-title">Good cans</h3>
-            <p>Any 3 of these get a wristband.</p>
             <ul class="item-group" id="food-yes" aria-labelledby="food-yes-title"></ul>
           </div>
           <div class="m-box m-pad food-list">
             <h3 class="m-h3" id="food-no-title">Please don't bring</h3>
-            <p>Please leave these at home.</p>
             <ul class="item-group" id="food-no" aria-labelledby="food-no-title"></ul>
           </div>
         </div>
@@ -130,8 +128,9 @@
           </div>
           <div class="food-lab text-left text-foreground" role="region" aria-labelledby="food-lab-title" id="food-lab">
             <div class="flex flex-col space-y-4">
-              <div class="flex flex-1 flex-col space-y-2">
+              <div class="m-code flex flex-1 flex-col space-y-2">
                 <span class="label text-base font-semibold" id="food-file">wristband.py</span>
+                <p class="m-code-out" id="food-leave">Press Esc, then Tab, to leave the code.</p>
                 <div class="flex-1 overflow-hidden rounded-md border bg-[#0B172C]" id="food-code">
 <pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" id="food-src" aria-labelledby="food-file"><code>cans = 3
 if cans >= 3:

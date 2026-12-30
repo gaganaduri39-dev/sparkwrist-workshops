@@ -73,7 +73,7 @@
       }
     };
 
-    ed = SW.editor(box, { doc: starter, label: "wristband.py, Python code", onRun: go, minLines: starter.split("\n").length, maxLines: 20 });
+    ed = SW.editor(box, { doc: starter, label: "wristband.py, Python code. Press Escape, then Tab, to leave it.", onRun: go, minLines: starter.split("\n").length, maxLines: 20 });
     run.addEventListener("click", go);
     reset.addEventListener("click", () => {
       if (busy) return;

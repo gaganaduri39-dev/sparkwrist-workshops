@@ -79,3 +79,5 @@
 
 /* The sign-up form is the one action here: Ask Sparky (js/sparky.js) would sit on top of the form fields on phones, so it is hidden on this page. */
 .page-order .sparky { display: none; }
+.order-done h1 > span { display: inline-block; }   /* the second sentence starts its own line instead of splitting */
+@media (max-width: 479px) { .page-public .order-done h1 { font-size: min(8.2vw, 2.125rem); line-height: 1.14; } }
