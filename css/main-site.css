@@ -249,7 +249,7 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .page-public .m-h3 { color: var(--white); font-size: 1.625rem; line-height: 1.2; font-weight: var(--fw-bold); letter-spacing: -0.02em; }
 @media (min-width: 900px) { .page-public .m-h3 { font-size: 2rem; } }
 .m-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
-@media (max-width: 339px) { #home-team-mail, #slip-link { white-space: normal; } }   /* the two longest buttons fit the smallest phones */
+@media (max-width: 359px) { #home-team-mail, #slip-link { white-space: normal; } }   /* the two longest buttons fit the smallest phones */
 @media (min-width: 1000px) { .m-split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: stretch; } }
 @media (min-width: 800px) { .m-split--even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
