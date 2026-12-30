@@ -84,7 +84,7 @@
         note.innerHTML = undo !== 0 && back
           ? alertBox("circle-check", "You turned it back into the message.", "<p>Now try a message and a key of your own.</p>")
           : undo === 0
-          ? alertBox("info", "That key changes nothing.", "<p>It moves every letter all the way round the alphabet. Try a key from 1 to 25.</p>")
+          ? alertBox("info", "That key changes nothing.", "<p>Every letter ends up where it started. Try a key from 1 to 25.</p>")
           : alertBox("circle-check", "You wrote a secret message.", `<p>Now put the secret on line 11 and set the key on line 12 to ${undo === null ? "26 minus yours" : undo}. It turns back into the message.</p>`);
       }
       // After a press of Run (not the run that opens a still page), bring the result into view if it is off screen

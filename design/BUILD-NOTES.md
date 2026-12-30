@@ -515,6 +515,17 @@ shadcn/ui references: ui.shadcn.com/docs/components/item, /card, /table, /alert,
 
 **Font Awesome file (v43).** `js/icons.js` (the rejected Font Awesome paths) moved to `deck/icons.js`, which only the deck build scripts read (`deck/v2/lib.js`, `deck/v3/lib.js`). The server does not serve `deck/`, and the site's `js/` folder holds only our own icon set.
 
+## 8c. Public pages, white design (v63)
+
+- **Files.** `css/main-site.css` loads after `css/sw.css` and `css/pages/public-ui.css` and before the page's own sheet. It holds the white tokens, the navy floating bar and the parts the five pages share. `app.html` does not load it.
+- **Where the layouts come from.** The comment above each section in the HTML names the site it follows.
+- **The moving background** is Paper Shaders' Color Panels (Apache-2.0), carried over to plain page elements in `js/pages/scene.js`. Every page has `<div class="m-fx m-fx--NAME" data-scene="NAME" aria-hidden="true"></div>` at the top and, except sign-up, one at the end (`close`).
+  - Colours, number of panels and speed: `SCENES` in `js/pages/scene.js`.
+  - Place and size: section 4 of `css/main-site.css`. `--x` is the left edge at the foot of the beam, `--w` its width, `--axis` where the panels turn, `--size` how far they open.
+  - Words never sit on a panel. After moving one, look at 320, 390, 640, 768, 900, 1024, 1280, 1440 and 1920 wide.
+  - Reduce Motion and `?still=1` show one still picture; no JavaScript and print show plain white. To take the background off, delete the `m-fx` lines.
+- **The picture a shared link shows** is `assets/share.png` (1200 x 630).
+
 ## 9. Rules for page builders
 
 1. **Your page CSS is `css/pages/<page>.css`.** It is loaded after `sw.css`, and its classes use a page prefix (`.home-`, `.learn-`, `.food-`, `.parents-`, `.order-`). It holds layout only: grid, order and spacing from the `--s-*` scale. No new colours, durations, curves, shadows, fonts or radii. If you need a new shared thing, ask the foundation owner to add it to `sw.css`.

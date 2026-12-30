@@ -44,13 +44,13 @@
           </div>
           <div class="sw-field">
             <label class="sw-label" for="f-kid">Student's first name</label>
-            <p class="sw-help" id="h-kid">More than one student? Add all their first names.</p>
+            <p class="sw-help" id="h-kid">More than one student? Add all their first names, and set the number below.</p>
             <input class="sw-input" id="f-kid" name="kid" autocomplete="off" required maxlength="80" aria-describedby="h-kid e-kid">
             <p class="sw-error" id="e-kid" hidden></p>
           </div>
           <div class="sw-field">
             <label class="sw-label" for="f-grade">Grade</label>
-            <p class="sw-help" id="h-grade">Pick "More than one grade" for siblings.</p>
+            <p class="sw-help" id="h-grade">Siblings in different grades? Pick "More than one grade".</p>
             <div class="relative">
               <select class="sw-input" id="f-grade" name="grade" required aria-describedby="h-grade e-grade"><option value="">Choose a grade</option><option>6th grade</option><option>7th grade</option><option>8th grade</option><option>More than one grade</option></select>
               <span class="pointer-events-none absolute top-1/2 right-3.5 flex -translate-y-1/2 select-none text-foreground" aria-hidden="true">${icon("angle-down", 20)}</span>
@@ -59,7 +59,7 @@
           </div>
           <div class="sw-field">
             <label class="sw-label" for="f-email">Parent email</label>
-            <p class="sw-help" id="h-email">We only use this to send workshop reminders.</p>
+            <p class="sw-help" id="h-email">We only use this to send the start date and reminders.</p>
             <input class="sw-input" id="f-email" name="email" type="email" autocomplete="email" required maxlength="90" aria-describedby="h-email e-email">
             <p class="sw-error" id="e-email" hidden></p>
           </div>
@@ -89,7 +89,7 @@
                 fact("clock", `<span class="nowrap">Drop-off 3:10 PM,</span> <span class="nowrap">pick-up 4:05 PM</span>`, `A ${ph(S.session.minutes)}-minute session. Middle school lets out at <span class="nowrap">3:05 PM.</span>`),
                 fact("pin", ph(where), "Students stay in the room the whole session."),
                 fact("can", `${ph(S.foodItems)} canned goods for a wristband`, cans),
-                fact("people", "Supervised by two teachers", `${ph(adults)}.`)
+                fact("people", "Supervised the whole time", `${ph(adults)}.`)
               )}
             </div>
           </section>
@@ -104,6 +104,8 @@
   const qtyIn = f.qty;
   const clamp = (v) => Math.min(10, Math.max(1, parseInt(v, 10) || 1));
   const kids = (q) => `${q} student${q > 1 ? "s" : ""}`;
+  // "Pat Garcia" is thanked as Pat, "Mrs. Garcia" as Mrs. Garcia
+  const hello = (name) => { const w = name.trim().split(/\s+/); return (/\.$|^(mr|mrs|ms|miss|mx|dr)$/i.test(w[0]) ? w.join(" ") : w[0]).replace(/\.$/, ""); };
   f.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { qtyIn.value = clamp(+qtyIn.value + +b.dataset.d); }));
   qtyIn.addEventListener("blur", () => { qtyIn.value = clamp(qtyIn.value); });
 
@@ -152,7 +154,7 @@
     root.innerHTML = `
       <section class="card order-done fade-up" role="status" aria-labelledby="done-h">
         <div class="order-done-head">
-          <h1 id="done-h" tabindex="-1">Thanks, ${esc(signup.parent.split(" ")[0])}. <span>We got your sign-up.</span></h1>
+          <h1 id="done-h" tabindex="-1">Thanks, ${esc(hello(signup.parent))}. <span>We got your sign-up.</span></h1>
           <p class="lead">${kids(q)} signed up: ${esc(signup.kid)} (${esc(signup.grade)}).</p>
         </div>
         <div class="alert order-done-cans">${icon("can", 20)}<h2>Bring ${ph(S.foodItems)} canned goods for each student on the first day</h2><section>Each student gets a wristband. Every can goes to ${ph(S.foodBank)}.</section></div>
@@ -160,8 +162,10 @@
         <div class="item-group order-facts order-next" role="list" aria-labelledby="next-h">
           ${facts(
             fact("clipboard", "Fill out the permission slip", isPh(S.formLink) ? "The link is coming soon." : `<a href="${esc(S.formLink)}" target="_blank" rel="noopener">Open the permission slip (opens in a new tab)</a>`),
-            fact("calendar", "Come to the first workshop", whole(`${ph(S.session.when)} ${ph(where)}.`)),
-            fact("band", "Week 1: make a workshop account", "Students pick a nickname, no real name, and get their wristband. Finishing all six weeks earns a certificate.")
+            S.startDate
+              ? fact("calendar", "Come to the first workshop", whole(`${ph(S.session.when)} ${ph(where)}.`))
+              : fact("calendar", "We'll email you the first date", whole(`${ph(S.session.when)} ${ph(where)}.`)),
+            fact("band", "Week 1: make a workshop account", "Students pick a nickname, no real name, and get their wristband. Finishing every week on the site earns a certificate.")
           )}
         </div>
         <p class="order-done-help">Questions? Email <a href="mailto:${esc(S.email)}">${ph(S.email)}</a></p>
