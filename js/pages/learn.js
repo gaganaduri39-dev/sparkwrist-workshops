@@ -96,7 +96,7 @@
   // It keeps its styles in its own shadow root, so the window's colour and "no line is being typed on" go in there.
   const ui = ".sw-cm > .cm-editor.cm-editor, .sw-cm .cm-editor .cm-gutters { background: var(--code-bg); }"
     + " .sw-cm .cm-editor .cm-gutters { border-right-color: transparent; }"
-    + " .sw-cm .cm-editor .cm-content, .sw-cm .cm-editor .cm-gutters { padding-block: 14px; }"
+    + " .sw-cm .cm-editor .cm-content { padding-block: 14px; }"
     + " .sw-cm .cm-editor .cm-activeLine, .sw-cm .cm-editor .cm-activeLineGutter { background: none; color: inherit; }";
   box.querySelectorAll("[data-code-file]").forEach((el) => {
     const code = el.textContent;
