@@ -23,3 +23,9 @@
 .food-lab :is(h2, h3, p) { margin: revert-layer; }
 .food-lab kbd { display: revert-layer; padding: revert-layer; border: revert-layer; border-radius: revert-layer; font: revert-layer; white-space: revert-layer; }
 html:not(.js) .food-lab-live { display: none; }
+
+/* the sentence beside "What to bring" lines up with the second list under it */
+@media (min-width: 900px) {
+  .food-bring .m-head--row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .food-bring .m-head--row > p { padding-left: 56px; }
+}

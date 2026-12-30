@@ -7,10 +7,8 @@
 
    The list and its scroll marking are from Airtable's "Workflow capabilities scroll scene"
    (www.airtable.com/04-section).
-   The code sample is the piece the home page's code lab uses, a port of the main column of shadcn/ui's Playground
-   example (shadcn@2.1.0, MIT): a Label over the text area and an action row under it. Ours: a Basecoat .label with
-   the file name over the real CodeMirror 6 editor, read-only (SW.editor in js/sw.js), and the site's small outline
-   pill, Copy. Nothing here is a drawing of an editor. */
+   The code sample is the same window as "What it prints": the file name and Copy in the bar, over the real
+   CodeMirror 6 editor, read-only (SW.editor in js/sw.js). Nothing here is a drawing of an editor. */
 (() => {
   const S = window.SPARK;
   const { esc, ph } = UI;
@@ -60,14 +58,9 @@
      mountCode() below puts the real editor over it. */
   const codeWindow = (w, s) => `
       <h3 class="learn-sub" id="wk-${w.n}-src">From the lesson: ${esc(s.title).replace(/\w+-\w+/g, '<span class="nowrap">$&</span>')}</h3>
-      <div class="learn-code flex flex-col space-y-4">
-        <div class="flex flex-1 flex-col space-y-2">
-          <span class="label text-base font-semibold" id="wk-${w.n}-file">${esc(s.file)}</span>
-          <div class="flex-1 overflow-hidden rounded-md border bg-brand-navy" id="wk-${w.n}-code" data-code-file="${esc(s.file)}"><pre class="m-0 overflow-x-auto p-4 font-mono text-base leading-relaxed text-white" aria-labelledby="wk-${w.n}-file"><code>${esc(s.code)}</code></pre></div>
-        </div>
-        <div class="flex items-center space-x-2">
-          <button type="button" class="sw-btn sw-btn--secondary sw-btn--sm" data-copy="#wk-${w.n}-code" aria-label="Copy the Week ${w.n} code"><span data-icon="copy" data-icon-size="16" aria-hidden="true"></span><span data-copy-label>Copy</span></button>
-        </div>
+      <div class="m-win">
+        <div class="m-win-bar"><code id="wk-${w.n}-file">${esc(s.file)}</code><button type="button" class="m-win-copy" data-copy="#wk-${w.n}-code" aria-label="Copy the Week ${w.n} code"><span data-icon="copy" data-icon-size="16" aria-hidden="true"></span><span data-copy-label>Copy</span></button></div>
+        <div id="wk-${w.n}-code" data-code-file="${esc(s.file)}"><pre aria-labelledby="wk-${w.n}-file"><code>${esc(s.code)}</code></pre></div>
       </div>`;
 
   /* The week list. Airtable: one row per item, hairlines between, an 8px square that
@@ -100,9 +93,17 @@
   }).join("");
 
   // The real editor (CodeMirror 6), read-only, over each plain copy. Long lines scroll sideways, as in any editor.
+  // It keeps its styles in its own shadow root, so the window's colour and "no line is being typed on" go in there.
+  const ui = ".sw-cm > .cm-editor.cm-editor, .sw-cm .cm-editor .cm-gutters { background: var(--code-bg); }"
+    + " .sw-cm .cm-editor .cm-gutters { border-right-color: transparent; }"
+    + " .sw-cm .cm-editor .cm-content, .sw-cm .cm-editor .cm-gutters { padding-block: 14px; }"
+    + " .sw-cm .cm-editor .cm-activeLine, .sw-cm .cm-editor .cm-activeLineGutter { background: none; color: inherit; }";
   box.querySelectorAll("[data-code-file]").forEach((el) => {
     const code = el.textContent;
-    SW.editor(el, { doc: code, readOnly: true, label: `${el.dataset.codeFile}, Python code, read only` });
+    if (!SW.editor(el, { doc: code, readOnly: true, label: `${el.dataset.codeFile}, Python code, read only` })) return;
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(ui);
+    el.shadowRoot.adoptedStyleSheets = [...el.shadowRoot.adoptedStyleSheets, sheet];
   });
 
   /* Mark the week you are reading.

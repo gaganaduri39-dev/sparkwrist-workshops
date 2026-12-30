@@ -170,8 +170,8 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 }
 /* a heading with its words beside it, on the same baseline */
 @media (min-width: 900px) {
-  .m-head--row { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; max-width: none; }
-  .m-head--row > p { flex: 0 1 27rem; margin: 0 0 4px; }
+  .m-head--row { display: flex; align-items: flex-end; align-items: last baseline; justify-content: space-between; gap: 48px; max-width: none; }
+  .m-head--row > p { flex: 0 1 27rem; margin: 0; }
 }
 
 /* the window that rises over the moving background */
@@ -219,6 +219,9 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-win-bar code { padding: 0; border: 0; background: none; color: var(--white); font-size: 0.875rem; }
 .m-win pre { margin: 0; padding: 16px; overflow-x: auto; color: var(--code-ink); font: 400 0.9375rem/1.7 var(--font-mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; }
 .m-win .in { color: var(--yellow); }   /* what the student typed */
+.m-win-copy { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -11px -10px -11px auto; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--code-muted); font: 600 0.875rem/1 var(--font-sans, inherit); cursor: pointer; transition: color 150ms, background-color 150ms; }
+.m-win-copy:hover { background: rgb(255 255 255 / 0.08); color: var(--white); }
+.m-win-copy:focus-visible { outline: 2px solid var(--focus-on-dark); outline-offset: -4px; }
 
 /* The code box keeps the Tab key (it adds spaces). While someone is typing in it, the way out shows beside the file
    name, where there is room, so nothing moves. Not on touch screens: there is no Tab key there. */

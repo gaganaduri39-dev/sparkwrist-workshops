@@ -118,5 +118,8 @@ html:not(.js) .home-words-row, .still .home-words-row { flex-wrap: wrap; }
 .home-team li { padding: 20px 0; border-top: 1px solid var(--edge); color: var(--ink); font-size: 1.75rem; line-height: 1.25; font-weight: var(--fw-semibold); letter-spacing: -0.03em; }
 .home-team li:last-child { border-bottom: 1px solid var(--edge); }
 .home-team-card > p { margin-bottom: 28px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.6; }
-@media (min-width: 1000px) { .home-team-card { padding: 56px 0 56px 32px; } }
+@media (min-width: 1000px) {
+  .home-team-card { padding: 56px 0 56px 32px; }
+  .home-team li { padding: 28px 0; font-size: 2.125rem; line-height: 1.15; }
+}
 .home-faq { padding-bottom: 32px; }
