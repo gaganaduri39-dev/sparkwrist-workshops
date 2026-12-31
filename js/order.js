@@ -144,7 +144,8 @@
     btn.textContent = "Sending your sign-up…";
     try { await Auth.api("POST", "/api/signups", signup); }
     catch (ex) {
-      errText.textContent = ex.message;
+      // Where the server says "email us", give the address.
+      errText.innerHTML = esc(ex.message).replace("email us", `email <a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`);
       err.hidden = false;
       btn.disabled = false;
       btn.textContent = "Sign up for free";

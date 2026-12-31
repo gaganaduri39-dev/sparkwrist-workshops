@@ -99,11 +99,18 @@ body:has(.app-main.sea) .app-foot { display: none; }
 }
 
 /* 5. Code in a drill question (js/drills.js). When a long line goes on underneath, that part starts two letters
-   further in than the line itself, so it never looks like a new line of Python. */
+   further in than the line itself, so it never looks like a new line of Python (data-in = where the line's code
+   starts; 3 and 7 are lines with a number). A short "string" stays in one piece. On a phone whose browser text is
+   set very large there is no room for that, so there the parts simply go on underneath. */
 .drl-pre code > span { --in: 2ch; padding-inline-start: calc(var(--_code-padding) + var(--in)); text-indent: calc(-1 * var(--in)); }
-.drl-pre code > span[data-in="4"] { --in: 6ch; }
-.drl-pre code > span[data-in="8"] { --in: 10ch; }
-.drl-pre code > span[data-in="12"] { --in: 14ch; }
+@media (min-width: 20em) {
+  .drl-pre code > span[data-in="3"] { --in: 5ch; }
+  .drl-pre code > span[data-in="4"] { --in: 6ch; }
+  .drl-pre code > span[data-in="7"] { --in: 9ch; }
+  .drl-pre code > span[data-in="8"] { --in: 10ch; }
+  .drl-pre code > span[data-in="12"] { --in: 14ch; }
+  .drl-str { white-space: pre; }
+}
 
 /* 6. Print */
 @media print {

@@ -91,13 +91,15 @@ ready.then(() => track.start(() => db.users), () => {});
 
 /* ---------- small helpers ---------- */
 const hits = new Map();
-function limited(req, bucket, max, minutes) {
+function limited(req, bucket, max, minutes, countRefused = true) {
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
   const k = bucket + "|" + ip, now = Date.now();
   const list = (hits.get(k) || []).filter((t) => now - t < minutes * 60000);
-  list.push(now); hits.set(k, list);
+  const over = list.length >= max;
+  if (!over || countRefused) list.push(now);
+  hits.set(k, list);
   if (hits.size > 5000) hits.clear();
-  return list.length > max;
+  return over;
 }
 class Fail extends Error { constructor(code, msg) { super(msg); this.code = code; } }
 const need = (ok, code, msg) => { if (!ok) throw new Fail(code, msg); };
@@ -389,8 +391,10 @@ R["GET /api/class/grades.csv"] = (req) => {
 
 /* ----- public: the parent sign-up form ----- */
 R["POST /api/signups"] = (req, b) => {
-  // One school Wi-Fi is one address for everyone on it, so a whole room of families has to fit in an hour.
-  need(!limited(req, "form", 30, 60), 429, "Too many sign-ups from this Wi-Fi in the last hour. Try again later, or email us.");
+  // One school Wi-Fi is one address for everyone on it, so a whole room of families has to fit in an hour. A refused try
+  // is not counted, so waiting an hour always works. The daily limit keeps one person from filling the list.
+  need(!limited(req, "form", 30, 60, false), 429, "Too many sign-ups from this Wi-Fi in the last hour. Try again in an hour, or email us.");
+  need(!limited(req, "form-day", 100, 1440, false), 429, "Too many sign-ups from this Wi-Fi today. Try again tomorrow, or email us.");
   // The same lengths the form allows (js/order.js): one family can list several first names.
   const parent = str(b.parent, 60).trim(), kid = str(b.kid, 80).trim(), email = str(b.email, 120).trim();
   const grade = str(b.grade, 30), qty = Math.max(1, Math.min(10, parseInt(b.qty, 10) || 1));
