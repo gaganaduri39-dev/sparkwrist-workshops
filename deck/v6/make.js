@@ -6,11 +6,12 @@ const L = require('./lib.js');
 const deck = require('./' + ((process.argv.slice(2).find((a) => a.startsWith('--deck=')) || '').slice(7) || 'deck.js'));
 const outArg = (process.argv.slice(2).find((a) => a.startsWith('--out=')) || '').slice(6);
 const out = path.resolve(__dirname, outArg || 'out'); fs.mkdirSync(out, { recursive: true });
-const slides = deck.map((s, i) => ({ num: i + 1, bg: s.bg, items: s.items, notes: `${s.notes.who ? 'Speaker (suggested): ' + s.notes.who + '.\n\n' : ''}${s.notes.say}\n\n(${s.notes.seconds ? s.notes.seconds + ' seconds. ' : 'Not part of the 7 minutes. '}Covers: ${s.notes.covers}.)`, raw: s.notes }));
+const extra = (n, b = '') => (n.tip ? `\n\n${b}Do:${b} ${n.tip}` : '') + (n.qa ? `\n\n${b}Questions judges may ask (practice these)${b}` + n.qa.map(([who, q, a]) => `\n\n${b}${q}${b}\n${who}: ${a}`).join('') : '');
+const slides = deck.map((s, i) => ({ num: i + 1, bg: s.bg, items: s.items, notes: `${s.notes.who ? 'Speaker (suggested): ' + s.notes.who + '.\n\n' : ''}${s.notes.say}${extra(s.notes)}\n\n(${s.notes.seconds ? s.notes.seconds + ' seconds. ' : 'Not part of the 7 minutes. '}Covers: ${s.notes.covers}.)`, raw: s.notes }));
 (async () => {
   const res = await L.build({ out, name: 'SparkWrist-FBLA', slides, title: 'SparkWrist Workshops' });
   let total = 0, md = '# SparkWrist Workshops: speaker notes\n\nAnything in [brackets] is a sample or a prompt. Replace it with the real number or words before presenting.\nThe speakers are a suggestion that follows who did what on the Planning Process slide: change them to suit you.\nThe rest of the 7 minutes is for changing slides, handing over and reading the quotes.\n\n';
-  for (const s of slides) { total += s.raw.seconds; md += `## Slide ${s.num}: ${s.raw.title} (${s.raw.seconds ? s.raw.seconds + ' s' : 'backup, only if asked'})\n\n${s.raw.who ? '**Speaker (suggested): ' + s.raw.who + '**\n\n' : ''}${s.raw.say}\n\n*Rating sheet: ${s.raw.covers}*\n\n`; }
+  for (const s of slides) { total += s.raw.seconds; md += `## Slide ${s.num}: ${s.raw.title} (${s.raw.seconds ? s.raw.seconds + ' s' : 'backup, only if asked'})\n\n${s.raw.who ? '**Speaker (suggested): ' + s.raw.who + '**\n\n' : ''}${s.raw.say}${extra(s.raw, '**')}\n\n*Rating sheet: ${s.raw.covers}*\n\n`; }
   md += `---\nTotal: ${total} seconds (${Math.floor(total / 60)} min ${total % 60} s).\n`;
   fs.writeFileSync(path.join(out, 'speaker-notes.md'), md);
   execFileSync('python3', ['-c', `

@@ -59,5 +59,6 @@ Never put a row of facts joined by separators, in any form. That means dots, bul
 | Fact | Use exactly | Source |
 | --- | --- | --- |
 | Where it starts | Sprague Middle School. Gagan and Woody went there, in its first graduating class. | Owner, 29 Dec |
-| The problem number | 37% of U.S. public middle schools reported cyberbullying among students at least once a week. It is a share of schools, not of students. | NCES School Survey on Crime and Safety, 2021 to 2022 (NCES 2024-043), used since the second deck |
+| The problem number | 31,254 internet crime reports to the FBI in 2025 came from people under 20, who lost $67.1 million. Say reports, not people. It matches what the lessons teach (passwords, phishing). | FBI Internet Crime Complaint Center, 2025 Annual Report, page 6: https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf |
+| The old problem number | 37% of U.S. public middle schools reported cyberbullying among students at least once a week. It is a share of schools, not of students. Dropped from the sixth deck, because no lesson is about bullying. | NCES School Survey on Crime and Safety, 2021 to 2022 (NCES 2024-043) |
 | Still to confirm | Who did which job, the dates, the budget, the outreach and attendance numbers, insurance and permits, and how 15 students reach 90 canned goods. These are samples on the slides until the team confirms them. | `deck/SAMPLES-TO-REPLACE.md` |

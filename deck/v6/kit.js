@@ -116,7 +116,9 @@ const NAMES = { spark: '2728', star: '2B50', glow: '1F31F', bolt: '26A1', burst:
   money: '1F4B5', moneybag: '1F4B0', receipt: '1F9FE', gift: '1F381', heart: '1F499', warning: '26A0', question: '2753', bang: '2757', right: '27A1', up: '2B06', turn: '21AA', again: '1F504', flag: '1F3C1',
   pizza: '1F355', donut: '1F369', cup: '1F964', umbrella: '2602', bandage: '1FA79', idcard: '1FAAA', notepad: '1F5D2', sign: '270D', thumb: '1F44D', vote: '1F5F3', house: '1F3E0', pennant: '1F6A9', globe: '1F310',
   cap: '1F393', door: '1F6AA', car: '1F697', bus: '1F68C', brain: '1F9E0', party: '1F389', apple: '1F34E', ruler: '1F4D0', abacus: '1F9EE', cone: '1F6A7' };
-const recolour = (s) => s.replace(/(fill|stroke)="(#[0-9A-Fa-f]{3,6})"/g, (m, k, v) => `${k}="${PAL[v.toUpperCase()] || v}"`);
+// The door is brown in OpenMoji. Navy would vanish on the navy slides, so it is blue.
+const ONLY = { '1F6AA': { '#A57939': '#2F6FEB', '#6A462F': '#A9C8FF' } };
+const recolour = (s, own = {}) => s.replace(/(fill|stroke)="(#[0-9A-Fa-f]{3,6})"/g, (m, k, v) => `${k}="${own[v.toUpperCase()] || PAL[v.toUpperCase()] || v}"`);
 // The same drawing in solid white and a little fatter: put behind the sticker it gives the white cut-out edge of a real sticker.
 const edge = (inner, by) => `<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="${by}" stroke-linejoin="round" stroke-linecap="round">` +
   inner.replace(/\s(id|class)="[^"]*"/g, '').replace(/fill="(?!none)[^"]*"/g, 'fill="#FFFFFF"').replace(/stroke="(?!none)[^"]*"/g, 'stroke="#FFFFFF"').replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${Number(v) + by}"`) + '</g>';
@@ -124,7 +126,7 @@ const edge = (inner, by) => `<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="${
 function sticker(name, x, y, size, o = {}) {
   const code = NAMES[name] || name, file = path.join(MEDIA, 'openmoji', code + '.svg');
   if (!fs.existsSync(file)) throw new Error('No sticker ' + name + ' (' + file + ')');
-  const inner = recolour(fs.readFileSync(file, 'utf8')).replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/stroke-width="2"/g, 'stroke-width="2.3"');
+  const inner = recolour(fs.readFileSync(file, 'utf8'), ONLY[code]).replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/stroke-width="2"/g, 'stroke-width="2.3"');
   const rot = o.rot || 0, r = rot * Math.PI / 180, k = Math.abs(Math.cos(r)) + Math.abs(Math.sin(r)), pad = 5, D = (72 + pad * 2) * k;
   const art = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${D.toFixed(2)} ${D.toFixed(2)}"><g transform="translate(${(D / 2).toFixed(2)} ${(D / 2).toFixed(2)}) rotate(${rot}) ${o.flip ? 'scale(-1 1) ' : ''}translate(-36 -36)">${o.edge === false ? '' : edge(inner, o.edgeW || 5)}<g fill="#13294B">${inner}</g></g></svg>`;    // a shape with no colour of its own would come out black
   const px = size * D / 72;
