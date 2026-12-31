@@ -1,0 +1,9 @@
+/* The end: the title slide again, as the winners did it. The yellow band runs across and leaves the words behind it. */
+module.exports = ({ C, F, N, BL, Y, WH, X, B, T, panel, card, rows }) => ({ bg: C.white, change: 'zoom', items: [
+  panel(-240, 420, BL), panel(222, 60, Y), panel(324, 250, C.sky), panel(2140, 520, BL), { ...panel(2038, 60, Y), whole: 1, fx: [{ do: 'fade', at: 150, ms: 30 }, { do: 'path', start: [-2150, 0], to: [[0, 0]], at: 150, ms: 1350, even: 1 }] }, panel(1746, 250, C.sky),
+  B('AND WE ARE', 460, 74, 1000, 54, { size: 46, align: 'center', track: 1, fx: { do: 'fade', at: 300, ms: 350 } }),
+  X('STILL', 260, 130, 1400, 136, { size: 132, color: BL, align: 'center', track: -1.5, fx: { do: 'wipe', from: 'left', at: 500, ms: 860 } }), X('RUNNING', 110, 246, 1700, 200, { size: 200, align: 'center', track: -3, fx: { do: 'wipe', from: 'left', at: 440, ms: 1030 } }),
+  B(rows('Every Monday and Tuesday, through the end of the school year.', 'Still to come: Showcase Day.'), 290, 476, 1340, 110, { size: 39, align: 'center', lh: 1.1, fx: { do: 'fade', at: 1600, ms: 400 } }),
+  X(rows('THANK YOU.', 'WE ARE OPEN TO QUESTIONS.'), 360, 616, 1200, 140, { size: 60, color: BL, align: 'center', fx: { do: 'rise', from: 'bottom', at: 2000, ms: 450 } }),
+  ...card(366, 790, 1188, 240, 'day', { g: 'Sources', fx: { do: 'fade', at: 2500, ms: 400 } }), T([{ text: 'Sources and credits', font: F.black, color: BL, size: 34, br: true }, { text: 'Number: FBI Internet Crime Report 2025, page 6', br: true }, { text: 'Lessons: CSTA, Python.org, CISA, Google Be Internet Awesome, Common Sense Education', br: true }, { text: 'Fonts: Archivo (Open Font License). Arrows: Handy Arrows by DaryaKro (CC BY 4.0)', br: true }, { text: 'Website, flyer and slides: made by our team, with help from [AI tool, and for what]' }], 402, 790, 1120, 240, { size: 26, valign: 'middle', lh: 1.1, g: 'Sources' }),
+] });

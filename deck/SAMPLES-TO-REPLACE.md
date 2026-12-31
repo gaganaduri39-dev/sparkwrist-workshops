@@ -1,32 +1,44 @@
 # What to fill in before you present
 
-The 13 slides are finished except for the things only your team knows. They are marked three ways:
+The 13 slides are finished except for the things only your team knows.
 
-- **"Drop your photo here" pictures** (5 of them). In Canva, drag your photo onto the picture and let go: it takes its place. In PowerPoint, right-click the picture and choose Change Picture. The tilt stays.
-- **Words in [square brackets]** are prompts. Replace the whole bracket with your own words.
-- **A yellow "Sample" tag** on the bottom strip means the numbers on that slide are made up. Change them, then delete the tag.
-
-Search the file for `[` to find every bracket.
+- **Words in [square brackets]** are blanks. Replace the whole bracket with what is true. In PowerPoint, press Ctrl+F and search for `[` to jump from one to the next.
+- **"[Sample numbers. Put ours in.]"** means the numbers on that slide are examples. Click a number, type yours, then delete that small line.
+- **Dashed boxes** are for your own photos. In PowerPoint, click the box twice, then Shape Format, Shape Fill, Picture, and after that Shape Outline, No Outline. Delete the words on it. In Canva, lay your photo over the box.
 
 | Slide | Fill in |
 |---|---|
-| 4. Planning Process | The week labels and what each step says. Check each person's job under "Task assignments". How many meetings you held. Since [date]: your first workshop. A close-up photo of one page of your real meeting notes, with its date in the caption. |
-| 5. Budget | Every dollar amount and [who donated]. Write the "Planned" amounts before you buy anything; if you didn't plan them, delete that column. [$ value]: what the room and teachers would have cost. Ask Mr. Mosley, or use the district's room rental price times your hours. Keep [We kept every receipt] only if you did. "UNDER BUDGET" is a picture: if you go over, delete it and type the truth. |
-| 6. Logistics | Who made the wristbands, printed the flyers and brings the food, and when it arrives. The plan shows 5 tables of 3: move the tables, the door and the screen to match the real room. |
-| 7. Marketing & Promotion | 300 flyers, 85 scans, 15 sign-ups. "To the principal" is there because of the email: keep it only if the email was sent. Once cans come in, swap the lower left picture for a screenshot of the can counter on the Food drive page. |
-| 8. Legal & Risk Management | [What covers the sessions] and [Who approved the room, and when]. Ask Mr. Mosley for both. Read the allergy answers on the slips before every workshop with food, because the slide says you do. |
-| 9. Execution Summary: the day | The [date] of the first workshop, [N] workshops so far, and three photos. The big one should show one of you teaching. Only show students whose permission slip says yes to photos. |
-| 10. Execution Summary: challenges | The wide column: something that went wrong during a workshop, what you did on the spot, and what you changed after. If two things went wrong, put the second one in the third column. |
-| 11. Evaluation & Reflection: the numbers | Attendance (9, 12, 14, 15) and why it grew, 4.8 from students and 4.7 from parents, 45 of 90 canned goods, 3 of 6 projects, the average grade, and $18 under budget. Grades: log in as a leader, open Class, press Download grades. Drag each bar to match. |
-| 12. Evaluation & Reflection: feedback | A picture of your real survey, a real parent quote and a real student quote. Never make a quote up. Your own three notes. |
-| 13. Still running | [AI help]: see "Check this rule" below. The numbers you say here must match slide 11. |
+| 4. Planning Process | How many meetings you had, the weeks and what each one says, each person's job, the Showcase Day date, and a photo of one real page of meeting notes. |
+| 5. Budget | Every amount, [who donated] (one line for each donor), [N], what the $18 pays for next, and [$ value]: what the room, the teachers and the laptops would have cost (ask Mr. Mosley). If you didn't plan the amounts before buying, delete the "Planned" column and its bar. The bars are plain boxes: drag the top edge to match your numbers. |
+| 6. Logistics | Who made the wristbands, printed the flyers and brings the food, and who lends laptops. The plan shows 5 tables of 3: move the tables, the door and the screen to match the real room. |
+| 7. Marketing & Promotion | 300 flyers and where you gave them out, 85 scans, 15 sign-ups. Keep the principal's box (and the same words on slides 4 and 10) only if the email was sent. |
+| 8. Legal & Risk Management | Insurance and permits: ask Mr. Mosley for both. Go over the four "If this happens" answers with him too, because the judges may ask. |
+| 9. Execution Summary | The [date] of the first workshop, [N] workshops so far, and three photos. Only show students whose permission slip says yes to photos. The bar is our real plan for day one, 55 minutes. It has no time for pizza yet: decide when they eat, because the judges will ask. |
+| 10. Execution Summary | One thing that went wrong during a workshop, and what you did right then. |
+| 11. Evaluation & Reflection | Students at each workshop (9, 12, 14, 15), 4.8 and 4.7 from the surveys, how many people answered, 45 cans, 3 projects, $18. |
+| 12. Evaluation & Reflection | One real parent quote and one real student quote. Never make one up. Your own what worked, what didn't and what's next. |
+| 13. Still running | [AI tool, and for what]: see "Check this rule" below. The numbers you say here must match slide 11. |
 
-The speaker notes use the same [brackets] wherever a number, a job or a name is a sample.
+The notes under each slide use the same [brackets]. Whatever you say about finished projects has to match slide 11.
+
+**How to get the "[4] of 8, then [7] of 8" on slide 12:** on day one, give everyone 8 quick questions about staying safe online, on paper, with no names. Give the same 8 again once they have done the lessons those questions are about (phishing comes in project 5), and compare. It is the best proof you can have that the workshops work.
+
+## Present it from PowerPoint, not from Canva
+
+The animations are inside the PowerPoint file. Slides 2 to 12 have two halves: the first one plays by itself, **one press** starts the second, and the next press goes to the next slide. Your notes show where to press.
+
+Canva throws the animations away when you upload the file, and the contest has no internet. So keep the PowerPoint file on the laptop, and use Canva only to change things.
+
+If you do want to show it from Canva, give each page its own animation (Animate, then Page). Names may differ a little:
+
+1 Wipe, 2 Tumble, 3 Pan, 4 Rise, 5 Block, 6 Pop, 7 Stomp, 8 Baseline, 9 Scrapbook, 10 Drift, 11 Tectonic, 12 Photo flow, 13 Breathe.
+
+If the letters look plain in Canva, click a title and pick Archivo Black, click any other words and pick Archivo, and press Change all each time.
 
 ## Three things that decide the score
 
-1. **The event has to have happened.** The rating sheet gives 0 out of 20 for Execution Summary if there is no date and no event. Hold the first workshop, take photos, and write down who came and what went wrong.
-2. **Hand out a survey.** A short paper slip with no names, for students and parents, after each workshop gives you the scores, the quotes and the picture for slides 11 and 12.
+1. **The event has to have happened.** The rating sheet gives 0 out of 20 for Execution Summary without a date and an event. Hold the first workshop, take photos, and write down who came and what went wrong.
+2. **Hand out a survey.** A short paper slip with no names, for students and parents, gives you the scores and the quotes for slides 11 and 12.
 3. **Decide how you reach 90 canned goods.** 15 students times 3 cans is 45. Slide 12 suggests a second round: 45 more makes 90. The website stops counting at 3 cans for each student, so that limit has to go up to 6 first (`CAN_LIMIT` in `api.js`).
 
 ## Check this rule
@@ -36,9 +48,5 @@ Page 2 of the 2026-27 guidelines says only registered competitors may "plan, res
 ## What to bring
 
 - One thin folder: a page of meeting notes, your receipts, a blank permission slip, the room approval, and the filled-in surveys with no names showing. A real wristband too. Take everything back at the end.
-- A charged laptop with the slides saved on it. There is no internet and no power. Put the PDF on a second charged device.
+- A charged laptop with the PowerPoint file saved on it. There is no internet and no power. Put the PDF on a second charged device.
 - No food. The rating sheet gives points for leaving it out.
-
-## Canva
-
-Create a design, Import file, choose `SparkWrist-FBLA.pptx`. The titles, stickers and yellow marker keep their look. Canva shows the smaller words in a plain font: click any of them, pick Figtree, and press Change all.

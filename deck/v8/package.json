@@ -1,0 +1,17 @@
+{
+  "name": "sparkwrist-slides",
+  "version": "8.0.0",
+  "private": true,
+  "description": "The FBLA Event Planning slides, 13 of them.",
+  "scripts": {
+    "build": "node make.js",
+    "film": "node make.js film",
+    "check": "node tools/fit.js --canva",
+    "notes": "node tools/notes.js"
+  },
+  "dependencies": {
+    "playwright": "*",
+    "pptxgenjs": "^4.0.1",
+    "sharp": "*"
+  }
+}

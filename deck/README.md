@@ -1,34 +1,28 @@
 # SparkWrist Workshops: FBLA Event Planning slides
 
-13 slides for a 7 minute talk. The layout follows a deck that placed 2nd at the 2026 FBLA nationals in another
-event; the content follows the Event Planning rating sheet, row by row, in its own words. Built in `v6/`.
+13 slides for a 7 minute talk. The titles come from the judges' rating sheet, the look comes from our website and flyer, and every slide moves in its own way. Built in `v8/`.
 
 | File | What it is |
 | --- | --- |
-| `SparkWrist-FBLA.pptx` | The slides, for Canva, PowerPoint, Keynote or Google Slides. Titles are pictures, so they keep their look. Everything you need to change is real text. |
-| `SparkWrist-FBLA.pdf` | A backup that looks the same on any computer. One slide per page. Keep it on a second device: the first round has no internet. |
-| `speaker-notes.md` | What to say on each slide, who might say it, and practice answers for the judges' questions. About 6 minutes 20 seconds. The same notes are inside the PowerPoint file. |
-| `SAMPLES-TO-REPLACE.md` | Every sample number, prompt and photo place, slide by slide. |
+| `SparkWrist-FBLA.pptx` | The slides. Present this file from PowerPoint: the animations are inside it. |
+| `SparkWrist-FBLA.pdf` | A backup without animations that looks the same on any computer. Keep it on a second device: the first round has no internet. |
+| `speaker-notes.md` | What to say on each slide, who might say it, and practice answers for the judges' questions. The same notes are inside the PowerPoint file. |
+| `SAMPLES-TO-REPLACE.md` | Everything only the team knows: numbers, dates, photos, quotes. Slide by slide. |
 | `contact-sheet.png` | All 13 slides at a glance. |
-| `v6/fonts/` | Figtree. Install it if PowerPoint shows a different font. |
+| `v8/` | The scripts and pictures that make the slides. `v8/README.md` lists where everything comes from. |
 | `outreach/` | The flyer and the "How a workshop runs" pages sent to the middle school. |
-| `v6/` | The scripts and pictures that make the slides, and where each element comes from (`v6/README.md`). `v2/` to `v5/`, `build/` and `index.html` are earlier versions. |
-
-## Before you present
-
-`SAMPLES-TO-REPLACE.md` lists everything. In short:
-
-- **"Drop your photo here" pictures** are for your own photos: a page of meeting notes, the workshop, your survey.
-- **Words in [brackets]** are prompts for your own words: the date, the vendors, insurance and permits, the quotes, the lessons.
-- **Slides with a yellow "Sample" tag** hold made-up numbers. Change the numbers, then delete the tag.
-- **Date:** the rating sheet gives zero for Execution Summary if the event has not happened, and asks for its date and photos.
+| `v2/` to `v6/`, `build/`, `index.html` | Earlier versions. |
 
 ## Rebuilding
 
 ```bash
-cd deck/v6 && npm install
+cd deck/v8 && npm install
 ```
 
 ```bash
 node make.js
 ```
+
+To change words or numbers, edit the PowerPoint file itself. The scripts are for bigger changes, and they need LibreOffice and a file checker that sit in the Claude session where this was made (`SKILL` in `v8/lib.js`).
+
+`node make.js film` makes the preview video. `node tools/fit.js` checks that every text box holds its words, also in the plain font Canva may swap in.
