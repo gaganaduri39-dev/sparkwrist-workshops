@@ -515,15 +515,16 @@ shadcn/ui references: ui.shadcn.com/docs/components/item, /card, /table, /alert,
 
 **Font Awesome file (v43).** `js/icons.js` (the rejected Font Awesome paths) moved to `deck/icons.js`, which only the deck build scripts read (`deck/v2/lib.js`, `deck/v3/lib.js`). The server does not serve `deck/`, and the site's `js/` folder holds only our own icon set.
 
-## 8c. Public pages, white design (v63)
+## 8c. Public pages, white design (v64)
 
 - **Files.** `css/main-site.css` loads after `css/sw.css` and `css/pages/public-ui.css` and before the page's own sheet. It holds the white tokens, the navy floating bar and the parts the five pages share. `app.html` does not load it.
 - **Where the layouts come from.** The comment above each section in the HTML names the site it follows.
-- **The moving background** is Paper Shaders' Color Panels (Apache-2.0), carried over to plain page elements in `js/pages/scene.js`. Every page has `<div class="m-fx m-fx--NAME" data-scene="NAME" aria-hidden="true"></div>` at the top and, except sign-up, one at the end (`close`).
-  - Colours, number of panels and speed: `SCENES` in `js/pages/scene.js`.
-  - Place and size: section 4 of `css/main-site.css`. `--x` is the left edge at the foot of the beam, `--w` its width, `--axis` where the panels turn, `--size` how far they open.
-  - Words never sit on a panel. After moving one, look at 320, 390, 640, 768, 900, 1024, 1280, 1440 and 1920 wide.
-  - Reduce Motion and `?still=1` show one still picture; no JavaScript and print show plain white. To take the background off, delete the `m-fx` lines.
+- **The moving backgrounds.** Every page has a design of its own, taken from a third-party source (`vendor/README.md`) and rewritten in plain JavaScript in our colours. `js/pages/scene.js` is what they share: it starts them when they are first seen, stops them off screen, and shows one still picture for Reduce Motion and `?still=1`.
+  - Home: slanted panels (`scene-panels.js`). What we teach: signals on circuit lines (`scene-signals.js`). Food drive: columns that climb (`scene-steps.js`). Parents: light over slanted blinds (`scene-blinds.js`). Sign up: the stack of sheets the form lies on (`scene-sheets.js`).
+  - A page has `<div class="m-fx m-fx--NAME" data-scene="NAME" aria-hidden="true"></div>` at the top and, except sign-up, one at the end (`close`), and loads `scene.js` and then its own file. The end of a page shows the page's own design again: never the design of another page.
+  - Place and size: section 4 of `css/main-site.css`. The scripts read `--col`, `--low`, `--high`, `--sink`, `--free` (columns), `--slat` (blinds) and `--turn` (sheets) from there.
+  - Nothing moves behind words. After changing a size, look at 320, 390, 640, 700, 768, 820, 900, 1024, 1200, 1280, 1440 and 1920 wide, and with larger letters set in the browser.
+  - No JavaScript, no WebGL (parents) and print show plain white. To take a background off, delete the page's `m-fx` lines.
 - **The picture a shared link shows** is `assets/share.png` (1200 x 630).
 
 ## 9. Rules for page builders
