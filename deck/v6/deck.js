@@ -53,7 +53,7 @@ add('day', [
   place('can', 824, GY + 5, { h: 178 }), place('can', 960, GY + 5, { h: 194 }), place('can', 1096, GY + 5, { h: 178 }),
   text([['Still running', B, { font: F.black, breakLine: true }], ['every Monday and Tuesday', B]], 56, 496, 500, 100, { size: 36, font: F.title, lineH: 1.06, name: 'Note' }),
   doodle('curve-31', 172, 610, 44, { color: B, name: 'Hand-drawn arrow' })
-], { title: 'Title', seconds: 8, covers: 'Introduction: the event, the team, the school', who: 'All three', say: 'Hi judges. We are Gagan Aduri, Krishay Kondapalli and Woody Liu from Bridgeland High School. This is SparkWrist Workshops.' });
+], { title: 'Title', seconds: 9, covers: 'Introduction: the event, the team, the school', who: 'All three', say: 'Hi judges. We are Gagan Aduri, Krishay Kondapalli and Woody Liu from Bridgeland High School. This is SparkWrist Workshops, and it is still running.' });
 
 /* 2. Event Overview: the problem, then our solution in three steps ------------------------------------------ */
 const step = (i, words, pic, fill, o = {}) => { const x = 110 + i * 600, w = 500; return [
@@ -75,7 +75,7 @@ add('day', [
   step(1, [['Get a ', N], ['wristband', B, { font: F.black }], [',', N, { breakLine: true }], ['your ticket in', N]], 'ticket', B),
   step(2, [['Learn to code', B, { font: F.black, breakLine: true }], ['and stay safe online', N]], 'laptop', Y),
   fat(667, 866, 74, N), fat(1267, 866, 74, N)
-], { title: 'Event Overview: why this event', seconds: 32, covers: 'Event Overview: the rationale, and the event in three steps', who: 'Gagan', say: 'We noticed a problem. 37 percent of U.S. public middle schools reported cyberbullying among students at least once a week. We cannot fix that alone, but we can teach students to protect themselves. Our solution is SparkWrist Workshops, in three steps. Bring 3 canned goods for MESA Outreach. Get a wristband, which is your ticket in. Then learn to code and stay safe online.' });
+], { title: 'Event Overview: why this event', seconds: 25, covers: 'Event Overview: the rationale, and the event in three steps', who: 'Gagan', say: 'We noticed a problem. 37 percent of U.S. public middle schools reported cyberbullying among students at least once a week. We cannot fix that alone, but we can teach students to protect themselves. So we made SparkWrist. One: bring 3 canned goods for MESA Outreach. Two: get a wristband, your ticket in. Three: learn to code and stay safe online.' });
 
 /* 3. Event Overview ------------------------------------------------------------------------------------------- */
 add('day', [
@@ -89,7 +89,7 @@ add('day', [
   doodle('arrow-86', 1098, 646, 70, { rot: -20, color: B, fat: 2, name: 'Hand-drawn arrow' }),
   paper(1090, 764, 740, 224, { fill: Y, behind: N, rot: -1, pinSize: 84, pinDx: 296 }),
   text([['Why it fits together', N, { font: F.black, size: 42, breakLine: true }], ['Middle school is where the problem is. A series gives time to build real projects. Asking for cans, not money, keeps it free.', N]], 1122, 784, 680, 190, { size: 33, font: F.title, lineH: 1.03, rot: -1, name: 'Rationale' })
-], { title: 'Event Overview', seconds: 34, covers: 'Event Overview: purpose, goals, target audience, event type, and why they fit together', who: 'Gagan', say: 'Our purpose is to teach middle schoolers real Python and how to stay safe online. Our audience is 6th to 8th graders, starting with Sprague Middle School, which two of us attended. It is a free after-school series, not a one-day event, because students need time to build something real. And instead of a fee we ask for canned goods, so it stays free and it helps MESA Outreach. We set three goals: fill 15 spots, collect 90 canned goods, and finish 6 projects.' });
+], { title: 'Event Overview', seconds: 30, covers: 'Event Overview: purpose, goals, target audience, event type, and why they fit together', who: 'Gagan', say: 'Our purpose is to teach middle schoolers real Python and how to stay safe online. Our audience is 6th to 8th graders, starting with Sprague Middle School, where two of us went. It is a free after-school series, because nobody learns to code in one day. We ask for cans and not money, so it stays free and helps MESA Outreach. Our three goals: fill 15 spots, collect 90 canned goods, and finish 6 projects.' });
 
 /* 4. Planning Process ----------------------------------------------------------------------------------------- */
 // The approved climbing timeline: each stage is taller and a shade stronger, with a hand-drawn arrow to the next.
@@ -123,7 +123,7 @@ add('day', [
   place('flag', 1812, TOP[4] + 5, { h: 150 }),
   text([['Next:', N, { breakLine: true }], ['Showcase Day', B, { font: F.black, size: 40 }]], 1380, 380, 344, 100, { size: 34, font: F.title, align: 'right', lineH: 1.02, name: 'What is next' }),
   tag('Sample: put in your own weeks')
-], { title: 'Planning Process', seconds: 36, covers: 'Planning Process: timeline, task assignments, documented planning meetings', who: 'Krishay, then each of you says your own line', say: 'Here is our timeline. [Week one]: team roles. Then we booked Room 2008, made the permission slip, built the lessons and the website, and sent our flyer to the Sprague principal. Now workshops run every Monday and Tuesday, and next is Showcase Day. Gagan: I led the website and the lessons. Krishay: I handled the room and the permission slips. Woody: I ran the flyers and the outreach. [We met every week and wrote notes after each meeting.] Here is one page.' });
+], { title: 'Planning Process', seconds: 37, covers: 'Planning Process: timeline, task assignments, documented planning meetings', who: 'Krishay, then each of you says your own line', say: 'In [week 1] we set team roles. In [weeks 2 and 3] we booked Room 2008 and wrote the permission slip. In [weeks 4 to 6] we built the lessons and the website. In [weeks 7 and 8] we made the flyer and emailed the principal. Now we run every Monday and Tuesday, and Showcase Day is next. Gagan: I built the website and the lessons. Krishay: I handled the room and the permission slips. Woody: I ran the flyers and the outreach. [We met every week and wrote notes each time. Here is one page.]' });
 
 /* 5. Budget ---------------------------------------------------------------------------------------------------- */
 const money = (y, pic, what, more, amt, o = {}) => [
@@ -155,7 +155,7 @@ add('day', [
   mid('$18', 924, 800, 260, 126, { size: 118, font: F.black, spacing: -2.6, name: 'What is left' }),
   wordmark('UNDER BUDGET', 1204, 808, 84), text('so far, and workshops are still running', 1190, 924, 650, 48, { size: 33, font: F.title, color: SOFT, valign: 'middle', lineH: 1 }),
   tag()
-], { title: 'Budget', seconds: 36, covers: 'Budget: income and expenses by category, donations, in-kind support, revenue, and the outcome', who: 'Woody', say: 'Money came in three ways. $[130] in donations from [who donated]. Room 2008 and two supervising teachers as in-kind support, at no charge. And zero revenue on purpose, because wristbands are earned with canned goods, never sold. Money went out in five categories. The biggest is food: pizza, donuts and drinks, $[60]. Then wristbands, our website domain, flyers and supplies. That is $[112] out of $[130], so we are $[18] under budget. [Say what the money left over is for.]' });
+], { title: 'Budget', seconds: 29, covers: 'Budget: income and expenses by category, donations, in-kind support, revenue, and the outcome', who: 'Woody', say: 'Money came in three ways. $[130] in donations from [who donated]. In-kind support: Room 2008 and two supervising teachers, at no charge. And zero revenue on purpose, because a wristband is earned with canned goods, never sold. Money went out in five categories. The biggest is food: pizza, donuts and drinks, $[60]. We spent $[112] of $[130], so we are $[18] under budget. [Say what the money left over is for.]' });
 
 /* 6. Logistics -------------------------------------------------------------------------------------------------- */
 // The room, drawn to be read across a table: walls, door, screen, five tables of three, who stands where.
@@ -189,7 +189,7 @@ add('night', [
   way(0, 'backpack', { h: 116 }, '3:10 PM', 'Drop-off, right after middle school'), way(1, 'door', { h: 120 }, '55 minutes', 'In the room the whole time'), way(2, 'shield', { h: 116 }, 'Wait inside', 'With a teacher, never outside'), way(3, 'car', { w: 132 }, '4:05 PM', 'A teacher walks each one to the car'),
   [0, 1, 2].map((i) => pen(84 + (i + 1) * 462 - 38, 898, 56, B)),
   tag('Sample layout')
-], { title: 'Logistics', seconds: 36, covers: 'Logistics: venue, vendors, staffing, a layout diagram, and the arrival and pick-up route', who: 'Krishay', say: 'Our venue is Room 2008 at Bridgeland High School. This is our layout: 15 seats, one for each spot. One of us teaches at the screen and two help at the tables. Mr. Mosley and Mr. Watson supervise, and the canned goods table is the first thing students see at the door. Our vendors are [wristband maker], [print shop] and [pizza place]. The bottom row is the route we planned for every student: drop-off at 3:10, 55 minutes in the room, then they wait inside until a teacher walks them to the car at 4:05.' });
+], { title: 'Logistics', seconds: 30, covers: 'Logistics: venue, vendors, staffing, a layout diagram, and the arrival and pick-up route', who: 'Krishay', say: 'Our venue is Room 2008 at Bridgeland, with 15 seats, one for each spot. One of us teaches and two help at the tables, while Mr. Mosley and Mr. Watson supervise. Our vendors are [wristband maker], [print shop] and [pizza place]. The bottom row is the route we planned for every student. Drop-off at 3:10. 55 minutes in the room. Then they wait inside until a teacher walks them to the car at 4:05.' });
 
 /* 7. Marketing & Promotion ---------------------------------------------------------------------------------- */
 const voice = (i, pic, to, words) => { const y = 262 + i * 218; return [
@@ -216,7 +216,7 @@ add('night', [
   place('can', 760, GY + 5, { h: 112 }), place('can', 836, GY + 5, { h: 124 }), place('can', 912, GY + 5, { h: 112 }),
   text([['New idea: ', Y, { font: F.black }], ['the ticket is 3 canned goods, and our website counts every can', WH]], 980, 896, 850, 96, { size: 35, font: F.title, lineH: 1.04, name: 'New idea' }),
   tag()
-], { title: 'Marketing & Promotion', seconds: 36, covers: 'Marketing & Promotion: tailored messaging, varied platforms, measurable outreach, innovation', who: 'Woody', say: 'We told one story three ways. Students heard: crack secret codes, build a quiz game, eat pizza. Parents heard: it is free, and a teacher walks your child to your car. The principal heard: only 15 spots, for Sprague students, right after school. We used a flyer with a QR code, our website and email. And we counted: [300] flyers, [85] scans, [15] sign-ups. Our new idea is the ticket itself. You cannot buy it. You earn it with canned goods, and our website counts every can.' });
+], { title: 'Marketing & Promotion', seconds: 34, covers: 'Marketing & Promotion: tailored messaging, varied platforms, measurable outreach, innovation', who: 'Woody', say: 'We had one event and three messages. Students heard: crack secret codes, build a quiz game, eat pizza. Parents heard: it is free, and a teacher walks your child to your car. The principal heard: only 15 spots, right after school. We used a flyer with a QR code, our website and email, and we measured it: [300] flyers, [85] scans, [15] sign-ups. Our new idea is the ticket. You cannot buy it. You earn it with 3 canned goods, and our website counts every can.' });
 
 /* 8. Legal & Risk Management ------------------------------------------------------------------------------- */
 const ifs = (i, pic, bad, good) => { const y = 316 + i * 106; return [
@@ -239,7 +239,7 @@ add('night', [
   ifs(4, 'phone', 'A student overshares online', 'Accounts use made-up nicknames, never real names'),
   { rect: true, x: 92, y: 872, w: 1748, h: 126, fill: Y, radius: 14, name: 'Safety plan' }, sticker('shield', 104, 846, 164, { rot: -6 }),
   text([['Safety plan: no one waits outside', N, { font: F.black, size: 44, breakLine: true }], ['Adults supervise every session, and a teacher walks each student to someone named on the slip', N]], 290, 874, 1530, 122, { size: 33, font: F.title, valign: 'middle', lineH: 1.03, name: 'Safety plan: words' })
-], { title: 'Legal & Risk Management', seconds: 36, covers: 'Legal & Risk Management: contracts, insurance, permits, safety plan, documentation, risk scenarios', who: 'Krishay', say: 'Our contract is a permission slip, signed by a parent for every student. It lists who can pick them up, an emergency contact, allergies, and a yes or no to photos. For insurance, [say what covers the sessions]. For permits, [say who approved Room 2008]. Then we planned for what could go wrong. A late parent: the student waits inside with a teacher. Someone not on the slip: the student stays with us. A student gets hurt: teachers call the parent, and 911 if needed. It comes down to one rule. No one waits outside.' });
+], { title: 'Legal & Risk Management', seconds: 34, covers: 'Legal & Risk Management: contracts, insurance, permits, safety plan, documentation, risk scenarios', who: 'Krishay', say: 'Our contract is a permission slip, signed by a parent for every student. For insurance, [say what covers the sessions]. For permits, [say who approved the room, and when]. Then we planned for what could go wrong. If a parent is late, the student waits inside with a teacher. If someone is not on the slip, the student stays with us. If a student gets hurt, teachers call the parent, and 911 if needed. It comes down to one rule: no one waits outside.' });
 
 /* 9. Execution Summary: the date, the photos, and one session minute by minute ------------------------------ */
 // The real run sheet of the first workshop, drawn to scale: 32 px for each minute.
@@ -257,7 +257,7 @@ add('night', [
   polaroid('A teacher walking a student out', 'Pick-up at 4:05 PM', 1284, 290, 540, 412, { rot: -1.5, back: Y }),
   text([['First workshop: [date]. ', Y, { font: F.black }], ['[N] so far, and every one is planned to the minute:', WH]], 80, 734, 1700, 56, { size: 39, font: F.title, valign: 'middle', lineH: 1, name: 'One session' }),
   runBar
-], { title: 'Execution Summary: the day', seconds: 34, covers: 'Execution Summary: date of the event, photo evidence, how it ran', who: 'Gagan', say: 'Our first workshop was on [date], and we have run [N] so far. Here it is in pictures: students coding, the canned goods table, and a teacher walking a student to the car. The bar at the bottom is our real run sheet from day one. Five minutes to collect cans and hand out wristbands, four to log in, twenty-one to learn, twelve in the code lab, nine to build their own codename maker, and a quiz. 55 minutes, planned to the minute.' });
+], { title: 'Execution Summary: the day', seconds: 29, covers: 'Execution Summary: date of the event, photo evidence, how it ran', who: 'Gagan', say: 'Our first workshop was on [date], and we have run [N] so far. Here are students coding, the canned goods table, and a teacher walking a student out. The bar below is our real plan for day one. Five minutes to collect cans and hand out wristbands, four to log in, twenty-one to learn, twelve in the code lab, nine to build a codename maker, and four for a quiz.' });
 
 /* 10. Execution Summary: challenges ------------------------------------------------------------------------ */
 const TILT = [-1.2, 0.9, -0.7, 1.1];
@@ -277,7 +277,7 @@ add('night', [
   hurdle(1, 'can', '"Bring food" could mean food that spoils', 'Every page and flyer now says canned goods', 'Say exactly what to bring'),
   hurdle(2, 'laptop', 'Beginners had nothing installed', 'Python that runs in the browser, on our website', 'Make the first step easy'),
   hurdle(3, 'warning', '[Something that went wrong during a session]', '[What you did on the spot]', '[What you changed after]')
-], { title: 'Execution Summary: challenges', seconds: 32, covers: 'Execution Summary: challenges, how they were handled, and what we learned', who: 'Gagan, then Krishay for the last one', say: 'Not everything went to plan. Our first drop-off time was before middle school lets out. Mr. Mosley caught it, so we moved it to 3:10. We asked for food, and that could mean food that spoils, so now everything we print says canned goods. Beginners had nothing installed, so we put Python in the browser. Krishay: And in one session, [say what went wrong, and what you did on the spot]. Each one changed how we plan.' });
+], { title: 'Execution Summary: challenges', seconds: 31, covers: 'Execution Summary: challenges, how they were handled, and what we learned', who: 'Gagan, then Krishay for the last one', say: 'Not everything went to plan. Our first drop-off time was before middle school lets out. Mr. Mosley caught it, so we moved it to 3:10. We first asked for food, and that could mean food that spoils, so now every page and flyer says canned goods. Beginners had nothing installed, so our website runs Python in the browser. Krishay: And in one session, [say what went wrong, what you did, and what you changed after].' });
 
 /* 11. Evaluation & Reflection: the numbers ------------------------------------------------------------------ */
 const came = (i, label, n) => { const h = Math.round(n * 17), x = 176 + i * 172; return [
@@ -305,7 +305,7 @@ add('day', [
   text([['under budget', N, { font: F.black, size: 52, breakLine: true }], ['$112 spent of $130', N]], 1290, 800, 380, 166, { size: 37, font: F.title, valign: 'middle', lineH: 1.04, rot: -0.8, name: 'Budget outcome: words' }),
   sticker('money', 1662, 812, 150, { rot: 8, edge: false }),
   tag()
-], { title: 'Evaluation & Reflection: the numbers', seconds: 34, covers: 'Evaluation & Reflection: attendance and satisfaction metrics, budget outcome, each goal against its result', who: 'Woody', say: 'So, did it work? Attendance grew at every workshop, from [9] students to [15]. Families rated us [4.8] out of 5 across [12] surveys. Now our three goals. We filled [15] of 15 spots. We are at [45] of 90 canned goods, and [say how you reach 90]. Students have finished [3] of 6 projects. And we are $[18] under budget.' });
+], { title: 'Evaluation & Reflection: the numbers', seconds: 24, covers: 'Evaluation & Reflection: attendance and satisfaction metrics, budget outcome, each goal against its result', who: 'Woody', say: 'So, did it work? Attendance grew at every workshop, from [9] students to [15]. Families rated us [4.8] out of 5 on [12] surveys. Now our three goals. We filled [15] of 15 spots. We have [45] of 90 canned goods so far. Students finished [3] of 6 projects so far. And we are $[18] under budget.' });
 
 /* 12. Evaluation & Reflection: feedback and lessons --------------------------------------------------------- */
 const lesson = (i, rot, fill, headT, words) => { const x = 84 + i * 596, w = 556; return [
@@ -323,7 +323,7 @@ add('day', [
   lesson(1, 0.8, WH, 'What did not', '[We are only halfway to 90 cans: each student brings 3 just once.]'),
   lesson(2, -0.8, ICE, 'What we will do next', '[A second round of 3 cans each: 15 students make 90.] Then maybe a summer series.'),
   tag('Sample: use your own words')
-], { title: 'Evaluation & Reflection: feedback and lessons', seconds: 34, covers: 'Evaluation & Reflection: evidence of attendee feedback, lessons learned, improvement recommendations', who: 'Woody, then all three', say: 'Here is what families told us. [Read the parent quote.] [Read the student quote.] Gagan: What worked was [the trade, 3 canned goods for a wristband]. Krishay: What did not work: [we are only halfway to 90 cans, because each student brings 3 one time]. Woody: So next, [a second round. Three more cans each from 15 students gets us to 90]. After that, we may keep going this summer.' });
+], { title: 'Evaluation & Reflection: feedback and lessons', seconds: 35, covers: 'Evaluation & Reflection: evidence of attendee feedback, lessons learned, improvement recommendations', who: 'Woody, then all three', say: 'Here is what families told us. [Read the parent quote.] [Read the student quote.] Gagan: What worked was [the trade: 3 canned goods for a wristband]. Krishay: What did not work: [we are only halfway to 90 cans, because each student brings 3 just once]. Woody: So next, [we will do a second round. 3 more cans from each of 15 students makes 90]. After that, we may keep going this summer.' });
 
 /* 13. Still running, thank you, and the sources -------------------------------------------------------------- */
 add('day', [
@@ -340,6 +340,6 @@ add('day', [
   card(400, 598, 1120, 372, 'day', { blockFill: Y }),
   text('Sources and credits', 436, 608, 1040, 54, { size: 36, font: F.black, color: B, valign: 'middle', spacing: -0.5, lineH: 1 }),
   text([['Statistic: National Center for Education Statistics, School Survey on Crime and Safety, 2021 to 2022 (NCES 2024-043). Our lessons follow the CSTA K-12 Computer Science Standards, docs.python.org, CISA Secure Our World, Google Be Internet Awesome and Common Sense Education.', N, { breakLine: true }], ['Stickers: OpenMoji, recolored (CC BY-SA 4.0). Arrows: Handy Arrows by DaryaKro, recolored (CC BY 4.0). Pattern: Hero Patterns (CC BY 4.0). Marker: Rough Notation (MIT). Our website runs Python with Skulpt and CodeMirror. Every screenshot is ours.', N]], 436, 664, 1056, 302, { size: 28, font: F.medium, lineH: 1.07, name: 'Sources' })
-], { title: 'Still running, thank you', seconds: 14, covers: 'Closing; adherence to guidelines: sources and copyrighted material documented', who: 'All three', say: 'And we are not done. SparkWrist is still running every Monday and Tuesday, through the end of the school year. Our sources are on this slide. Thank you. We are open to questions.' });
+], { title: 'Still running, thank you', seconds: 12, covers: 'Closing; adherence to guidelines: sources and copyrighted material documented', who: 'All three', say: 'We are not done. SparkWrist runs every Monday and Tuesday through the end of the school year. Our sources are on this slide. Thank you. We are open to questions.' });
 
 module.exports = slides;

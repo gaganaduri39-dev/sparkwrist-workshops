@@ -17,10 +17,10 @@ const slides = deck.map((s, i) => ({ num: i + 1, bg: s.bg, items: s.items, notes
 import sys
 from PIL import Image
 fs = sys.argv[2:]; ims = [Image.open(f) for f in fs]
-w, h = 640, 360; cols = 3; rows = (len(ims) + cols - 1) // cols
-sheet = Image.new('RGB', (cols * w + (cols + 1) * 12, rows * h + (rows + 1) * 12), (40, 40, 40))
+w, h = 960, 540; cols = 3; rows = (len(ims) + cols - 1) // cols
+sheet = Image.new('RGB', (cols * w + (cols + 1) * 16, rows * h + (rows + 1) * 16), (40, 40, 40))
 for i, im in enumerate(ims):
-    sheet.paste(im.resize((w, h)), (12 + (i % cols) * (w + 12), 12 + (i // cols) * (h + 12)))
-sheet.save(sys.argv[1])`, path.join(out, 'contact.png'), ...res.pngs.sort((a, b) => Number(a.match(/slide-(\d+)/)[1]) - Number(b.match(/slide-(\d+)/)[1]))]);
+    sheet.paste(im.resize((w, h), Image.LANCZOS), (16 + (i % cols) * (w + 16), 16 + (i // cols) * (h + 16)))
+sheet.save(sys.argv[1], optimize=True)`, path.join(out, 'contact.png'), ...res.pngs.sort((a, b) => Number(a.match(/slide-(\d+)/)[1]) - Number(b.match(/slide-(\d+)/)[1]))]);
   console.log(`Built ${slides.length} slides. Notes: ${total} s of 420.`);
 })().catch((e) => { console.error(e); process.exit(1); });
