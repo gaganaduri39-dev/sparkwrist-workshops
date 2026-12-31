@@ -389,8 +389,10 @@ R["GET /api/class/grades.csv"] = (req) => {
 
 /* ----- public: the parent sign-up form ----- */
 R["POST /api/signups"] = (req, b) => {
-  need(!limited(req, "form", 6, 60), 429, "Too many sign-ups from this computer. Try again later.");
-  const parent = str(b.parent, 60).trim(), kid = str(b.kid, 40).trim(), email = str(b.email, 120).trim();
+  // One school Wi-Fi is one address for everyone on it, so a whole room of families has to fit in an hour.
+  need(!limited(req, "form", 30, 60), 429, "Too many sign-ups from this Wi-Fi in the last hour. Try again later, or email us.");
+  // The same lengths the form allows (js/order.js): one family can list several first names.
+  const parent = str(b.parent, 60).trim(), kid = str(b.kid, 80).trim(), email = str(b.email, 120).trim();
   const grade = str(b.grade, 30), qty = Math.max(1, Math.min(10, parseInt(b.qty, 10) || 1));
   need(parent && kid && /^(6th grade|7th grade|8th grade|More than one grade)$/.test(grade) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 400, "Please add your name, your student's first name, a grade, a working email.");
   need(db.signups.length < 2000, 503, "Sign-ups are full right now. Please email us.");

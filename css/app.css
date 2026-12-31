@@ -23,7 +23,7 @@
 
 /* 1. Layers and sw.css */
 @layer properties, theme, base, sw, components, utilities;
-@import url("sw.css?v=62") layer(sw);
+@import url("sw.css?v=64") layer(sw);
 
 /* 2. Links. sw.css underlines every link in blue; shadcn's preflight lets a link take its
    parent's colour and leaves the look to its classes (main-nav: "text-sm font-medium
@@ -98,7 +98,14 @@ body:has(.app-main.sea) .app-foot { display: none; }
   body.has-sparky-open .toaster { bottom: 0.25rem !important; inset-inline: 1rem calc(60px + 2rem); margin-inline: 0; width: auto; }
 }
 
-/* 5. Print */
+/* 5. Code in a drill question (js/drills.js). When a long line goes on underneath, that part starts two letters
+   further in than the line itself, so it never looks like a new line of Python. */
+.drl-pre code > span { --in: 2ch; padding-inline-start: calc(var(--_code-padding) + var(--in)); text-indent: calc(-1 * var(--in)); }
+.drl-pre code > span[data-in="4"] { --in: 6ch; }
+.drl-pre code > span[data-in="8"] { --in: 10ch; }
+.drl-pre code > span[data-in="12"] { --in: 14ch; }
+
+/* 6. Print */
 @media print {
   .app-bar, .app-foot, .skip-link, .no-print, .sparky, .toaster, .app-crumb { display: none !important; }
   .app-view { padding: 0 !important; }

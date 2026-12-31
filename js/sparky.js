@@ -116,9 +116,25 @@
   const week = () => { const m = location.hash.match(/#\/(?:week|teach)\/(\d)/); return m ? +m[1] : null; };
 
   // Catch personal info before it leaves the laptop.
+  // An address is a number, one or two words and a street word: "1234 Maple Grove Drive". A few everyday phrases have
+  // the same shape. Only these exact ones are let through, because none of them is a street name; when in doubt, stop it.
+  const STREET = "(?:street|st|road|rd|avenue|ave|lane|ln|drive|dr|court|ct|boulevard|blvd|way|trail|trl)";
+  const COUNTED = "characters?|chars|digits?|letters?|numbers?|words?|guesses|tries|codes|passwords?|lines|minutes";
+  const EVERYDAY = [
+    "(?:\\w+\\s+)?food\\s+drive", "(?:canned\\s+goods|canned|cans?)\\s+drive",                                   // the 90 can food drive
+    "(?:(?:[kmgt]b|external|usb)\\s+)?(?:hard|flash|thumb|usb|ssd|disk|external|[kmgt]b)\\s+drive",             // a 64 GB flash drive
+    "(?:minutes?|mins?|hours?|hrs?)\\s+drive",                                                                  // a 20 minute drive
+    "(?:do|should|can|could|must|when|where|how|if|then|and)\\s+(?:i|we|you|they|parents|people)\\s+drive",     // at 4:05 do I drive in?
+    `(?:\\w+\\s+)?(?:is|are|was|were|${COUNTED})\\s+way`,                                                       // is 12 characters way better than 8?
+    `(?:is|are|was|go|goes|move|moves|${COUNTED})\\s+(?:the|this|that|a|any|some|no|each|every|another|other|same|either|which|what|one)\\s+way`, // 26 letters that way
+    "(?:the|a|is)\\s+(?:right|wrong|best|better|easy|easier|easiest|fast|faster|fastest|quick|quickest|short|shortest|long|only|safe|safer|safest|good|bad|same|different|other|hard)\\s+way", // is 100 the right way?
+    "(?:(?:the|which|what|is)\\s+)?(?:pick\\s*up|drop\\s*off|car|bus|carpool)\\s+lane",                       // the 4:05 pick up lane
+    "(?:am|pm)\\s+ct"                                                                                           // 3:10 PM CT
+  ].join("|");
+  const address = new RegExp(`\\b\\d{2,6}\\s+(?!(?:${EVERYDAY})\\b(?!\\s+${STREET}\\b))\\w+(\\s\\w+)?\\s+${STREET}\\b`, "i");
   const personal = (t) => /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t)
     || /\b\d{3}[-.\s)]*\d{3}[-.\s]*\d{4}\b/.test(t)
-    || /\b\d{2,6}\s+\w+(\s\w+)?\s+(street|st|road|rd|avenue|ave|lane|ln|drive|dr|court|ct|boulevard|blvd|way|trail|trl)\b/i.test(t)
+    || address.test(t)
     || /\bmy (real |full |last )?name is\b|\bmy password is\b|\bi live (at|on)\b/i.test(t);
 
   // Small models sometimes add markdown. Kids get plain text.

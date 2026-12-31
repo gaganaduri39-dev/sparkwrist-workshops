@@ -1088,7 +1088,7 @@ const Hub = (() => {
       facets: grades.length ? [{ key: "grade", title: "Grade", options: grades.map((g) => ({ value: g, label: g })), get: (r) => String(r.grade || "") }] : [],
       columns: [
         { key: "parent", title: "Parent", sort: (r) => String(r.parent || "").toLowerCase(), asc: "A to Z", desc: "Z to A", hide: false, cell: (r) => `<span class="font-medium">${esc(r.parent)}</span>` },
-        { key: "kid", title: "Student", sort: (r) => String(r.kid || "").toLowerCase(), asc: "A to Z", desc: "Z to A", cell: (r) => esc(r.kid) },
+        { key: "kid", title: "Student", sort: (r) => String(r.kid || "").toLowerCase(), asc: "A to Z", desc: "Z to A", cell: (r) => String(r.kid || "").length > 40 ? `<span class="block w-72 whitespace-normal">${esc(r.kid)}</span>` : esc(r.kid) },
         { key: "grade", title: "Grade", sort: (r) => String(r.grade || ""), asc: "6th first", desc: "8th first", cell: (r) => esc(r.grade) },
         { key: "email", title: "Email", sort: (r) => String(r.email || ""), asc: "A to Z", desc: "Z to A", cell: (r) => `<a class="underline-offset-4 hover:underline" href="mailto:${esc(r.email)}">${esc(r.email)}</a>` },
         { key: "qty", title: "Students", sort: (r) => +r.qty || 1, asc: "Fewest first", desc: "Most first", td: "tabular-nums", cell: (r) => esc(r.qty) },

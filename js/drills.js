@@ -21,8 +21,12 @@ const Drills = (() => {
   // A block of Python inside a question: Basecoat's code-block (basecoatui.com/components/code-block:
   // figure.code-block > pre > code), coloured by CodeMirror's Lezer Python parser (SWEditor.highlight), the same
   // colours as the code editor, on the editor's navy. Each line is one <span>, as the component expects.
-  // No edge fade: the samples are a few short lines.
-  const py = (code) => `<figure class="code-block drl-pre my-3 border-brand-navy bg-brand-navy text-base font-normal text-white"><pre class="[mask-image:none]"><code>${(window.SWEditor && SWEditor.highlight ? SWEditor.highlight(code) : esc(code)).split("\n").map((line) => `<span>${line}</span>`).join("\n")}</code></pre></figure>`;
+  // data-wrap is the component's own wrap mode: on a phone a long line goes on underneath, so all of the program can be
+  // read. data-in is how far in the line starts, and what goes on underneath starts further in than that (css/app.css).
+  const py = (code) => {
+    const src = code.split("\n");
+    return `<figure class="code-block drl-pre my-3 border-brand-navy bg-brand-navy text-base font-normal text-white"><pre data-wrap class="[mask-image:none]"><code>${(window.SWEditor && SWEditor.highlight ? SWEditor.highlight(code) : esc(code)).split("\n").map((line, i) => `<span data-in="${/^ */.exec(src[i] || "")[0].length}">${line}</span>`).join("\n")}</code></pre></figure>`;
+  };
   // Inline code (shadcn typography's inline code).
   const CODE = "drl-code rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-base font-semibold break-all [font-variant-ligatures:none]";
   // A message to judge: Basecoat's Item (basecoatui.com/components/item, the "muted" variant; the component Home
@@ -1021,7 +1025,7 @@ const Drills = (() => {
           <p>Skill: ${esc(S.skills[skill].name)}.${kind ? " " + kind : ""}</p>
         </header>
         <section class="grid gap-6">
-          <div class="drl-q text-lg font-semibold leading-7 [overflow-wrap:anywhere]" id="dq-${tries}">${cur.q}</div>
+          <div class="drl-q min-w-0 text-lg font-semibold leading-7 [overflow-wrap:anywhere]" id="dq-${tries}">${cur.q}</div>
           <div role="radiogroup" aria-labelledby="dq-${tries}" class="drl-opts grid gap-3">${cur.options.map((o, i) => `
             <label for="drl-${tries}-${i}" class="drl-opt" data-i="${i}">
               <span class="field" data-orientation="horizontal">
