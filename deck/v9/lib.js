@@ -167,9 +167,9 @@ function page(s, prev) {
   const every = ms.flatMap((m) => m.fx), from = [0]; for (let k = 1; every.some((f) => (f.press || 0) >= k); k++) from.push(from[k - 1] + Math.max(0, ...every.filter((f) => (f.press || 0) === k - 1).map((f) => f.at + f.ms)) + (s.wait || 1300));   // when the key is pressed in the video
   const bg = s.bgPic ? `background:url(file://${path.isAbsolute(s.bgPic) ? s.bgPic : here(s.bgPic)}) 0 0/100% 100%` : `background:#${s.bg || C.white}`;
   const glide = prev && s.change === 'morph' ? GLIDE : 0, was = {}; if (glide) prev.items.forEach((e) => { if (e.morph) was[e.morph] = e; });
-  const old = glide ? `<div id=old style="position:absolute;inset:0">${prev.items.filter((e) => !e.para).map(one).join('')}</div>` : '';
+  const old = glide ? `<div id=old style="position:absolute;inset:0">${prev.items.filter((e) => !e.para).map((e) => { const gone = [].concat(e.fx || []).filter((f) => f.do === 'path').pop(), [x, y] = gone ? gone.to[gone.to.length - 1] : [0, 0]; return x || y ? `<div style="position:absolute;inset:0;transform:translate(${x}px,${y}px)">${one(e)}</div>` : one(e); }).join('')}</div>` : '';
   const morph = glide ? ms.map((m, k) => ({ id: 'm' + k, e: s.items[m.items[0]] })).filter((m) => m.e.morph && was[m.e.morph]).map((m) => ({ id: m.id, from: poly(was[m.e.morph]), to: poly(m.e), c0: '#' + was[m.e.morph].fill, c1: '#' + m.e.fill })) : [];
-  const stay = glide ? ms.map((m, k) => ({ id: 'm' + k, m })).filter(({ m }) => !m.fx.length && !s.items[m.items[0]].para).map((x) => x.id) : [];
+  const stay = glide ? ms.map((m, k) => ({ id: 'm' + k, m })).filter(({ m }) => m.fx.every((f) => /path|spin|grow|pulse/.test(f.do)) && !s.items[m.items[0]].para).map((x) => x.id) : [];
   return { glide, morph, stay, bg: glide ? ['#' + prev.bg, '#' + s.bg] : null, html: `<!doctype html><meta charset=utf8><style>${CSS()}</style><body><div id=stage style="position:relative;width:1920px;height:1080px;overflow:hidden;${bg}">${old}${html}</div>`, plan: ms.map((m, k) => ({ id: 'm' + k, box: m.box, fx: m.fx.map((f) => ({ ...f, at: f.at + from[f.press || 0] + glide })) })).filter((m) => m.fx.length) };
 }
 const PLAY = ({ plan, morph, stay, bg, glide }) => {
