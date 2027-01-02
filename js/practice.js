@@ -122,6 +122,7 @@ const Practice = (() => {
     const words = () => {
       const s = solved(), c = cased(), to = need.problems - s;
       if (all()) return s === PS.length && (!C || c === C.questions.length) ? "Everything in this lab is done." : "Lab finished. The rest is extra.";
+      if (def.before) return `${s} solved. You already finished this part, so these are extra.`;
       if (!planned()) return to > 0 ? `Plan your talk, then solve ${to} problem${to === 1 ? "" : "s"}.` : "Now plan your talk.";
       if (to > 0) return `${s} solved. ${to} more to go${need.case ? ", then the case" : ""}.`;
       return `${s} solved. ${need.case - c} more in the case.`;

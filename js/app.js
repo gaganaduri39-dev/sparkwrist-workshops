@@ -1034,7 +1034,7 @@
         save(n, { activity: true, actData: data });
         afterSave(n, was);
         nextOn();
-      }, p.actData, { ...W.activity, lab: labOf(n) }, (data) => save(n, { actData: data }));
+      }, p.actData, { ...W.activity, lab: labOf(n), before: !!p.activity }, (data) => save(n, { actData: data }));
     }
     if (step === "drill") {
       Drills.run(view.querySelector("#drill"), W, recordAnswer, () => {

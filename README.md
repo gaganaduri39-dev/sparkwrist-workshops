@@ -25,11 +25,11 @@ The website and learning site for **SparkWrist Workshops**, our FBLA Event Plann
 | 5 Spot the Phish | lists, dictionaries, split() | Phishing red flags, reading which site a link really leads to | Phishing quiz game |
 | 6 Showcase Day | functions behind a menu, checking input, testing edge cases, reading tracebacks | Why a program checks what someone types | Security toolkit, presented to parents |
 
-The level is set for grades 6 to 8 (CSTA Level 2): data types, compound conditionals, loops, functions with parameters, lists and dictionaries, and testing with unexpected input. Every step is predict-then-run or find-the-bug, and the leader script talks to students as 11 to 14 year olds.
+The level is set for grades 6 to 8: data types, compound conditionals, loops, functions with parameters, lists and dictionaries, and testing with unexpected input. Every step is predict-then-run or find-the-bug, and the leader script talks to students as 11 to 14 year olds.
 
 Every week has the same five tasks: **Step by step** (the lesson, with examples students can run), **Code lab** (short challenges that check themselves), **Drill**, **Quiz**, and **Project**.
 
-**Where the curriculum comes from:** it follows the CSTA K-12 CS Standards for grades 6 to 8 (Level 2), the official Python tutorial for how the language works, CISA's Secure Our World tips, and the big ideas in Google's Be Internet Awesome and Common Sense Education. We don't copy their materials. Each week's standards are on its run sheet.
+**Where the curriculum comes from:** it follows the [2026 CSTA PK-12 Computer Science Standards](https://csteachers.org/pk12standards/), mostly the middle school ones, the official Python tutorial for how the language works, CISA's Secure Our World tips, and the big ideas in Google's Be Internet Awesome and Common Sense Education. We don't copy their materials. Each week's standards are on its run sheet.
 
 ## How Python runs
 

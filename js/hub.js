@@ -459,7 +459,7 @@ const Hub = (() => {
               <header><h2>What students learn</h2><p>${ph(W.learn)}</p></header>
               <section class="space-y-4 text-sm">
                 <div class="space-y-2"><h3 class="text-sm font-medium">Students will be able to say</h3><ul class="ml-6 list-disc">${W.skills.map((k) => `<li>${esc(S.skills[k].can)}</li>`).join("")}</ul></div>
-                <p class="text-muted-foreground">Standards: ${W.standards.map(esc).join("; ")} (CSTA K-12 CS Standards, Level 2).</p>
+                <p class="text-muted-foreground">Standards: ${W.standards.map(esc).join("; ")} (2026 CSTA PK-12 Computer Science Standards).</p>
               </section>
             </div>
             <div class="card md:col-span-1 lg:col-span-3">

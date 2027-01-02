@@ -53,7 +53,7 @@ window.SPARK = {
   // Where our lessons come from, shown to leaders and in the README.
   // We follow the same big ideas as these free curricula; we don't copy their materials.
   sources: [
-    "CSTA K-12 Computer Science Standards, grades 6 to 8 (Level 2). Each week's standards are listed on its run sheet.",
+    "2026 CSTA PK-12 Computer Science Standards, mostly middle school. Each week's standards are listed on its run sheet.",
     "The official Python tutorial at docs.python.org, for how the language works",
     "CISA's Secure Our World tips: strong passwords, password managers, two-step login and recognizing phishing",
     "Google's Be Internet Awesome and Common Sense Education digital citizenship lessons for middle school"
@@ -434,8 +434,8 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "variables"
       ],
       standards: [
-        "2-AP-11 Create clearly named variables that represent different data types and perform operations on their values",
-        "2-AP-19 Document programs in order to make them easier to follow, test, and debug"
+        "MS-PRO-VD-16 Use variables of multiple data types to store, access, and manipulate data within a program",
+        "MS-PRO-TR-19 Use systematic strategies to test, refine, and document changes to a computing technology to meet the intended purpose"
       ],
       learn: "How to print, save values in variables, ask for input and do math in Python, how to read an error, and how to count every PIN or password somebody would have to try.",
       do: "Solve short code problems, work out whose name is under a black bar, then build a codename generator.",
@@ -1007,7 +1007,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
             ],
             [
               "say",
-              "Next week we break into a vault. We're the ones who build it, so it's allowed."
+              "Next time we break into a vault. We build it ourselves, so it's allowed."
             ],
             [
               "note",
@@ -1212,8 +1212,8 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "loops"
       ],
       standards: [
-        "2-AP-12 Design and iteratively develop programs that combine control structures, including nested loops and compound conditionals",
-        "2-NI-05 Explain how physical and digital security measures protect electronic information"
+        "MS-PRO-RD-17 Analyze the roles of iteration, selection, variables, and procedures in a segment of code",
+        "MS-SYS-SE-33 Evaluate common types of cyber attacks and preventions"
       ],
       learn: "How comparisons, if / elif / else and the words and, or and not let a program decide, how a while loop repeats until something changes, and why halving a search beats guessing one by one.",
       do: "Brute-force a 4-digit PIN in under a second, then build a vault game that fights back with a lockout after 7 tries.",
@@ -1747,8 +1747,8 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "caesar"
       ],
       standards: [
-        "2-NI-06 Apply multiple methods of encryption to model the secure transmission of information",
-        "2-AP-12 Design and iteratively develop programs that combine control structures, including nested loops and compound conditionals"
+        "MS-ALG-PS-03 Verify the accuracy of an algorithm for given inputs",
+        "HS-SYS-SE-31 Identify different types of cybersecurity and physical security measures and the trade-offs for users, data, and devices"
       ],
       learn: "How to loop through text, turn letters into numbers with ord() and chr(), wrap around with % 26, and why a cipher with only 25 keys falls to brute force.",
       do: "Crack a coded message without being given the key, then write a cipher machine that encrypts and decrypts real text.",
@@ -2247,8 +2247,8 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "passwords"
       ],
       standards: [
-        "2-AP-14 Create procedures with parameters to organize code and make it easier to reuse",
-        "2-NI-05 Explain how physical and digital security measures protect electronic information"
+        "MS-PRO-PD-12 Use a procedure to structure code for clarity and reusability",
+        "MS-SYS-SE-33 Evaluate common types of cyber attacks and preventions"
       ],
       learn: "How to write functions that take parameters and return values, and how to estimate the number of guesses it takes to crack a password.",
       do: "Write the functions for a password checker that measures the search space, catches common passwords and gives a rating.",
@@ -2769,9 +2769,8 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "phishing"
       ],
       standards: [
-        "2-NI-05 Explain how physical and digital security measures protect electronic information",
-        "2-IC-23 Describe tradeoffs between allowing information to be public and keeping information private and secure",
-        "2-AP-11 Create clearly named variables that represent different data types and perform operations on their values"
+        "MS-SYS-SE-33 Evaluate common types of cyber attacks and preventions",
+        "HS-PRO-VD-16 Create a program that uses appropriate data structures to store, access, and manipulate data"
       ],
       learn: "How phishing gets past people, how to find the site a web address really leads to, and how lists and dictionaries let a program work through a whole inbox.",
       do: "Sort a practice inbox, write code that pulls the real site out of a link, then build a phishing quiz from messages you write.",
@@ -3303,9 +3302,8 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "explain"
       ],
       standards: [
-        "2-AP-13 Decompose problems and subproblems into parts to facilitate the design, implementation, and review of programs",
-        "2-AP-17 Systematically test and refine programs using a range of test cases",
-        "2-AP-19 Document programs in order to make them easier to follow, test, and debug"
+        "MS-PRO-TR-19 Use systematic strategies to test, refine, and document changes to a computing technology to meet the intended purpose",
+        "HS-PRO-PD-12 Create a modular program that uses procedures, external libraries, or objects to improve reusability and readability"
       ],
       learn: "How to put several functions behind one menu, check what the user types before trusting it, and find bugs with tests and error messages.",
       do: "Build a security toolkit that survives bad input, then present it to your family.",
