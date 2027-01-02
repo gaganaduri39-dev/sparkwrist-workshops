@@ -1,0 +1,6 @@
+/* Marketing: our two flyers, one for parents and one for students, and how many people got through each step. */
+module.exports = ({ N, BL, Y, WH, X, B, panels, head, screen, sample }) => { const items = [...panels({ band: [180, 420, '4C83F0'], 'band 2': [860, 200, '4C83F0'], blue: [-900, 420, BL], yellow: [-700, 30, Y], 'blue 2': [2452, 520, N], 'yellow 2': [2400, 30, Y] }), ...head('blue', 'MARKETING &', 'PROMOTION')];
+  [['For parents', 'flyer-1.jpg', 90, 'The flyer for parents'], ['For students', 'flyer-2.jpg', 762, 'The flyer for students']].forEach(([w, f, x, alt], i) => items.push(X(w, x, 184, 640, 62, { size: 48, color: WH, fx: { do: 'fade', at: 300 + i * 350, ms: 350 } }), screen(f, x, 260, 640, { h: 820, r: 0, edge: 0, k: 2.4, name: 'Our flyer', alt, fx: { do: 'fly', from: 'bottom', at: 200 + i * 350, ms: 650 } })));
+  [['300', 'flyers'], ['85', 'QR code scans'], ['15', 'sign-ups']].forEach(([n, w], i) => { const y = 250 + i * 250, at = 1200 + i * 450; items.push(X(n, 1462, y, 420, 150, { size: 140, color: i === 2 ? Y : WH, track: -3, fx: { do: 'rise', from: 'bottom', at, ms: 450 } }), B(w, 1468, y + 146, 420, 58, { size: 48, color: WH, fx: { do: 'fade', at: at + 200, ms: 300 } })); });
+  items.push(sample(1468, 1030, 420, { color: WH }));
+  return { bg: BL, change: 'morph', items }; };

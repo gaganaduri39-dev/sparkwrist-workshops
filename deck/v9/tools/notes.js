@@ -1,0 +1,9 @@
+/* Writes ../speaker-notes.md from notes.js, so the page and the notes inside the PowerPoint file always say the same.   node tools/notes.js */
+const fs = require('fs'), path = require('path'), { talk, questions, KEY } = require('../notes');
+const titles = ['Title', 'Event Overview: why this event', 'Event Overview: goals', 'Planning Process', 'Budget', 'Logistics', 'Marketing & Promotion', 'Legal & Risk Management', 'Execution Summary: the day', 'Execution Summary: what went wrong', 'Evaluation & Reflection: the numbers', 'Evaluation & Reflection: what people said', 'Still running'];
+const total = talk.reduce((a, t) => a + t.s, 0), min = `${Math.floor(total / 60)} minutes ${total % 60} seconds`;
+let o = `# SparkWrist Workshops: what to say\n\nAbout ${min} in all. The limit is 7 minutes; the rest is for changing slides and reading the notes out loud.\nAnything in [brackets] is a sample or a prompt: replace it with what is true before you present.\nWho says what is a suggestion that follows the jobs on the Planning Process slide. Change it to suit you, as long as all three of you speak.\n\nThe slides only show the big thing. You say the rest.\nThree slides have a second half: 6, 8 and 12. **Press the key** where it says so, and that starts it. On every other slide, one press goes to the next slide.\n`;
+talk.forEach((t, i) => { o += `\n## Slide ${i + 1}: ${titles[i]} (${t.s} s)\n\n**${t.who}**\n\n${t.say.map((l) => (l === KEY ? '**Press the key.**' : l)).join('\n\n')}\n${t.tip ? `\n**Do:** ${t.tip}\n` : ''}\n*Rating sheet: ${t.row}*\n`; });
+o += `\n## Practice questions\n\nThe judges get 3 minutes. Whoever is named answers first.\n`;
+questions.forEach(([w, q, a]) => { o += `\n**${q}** (${w})\n\n${a}\n`; });
+const f = path.join(__dirname, '..', '..', 'speaker-notes.md'); fs.writeFileSync(f, o); console.log(`${f}: ${min}, ${questions.length} questions`);

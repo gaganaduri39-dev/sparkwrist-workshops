@@ -1,0 +1,5 @@
+/* What went wrong, on navy; what we did, on blue. A line crosses each problem out and the fix slides in next to it. */
+module.exports = ({ N, BL, Y, WH, X, B, panels, head, bar }) => { const items = [...panels({ 'blue 2': [1200, 1400, BL, { y: 190 }], 'yellow 2': [1146, 30, Y, { y: 190 }], 'band 2': [2800, 250, BL], blue: [-900, 420, BL], yellow: [-460, 30, Y], band: [-700, 90, N] }), ...head('night', 'EXECUTION', 'SUMMARY')];
+  [['Too early', 466, '3:10 drop-off'], ['Food spoils', 560, 'Canned goods'], ['[What broke]', 632, '[How we fixed it]']].forEach(([bad, w, good], i) => { const y = 290 + i * 250, lean = Math.round((540 - y - 60) * .53), at = 200 + i * 700;
+    items.push(X(bad, 110, y, 800, 116, { size: 92, color: WH, track: -1.5, fx: { do: 'fade', at, ms: 300 } }), bar(98, y + 60, w, 10, Y, { name: 'Crossed out', fx: { do: 'wipe', from: 'left', at: at + 350, ms: 300 } }), X(good, 1040 + lean, y, 1900 - 1040 - lean, 116, { size: 92, color: WH, track: -1.5, fx: { do: 'fly', from: 'right', at: at + 500, ms: 450 } })); });
+  return { bg: N, change: 'morph', items }; };

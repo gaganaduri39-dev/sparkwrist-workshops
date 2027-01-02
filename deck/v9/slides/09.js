@@ -1,0 +1,4 @@
+/* Execution: a wall of our own photos and the date. */
+module.exports = ({ N, BL, Y, WH, SKY, X, panels, head, photo }) => ({ bg: WH, change: 'morph', items: [...panels({ blue: [-240, 420, BL], yellow: [222, 60, Y], band: [324, 250, SKY], 'blue 2': [2140, 520, BL], 'yellow 2': [2038, 60, Y], 'band 2': [1746, 250, SKY] }), ...head('day', 'EXECUTION', 'SUMMARY'),
+  ...photo('us teaching in Room 2008', 110, 190, 1090, 690, { g: 'Photo 1', fx: { do: 'wipe', from: 'left', at: 200, ms: 600 }, size: 72, small: 48 }), ...photo('the canned goods', 1224, 190, 586, 333, { g: 'Photo 2', fx: { do: 'wipe', from: 'top', at: 600, ms: 500 } }), ...photo('a teacher walks a student out', 1224, 547, 586, 333, { g: 'Photo 3', fx: { do: 'wipe', from: 'bottom', at: 900, ms: 500 }, small: 36 }),
+  X([{ text: 'First workshop: ' }, { text: '[date]', color: BL }], 110, 916, 1700, 96, { size: 84, align: 'center', track: -1.5, fx: { do: 'rise', from: 'bottom', at: 1300, ms: 450 } })] });

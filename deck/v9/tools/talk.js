@@ -1,0 +1,17 @@
+/* Writes ../SparkWrist-what-to-say.pdf from notes.js: a small picture of each slide next to the words, to print and practise with.   node tools/talk.js   (after node make.js) */
+const fs = require('fs'), path = require('path'), L = require('../lib'), { talk, questions, KEY } = require('../notes');
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[([^\]]*)\]/g, '<b class="fill">[$1]</b>');
+const pic = (n) => `data:image/png;base64,${fs.readFileSync(L.here('out', `slide-${String(n).padStart(2, '0')}.png`)).toString('base64')}`;
+const total = talk.reduce((a, t) => a + t.s, 0), min = `${Math.floor(total / 60)} minutes ${total % 60} seconds`;
+const line = (l) => { if (l === KEY) return '<p class="key">Press the key.</p>'; const m = l.match(/^(Gagan|Krishay|Woody|The one who fixed it): ([\s\S]*)$/); return m ? `<p><b class="who">${m[1]}</b> ${esc(m[2])}</p>` : `<p>${esc(l)}</p>`; };
+const one = (t) => t.say.filter((l) => l !== KEY).every((l) => !/^(Gagan|Krishay|Woody|The one who fixed it): /.test(l));
+const rows = talk.map((t, i) => `<section><div class="l"><img src="${pic(i + 1)}"><span>${i + 1}</span><em>${t.s} seconds</em></div><div class="r">${one(t) ? `<h2>${t.who}</h2>` : ''}${t.say.map(line).join('')}${t.tip ? `<p class="tip">${esc(t.tip)}</p>` : ''}</div></section>`).join('');
+const html = `<!doctype html><meta charset="utf8"><style>${L.CSS()}
+@page { size: Letter; margin: .6in .65in .65in } html, body { margin: 0; background: #fff; color: #13294B; font: 400 12.5pt/1.5 Archivo } h1 { font: 400 25pt/1.1 'Archivo Black'; margin: 0 0 8pt } .top p { margin: 0 0 6pt; max-width: 6.4in }
+section { display: grid; grid-template-columns: 1.95in 1fr; gap: .32in; padding: 15pt 0; border-top: 1pt solid #C9D9F8; break-inside: avoid } .top { padding-bottom: 14pt }
+.l img { width: 1.95in; display: block; border: .75pt solid #C9D9F8 } .l span { font: 400 15pt/1 'Archivo Black'; color: #2F6FEB; display: inline-block; margin: 7pt 7pt 0 0 } .l em { font-style: normal; font-size: 10.5pt; color: #4A5C7C }
+h2 { font: 400 13pt/1.2 'Archivo Black'; color: #2F6FEB; margin: 0 0 5pt } .r p { margin: 0 0 7pt } .who { font: 400 12pt/1 'Archivo Black'; color: #2F6FEB; margin-right: 3pt } .fill { font-weight: 700; color: #2F6FEB } .key { font-weight: 700 } .tip { font-size: 10.5pt; line-height: 1.42; color: #4A5C7C; margin-bottom: 0 !important }
+.qs { break-before: page } .qs h1 { font-size: 19pt } .qs div { break-inside: avoid; margin: 0 0 11pt } .qs p { margin: 0 } .qs b.q { font-weight: 700 }</style>
+<div class="top"><h1>What to say</h1><p>About ${min} out loud. The limit is 7 minutes.</p><p>Say it in your own words. <b class="fill">[Blue brackets]</b> are things only you know, so put in what is true. On slides 6, 8 and 12 you press the key once in the middle. On the other slides, the next press goes to the next slide.</p></div>
+${rows}<div class="qs"><h1>What the judges may ask</h1>${questions.map(([w, q, a]) => `<div><p><b class="q">${esc(q)}</b></p><p><b class="who">${w}</b> ${esc(a)}</p></div>`).join('')}</div>`;
+L.browser(async (b) => { const p = await b.newPage(), f = L.here('out', 'talk.html'); fs.writeFileSync(f, html); await p.goto('file://' + f); await p.evaluate(() => Promise.all(['Archivo Black', 'Archivo'].map((x) => document.fonts.load(`40px "${x}"`)))); await p.evaluate(() => document.fonts.ready); const o = path.join(__dirname, '..', '..', 'SparkWrist-what-to-say.pdf'); await p.pdf({ path: o, preferCSSPageSize: true, printBackground: true }); console.log(o); });
