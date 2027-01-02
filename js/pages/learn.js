@@ -20,7 +20,7 @@
      shorter title where the lesson's own has a colon in it. If a title is renamed in content.js, the week falls back
      to its first step with code, as main.py, so a file name never sits over the wrong program. */
   const SAMPLE = {
-    1: ["How many guesses?", "guesses.py"],
+    1: ["How long would it last?", "guesses.py"],
     2: ["while: brute force a PIN", "pin.py", "Brute force a PIN"],
     3: ["Why Caesar is weak", "crack.py"],
     4: ["Functions that answer True or False", "digits.py"],
@@ -41,7 +41,7 @@
     2: ["vault.py", "Vault size (the largest code it can pick): [[100]]\nGuess: [[50]]\nToo low. Tries left: 6\nGuess: [[75]]\nToo low. Tries left: 5\nGuess: [[88]]\nVault cracked in 3 tries."],
     3: ["cipher.py", "Message: [[Meet at noon]]\nKey (whole number, negative to decrypt): [[3]]\nResult: Phhw dw qrrq\nUndo key: 23"],
     4: ["checker.py", "Type a made-up password: [[maple7]]\nGuesses: 2,176,782,336\nRating: Weak"],
-    5: ["phish.py", "GameHub Security: confirm your password in 10 minutes or lose your account.\nLink: https://gamehub.com.login-check.net/confirm\nphish or real? [[phish]]\nCorrect\nA deadline, a threat, and the link really goes to login-check.net."],
+    5: ["phish.py", "GameHub Security: confirm your password in 10 minutes or lose your account.\nLink: https://gamehub.example.login-check.example/confirm\nphish or real? [[phish]]\nCorrect\nA deadline, a threat, and the link really goes to login-check.example."],
     6: ["toolkit.py", "--- SECURITY TOOLKIT ---\n1. Caesar cipher\n2. Password guess counter\n3. Phishing quiz\nq. Quit\nPick one: [[2]]\nA made-up password: [[tiger]]\nGuesses to try them all: 11,881,376"]
   };
   const printed = (n) => {

@@ -296,7 +296,7 @@
                 '<div class="grid min-w-0 gap-1">' +
                   '<h3 class="font-semibold" tabindex="-1" data-from>' + esc(m.name) + "</h3>" +
                   '<div class="line-clamp-1 text-xs">' + esc(m.subject) + "</div>" +
-                  '<div class="break-all text-xs"><span class="font-medium">From:</span> ' + esc(m.addr) + "</div>" +
+                  '<div class="text-xs"><span class="font-medium">From:</span> ' + esc(m.addr).replace(/@(.+)$/, '@<wbr><span class="whitespace-nowrap">$1</span>') + "</div>" +   // a long address breaks after the @, never inside the site's name
                 "</div>" +
               "</div>" +
               '<div class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground">' + esc(m.time) + "</div>" +
@@ -398,14 +398,14 @@
           var first = st.filter(function (x) { return x.tries === 1; }).length;
           noteEl.innerHTML = '<div role="status" class="' + ALERT + '">' + icon("circle-check", "h-4 w-4") +
             '<div class="' + ALERT_DESC + '"><p>Inbox sorted. You got <strong>' + first + " of " + N + "</strong> right on your first try. " +
-            (first === N ? "Nothing gets past you." : "Read the red flags on the ones you missed.") + "</p></div></div>";
+            (first === N ? "" : "Open the ones you missed and read what gave them away.") + "</p></div></div>";
           noteEl.hidden = false;
           onDone({ first: first, total: N });
         }
       } else {
-        readPane.querySelector("[data-hint-text]").textContent = m.fake
+        readPane.querySelector("[data-hint-text]").textContent = m.hint || (m.fake
           ? "Look again. Who is it really from, what does it want from you, and where does the link go?"
-          : "Look again. Does it ask for anything private? Is the address the real one?";
+          : "Look again. Does it ask for anything private? Is the address the real one?");
         readPane.querySelector("[data-hint]").hidden = false;
       }
     }

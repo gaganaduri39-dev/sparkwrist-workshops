@@ -114,6 +114,8 @@
 
   // Which week is the kid looking at? (app.html#/week/3/quiz, #/teach/3/…)
   const week = () => { const m = location.hash.match(/#\/(?:week|teach)\/(\d)/); return m ? +m[1] : null; };
+  // And which problem of the code lab, so a hint can fit it. Only its number is sent, never the student's code.
+  const task = () => (/^#\/week\/\d\/activity/.test(location.hash) && window.Practice && Practice.at()) || undefined;
 
   // Catch personal info before it leaves the laptop.
   // An address is a number, one or two words and a street word: "1234 Maple Grove Drive". "The 90 can food drive" has the
@@ -136,8 +138,10 @@
   const SMALL = "(?:\\d\\d\\s+minute\\s+drive|\\d{2,4}\\s+the\\s+right\\s+way)";
   const address = new RegExp(`\\b(?!${SMALL}\\b)\\d{2,6}\\s+(?!(?:${EVERYDAY})\\b(?!\\s+${STREET}\\b))\\w+(\\s\\w+)?\\s+${STREET}\\b`, "i");
   const notHouse = /\b(?:\d{1,2}:\d\d|room\s+2008)\b/gi;
-  const personal = (t) => /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t)
-    || /\b\d{3}[-.\s)]*\d{3}[-.\s]*\d{4}\b/.test(t)
+  // Lessons are full of made-up addresses ending in .example, and the code lab has ten-digit numbers of its own.
+  const inLessons = (t) => JSON.stringify(window.SPARK_LABS || "").includes(t);
+  const personal = (t) => (t.match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/gi) || []).some((x) => !/\.example$/i.test(x))
+    || (t.match(/\b\d{3}[-.\s)]*\d{3}[-.\s]*\d{4}\b/g) || []).some((x) => !/^\d{10}$/.test(x) || !inLessons(x))
     || address.test(t.replace(notHouse, ":"))
     || /\bmy (real |full |last )?name is\b|\bmy password is\b|\bi live (at|on)\b/i.test(t);
 
@@ -152,7 +156,7 @@
     save();
     let reply = "";
     try {
-      const r = await fetch("/api/sparky", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-8), week: week() }) });
+      const r = await fetch("/api/sparky", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-8), week: week(), task: task() }) });
       const type = r.headers.get("content-type") || "";
       if (r.ok && type.startsWith("text/plain") && r.body) {
         const reader = r.body.getReader(), dec = new TextDecoder();

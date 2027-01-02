@@ -142,6 +142,8 @@ window.SPARK = {
       "Turning in a project: open that week's Project task, press Check my code, write a short note, then press Turn in. A leader grades it out of 4, and the score and feedback show on that same page. It can be fixed and turned in again.",
       "Work saves to the student's account, so they can log in from any laptop, at the workshop or at home. Refreshing the page does not lose code.",
       "Each week has 5 tasks: Step by step, Code lab, Drill, Quiz and Project. The Home page shows where the student left off.",
+      "The code lab has 8 short problems and a case with evidence files. Solving any 4 problems and getting 3 of the case's 5 questions right finishes it. In Week 5 the practice inbox comes first. In Week 6, planning the talk and solving 2 problems finishes it, and the case is extra.",
+      "Under a problem, the table shows what goes in, what should come out, and what their own code gave. Hints open one at a time.",
       "The quiz has 3 questions and passing is 2 right. Sparky never gives quiz answers. The Step by step lesson for that week covers them.",
       "Finishing a week's code lab, drill and quiz marks that week Finished on the Home page. Finishing every week earns the certificate.",
       "The Playground is a blank editor for trying any Python.",
@@ -225,7 +227,7 @@ print("Welcome, agent " + name)`, out: "Pick a codename: Fox\nWelcome, agent Fox
       { n: 3, file: "cipher.py", code: `spot = alphabet.find(letter)
 new_spot = (spot + key) % 26
 secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
-      { n: 5, mail: { from: "GameHub Security", subject: "Unusual sign-in. Confirm now.", says: "https://gamehub.com/login", goes: ["gamehub.com.", "login-check.net"] } }
+      { n: 5, mail: { from: "GameHub Security", subject: "Someone signed in to your account", says: "https://gamehub.example/reset", goes: ["gamehub.example.", "login-check.example"] } }
     ],
     // A screen recording of the learning site in use (made with a test account), shown in the "What is it?" section.
     reel: { video: "assets/site-reel.mp4", webm: "assets/site-reel.webm", poster: "assets/site-reel.jpg", caption: "A real recording of the learning site: a student's map, a Week 3 program being typed and run, and the Week 5 practice inbox.",
@@ -248,7 +250,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     appLead: "Every student gets an account with a made-up nickname. Here's what they see.",
     app: [
       { tab: "Their map", text: "Students see every week and the tasks in each one, earn XP for what they finish, and move from Rookie to Spark Legend.", img: "assets/app-dashboard.jpg", alt: "The student's map: a welcome block with their level and Sparky the robot, then six islands, one for each week." },
-      { tab: "Code editor", text: "Students write Python and press Run. Errors come with a plain-English hint, and every challenge checks itself.", img: "assets/app-lesson.jpg", alt: "The Playground: a Python editor with a Caesar cipher program, a Run button, and the program's output underneath." },
+      { tab: "Code editor", text: "Students write Python and press Run. Errors come with a plain-English hint, and every problem checks itself.", img: "assets/app-lesson.jpg", alt: "The Playground: a Python editor with a Caesar cipher program, a Run button, and the program's output underneath." },
       { tab: "Projects", text: "Each week's project is turned in on the site. Leaders grade it with a rubric and write feedback the student can read.", img: "assets/app-activity.jpg", alt: "A leader grading a project: the student's code and its output on the left, a four-point rubric and a feedback box on the right." }
     ],
 

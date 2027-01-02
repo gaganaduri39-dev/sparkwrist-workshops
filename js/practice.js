@@ -101,10 +101,13 @@ const Practice = (() => {
   // The evidence as something Python can import (from case import ...): one name per file, each file as one text or,
   // with lines: true, as a list of its lines. Then the case's own small functions (lib), if it has any.
   const evidence = (C) => ({ case: C.files.filter((f) => f.py).map((f) => `${f.py} = ${f.lines ? `[${f.text.split("\n").map((l) => JSON.stringify(l)).join(", ")}]` : JSON.stringify(f.text)}`).join("\n") + "\n" + (C.lib || "") + "\n" });
+  // What is open right now: a problem's slot, or "case". Sparky is told, so a hint can fit (js/sparky.js).
+  let at = null;
   const moduleOf = (n) => { const L = (window.SPARK_LABS || {})[n]; return L && L.case ? evidence(L.case) : undefined; };
 
   /* ---------- The lab ---------- */
   function run(root, done, saved, def, draft) {
+    at = null;
     const L = def.lab, PS = L.problems || [], C = L.case || null;
     const need = Object.assign({ problems: Math.min(4, PS.length), case: C ? 3 : 0 }, L.need);
     const st = Object.assign({}, saved, { game: !!(saved && saved.game), codes: ((saved && saved.codes) || []).slice(), ok: ((saved && saved.ok) || []).slice() });
@@ -132,7 +135,7 @@ const Practice = (() => {
     const win = (was) => { clearTimeout(timer); timer = null; if (!was && all()) done(st); else flush(); };
 
     function game() {
-      root.innerHTML = `<div class="lab-pre"></div>`;
+      root.innerHTML = `<p class="mb-4 max-w-2xl">Eight emails. Report the fakes and keep the real ones. Every address in here ends in ${code(".example")} so nobody lands on a real site. Read it like .com.</p><div class="lab-pre"></div>`;
       Activities.run(def.pre, $(".lab-pre", root), (res) => {
         st.game = true;
         if (res && res.total && !st.inbox) st.inbox = res;   // first-try score in the practice inbox: a second go never replaces it
@@ -193,6 +196,7 @@ const Practice = (() => {
       }
       if (focusTab) setTimeout(() => tabs[i].focus({ preventScroll: true }), 0);
       const panel = $("#lab-panel", root);
+      at = i === CT ? "case" : i === TT ? null : PS[i].slot;
       if (i === CT) theCase(panel, i); else if (i === TT) talk(panel, i); else problem(panel, i);
     }
     const bar = () => { const p = $(".sw-lab .progress", root); if (!p) return; p.setAttribute("aria-valuenow", pct()); $("[data-w]", p).style.width = pct() + "%"; $("[data-words]", root).textContent = words(); };
@@ -543,5 +547,5 @@ const Practice = (() => {
     if (def.pre && !st.game) game(); else open(first());
   }
 
-  return { run, moduleOf };
+  return { run, moduleOf, at: () => at };
 })();

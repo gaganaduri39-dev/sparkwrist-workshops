@@ -339,6 +339,8 @@ body.app .sw-ev > li::before { content: counter(ev); flex: none; min-width: 1.75
      editor keeps its navy so the code prints as designed (light text on white paper is unreadable). */
   body.print-only-this .hub-sheet :is(.sw-ed-out, #key .alert) { display: none !important; }
   body.print-only-this .hub-sheet .sw-ed > .grid { display: block; }
+  /* Paper can't scroll sideways: smaller letters on the same line height, so a long line still fits beside its number. */
+  body.print-only-this .hub-sheet .cm-line { font-size: 10.5px; letter-spacing: 0; }
   body.print-only-this .hub-sheet .cm-editor, body.print-only-this .hub-sheet .cm-editor * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* A printed skills card or certificate keeps its status badges and progress bar filled (browsers leave
      backgrounds out of a print by default, which left "Learned" as white words on white paper). */

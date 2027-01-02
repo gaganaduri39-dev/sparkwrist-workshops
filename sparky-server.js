@@ -1,5 +1,5 @@
 /* Sparky, the workshop helper robot: server side.
- * POST /api/sparky  { messages: [{ role: "user"|"assistant", content }], week }
+ * POST /api/sparky  { messages: [{ role: "user"|"assistant", content }], week, task }   task: a code lab problem's slot, or "case"
  * GET  /api/sparky  -> which brain is on and how fast it is (handy for checking a deploy)
  *
  * Which brain Sparky uses (first match wins). Every key is a Railway variable, never in this repo:
@@ -36,6 +36,22 @@ const state = { ready: false };
 const box = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, "js", "content.js"), "utf8"), box);
 const S = box.window.SPARK;
+
+// The code lab's problems (js/labs/) are public data without solutions, so Sparky can be told what a student is looking at.
+const labBox = { window: {} };
+for (const w of S.weeks) {
+  const f = path.join(__dirname, "js", "labs", `w${w.n}.js`);
+  if (fs.existsSync(f)) vm.runInNewContext(fs.readFileSync(f, "utf8"), labBox);
+}
+const LABS = labBox.window.SPARK_LABS || {};
+function looking(week, task) {
+  const L = LABS[week];
+  if (L && task === "case" && L.case) return ` They are on the case "${L.case.title}" in the code lab. Its questions: ${L.case.questions.map((q, i) => `${i + 1}. ${q.q}`).join(" ")} Help them search the evidence. Never say an answer.`;
+  const P = L && L.problems.find((x) => x.slot === task);
+  if (!P) return "";
+  const code = String(P.code || P.starter || "").trim();
+  return ` They are on the code lab problem "${P.title}": ${[].concat(P.text).join(" ")}${code ? ` It starts with this code:\n${code}\n` : " "}Give a hint for this problem. Never write the code that solves it or say what it prints.`;
+}
 
 const curriculum = S.weeks.map((w) =>
   `Week ${w.n}, ${w.title}: ${w.learn} Skills: ${(w.skills || []).map((k) => (S.skills[k] ? S.skills[k].name : k)).join(", ")}.`
@@ -201,7 +217,7 @@ function handle(req, res, HEADERS) {
     while (msgs.length && msgs[0].role !== "user") msgs.shift();
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") return send(res, 400, { error: "Bad request" }, HEADERS);
     const week = Number.isInteger(data.week) && data.week >= 1 && data.week <= 6 ? data.week : null;
-    if (week) msgs[msgs.length - 1].content = `[The student is on Week ${week}: ${S.weeks[week - 1].title}]\n${msgs[msgs.length - 1].content}`;
+    if (week) msgs[msgs.length - 1].content = `[The student is on Week ${week}: ${S.weeks[week - 1].title}.${looking(week, data.task)}]\n${msgs[msgs.length - 1].content}`;
 
     if (HOSTED) return streamHosted(msgs, res, HEADERS);
     try {

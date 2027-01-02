@@ -521,10 +521,13 @@ const Hub = (() => {
     $("[data-print]").addEventListener("click", () => {
       // Print every tab, not only the open one.
       const panels = [...$$("#rs-tabs [role=tabpanel]")], was = panels.map((p) => p.hidden);
+      const rows = [...$$("#rs-tabs details")], open = rows.map((d) => d.open);   // closed rows would print empty
       panels.forEach((p) => { p.hidden = false; });
+      rows.forEach((d) => { d.open = true; });
       mountKey();
       document.body.classList.add("print-only-this"); window.print(); document.body.classList.remove("print-only-this");
       panels.forEach((p, i) => { p.hidden = was[i]; });
+      rows.forEach((d, i) => { d.open = open[i]; });
     });
 
     Auth.api("GET", "/api/class/answers").then((k) => {
@@ -536,23 +539,28 @@ const Hub = (() => {
           ${note("info", "Only leaders can see this.", "<p>Keep it off the projector.</p>")}
           <div class="card"><header><h2>Watch for</h2><p>Where students usually get stuck.</p></header>
             <section><ul class="ml-6 grid list-disc gap-1 text-sm">${key.watch.map((x) => `<li>${UI.md(x)}</li>`).join("")}</ul></section></div>
-          ${CS ? `<div class="card"><header><h2>The case: ${esc(CS.title)}</h2><p>Every answer, and code that finds it.</p></header>
-            <section><ol class="grid list-decimal gap-4 ps-6 text-sm">${CS.answers.map((q, i) => `<li><p>${UI.md(q.q)}</p><p class="font-mono font-semibold">${esc(q.a)}</p>${q.code ? `<div class="mt-2" data-key-code="c${i}"></div>` : ""}</li>`).join("")}</ol></section></div>` : ""}
+          <div class="card"><header><h2>Practice problems</h2><p>Open one to see one way to do it. Any code that gets every row right counts.</p></header>
+            <section class="accordion">${key.lab.map((c, i) => `<details><summary>${i + 1}. ${esc(c.title)}${lu("chevron-down")}</summary>
+              <section>${c.wins ? `<p class="mb-3">These get past it: ${c.wins.map((w) => UI.code(w)).join(", ")}</p>` : c.run ? `<p class="mb-3">Run it to see what it prints.</p>` : ""}${c.code ? `<div data-key-code="${i}"></div>` : ""}</section></details>`).join("")}</section></div>
+          ${CS ? `<div class="card"><header><h2>The case: ${esc(CS.title)}</h2><p>The answers. Open one to see how to get there.</p></header>
+            <section class="accordion">${CS.answers.map((q, i) => `<details><summary><span class="grid gap-1"><span>${i + 1}. ${UI.md(q.q)}</span><span class="font-mono font-semibold">${esc(q.a)}</span></span>${lu("chevron-down")}</summary>
+              <section>${/^\s*print\((["']).*\1\)\s*$/.test(q.code || "") ? "<p>They can read it off the evidence.</p>" : q.code ? `<div data-key-code="c${i}"></div>` : ""}</section></details>`).join("")}</section></div>` : ""}
           <div class="card"><header><h2>Project: ${esc(W.task.title)}</h2><p>One way to do it.</p></header><section><div data-key-code="p"></div></section></div>
-          ${key.lab.map((c, i) => `<div class="card"><header><h2>Problem ${i + 1}: ${esc(c.title)}</h2><p>${c.wins ? `These get past it: ${c.wins.map((w) => UI.code(w)).join(", ")}` : c.run ? "Run it to see what it prints." : "One way to do it. Any code that gets every row right counts."}</p></header>${c.code ? `<section><div data-key-code="${i}"></div></section>` : ""}</div>`).join("")}
         </div>`;
-      // CodeMirror measures its lines when it is made, so make the editors once the tab is on screen (not while hidden).
+      // CodeMirror measures its lines when it is made, so make the editors once the tab is on screen and the row is open.
       mountKey = () => {
         const panel = $("#rs-key");
         if (!panel || panel.hidden) return;
         $$("[data-key-code]").forEach((el) => {
-          if (el.dataset.done) return;
+          const row = el.closest("details");
+          if (el.dataset.done || (row && !row.open)) return;
           el.dataset.done = "1";
           const i = el.dataset.keyCode;
           const inCase = i[0] === "c", code = i === "p" ? key.project : inCase ? key.case.answers[+i.slice(1)].code : key.lab[+i].code;
           PyRun.editor(el, { code, readOnly: true, file: i === "p" ? "project.py" : inCase ? "case.py" : `problem${+i + 1}.py`, files: inCase && window.Practice ? Practice.moduleOf(W.n) : undefined, maxRows: 30, minRows: 2, main: false });
         });
       };
+      $$("#key details").forEach((d) => d.addEventListener("toggle", mountKey));
       mountKey();
     }).catch(() => { if (location.hash === mine) $("#key").innerHTML = empty("The answer key didn't load.", "Refresh the page to try again."); });
 

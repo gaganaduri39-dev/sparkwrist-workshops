@@ -435,6 +435,7 @@
     if (k === "activity") {
       const at = labAt(p, W.n);
       if (W.activity.plan && at.talk) return `Plan your talk, then solve ${at.need.problems} problems.`;
+      if (at.mail) return `Sort the practice inbox, then solve ${at.need.problems} problems.`;
       return at.solved < at.need.problems ? `Practice problems. ${at.solved ? `${at.solved} solved, ${at.need.problems - at.solved} to go` : `Solve ${at.need.problems} of ${at.all}`}.` : at.need.case && labOf(W.n).case ? `The case: ${labOf(W.n).case.title}.` : W.activity.title + ".";
     }
     if (k === "drill") return `Get ${window.Drills ? Drills.GOAL : 8} answers right. Misses come back later.`;
@@ -782,7 +783,7 @@
   // How far the code lab is: problems solved and case questions right (the places are explained in js/practice.js).
   function labAt(p, n) {
     const L = labOf(n), ok = (p.actData || {}).ok || [], need = Object.assign({ problems: Math.min(4, L.problems.length), case: L.case ? 3 : 0 }, L.need);
-    return { all: L.problems.length, solved: L.problems.filter((x) => ok[x.slot]).length, cased: L.case ? L.case.questions.filter((_, q) => ok[30 + q]).length : 0, need, talk: !(p.actData && p.actData.what) };
+    return { all: L.problems.length, solved: L.problems.filter((x) => ok[x.slot]).length, cased: L.case ? L.case.questions.filter((_, q) => ok[30 + q]).length : 0, need, talk: !(p.actData && p.actData.what), mail: !!(S.weeks.find((w) => w.n === n) || { activity: {} }).activity.pre && !(p.actData && p.actData.game) };
   }
   // What a task says under its title: real progress only, in sentences (never facts joined by dots).
   function taskInfo(u, W, n, k) {
@@ -795,6 +796,7 @@
       const at = labAt(p, n), started = !dn && !!p.actData;
       const what = `${at.all} problems${labOf(n).case ? " and a case" : ""}.`;
       if (W.activity.plan && at.talk && !dn) return { started, sub: `Plan your talk, then solve ${at.need.problems} of the ${at.all} problems. The case is extra.` };
+      if (at.mail && !dn) return { started, sub: `Sort the practice inbox. Then solve ${at.need.problems} of the ${at.all} problems${at.need.case ? " and do the case" : ""}.` };
       return { started, sub: dn ? (at.solved ? `Done. You solved ${at.solved} of ${what}` : "Done. These problems are new if you want more.") : at.solved ? `Started. You solved ${at.solved} so far. ${at.need.problems} finishes this part${at.need.case ? ", then there's a case" : ""}.` : `${what} Solve ${at.need.problems}${at.need.case ? ", then do the case" : ""}.` };
     }
     if (k === "drill") return { started: false, sub: dn ? `Done. You got ${Drills.GOAL} right.` : `Get ${Drills.GOAL} answers right to finish.` };
