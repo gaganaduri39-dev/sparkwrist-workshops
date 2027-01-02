@@ -138,7 +138,7 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: clamp(1.5rem, 3.8svh, 2.25rem); }
 .m-quiet { padding: 8px 4px; border: 0; border-radius: 4px; background: none; color: var(--ink); font: var(--fw-semibold) 1.125rem/1.5 var(--font-sans); text-decoration: underline; text-decoration-color: var(--edge-2); text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer; }
 .m-quiet:hover { color: var(--ink); text-decoration-color: var(--blue); text-decoration-thickness: 2px; }
-@media (max-width: 599px) { .m-act { flex-direction: column; } .m-act > :is(.sw-afb, .sw-btn) { width: 100%; } }
+@media (max-width: 599px) { .m-act { flex-direction: column; } .m-act > :is(.sw-afb, .sw-btn) { width: 100%; } .page-public .sw-btn { white-space: normal; } }   /* with very large letters a label may take two lines */
 @media (prefers-reduced-motion: no-preference) { .m-quiet { transition: text-decoration-color var(--motion-150) var(--ease-out); } }
 
 /* The Arrow Fill Button on white: a blue pill, and the navy circle still grows to fill it. On navy it stays the white pill from css/sw.css. */
@@ -159,7 +159,7 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
      home      slanted panels that turn like pages        (.m-cut, .m-beam, .m-sheet)
      learn     signals on the lines of a circuit board    (.m-wire)
      food      columns that climb towards the goal        (.m-steps)
-     parents   light that moves over slanted blinds       (.m-blinds)
+     parents   upright blinds that turn in the light       (.m-blinds)
      sign up   the stack of sheets the form lies on       (.m-paper)
    .m-fx is the area, in every section that has one. The end of a page
    (.m-fx--close) shows the page's own design again.
@@ -232,14 +232,15 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-fx--close .m-steps { --low: 24px; --high: 380px; --sink: 60px; --free: 40px; left: 0; height: calc(100% - var(--big) * 2); -webkit-mask-image: none; mask-image: none; }
 @media (max-width: 899px) { .m-fx--close .m-steps { --col: 54px; --low: 18px; --high: 172px; --sink: 34px; --free: 0px; height: 100%; } }
 
-/* ---- parents: the light is strongest at the edge of the page and gone before it reaches the words. --slat: how wide one blind is */
+/* ---- parents: the light is strongest at the edge of the page and gone before it reaches the words.
+     --slat: how wide one blind is. --far and --tall: how far the light reaches to the side and up and down, as a part of the canvas */
 .m-fx--parents { bottom: -170px; }
-.m-blinds { --slat: 58px; --from: 34%; --foot: 180px; right: 0; top: 0; width: calc(62% - var(--big)); height: 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 var(--from)), linear-gradient(#000 calc(100% - var(--foot)), transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 var(--from)) intersect, linear-gradient(#000 calc(100% - var(--foot)), transparent); }
+.m-blinds { --slat: 58px; --far: 0.7; --tall: 0.72; --from: 12%; --foot: 60px; right: 0; top: 0; width: calc(62% - var(--big)); height: 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 var(--from)), linear-gradient(#000 calc(100% - var(--foot)), transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 var(--from)) intersect, linear-gradient(#000 calc(100% - var(--foot)), transparent); }
 @media (max-width: 1199px) { .m-blinds { --slat: 50px; width: calc(100% - 30rem); } }   /* it begins where the longest line ends */
-@media (max-width: 699px) { .m-fx--parents { top: auto; bottom: -60px; height: 220px; } .m-blinds { --slat: 42px; --from: 60%; --foot: 60px; width: 100%; } }
-.m-fx--close .m-blinds { --foot: 0px; width: min(34%, 50% - 28px - clamp(3.75rem, 5.2vw, 4.75rem) * 3.4); }   /* up to the title */
-.m-fx--close .m-blinds--l { left: 0; right: auto; transform: scaleX(-1); }
-@media (max-width: 899px) { .m-fx--close .m-blinds { --slat: 38px; --from: 50%; top: auto; bottom: 0; width: 50%; height: 168px; } }
+@media (max-width: 699px) { .m-fx--parents { top: auto; bottom: -60px; height: 220px; } .m-blinds { --slat: 42px; width: 100%; } }
+.m-fx--close .m-blinds { --far: 0.95; --tall: 0.62; --foot: 0px; width: min(34%, 50% - 28px - clamp(3.75rem, 5.2vw, 4.75rem) * 3.4); }   /* up to the title */
+.m-fx--close .m-blinds--l { left: -1px; right: auto; transform: scaleX(-1); }
+@media (max-width: 899px) { .m-fx--close .m-blinds { --slat: 38px; top: auto; bottom: 0; width: 50%; height: 168px; } }
 
 /* ---- sign up: the sheets lie under the form (js/pages/scene-sheets.js puts them there). --turn: how far each one is turned at least, in degrees */
 .m-fx--order { --turn: 0.65; bottom: 0; }

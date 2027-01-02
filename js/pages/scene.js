@@ -3,7 +3,7 @@
      index.html     scene-panels.js    slanted panels that turn like the pages of a book
      learn.html     scene-signals.js   signals that run along the lines of a circuit board
      food.html      scene-steps.js     columns that climb towards the goal
-     parents.html   scene-blinds.js    light that moves over slanted blinds
+     parents.html   scene-blinds.js    upright blinds that turn as the light passes over them
      order.html     scene-sheets.js    the stack of sheets the form lies on
 
      <div class="m-fx m-fx--learn" data-scene="learn" aria-hidden="true"></div>      size and place: css/main-site.css, section 4
