@@ -1,200 +1,199 @@
 # SparkWrist Workshops: what to say
 
-About 6 minutes 38 seconds in all. The limit is 7 minutes; the rest is for changing slides and reading the notes out loud.
+About 6 minutes 41 seconds in all. The limit is 7 minutes; the rest is for changing slides and reading the notes out loud.
 Anything in [brackets] is a sample or a prompt: replace it with what is true before you present.
 Who says what is a suggestion that follows the jobs on the Planning Process slide. Change it to suit you, as long as all three of you speak.
 
-Slides 2 to 12 have two halves. The first plays by itself. **Press the key** where it says so: that starts the second half. The next press goes to the next slide.
+The slides only show the big thing. You say the rest.
+Three slides have a second half: 6, 8 and 12. **Press the key** where it says so, and that starts it. On every other slide, one press goes to the next slide.
 
 ## Slide 1: Title (9 s)
 
 **All three**
 
-Gagan: Hi, judges. I'm Gagan.
+Gagan: Hi, I'm Gagan.
 
 Krishay: I'm Krishay.
 
-Woody: And I'm Woody. We're from Bridgeland High School, and this is SparkWrist Workshops.
+Woody: And I'm Woody. We go to Bridgeland High School, and this is SparkWrist Workshops.
 
 *Rating sheet: Introduction: the event, the team, the school*
 
-## Slide 2: Event Overview: why this event (30 s)
+## Slide 2: Event Overview: why this event (20 s)
 
 **Gagan**
 
-We noticed a problem. In 2025, the FBI got more than 31,000 internet crime reports from people under 20. They lost more than $67 million.
+That's how many internet crime reports the FBI got in 2025 from people under 20. More than 31,000. Together they lost over 67 million dollars.
 
-We can't stop the scammers. But we can teach middle schoolers how the tricks work, before one lands in their inbox.
+A lot of online scams use the same few tricks. So we wanted to show middle schoolers how they work, before one lands in their inbox.
 
-**Press the key.**
-
-That's SparkWrist. You bring 3 canned goods. You get a wristband, and that's your ticket in. Then you learn to code, and to stay safe online.
-
-**Do:** Let the number stop rolling before you read it. Hold up a real wristband when you say "ticket".
+**Do:** Say nothing while the number rolls. Start when it stops.
 
 *Rating sheet: Event Overview: the rationale*
 
-## Slide 3: Event Overview: goals (31 s)
+## Slide 3: Event Overview: goals (44 s)
 
 **Gagan**
 
-Our purpose is to teach middle schoolers real Python and online safety. We set three goals for the school year: fill 15 spots, collect 90 canned goods for MESA Outreach, [what they do, in five words], and finish 6 projects.
+So that's what we do. SparkWrist is a free workshop series, after school, for 6th to 8th graders. They learn real Python, and they learn how to stay safe online.
 
-**Press the key.**
+To get in, you bring 3 canned goods, and you get one of these. It's your ticket.
 
-We started with Sprague Middle School, because two of us went there. It's a series, because nobody learns to code in one day. And we ask for cans, not money, so every family can come.
+These are our goals for the school year. 15 students. 90 canned goods for MESA Outreach, [what they do, in five words]. And 6 projects, finished by every student.
+
+We started with Sprague Middle School, because two of us went there. It's a series, because nobody learns to code in one day. And we ask for cans, so nobody has to pay a fee.
+
+**Do:** Hold up a real wristband when you say "one of these".
 
 *Rating sheet: Event Overview: purpose, goals, target audience, event type, and why they fit together*
 
-## Slide 4: Planning Process (39 s)
+## Slide 4: Planning Process (36 s)
 
 **Krishay, then each of you says your own job**
 
-Krishay: We had [8 weekly meetings], with notes after each one. Here's a page. I [booked Room 2008 and wrote the permission slip].
+Krishay: We had [8] planning meetings, and we took notes at every one. We decided who does what, when, and how much we could spend. Then I [got us Room 2008 and wrote the permission slip].
 
 Gagan: I [built the website and wrote the lessons, with help from an AI tool].
 
-Woody: I [made the flyer and emailed the principal].
+Woody: And I [made the flyers and emailed the principal at Sprague].
 
-**Press the key.**
+Krishay: We opened on [date]. Now we're in there every Monday and Tuesday, and it ends with Showcase Day, when students present to their families.
 
-Krishay: We started on [date] with our roles and our budget. Then came the room, the lessons and the flyer. We opened on [date], and now we run every Monday and Tuesday. It ends with Showcase Day, when students present their projects to their families.
-
-**Do:** Put one page of your real meeting notes on the table when you say "Here's a page".
+**Do:** Show the judges a page of your real meeting notes when you say "notes".
 
 *Rating sheet: Planning Process: timeline, task assignments, documented planning meetings*
 
-## Slide 5: Budget (30 s)
+## Slide 5: Budget (35 s)
 
 **Woody**
 
-Here's every dollar. We raised $[130], donated by [who]. Room 2008, two teachers and [the laptops] were given to us, and that's worth about $[value]. Our revenue is zero, on purpose: you earn a wristband, we never sell one.
+We started with $[130], all of it donated by [who]. Every step down is something we paid for. The biggest one is food, $[60] for pizza, donuts and drinks. Then wristbands, our web address, flyers and supplies.
 
-We planned each line before we bought anything. The biggest one is food.
+That leaves $[18]. We'd planned to spend all of it, so we're under budget, and the rest goes to [what comes next].
 
-**Press the key.**
+Some things were given to us: the room, two teachers' time and [the laptops]. That would've cost about $[value]. And our revenue is zero, because we don't sell anything.
 
-We planned to spend $[130]. We spent $[112]. So we're $[18] under budget, and that pays for [what comes next].
-
-**Do:** Put the folder with your real receipts on the table. Skip the line about planning if you didn't set the amounts first.
+**Do:** Put the folder with your real receipts on the table. Skip "we'd planned to spend all of it" if you didn't set the amounts first.
 
 *Rating sheet: Budget: income and expenses by category, donations, in-kind support, revenue, and the outcome*
 
-## Slide 6: Logistics (36 s)
+## Slide 6: Logistics (46 s)
 
 **Krishay**
 
-This is Room 2008. Blue is a student: 15 seats, one for every spot. Yellow is us: one teaches, and two walk around and help. Navy is Mr. Mosley and Mr. Watson, who supervise.
+This is Room 2008 at 3:10. The blue dots are students. They come in, drop their cans at the back table and find a seat. 15 seats, one for every spot.
 
-Students come in at 3:10 and hand in their cans at the back table. Our vendors are [wristband maker], [print shop] and [who sells the pizza and donuts]. And nobody has to install anything, because the code runs on our own website.
+The yellow ones are us. One of us teaches, and the other two walk around and help. The dark ones are Mr. Mosley and Mr. Watson, who supervise.
+
+Our vendors are [who makes the wristbands], [who prints the flyers] and [who we buy the food from]. And nobody has to install anything, because the code runs on our own website.
 
 **Press the key.**
 
-At 4:05, a teacher walks each student out to the car.
+At 4:05, a teacher walks each student out to the car. [The other one stays in the room with everyone else.]
 
-**Do:** Watch the navy and blue dots by the door when you press the key.
+**Do:** The students start walking in by themselves. Point at the door when you press the key.
 
 *Rating sheet: Logistics: venue, vendors, staffing, a layout diagram, and arrival and pick-up*
 
-## Slide 7: Marketing & Promotion (34 s)
+## Slide 7: Marketing & Promotion (38 s)
 
 **Woody**
 
-We had three audiences, so we wrote three messages. For students: earn a wristband, you can't buy one. For parents: it's free, two teachers supervise, and one walks your child to your car. For Sprague's principal: an email, because the principal can reach every family.
+We made two flyers, because parents and students care about different things. Parents want to know that it's free and who's watching. Students get this one: come for the pizza, stay for the Python.
 
-**Press the key.**
+We also [emailed the principal at Sprague], so the families there could hear about it. And it all points to our website.
 
-And we counted. [300] flyers at [where], [85] scans of the QR code, [15] sign-ups.
+Then we counted. We gave out [300] flyers at [where]. [85] people scanned the code, and [15] signed up.
 
-The new idea is the ticket. You can't buy it. You earn it with 3 canned goods, and our website counts every can.
+Our new idea is the ticket. You get in by bringing 3 canned goods, and our website counts every can.
 
-**Do:** Keep the principal on slides 4, 7 and 10 only if the email was sent.
+**Do:** Say "come for the pizza" the way you'd say it to a friend. Keep the principal here and on slide 4 only if the email was sent.
 
 *Rating sheet: Marketing & Promotion: tailored messaging, varied platforms, measurable outreach, innovation*
 
-## Slide 8: Legal & Risk Management (40 s)
+## Slide 8: Legal & Risk Management (44 s)
 
 **Krishay**
 
-Our contract is this permission slip. A parent signs one for every student. It covers pick-up, allergies and photos. For insurance, [what covers the workshops]. For permits, [who approved the room, and when].
-
-Our first safety rule: no one waits outside.
+We have one rule that comes before everything else. No one waits outside.
 
 **Press the key.**
 
-Then we asked what could go wrong. If a parent is late, the student waits inside with a teacher. If someone isn't on the slip, they can't take the student. If a student is hurt or sick, [a teacher helps first], and we call the parent. And [name] checks every slip for allergies before we serve pizza.
+Students stay in the room until a teacher walks them to the car. They only leave with a parent or someone on the permission slip.
 
-**Do:** Lay a blank permission slip and the room approval on the table when you say "this permission slip".
+That slip is our contract. It covers pick-up, allergies and photos. Our insurance is [what covers the workshops]. And [who] approved the room on [date].
+
+We also planned for bad days. If a parent is late, the student waits inside with a teacher. If a student gets hurt, [a teacher helps first] and we call the parent. And before we open the pizza, [name] checks every slip for allergies.
+
+**Do:** Hold up a blank permission slip when you say "That slip".
 
 *Rating sheet: Legal & Risk Management: contracts, insurance, permits, safety plan, documentation, risk scenarios*
 
-## Slide 9: Execution Summary: the day (27 s)
+## Slide 9: Execution Summary: the day (16 s)
 
 **Gagan**
 
-Our first workshop was on [date], and we've run [N] so far. That's [name], teaching. [One true moment from that day: something a student made, asked or said.]
+Our first workshop was on [date]. That's [name], teaching. [Tell one true moment from that day: something a student made, asked or said.]
 
-**Press the key.**
-
-Now watch the clock. This is day one, 3:10 to 4:05. Five minutes for cans and wristbands [and pizza], four to log in, and then we code. 42 of the 55 minutes are spent on code.
+We had 55 minutes, and 42 of them went to code. We've run [N] workshops so far.
 
 **Do:** Don't say any student's name.
 
 *Rating sheet: Execution Summary: date of the event, photo evidence, how it ran*
 
-## Slide 10: Execution Summary: what went wrong (36 s)
+## Slide 10: Execution Summary: what went wrong (30 s)
 
 **Gagan, then whoever fixed the last one**
 
-Gagan: Not everything went to plan. Drop-off was before middle school even let out, so we moved it to 3:10. We asked for food, but food can spoil, so now it's canned goods only. And the families we needed were at another school, so we put a QR code on a flyer and emailed the principal.
+Gagan: So, what went wrong? Our first drop-off time was before middle school even let out. Nobody could have made it. So we moved it to 3:10.
 
-**Press the key.**
+Then we asked people to bring food, and we realized food can spoil. Now it's canned goods only.
 
-The one who fixed it: Then, in the middle of a workshop, [what went wrong]. So I [what you did on the spot]. Now we [what you do every time].
+The one who fixed it: And in the middle of one workshop, [what went wrong]. So I [what you did on the spot]. Now we [what you do every time].
 
 **Do:** Spend the most time on the last one. The rating sheet asks for real-time problem solving.
 
 *Rating sheet: Execution Summary: challenges, real-time problem solving, and what we learned*
 
-## Slide 11: Evaluation & Reflection: the numbers (29 s)
+## Slide 11: Evaluation & Reflection: the numbers (34 s)
 
 **Woody**
 
-So, did it work? We went from [9] students to [15]. It grew because [the real reason]. [N] students rated us, [4.8] out of 5. [N] parents did too, [4.7].
+So did it work? [9] students came to the first workshop, and [15] came to the latest one. It grew because [the real reason].
 
-**Press the key.**
+We hand out a survey with no names on it. [N] students gave us [4.8] out of 5, and [N] parents gave us [4.7].
 
-Here are the goals we showed you at the start. 15 spots: full. 90 canned goods: we're at [45], so halfway. 6 projects: [3] done, with an average grade of [3.5] out of 4. And we're $[18] under budget.
+Now back to our goals. 15 students: done. 90 canned goods: we're at [45], so halfway. 6 projects each: [3] done so far, with an average grade of [3.5] out of 4. And we're still $[18] under budget.
 
-**Do:** Put the filled-in surveys on the table, with no names showing.
+**Do:** Put the filled-in surveys on the table.
 
 *Rating sheet: Evaluation & Reflection: attendance, satisfaction, budget outcome, goals against results*
 
-## Slide 12: Evaluation & Reflection: what people said (38 s)
+## Slide 12: Evaluation & Reflection: what people said (36 s)
 
 **Woody, then all three**
 
-Woody: Here's what a parent told us. [Read the parent's words.] And a student. [Read the student's words.]
+Woody: One parent wrote this on the survey. [Read it out loud, slowly.]
+
+Gagan: We wanted students to be safer online, so we tested that too. Same quiz, twice, 8 questions. On day one they got [4] right. Now they get [7].
 
 **Press the key.**
 
-Gagan: Our purpose was to keep students safe online, so we measured it. On the same quiz, they got [4] of 8 right on day one, and [7] of 8 now.
+Krishay: We also got our can goal wrong. 15 students with 3 cans each is 45, and our goal is 90. So [we're doing a second round of cans].
 
-Krishay: What didn't work was our math. 15 students with 3 cans each is 45, not 90.
-
-Woody: So we're running a second round of cans on [date]. And after every workshop, we do a short survey and fix one thing.
+Woody: And after every workshop, we read the surveys and fix one thing.
 
 *Rating sheet: Evaluation & Reflection: attendee feedback, lessons learned, improvement recommendations*
 
-## Slide 13: Still running (19 s)
+## Slide 13: Still running (13 s)
 
 **All three**
 
-Gagan: And SparkWrist isn't over. We're back in Room 2008 every Monday and Tuesday until the end of the school year.
+Gagan: And we're still running.
 
-Krishay: So far, that's [15] students, [45] canned goods and [3] projects.
+Krishay: We're back in Room 2008 every Monday and Tuesday until the end of the school year.
 
-Woody: Our sources are on this slide. Thank you. Ask us anything.
+Woody: Thank you. What questions do you have?
 
 **Do:** Leave this slide up for the questions. Take everything back with you at the end.
 
@@ -235,6 +234,10 @@ It keeps the workshops free for every family, and every can goes to MESA Outreac
 **How did you work out what the donated room and help are worth?** (Woody)
 
 [Say how. For example: the district's price for renting a room, times our hours.]
+
+**How does $[60] feed 15 students at every workshop?** (Woody)
+
+[Say how many workshops it covered, and who gave the rest.]
 
 **You have $18 left. What pays for the rest of the school year?** (Woody)
 
