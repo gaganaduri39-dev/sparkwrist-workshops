@@ -494,7 +494,7 @@ const Practice = (() => {
             <div class="order-2 grid min-w-0 gap-2">
               <p class="label" id="ev-h">Evidence</p>
               ${C.files.length > 1 ? `<div class="tabs min-w-0" id="ev-tabs"><nav role="tablist" aria-label="Evidence files" class="max-w-full justify-start overflow-x-auto">${C.files.map((f, k) => `<button type="button" role="tab" id="ev-tab-${k}" aria-controls="ev-panel" aria-selected="${!k}" tabindex="${k ? -1 : 0}"><span class="font-mono text-sm">${esc(f.name)}</span></button>`).join("")}</nav></div>` : `<p class="font-mono text-sm">${esc(C.files[0].name)}</p>`}
-              <div ${C.files.length > 1 ? 'role="tabpanel" id="ev-panel" aria-labelledby="ev-tab-0"' : 'aria-labelledby="ev-h"'} data-ev></div>
+              <div ${C.files.length > 1 ? 'role="tabpanel" id="ev-panel" aria-labelledby="ev-tab-0"' : 'aria-labelledby="ev-h"'} class="min-w-0" data-ev></div>
             </div>
             <div class="order-4 min-w-0" data-code></div>
           </div>

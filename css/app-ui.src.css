@@ -293,6 +293,10 @@
 /* 1. Code editor (js/pyrun.js): the CodeMirror box takes the column's width. */
 .sw-cm { min-width: 0; }
 .sw-cm > .cm-editor { min-width: 0; }
+/* CodeMirror measures an editor when it comes on the screen. Until then its line numbers sit 14px apart. A line of code
+   here never wraps and is always 1.6 times its letters high, so say that, and the numbers are right from the start. */
+.sw-cm .cm-lineNumbers .cm-gutterElement:not([style*="hidden"]) { height: 1.6em !important; }
+.sw-cm .cm-lineNumbers .cm-gutterElement:nth-child(2):not([style*="margin-top"]) { margin-top: 8px; }
 
 /* 2. Example editors inside Step by step (app.js mountCode) */
 .wt-code { margin-block: 1rem; }
@@ -340,7 +344,7 @@ body.app .sw-ev > li::before { content: counter(ev); flex: none; min-width: 1.75
   body.print-only-this .hub-sheet :is(.sw-ed-out, #key .alert) { display: none !important; }
   body.print-only-this .hub-sheet .sw-ed > .grid { display: block; }
   /* Paper can't scroll sideways: smaller letters on the same line height, so a long line still fits beside its number. */
-  body.print-only-this .hub-sheet .cm-line { font-size: 10.5px; letter-spacing: 0; }
+  body.print-only-this .hub-sheet :is(.cm-line, .cm-gutterElement) { font-size: 10.5px; letter-spacing: 0; }
   body.print-only-this .hub-sheet .cm-editor, body.print-only-this .hub-sheet .cm-editor * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* A printed skills card or certificate keeps its status badges and progress bar filled (browsers leave
      backgrounds out of a print by default, which left "Learned" as white words on white paper). */

@@ -35,8 +35,10 @@
         type = err.tp$name;
         const a = err.args ? Sk.ffi.remapToJs(err.args) : [];
         msg = a.length ? String(a[0]) : "";
-        const tb = err.traceback || [];
-        if (tb.length) line = tb[tb.length - 1].lineno || 0;
+        // Skulpt lists the innermost call first, and that is where the mistake is. Lines of a module the run brought
+        // along (from case import ...) are left out, because students can't see those.
+        const tb = err.traceback || [], own = tb.find((x) => !/src\/lib\//.test(x.filename || "")) || tb[0];
+        if (own) line = own.lineno || 0;
       } else msg = String(err && err.toString ? err.toString() : err);
     } catch (e) { msg = String(err); }
     const inner = /__(stopped|timeout|toomuch|noinput)__/.exec(msg);

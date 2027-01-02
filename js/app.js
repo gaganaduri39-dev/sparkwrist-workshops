@@ -937,6 +937,7 @@
               <p>Question ${qi + 1} of ${N}. Choose 1 answer.</p>
             </header>
             <section class="space-y-3">
+              ${q.code ? Drills.py(q.code) : ""}
               <div role="radiogroup" id="q${qi}" aria-labelledby="q${qi}-h" aria-describedby="q${qi}-err" class="grid gap-3">
                 ${q.options.map((o, oi) => `<label for="q${qi}-${oi}" class="wk-opt">
                   <span class="field" data-orientation="horizontal">

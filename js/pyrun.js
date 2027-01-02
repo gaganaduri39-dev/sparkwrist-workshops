@@ -177,6 +177,8 @@ const PyRun = (() => {
     if (/^else +if\b/.test(t)) return `On line ${n}, Python wants one word: elif.`;
     if (tu.endsWith(":") && KEYS.test(tu) && padOf(raw) <= padOf(L[p])) return `Line ${n} belongs to the ${word} on line ${p + 1}, so it has to start 4 spaces further in.`;
     if (/^(?:if|elif|while)\b/.test(t) && /[^=!<>]=(?!=)/.test(t)) return `Line ${n} uses one =, which stores a value. To compare two things, use ==.`;
+    const half = /\b(or|and) +(?:[<>]=?|==|!=)/.exec(t);
+    if (half) return `Each side of ${half[1]} has to be a whole comparison. On line ${n}, write the name again, like hour < 6 or hour > 21.`;
     if (KEYS.test(t) && !t.includes(":")) return `Line ${n} needs a colon : at the end.`;
     if (/^(?:else|elif)\b/.test(t)) {
       let k = n - 2;
@@ -221,6 +223,7 @@ const PyRun = (() => {
     else if (t === "TypeError" && /not callable/.test(m)) hint = `There are brackets${on} after something that isn't a function. Did you use that name for a variable, or leave out a * ?`;
     else if (t === "TypeError" && /has no len/.test(m)) hint = `len() counts letters or items, and${on} it got a number. Put str() around the number first.`;
     else if (t === "TypeError" && /multiply sequence/.test(m)) hint = `Text can only be repeated a whole number of times, and${on} both sides of the * are text. Did you forget len() or int()?`;
+    else if (t === "TypeError" && /for -: 'str' and 'str'/.test(m)) hint = `Python can't take text away from text${on}. Turn digits into numbers with int(), and letters into numbers with ord().`;
     else if (t === "TypeError" && /concatenate|unsupported operand|must be str|can only|cannot/i.test(m)) hint = `You're mixing text and numbers${on}. Use int() to turn text into a number, or str() to turn a number into text.`;
     else if (t === "TypeError") hint = `Something${on} is the wrong kind of value. Check what's inside each variable with print().`;
     else if (t === "ValueError" && /int\(\)|literal/.test(m)) hint = `int() only works on digits like "42". ${on ? "Line " + err.line : "That line"} got something that isn't a whole number.`;

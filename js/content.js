@@ -61,44 +61,75 @@ window.SPARK = {
 
   /* Word banks the drills pull random questions from. Add more any time. */
   drillBank: {
+    // Words the string and cipher questions use. Capitals, no spaces. At least four of them need exactly 4 letters.
     words: ["CAT", "DOG", "SUN", "BUG", "KEY", "CODE", "SAFE", "LOCK", "STAR", "FISH", "BAND", "LOOP", "BYTE", "HACK"],
     names: ["Fox", "Taco", "Nova", "Pixel", "Comet", "Blaze"],
     things: ["rush", "prize", "threat", "link", "typo", "login", "gift", "alert"],
-    // Made-up sites for "which link is real?" questions: [the real site, a real link, fake links]
+
+    // Made-up sites for the questions about links: [the real site, a real link, fake links]
     links: [
-      ["gamehub.com", "https://gamehub.com/login", ["https://gamehub.com.login-check.net/", "https://gamehub-login.com/account", "https://login-check.net/gamehub.com"]],
-      ["mybank.com", "https://mybank.com/signin", ["https://mybank.com.secure-verify.co/", "https://mybank-alerts.com/signin", "https://secure-verify.co/mybank.com"]],
-      ["schoolmail.org", "https://schoolmail.org/inbox", ["https://schoolmail.org.reset-now.net/", "https://schoolmail-reset.org/inbox", "https://reset-now.net/schoolmail.org"]]
+      ["gamehub.example", "https://gamehub.example/login", ["https://gamehub.example.login-check.example/", "https://gamehub-login.example/account", "https://login-check.example/gamehub.example"]],
+      ["mybank.example", "https://mybank.example/signin", ["https://mybank.example.secure-verify.example/", "https://mybank-login.example/signin", "https://secure-verify.example/mybank.example"]],
+      ["schoolmail.example", "https://schoolmail.example/inbox", ["https://schoolmail.example.reset-now.example/", "https://sch00lmai1.example/inbox", "https://reset-now.example/schoolmail.example"]]
     ],
-    // Sparky uses these to explain a word.
+
+    // What a word means, in one line.
     vocab: [
-      ["Variable", "A named box that holds a value, like color = \"blue\""],
-      ["String", "Text inside quotes, like \"hello\""],
-      ["Function", "A named block of code you can run again and again. You make one with def"],
-      ["Parameter", "A value a function is given, listed inside its brackets"],
-      ["Loop", "Code that repeats. A while loop repeats until its check is false; a for loop goes through items one at a time"],
-      ["List", "One variable that holds many values in order, inside square brackets"],
-      ["Indentation", "The 4 spaces at the start of a line that tell Python which lines belong to an if, a loop or a function"],
+      ["Variable", "A name for a value, like color = \"blue\". Save something else under it and the old value is gone"],
+      ["String", "Text in quotes, like \"hello\". \"42\" is a string too"],
+      ["Function", "Code with a name that you can run whenever you need it. You make one with def"],
+      ["Parameter", "The name inside the brackets of a def line, like text in def shout(text). It gets its value when somebody calls the function"],
+      ["Argument", "The value you hand a function when you call it, like \"hi\" in shout(\"hi\")"],
+      ["Loop", "Code that repeats. A while loop goes on as long as its check is true. A for loop takes things one at a time"],
+      ["List", "Many values in order under one name, in square brackets. The first one is at position 0"],
+      ["Dictionary", "Values you look up by name instead of by position, like msg[\"sender\"]"],
+      ["Indentation", "The 4 spaces at the start of a line. They show Python which lines belong to an if, a loop or a function"],
       ["Bug", "A mistake in a program"],
-      ["Debugging", "Finding and fixing mistakes in code"],
-      ["Cipher", "A way to scramble a message into a secret code"],
-      ["Key", "The secret number or word that scrambles and unscrambles a message"],
-      ["Encryption", "Scrambling a message so only someone with the key can read it"],
-      ["Brute force", "Trying every possible password or key until one works"],
-      ["Phishing", "A fake message that tries to trick you into giving up a password or personal info"],
-      ["Two-step login", "A code as well as your password, so a stolen password isn't enough to get in"],
-      ["Password manager", "An app that remembers a different strong password for every site"]
+      ["Debugging", "Finding out why a program does the wrong thing, and fixing it"],
+      ["Cipher", "A way to lock a message by changing its letters. You need the key to read it"],
+      ["Key", "The secret that locks and unlocks a message, like the 3 in a Caesar cipher"],
+      ["Encryption", "Turning a message into something only people with the key can read"],
+      ["Encoding", "Writing something in another form, like A as 1. No key needed, so it hides nothing"],
+      ["Hash", "A short code worked out from a password. The same password always gives the same one, and there's no way back"],
+      ["Salt", "Extra random characters every account gets before hashing, so two people with the same password have different hashes"],
+      ["Brute force", "Trying every possible PIN, password or key until one works"],
+      ["Phishing", "A fake message that wants your password, a code, money or a click"],
+      ["Two-step login", "A second check after the password, so a stolen password isn't enough"],
+      ["Passkey", "A login that lives on your phone or computer. You can't type it into a fake page"],
+      ["Password manager", "An app that makes a different random password for every site and remembers them for you"]
     ],
+
+    // Messages for the phishing questions. Every one has exactly one of these two:
+    //   flag   one thing that gives it away: "rush" (it rushes or scares you), "asks" (it asks for a password or a code),
+    //          "sender" (the address is wrong), "link" (the link goes somewhere else). Only one of them may be true.
+    //   wants  what it's after: "password", "code", "money", "facts" (things about you), "open" (a file), "nothing" (it's only news)
+    // and why, which is shown after the answer.
     messages: [
-      { from: "Your teacher, on the class website", text: "Reminder: the science project is due Thursday.", fake: false, flag: "" },
-      { from: "FreeCoins <win@coins-free.biz>", text: "Type your password in the next 5 minutes to get 5,000 free coins!", fake: true, flag: "It asks for your password" },
-      { from: "Grandma", text: "Can't wait to see you Sunday!", fake: false, flag: "" },
-      { from: "Security Alert", text: "Your account was hacked! Click here in 2 minutes or lose everything!", fake: true, flag: "It rushes you and scares you" },
-      { from: "new_friend_22", text: "Don't tell your parents we're chatting. What school do you go to?", fake: true, flag: "It asks you to keep secrets and share private info" },
-      { from: "Your coach", text: "Practice moved to 5:00 today.", fake: false, flag: "" },
-      { from: "Prize Center <prizes@phone-winner.co>", text: "You won a FREE phone! Click the link to claim.", fake: true, flag: "A prize that's too good to be true, from a strange address" },
-      { from: "GameHub Support <help@gamehub-acc0unt.net>", text: "Your account will be deleted. Log in here to save it.", fake: true, flag: "The sender's address is spelled wrong" },
-      { from: "Login code", text: "Hey, I sent my code to your phone by mistake. Can you send it back to me?", fake: true, flag: "It asks for a login code" }
+      { from: "GameHub <news@gamehub.example>", text: "We're closing your account in 30 minutes. Open the app now if you want to keep it.", flag: "rush", why: "It gives you 30 minutes and a threat. Somebody in a hurry doesn't check, and that's what the clock is for." },
+      { from: "Pinwheel Arcade <hello@pinwheel.example>", text: "Last chance. Your 5,000 tickets are gone at midnight unless you answer this now.", flag: "rush", why: "The address is the arcade's own. What's wrong is the clock: answer now or lose everything." },
+      { from: "SchoolMail <help@schoolmail.example>", text: "Somebody used your account in another country. Act in the next 10 minutes or you'll lose all your mail.", flag: "rush", why: "Ten minutes, and everything's gone. A real warning gives you time to go and look for yourself." },
+      { from: "MyBank <alerts@mybank.example>", text: "We're updating our records this week. Please answer with the password you use now.", flag: "asks", why: "There's no rush and the address looks right. It still wants your password, and no real company asks for that in a message." },
+      { from: "Mika, in the group chat", text: "Typed your number by mistake, sorry. Can you send me the 6-digit code you got?", flag: "asks", why: "That code is for logging in to your account. Whoever has Mika's account needs it to get into yours." },
+      { from: "GameHub Support <help@gamehub.example>", text: "Thanks for writing to us. Send us your login code and we'll sort it out for you.", flag: "asks", why: "A login code is for the login page and nobody else. People who really work there can help you without it." },
+      { from: "SchoolMail Help <help@sch00lmai1.example>", text: "We changed a few settings in your mailbox. You don't have to do anything.", flag: "sender", why: "Look at the address again: sch00lmai1 has two zeros and a 1 in it. The message is calm on purpose." },
+      { from: "GameHub <news@gamehub-g1fts.example>", text: "The new levels are out. You'll find them in the app.", flag: "sender", why: "gamehub-g1fts.example isn't gamehub.example. It's a different address that anybody could have bought." },
+      { from: "MyBank <alerts@mybank.example.secure-verify.example>", text: "Your statement for this month is in the app.", flag: "sender", why: "Read the address from the right. It ends in secure-verify.example, and the mybank.example in front is only there to fool you." },
+      { from: "GameHub <news@gamehub.example>", text: "New levels are out. Have a look: https://gamehub.example.clip-share.example/levels", flag: "link", why: "Read the link from the right, up to the first single slash. It ends in clip-share.example, so that's where you'd land." },
+      { from: "Coach R., by text", text: "Team photos are up: https://schoolmail.example.reset-now.example/photos", flag: "link", why: "The link starts with schoolmail.example and ends in reset-now.example. The end is what counts." },
+      { from: "Pinwheel Arcade <hello@pinwheel.example>", text: "Here's how many tickets you have left: https://claim-coins.example/pinwheel.example", flag: "link", why: "pinwheel.example comes after the slash, so it's only the name of a page. The site is claim-coins.example." },
+
+      { from: "MyBank <alerts@mybank.example.secure-verify.example>", text: "Did you send $480 to somebody? If not, log in here to stop it: https://mybank.example.secure-verify.example/stop", wants: "password", why: "There's no $480. The page behind that link looks like the bank's login, and what you type goes to whoever made it." },
+      { from: "SchoolMail <help@sch00lmai1.example>", text: "Your mailbox is 98% full. Sign in to get more room: https://sch00lmai1.example/more", wants: "password", why: "It sounds like boring office stuff, and that's the trick. Signing in on that page gives them your password." },
+      { from: "GameHub Support <help@gamehub-login.example>", text: "Somebody is trying to get into your account. To stop them, send us the 6 digits we just texted you.", wants: "code", why: "They're the ones trying to get in. They already have your password, and the 6 digits are the last thing they need." },
+      { from: "Mika, from a new number", text: "My phone's dead so I had them text my login to you. What's the number it says?", wants: "code", why: "A login code that lands on your phone is for your account. Nobody else ever needs it." },
+      { from: "Marta Quill <marta.quill@quickmail.example>", text: "I'm in a meeting and can't talk. Buy four $50 gift cards and text me the numbers on the back.", wants: "money", why: "A gift card number is as good as cash, and once it's spent nobody gets it back. Anybody can sign up at quickmail.example with a boss's name." },
+      { from: "Parcel Desk <parcel@claim-coins.example>", text: "We have a box for you. There's $1.99 left to pay before we can bring it.", wants: "money", why: "It's such a small amount that people pay without thinking, and then the card number is gone too." },
+      { from: "GameHub Giveaway <win@gamehub-g1fts.example>", text: "You're in the draw for a new console. We only need your full name, your birthday and your first pet.", wants: "facts", why: "There's no console. With your name, your birthday and your pet, somebody can pretend to be you when a site asks who you are." },
+      { from: "Quiz of the day <quiz@clip-share.example>", text: "Find out your gamer name. It's your first pet plus the street you grew up on. Tell us yours.", wants: "facts", why: "Some sites ask for your first pet or your first street when you forget a password. It looks like a game, and it's a form that collects the answers." },
+      { from: "Billing <bill@claim-coins.example>", text: "Thanks for your order of $212. The bill is in the file, open it to see what you bought.", wants: "open", why: "You didn't order anything, so you want to know what it is. That's how they get you to open the file, and the file is the attack." },
+      { from: "Dez Okafor <dez.okafor@quickmail.example>", text: "New schedule for next week is in the file. Turn on editing when it asks you.", wants: "open", why: "The part about turning on editing is the giveaway. A file from outside opens locked for a reason. Unlocking it can let the code inside it run." },
+      { from: "SchoolMail <help@schoolmail.example>", text: "Mail will be slow on Saturday morning while we work on it. It'll be back to normal by noon.", wants: "nothing", why: "No link, no file, no question and no rush. It tells you something and that's it." },
+      { from: "Pinwheel Arcade <hello@pinwheel.example>", text: "We're closed on Monday. Your tickets stay good, so use them any time after that.", wants: "nothing", why: "It doesn't ask for anything and the address is right. Not every message is an attack." }
     ]
   },
 
@@ -1215,401 +1246,675 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "MS-PRO-RD-17 Analyze the roles of iteration, selection, variables, and procedures in a segment of code",
         "MS-SYS-SE-33 Evaluate common types of cyber attacks and preventions"
       ],
-      learn: "How comparisons, if / elif / else and the words and, or and not let a program decide, how a while loop repeats until something changes, and why halving a search beats guessing one by one.",
-      do: "Brute-force a 4-digit PIN in under a second, then build a vault game that fights back with a lockout after 7 tries.",
-      takeHome: "A vault game to play at home, and the math behind why a short PIN is only safe behind a lockout.",
+      learn: "How a program makes a choice with if, elif and else, how to join two checks with and, or and not, how while and for repeat things, and why cutting a search in half beats guessing in order.",
+      do: "Try every 4-digit PIN in under a second, find the hole in a keypad that never locks, then build a vault that gives you seven tries.",
+      takeHome: "A vault game you wrote yourself, and the math behind why a short PIN needs a lock that stops you after a few tries.",
       lesson: [
         {
-          h: "Comparisons and if / else",
-          p: "A comparison is a question with a True or False answer: == (equal), != (not equal), <, >, <= and >=. if runs its indented block only when the answer is True, and else runs when it is False. The if and else lines end with a colon, and the lines they control are indented 4 spaces (the Tab key does that). One = stores a value, two == compare. Text and numbers never match: \"7\" == 7 is False, so use int() on anything from input() before you compare it with a number. A PIN is usually kept as text, because as a number 0420 would become 420."
+          h: "if, else and comparing",
+          p: [
+            "`if` checks something. If it's true, Python runs the lines under it. If it isn't, Python runs the lines under `else`. Both end in a colon, and the lines under them start with four spaces.",
+            "`==` checks if two things are the same and `!=` checks if they're different. `<` is less than and `>` is more than. With `<=` and `>=` the number itself counts too, so `8 > 8` is False and `8 >= 8` is True.",
+            "One `=` saves a value. Two of them compare. If you use one in an if, Python stops and tells you.",
+            "Text never equals a number. `\"7\" == 7` is False, and you don't even get an error. `input()` gives you text, so put the PIN you're comparing it with in quotes."
+          ],
+          code: "entered = input(\"PIN: \")\nif entered == \"4821\":\n    print(\"Open\")\nelse:\n    print(\"Wrong PIN\")"
         },
         {
-          h: "elif: the first true branch wins",
-          p: "For more than two cases, put elif (short for else if) between if and else. Python tests the conditions from the top, runs the first block whose condition is True, and skips all the rest, even if a later condition is also True. So order matters: test the strictest condition first (>= 12 before >= 8). Then test at the boundary values, like 7, 8, 11 and 12. That is where the bugs are."
+          h: "elif: the first true one wins",
+          p: [
+            "Use `elif` when there are more than two ways it can go. Python starts at the top, runs the first part that's true and skips the rest.",
+            "So the order matters. A password with 20 characters has more than 8, too. If the test for 8 comes first, the test for 15 never gets a turn. Put the hardest one to pass at the top.",
+            "You don't get an error for this. You have to test it, and the best numbers to test are the ones where the answer changes: 7 and 8, 14 and 15.",
+            "Those numbers are real. The US standard from 2025 wants 15 characters or more when the password is the only lock, and at least 8 when there's a second step, like a code from an app."
+          ],
+          code: "length = 20\nif length >= 15:\n    print(\"Strong on its own\")\nelif length >= 8:\n    print(\"Needs a second step\")\nelse:\n    print(\"Too short\")"
         },
         {
-          h: "and, or, not, and an if inside an if",
-          p: "and is True only when both sides are True. or is True when at least one side is True. not flips True to False and back. An if can sit inside another if, indented 8 spaces: Python only reaches the inner one when the outer one is True. Read a condition aloud as a sentence. If the sentence is wrong, the code is wrong."
+          h: "and, or, not",
+          p: [
+            "`and` is true when both sides are true. `or` is true when at least one side is. `not` turns it around, so `not True` is False.",
+            "Write the whole question on both sides. `hour < 6 or hour > 21` works. `hour < 6 or > 21` is an error. `pin == \"1111\" or \"2222\"` is worse: it runs, and it's true for every PIN there is.",
+            "An if can sit inside another if. Python only gets to the inside one when the outside one is true. Its lines start with eight spaces."
+          ],
+          code: "hour = 2\nuser = \"dez\"\nif hour < 6:\n    if user == \"dez\":\n        print(\"OK, that's the backup\")\n    else:\n        print(\"ALERT\")\nelse:\n    print(\"OK\")"
         },
         {
-          h: "while loops and brute force",
-          p: "while repeats its indented block for as long as its condition is True, and it checks the condition before every pass. A counter is a variable that goes up by 1 each pass: tries = tries + 1, or the shorthand tries += 1. Something inside the loop must change so the condition can become False. If nothing does, the loop never ends: press Stop and look for the missing line. Trying every possibility in order is called a brute-force attack. A 4-digit PIN has 10 ** 4 = 10,000 possibilities and a loop gets through them in under a second. The rule for everything in these workshops: only test attacks on your own programs and made-up data. Trying this on someone else's account is illegal and not what we do here."
+          h: "while: until something changes",
+          p: [
+            "`while` runs the lines under it again and again, as long as its question stays true. It asks again before every round.",
+            "Something in the loop has to change, or it never ends. If your program freezes, press Stop and look for the line that should change something. `guess + 1` works out a number and drops it. `guess = guess + 1` keeps it.",
+            "Trying every PIN in order is called brute force. There are 10,000 PINs with 4 digits, and a program gets through all of them in less than a second.",
+            "`random.randint(0, 9999)` picks a whole number for you, and both 0 and 9999 can come up. Put `import random` at the top of the program first."
+          ],
+          code: "guess = 0\nwhile guess != 42:\n    guess = guess + 1\nprint(guess)   # 42"
         },
         {
-          h: "Lockouts, break and random",
-          p: "Brute force needs unlimited tries, so a lockout counts them. With 3 tries against 10,000 PINs, a blind guesser gets in 3 times in 10,000. There are two ways to stop a loop early: a second condition (while guess != secret and tries < 3), or break, which leaves the loop immediately. After the loop, check what actually happened (was the last guess right?), not just the counter. import random, then random.randint(1, 100), gives a random whole number from 1 to 100 with both ends included."
+          h: "for and range",
+          p: [
+            "`for n in range(6, 17):` runs the lines under it once for every number from 6 to 16. It stops before the second number.",
+            "Give it one number and it starts at 0. `range(5)` is 0, 1, 2, 3, 4, and that's five rounds. To go through every 4-digit PIN you need `range(10000)`. With `range(9999)` you never get to 9999.",
+            "To count something, start a count at 0 above the loop, add 1 to it inside an if, and print it after the loop.",
+            "Use `for` when you know how many rounds there are. Use `while` when you're waiting for something to happen."
+          ],
+          code: "count = 0\nfor n in range(100):\n    if n % 7 == 0:\n        count = count + 1\nprint(count)   # 15"
         },
         {
-          h: "Halving the search",
-          p: "If every wrong guess gets a higher or lower hint, guess the middle of what is left. Each guess throws away half of the possibilities: 100, 50, 25, 12, 6, 3, 1. So 7 guesses always crack 1 to 100, because 2 ** 7 = 128 is more than 100. 10 guesses cover 1 to 1,000 and 20 cover 1 to 1,000,000. For anyone building a lock, the point is that every hint shrinks the search. A good lock says only that the guess was wrong."
+          h: "A lock that stops you",
+          p: [
+            "A short PIN falls in under a second if a program can try as often as it likes. With three tries it's a different story: 3 guesses at 10,000 PINs, so the chance is 3 in 10,000.",
+            "`break` leaves the loop right there. Python goes on with the first line after the loop.",
+            "When the loop is over, look at what was typed. The number of tries can't tell you who got in. It's 3 after a right PIN on the last try, and it's 3 after three wrong ones.",
+            "Phones stop you after a few tries too. Six digits are still a lot better than four, and 1234 and 2580 are some of the first things anybody tries."
+          ]
+        },
+        {
+          h: "Cutting it in half",
+          p: [
+            "Always guess the middle. Higher or lower then gets rid of half of what's left: 100 numbers turn into 50, then 25, 12, 6, 3 and 1. After 7 guesses there's nothing left.",
+            "Twice as many numbers only costs you one more guess. 1,000 numbers take 10 guesses and a million take 20.",
+            "Powers of 2 tell you the same thing. `2 ** 7` is 128, and that's the first one that's bigger than 100.",
+            "So a good lock never gives you a hint. If a keypad said higher or lower, any 4-digit PIN would fall in 14 guesses."
+          ]
         }
       ],
       walkthrough: [
         {
-          title: "Warm-up: how few guesses?",
-          kids: "A vault code is a whole number from 1 to 100. After each wrong guess the vault says higher or lower. What is the smallest number of guesses that is guaranteed to work?",
+          title: "How few guesses?",
+          min: 3,
+          big: "Pick a number from 1 to 100. The person next to you guesses, and you only say higher or lower. How many guesses does it take?",
           do: [
-            "With a partner, agree on a number of guesses and the strategy behind it. Two minutes.",
-            "Test your strategy on the code your leader picked. Every guess gets counted on the board."
+            "Play it twice, so you both get to guess. Count the guesses.",
+            "Then agree on a number. How many guesses are always enough, even if you're unlucky?"
           ],
-          say: "A vault code is a whole number from 1 to 100. After every wrong guess the vault tells you higher or lower. With a partner, work out the smallest number of guesses that is guaranteed to work whatever the code is, and the strategy that gets you there. Then we test the boldest claims against a code I picked. Remember your number, because a short program settles this later.",
-          tip: "Pick 100 as your code: a pair that halves and rounds down needs all 7 guesses to reach it. If a pair gets there in fewer, ask whether the same plan would also have worked if the code were 1. Guaranteed means it works for every code. Write every pair's claim on the board and do not confirm 7 yet; step 8 does that. If a pair says start at 50, ask what the second guess is and why."
+          more: [
+            "How many would you need for 1 to 1,000?"
+          ],
+          script: [
+            [
+              "say",
+              "Hey, welcome back. Laptops shut for now. Pick a number from 1 to 100 and keep it to yourself."
+            ],
+            [
+              "say",
+              "The person next to you guesses. All you say is higher or lower. Count the guesses, then swap."
+            ],
+            [
+              "do",
+              "Give them two minutes. Anybody who comes in late joins a pair."
+            ],
+            [
+              "ask",
+              "Okay. Say you get really unlucky. How many guesses till you've got it for sure?",
+              "50, 10, 7. Write three or four on the board and don't say who's right."
+            ],
+            [
+              "note",
+              "It's 7. Step 9 shows them, so leave the numbers on the board until then."
+            ]
+          ],
+          look: "Nothing yet. Three or four numbers on the board.",
+          stuck: "How many numbers did your first guess get rid of?",
+          answer: "7, if you always guess the middle of what's left. For 1 to 1,000 it's 10."
         },
         {
-          title: "Comparisons and if / else",
+          title: "Open or wrong?",
+          min: 2,
+          big: "4821 opens this door. If you take the quotes off line 1 and type the same PIN, does it still open?",
           lesson: 0,
-          code: "pin = \"4821\"\nentered = input(\"Enter a 4-digit PIN: \")\n\nprint(entered == pin)\nprint(len(entered) == 4)\nprint(pin == 4821)\n\nif entered == pin:\n    print(\"Vault open\")\nelse:\n    print(\"Wrong PIN\")",
+          code: "pin = \"4821\"\nentered = input(\"PIN: \")\n\nif entered == pin:\n    print(\"Open\")\nelse:\n    print(\"Wrong PIN\")",
           do: [
-            "You type 1234. Predict the three True / False lines, then run it and check.",
-            "Run it again and type 4821.",
-            "Change == to = on the if line and run. Read the error, then fix it."
+            "Run it with 4821, then with a wrong PIN.",
+            "Take the quotes off line 1. Guess what 4821 does now, then try it.",
+            "Put them back. Use one `=` on line 4 and read what Python says."
           ],
-          say: "A comparison is a question Python answers with True or False. An if runs its indented block only when the answer is True, and else takes every other case. Two traps catch everybody. One equals sign stores a value and two compare. And the text \"7\" is not the number 7, so anything from input() needs int() before you compare it with a number.",
-          tip: "For 1234 the lines are False, True, False. The third is False whatever is typed: pin is the text \"4821\" and 4821 is a number. The single = gives a SyntaxError on line 8; have someone read it aloud. If asked why the PIN is in quotes: as a number, 0420 would turn into 420. Three minutes here, no more."
+          more: [
+            "Change `==` to `!=`. Who gets in now?"
+          ],
+          script: [
+            [
+              "say",
+              "Line 4 asks if two things are the same. For that you need two equals signs."
+            ],
+            [
+              "say",
+              "Run it with 4821, then with something wrong."
+            ],
+            [
+              "ask",
+              "Now take the quotes off line 1. Same PIN. Hands up if you think it still opens.",
+              "Most of the room."
+            ],
+            [
+              "say",
+              "Try it."
+            ],
+            [
+              "ask",
+              "Why won't it open?",
+              "Line 1's a number now, and what you type is text. It's the 44 thing again."
+            ],
+            [
+              "note",
+              "One equals sign where there should be two is the mistake you'll see most today. Python names the line when it happens."
+            ]
+          ],
+          look: "Open, then Wrong PIN for the same four digits.",
+          stuck: "What does input give you, text or a number?",
+          answer: [
+            "Without the quotes line 1 is a number. What you type is text, and text never equals a number.",
+            "One `=` on line 4: Python says that line stores a value, and nothing runs.",
+            "With `!=` everybody gets in except the person with the right PIN."
+          ]
         },
         {
-          title: "elif: find the bug",
-          kids: "This password rater has a bug, and it never crashes. What does it print for a length of 16?",
-          code: "length = int(input(\"Password length: \"))\n\nif length >= 8:\n    print(\"OK\")\nelif length >= 12:\n    print(\"Strong\")\nelse:\n    print(\"Too short\")",
-          do: [
-            "Predict what it prints for 16. Then run it.",
-            "Work out why Python never gets to the Strong line.",
-            "Fix it so 16 prints Strong, 9 prints OK and 5 prints Too short."
-          ],
-          say: "For more than two cases, put elif, short for else if, between if and else. This program is meant to rate a password by its length: 12 or more is Strong, 8 or more is OK, anything shorter is Too short. Predict what it prints for 16, then run it. The answer is wrong and there is no error, which is the hardest kind of bug to notice. Find out why, then fix it.",
-          tip: "16 prints OK. Do not explain why yet. Ask which condition Python tests first, and whether it is True for 16. The fix is to test >= 12 first. Some will write length >= 8 and length < 12 instead. That works too, and the word and gets its own step shortly. Hold the next step until most of the room has a fix, because its card gives the answer away."
-        },
-        {
-          title: "The first true branch wins",
+          title: "Is 20 strong?",
+          min: 2,
+          big: "15 characters or more is strong on its own. From 8 to 14 you need a second step, like a code from an app. What does this say about 20?",
           lesson: 1,
-          code: "length = int(input(\"Password length: \"))\n\nif length >= 12:\n    print(\"Strong\")\nelif length >= 8:\n    print(\"OK\")\nelse:\n    print(\"Too short\")",
+          code: "length = 20\n\nif length >= 8:\n    print(\"Needs a second step\")\nelif length >= 15:\n    print(\"Strong on its own\")\nelse:\n    print(\"Too short\")",
           do: [
-            "Write down what 7, 8, 11 and 12 should print. Then test all four.",
-            "Add a fourth rating: 16 or more prints Very strong. Decide where the new branch has to go.",
-            "Test 15 and 16."
+            "Say what you think it prints. Then run it.",
+            "Does that match the rule? If it doesn't, fix the code.",
+            "Try it with 20, then 10, then 5."
           ],
-          say: "16 printed OK because Python tests the conditions from the top, runs the first block that is True and skips the rest. 16 >= 8 is True, so the Strong test never ran. This is the fixed version, with the strictest test first. Bugs like this sit at the boundaries, the values where one branch hands over to the next, so those are the values to test. Then add a fourth rating without breaking the other three.",
-          tip: "7 is Too short, 8 and 11 are OK, 12 is Strong. The new branch has to go first: the top line becomes if length >= 16: and the old if turns into an elif. Put it any lower and 16 still prints Strong. A > typed for >= only shows up at the boundary values, which is why they get tested. Short on time? Do the boundary tests and leave the fourth rating."
+          more: [
+            "Once it works, change elif to if. What does 20 print now?"
+          ],
+          script: [
+            [
+              "say",
+              "If a password's the only lock, it should have 15 characters. This one's got 20."
+            ],
+            [
+              "ask",
+              "So what's it going to say?",
+              "Strong."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "No error, and it's still wrong. What's going on? Figure it out with the person next to you.",
+              "It stops at line 3. 20's more than 8, so that one runs and the rest gets skipped."
+            ],
+            [
+              "say",
+              "Fix it. Try 20 first, then 10, then 5."
+            ],
+            [
+              "note",
+              "15 and 8 come from the US standard. 8 is the least, and only with a second step, like a code from an app."
+            ]
+          ],
+          look: "Strong on its own, for 20.",
+          stuck: "Is 20 more than 8?",
+          answer: [
+            "Python runs the first part that's true and skips the rest. The test for 15 has to come first: `if length >= 15:`, then `elif length >= 8:`.",
+            "With a second if, 20 prints both lines, because both tests get asked."
+          ]
         },
         {
-          title: "and, or, not",
-          lesson: 2,
-          code: "pin = \"4821\"\nwrong_tries = 3\nentered = input(\"PIN: \")\n\nprint(entered == pin and wrong_tries < 3)\nprint(entered == pin or wrong_tries < 3)\nprint(not wrong_tries < 3)\n\nif wrong_tries < 3:\n    if entered == pin:\n        print(\"Open\")\n    else:\n        print(\"Wrong PIN\")\nelse:\n    print(\"Locked. Too many wrong tries.\")",
-          do: [
-            "Type 4821. Predict the three True / False lines and the last line, then run.",
-            "Set wrong_tries to 0. Predict again, then test with 4821 and with 1111.",
-            "Done early? Get the same behavior with no if inside an if. Use if, elif and else."
-          ],
-          say: "and is True only when both sides are True. or needs at least one. not flips the answer. You can also put an if inside an if: here the outer one asks whether the keypad is locked, and only if it is not does the inner one look at the PIN. Type the right PIN, 4821, and predict all four lines before you run it.",
-          tip: "With 4821 and wrong_tries = 3 the output is False, True, True, Locked. The thing to notice: the lock is tested before the PIN, so the right PIN still loses. If someone gets a prediction wrong, have them read the condition aloud as a sentence. Leave the flat version for the fast ones; it is most of lab challenge 1."
-        },
-        {
-          title: "while: brute force a PIN",
-          lesson: 3,
-          code: "import random\n\nsecret = random.randint(0, 9999)\nguess = 0\ntries = 1\nwhile guess != secret:\n    guess = guess + 1\n    tries = tries + 1\n\nprint(\"Cracked. The PIN was\", guess)\nprint(\"Tries it took:\", tries)\nprint(\"Possible PINs:\", 10 ** 4)",
-          do: [
-            "Run it three times. It picks a new random PIN each run. How long does each run take?",
-            "Delete the line guess = guess + 1 and run. Nothing comes back. Press Stop, work out why, then put the line back.",
-            "Make it a 5-digit PIN: change 9999 to 99999 and 10 ** 4 to 10 ** 5. Run it. How much longer does it take?"
-          ],
-          say: "A while loop repeats its block as long as its condition is True, and it checks again before every pass. This one is a brute-force attack: start at 0 and try every PIN in order until one matches. Notice that it attacks a PIN the program made up itself: random.randint(0, 9999) picks a whole number from 0 to 9999, with both ends included. The last two sentences on the card are the rule for every workshop, so read them now. Then run it a few times and see how long 10,000 possibilities last.",
-          tip: "Everyone should cause one infinite loop on purpose and stop it, so it is not a mystery later. Ask which line makes the condition False in the end; with no line changing guess, it cannot happen. tries starts at 1 because the PIN 0 counts as the first guess, and a result like 42 means the PIN 0042. One more digit is 10 times the work and it still falls in seconds. Do not go past 6 digits: the page stops any program after 15 seconds, and a slow laptop can hit that."
-        },
-        {
-          title: "What a lockout changes",
+          title: "Test every length",
+          min: 2,
+          big: "Line 1 runs the same test for one length after another. It says 6 and 17. What's the last length you'll see?",
           lesson: 4,
-          code: "pin = \"4821\"\nmax_tries = 3\ntries = 0\n\nwhile tries < max_tries:\n    entered = input(\"PIN: \")\n    tries = tries + 1\n    if entered == pin:\n        print(\"Vault open on try\", tries)\n        break\n    print(\"Wrong. Tries left:\", max_tries - tries)\n\nif entered != pin:\n    print(\"Locked.\")\nprint(f\"A blind guesser gets in {max_tries} times in {10 ** 4:,}\")",
+          code: "for length in range(6, 17):\n    if length >= 15:\n        print(length, \"strong on its own\")\n    elif length >= 8:\n        print(length, \"needs a second step\")\n    else:\n        print(length, \"too short\")",
           do: [
-            "Get locked out on purpose. Then run it again and get in on try 2.",
-            "Predict what prints if the right PIN comes on try 3. Then test it.",
-            "Change max_tries to 10 and read the last line. Is that still a safe vault?"
+            "Guess the last number. Then run it.",
+            "You only get four tests to prove this is right. Write down the four lengths you'd pick.",
+            "On line 1, change `range(6, 17)` to `range(20)`. Where does it start now?"
           ],
-          say: "Brute force only works with unlimited tries, so the defense is to count them. This keypad stops asking after three. One new word: break leaves the loop immediately, which is how we get out early when the PIN is right. Now the attacker's side: 3 blind guesses against 10 ** 4 PINs get in 3 times in 10,000. That is why phones and bank cards lock, and why a 4-digit PIN is fine behind a lockout and useless without one.",
-          tip: "Ask why the last if tests entered != pin and not tries == max_tries. Answer: the right PIN on the final try would be reported as Locked. That exact bug is waiting in lab challenge 2, so do not spell it out twice. The other way to write this loop, with no break, is while entered != pin and tries < max_tries."
+          more: [
+            "Change one `>=` to `>`. Which line of the output is different?"
+          ],
+          script: [
+            [
+              "ask",
+              "Line 1 says 6 and 17. What's the last number it's going to print? Tell the person next to you.",
+              "17, nearly everybody. It's 16."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "Say you only get four tests to check this thing. Which four lengths do you pick?",
+              "Random ones at first. Ask them where the answer changes. You want 7 and 8, then 14 and 15."
+            ],
+            [
+              "note",
+              "It stops before the second number. With only one number in the brackets it starts at 0."
+            ]
+          ],
+          look: "A list that goes from 6 to 16.",
+          stuck: "Where in the list does the answer change?",
+          answer: [
+            "16. It stops before the second number. `range(20)` goes from 0 to 19.",
+            "7, 8, 14 and 15. That's where the answer changes, so that's where a wrong `>` shows up."
+          ]
         },
         {
-          title: "Halving the search",
+          title: "Does 4821 open it?",
+          min: 2,
+          big: "4821 is the right PIN. You type 4821. Does this door open?",
+          lesson: 2,
+          code: "pin = \"4821\"\nwrong = 3\nentered = input(\"PIN: \")\n\nif entered == pin and wrong < 3:\n    print(\"Open\")\nelse:\n    print(\"Still locked\")",
+          do: [
+            "Vote first. Then run it and type 4821.",
+            "Make wrong 0 and change `and` to `or`. Now try any PIN you like.",
+            "Put `and` back and write `not` in front of `wrong < 3`. What does 4821 do now?"
+          ],
+          more: [
+            "Take `not` out again and swap lines 6 and 8. Make it right with `not` and one pair of brackets.",
+            "Make it say Locked after 3 wrong ones and Wrong PIN when only the PIN is bad. You can put an if inside an if."
+          ],
+          script: [
+            [
+              "ask",
+              "4821's the right PIN. If I type it in, does it open? Hands up for yes.",
+              "Most of them. Ask for the no hands too."
+            ],
+            [
+              "say",
+              "Okay, try it."
+            ],
+            [
+              "ask",
+              "Right PIN, and we're still locked out. Why?",
+              "It's broken. Ask them what's on line 2."
+            ],
+            [
+              "ask",
+              "Now make line 2 zero, and change \"and\" to \"or\". Which PINs work?",
+              "All of them. You can press Enter with nothing typed and you're in."
+            ],
+            [
+              "ask",
+              "Change it back to \"and\", and put \"not\" in front of \"wrong\". What does 4821 do?",
+              "Still locked, with zero wrong ones. \"not\" turned the question around."
+            ]
+          ],
+          look: "Still locked, then Open for anything, then Still locked again.",
+          stuck: "Line 2 says 3. Is 3 less than 3?",
+          answer: [
+            "`and` needs both sides to be true. wrong is 3, and 3 isn't less than 3.",
+            "With `or` one side is enough, and with wrong at 0 that side is always true.",
+            "`not` turns `wrong < 3` around. With 0 wrong ones it's False now, so even the right PIN stays locked out.",
+            "Swapped: `if not (entered == pin and wrong < 3):`. An if inside an if: `if wrong < 3:` outside, `if entered == pin:` inside, and an else for each."
+          ]
+        },
+        {
+          title: "Brute force a PIN",
+          min: 2,
+          big: "The computer picks a PIN and keeps it to itself. Then it tries 0, 1, 2 and so on until it gets it. How long will that take?",
+          lesson: 3,
+          code: "import random\n\nsecret = random.randint(0, 9999)\nguess = 0\nwhile guess != secret:\n    guess = guess + 1\n\nprint(\"The PIN was\", guess)\nprint(\"Tries:\", guess + 1)",
+          do: [
+            "Guess how many seconds. Then run it a few times.",
+            "Change line 3 to `secret = 9999`. That's the worst it can get. How long does it take?"
+          ],
+          more: [
+            "Put two more 9s on line 3, so it's a 6-digit PIN. Does that save it?",
+            "Why does line 9 say plus 1?"
+          ],
+          script: [
+            [
+              "say",
+              "This one picks a PIN and doesn't tell us. Then it tries 0, 1, 2, all the way up until it gets it."
+            ],
+            [
+              "ask",
+              "There's ten thousand of them. How long's that going to take? Somebody give me a guess.",
+              "An hour. A minute. Take three and say them back."
+            ],
+            [
+              "say",
+              "Same rule as always, only stuff we made. Run it."
+            ],
+            [
+              "ask",
+              "So how good is a 4-digit PIN?",
+              "Not very. Somebody might say it depends on the lock. Tell them to hang on to that."
+            ]
+          ],
+          look: "The PIN was, and a number. It's there right away.",
+          stuck: "What does line 6 do to guess?",
+          answer: [
+            "Less than a second, even for 9999. That's 10,000 tries.",
+            "Plus 1 because the first guess is 0, and that's a try too.",
+            "A 6-digit PIN is up to a million tries, and it still falls in a few seconds. Two more digits don't help much if nobody stops you."
+          ]
+        },
+        {
+          title: "It never stops",
+          min: 1,
+          big: "Nearly the same program, and this one freezes. One line is different. Which one?",
+          code: "import random\n\nsecret = random.randint(0, 9999)\nguess = 0\nwhile guess != secret:\n    guess + 1\n\nprint(\"The PIN was\", guess)",
+          do: [
+            "Run it. Press Stop when you've seen enough.",
+            "Find the line, fix it and run it again."
+          ],
+          more: [
+            "Before you fix it, put `print(guess)` inside the loop. What do you see?"
+          ],
+          script: [
+            [
+              "say",
+              "This one freezes on purpose. Run it, and hit Stop when you've seen enough."
+            ],
+            [
+              "ask",
+              "It's nearly the same program. What did I change?",
+              "Line 6. It adds 1 and doesn't save it."
+            ],
+            [
+              "ask",
+              "So what's guess the whole time?",
+              "0. It keeps asking if 0 is right."
+            ],
+            [
+              "say",
+              "Fix it and run it again."
+            ]
+          ],
+          look: "Nothing until they press Stop. After 15 seconds the page stops it for them.",
+          stuck: "Line 6 adds 1. Where does it save the answer?",
+          answer: "`guess = guess + 1`. Without the = Python works out the number and drops it, so guess stays 0 and the loop never ends."
+        },
+        {
+          title: "Three tries, then locked",
+          min: 3,
+          big: "Three tries and the loop is over. When it ends, how can you tell if somebody got in?",
           lesson: 5,
-          code: "secret = 73\nlow = 1\nhigh = 100\ntries = 0\nguess = 0\n\nwhile guess != secret:\n    guess = (low + high) // 2\n    tries = tries + 1\n    print(\"Try\", tries, \"guess\", guess)\n    if guess < secret:\n        low = guess + 1\n    elif guess > secret:\n        high = guess - 1\n\nprint(\"Cracked. Tries used:\", tries)\nprint(\"2 ** 7 =\", 2 ** 7)",
+          code: "pin = \"4821\"\ntries = 0\nwhile tries < 3:\n    entered = input(\"PIN: \")\n    tries = tries + 1\n    if entered == pin:\n        break\n\nprint(\"Tries:\", tries)",
           do: [
-            "Run it. Then set secret to the number you think is hardest to find.",
-            "Find a secret that takes all 7 tries. Can anyone make it take 8?",
-            "Change high to 500 and pick a secret in that range. Predict the worst case first, using powers of 2."
+            "Get it wrong three times. Then run it again and get it right on the last try.",
+            "Add an if at the bottom that prints Open or Locked. It has to be right both times."
           ],
-          say: "Back to the warm-up. This program plays the guesser: it always guesses the middle of what is left, then throws away the half the code cannot be in. 100 possibilities drop to 50, 25, 12, 6, 3, 1, so 7 guesses always work, and 2 ** 7 is 128, which covers it. Here is the part that matters for security. The vault lost because it said higher or lower, and a lock that only says wrong leaves the attacker trying everything.",
-          tip: "100 and 2 both take 7 tries and nothing from 1 to 100 takes 8. With high = 500 the worst case is 9, since 2 ** 9 = 512 is the first power of 2 above 500, and a secret of 500 takes all 9. Compare with the claims on the board from the warm-up. If a secret is set above high the loop never finds it, and the page stops the program for printing too much; let it happen once, then ask why."
+          more: [
+            "Delete lines 6 and 7, then type the right PIN first. What was `break` doing for you?",
+            "How many tries would give somebody a 1 in 100 chance?"
+          ],
+          script: [
+            [
+              "say",
+              "Now you only get three tries. Get them all wrong. Then run it again and get it right on the last one."
+            ],
+            [
+              "ask",
+              "It said 3 both times. So how do you know if they got in?",
+              "You look at what they typed."
+            ],
+            [
+              "say",
+              "Put an if at the bottom that says Open or Locked. It has to be right both times."
+            ],
+            [
+              "ask",
+              "Somebody who doesn't know the PIN gets three tries. What are their chances?",
+              "3 in 10,000. You'll hear 1 in 3 as well. Ask how many PINs there are."
+            ]
+          ],
+          look: "Tries: 3, and then Open or Locked under it.",
+          stuck: "What's in entered when the loop is over?",
+          answer: [
+            "`if entered == pin:` prints Open, and `else:` prints Locked. If you check tries, a right PIN on the last try gets called Locked.",
+            "Without break it keeps asking, even after the right PIN.",
+            "100 tries out of 10,000 is 1 in 100."
+          ]
         },
         {
-          title: "Code lab",
-          kids: "Three challenges: a door policy, a keypad with three bugs, and how long a code has to be.",
+          title: "Cut it in half",
+          min: 2,
+          big: "Back to 1 to 100. Guess the middle every time and half of what's left is gone. So how many guesses is that?",
+          lesson: 6,
+          code: "left = 100\nguesses = 0\nwhile left > 0:\n    left = left // 2\n    guesses = guesses + 1\n    print(\"Guess\", guesses, \"leaves\", left)",
           do: [
-            "Open the Code lab.",
-            "Test the awkward cases yourself before you press Check my code: exactly 3 failed attempts, the right PIN on the last try.",
-            "Stuck for two minutes? Read the hint, then ask."
+            "Run it. Which number on the board was right?",
+            "Change 100 to 1000000. Guess how many it takes, then run it."
+          ],
+          more: [
+            "How many guesses would a 4-digit PIN take if the keypad said higher or lower?"
+          ],
+          script: [
+            [
+              "say",
+              "Back to your numbers on the board. You guess the middle every time, so half of what's left is gone."
+            ],
+            [
+              "ask",
+              "Run it. Who was right?",
+              "Whoever said 7."
+            ],
+            [
+              "ask",
+              "So how many for a million? Guess before you run it.",
+              "70,000. 500. It's 20."
+            ],
+            [
+              "ask",
+              "Okay, so why does a real keypad only ever say wrong?",
+              "Higher or lower would give it away. You'd be in after 14 guesses."
+            ]
+          ],
+          look: "Guess 7 leaves 0. For a million it's guess 20.",
+          stuck: "100 numbers and you guess 50. How many can it still be?",
+          answer: [
+            "7 for 100, 20 for a million. Twice as many numbers is only one more guess.",
+            "10,000 PINs take 14."
+          ]
+        },
+        {
+          title: "Practice problems",
+          min: 11,
+          big: "Eight short problems. Solve any four, then do the case.",
+          do: [
+            "Open the code lab and start with problem 1.",
+            "Press Run as often as you like. When it looks right, press Check my code.",
+            "Stuck for two minutes? Open a hint or put your yellow note up."
+          ],
+          more: [
+            "5 and 6 look different from the others. 7 and 8 are the hard ones."
           ],
           go: "activity",
-          say: "Code lab, three challenges. The checks run your program with several inputs, including the awkward ones, so test those yourself first. Challenge 2 is already written and has three bugs. None of them is a syntax error, so Python will not point at them. You have to test it the way someone trying to break it would.",
-          tip: "Challenge 1: the Locked test has to come first. Challenge 2: or should be and, the counter must go up before the tries-left line, and the last if should test entered == pin. Challenge 3: the loop runs while choices ** length <= budget, and the equals part matters. Anyone still on challenge 3 when project time starts should move on and finish it at home."
+          script: [
+            [
+              "say",
+              "Open the code lab. There's eight problems and you need four. Then there's a case."
+            ],
+            [
+              "say",
+              "If something's red, read that sentence before you change anything. It says which row went wrong and what came out."
+            ],
+            [
+              "do",
+              "Walk the same way around the room every time. Stop at any red message that's been there for more than a minute."
+            ],
+            [
+              "ask",
+              "Read me the line you think is wrong. What does it do?",
+              "They often hear the mistake while they're reading it to you."
+            ]
+          ],
+          look: "Three or four green check marks after ten minutes.",
+          stuck: "What should that row print, and what did yours print?",
+          answer: "All eight solutions are in the answer key on your run sheet."
+        },
+        {
+          title: "The keypad that never locks",
+          min: 7,
+          big: "On Saturday night somebody typed wrong PIN after wrong PIN at the arcade's office door. It never locked them out, and then they got in.",
+          do: [
+            "Open the Case tab in the code lab.",
+            "Start at question 1. When you get to the keypad's code, read it to each other, one line at a time.",
+            "Three right answers finish it."
+          ],
+          more: [
+            "Get all five. Then tell a leader how you'd fix the keypad."
+          ],
+          go: "activity",
+          script: [
+            [
+              "say",
+              "Hands off the keyboards for a second."
+            ],
+            [
+              "say",
+              "Saturday night, somebody stood at the arcade's office door and typed wrong PIN after wrong PIN. It never locked them out. Then they got in."
+            ],
+            [
+              "ask",
+              "What's a keypad supposed to do after a few wrong ones?",
+              "Lock. Beep. Make you wait."
+            ],
+            [
+              "say",
+              "You've got this one's code, and a log of every key they pressed. Open the Case tab and do it in pairs."
+            ],
+            [
+              "do",
+              "Two minutes before the end, stop everybody."
+            ],
+            [
+              "ask",
+              "What's wrong with that keypad? And who was it?",
+              "A line number, then a name. Keep asking how they know."
+            ]
+          ],
+          look: "Three answers checked off, and somebody scrolling through the log.",
+          stuck: "What does that line do to the count?",
+          answer: "The answers are in the answer key on your run sheet, so they don't end up on the projector."
         },
         {
           title: "Project: crack the vault",
-          kids: "Build the vault: a random code, Too low / Too high hints, and a lockout after 7 tries. Then try to beat it.",
+          min: 10,
+          big: "Build a vault that picks a secret number and locks after seven wrong guesses.",
           do: [
-            "Open the Project. Read the three numbered comments before you type anything.",
-            "Build one part, run it, then build the next. Vault size 1 is the quick test: the code has to be 1.",
-            "Play it at size 100 using halving. Then press Check my code and Turn in."
+            "Open the Project task and read all the steps.",
+            "Do step 1 and run it before you start step 2.",
+            "Press Check my code, write your note, then press Turn in."
           ],
           go: "takehome",
-          say: "The project is the vault from the warm-up, and you write both the lock and the game. It asks how big the vault is, picks a random code, answers each miss with Too low or Too high, and locks after 7 tries. The numbered comments are the plan: build one part, run it, then the next. Test with vault size 1 first, because then you know the code. When it works, play size 100 with halving and decide whether 7 tries protects anything.",
-          tip: "The usual bugs: hint lines not indented inside the loop; else: print(\"Too high\"), which also fires on a correct guess; and deciding win or loss with tries == max_tries, which turns a win on try 7 into a loss. Ask what is true after the loop only if they won. The checks look for the words cracked and locked, so those belong in the two ending lines and nowhere else."
-        },
-        {
-          title: "Drill",
-          kids: "Quick practice. Get 8 right. Some questions review last week.",
-          do: [
-            "Open the Drill.",
-            "Trace each piece of code line by line before you pick an answer."
+          script: [
+            [
+              "say",
+              "Now you build the vault. It picks a secret number, and you get seven tries to crack it."
+            ],
+            [
+              "say",
+              "Read all the steps first. Then do step 1 and run it before you touch step 2."
+            ],
+            [
+              "ask",
+              "If I get it right on try 7, is that cracked or locked?",
+              "Both. It's cracked, so the end has to look at the guess. tries says 7 either way."
+            ],
+            [
+              "note",
+              "Get them to test with vault size 1. The code has to be 1, so they know what should happen. Anybody who isn't done finishes at home."
+            ]
           ],
-          go: "drill",
-          say: "The drill keeps going until you have 8 right, and a question you miss comes back. Trace the code one line at a time, the way Python does, and do not guess from the shape of it. About a third of the questions are from Week 1.",
-          tip: "If time is short, send everyone to the quiz first. The drill works just as well at home."
+          look: "Too high, Too low, then cracked or locked.",
+          stuck: "Read me your while line. When should it stop?",
+          answer: "One finished version is in the answer key on your run sheet."
         },
         {
           title: "Quiz and wrap-up",
-          kids: "Three questions, two right to pass. Each one needs you to trace code or work out a number.",
+          min: 4,
+          big: "Three questions. You need two.",
           do: [
-            "Open the Quiz. Work on paper if it helps.",
-            "Check that your project says Turned in, or finish it at home."
+            "Open the Quiz task.",
+            "Check that your project says Turned in.",
+            "The Drill is for home: eight right answers and you're done."
           ],
           go: "quiz",
-          say: "Three questions, and each one needs you to trace code or do a calculation, so take your time. Then check that your project says Turned in. If it is not finished, the site works from home. Next week the secret is a message and not a number: we write a cipher, then break it with the brute force you learned today."
+          script: [
+            [
+              "say",
+              "Quiz time. You need two out of three, and paper's allowed."
+            ],
+            [
+              "do",
+              "With three minutes left: \"Get your vault to run, even if it's not finished.\""
+            ],
+            [
+              "ask",
+              "So when's a 4-digit PIN okay, and when isn't it?",
+              "It's okay if the lock stops you after a few tries. It's bad if somebody can keep going."
+            ],
+            [
+              "say",
+              "Next time there's four notes by the copier that nobody can read. You're going to read them."
+            ],
+            [
+              "note",
+              "Show them where the Drill is. It's for home."
+            ]
+          ],
+          look: "Turned in, next to the project.",
+          stuck: "What's in wait and total after the first time around?",
+          answer: "The quiz answers are on your run sheet."
         }
       ],
       activity: {
-        type: "pylab",
-        title: "Code lab: decisions and loops",
-        intro: "Three challenges. The checks run your code with several inputs, including edge cases, so test it yourself before you check it.",
-        challenges: [
-          {
-            title: "Door policy",
-            prompt: "A keypad knows two things: how many failed attempts there have been, and what was just typed. Print exactly one line. Locked if there are already 3 or more failed attempts, even when the PIN is right. Open if the PIN is right. Otherwise Wrong PIN and how many tries are left before the lock, once this miss is counted.",
-            starter: "pin = \"4821\"\nfailed = int(input(\"Failed attempts so far: \"))\nentered = input(\"PIN: \")\n\n# Print exactly one of these lines:\n#   Locked                     3 or more failed attempts already, whatever was typed\n#   Open                       the PIN is right\n#   Wrong PIN. Tries left: N   N = tries left before the lock, after this miss\n",
-            hint: "Python runs the first branch that is True, so decide which question has to be asked first. For the tries left: the lock comes at 3 failed attempts, and this miss is one more.",
-            checks: [
-              {
-                say: "Right PIN, no failed attempts: Open",
-                inputs: [
-                  "0",
-                  "4821"
-                ],
-                out: "open",
-                notOut: "locked|wrong"
-              },
-              {
-                say: "Right PIN, but 3 failed attempts already: Locked",
-                inputs: [
-                  "3",
-                  "4821"
-                ],
-                out: "locked",
-                notOut: "open"
-              },
-              {
-                say: "Right PIN with 2 failed attempts: still Open",
-                inputs: [
-                  "2",
-                  "4821"
-                ],
-                out: "open",
-                notOut: "locked|wrong"
-              },
-              {
-                say: "Wrong PIN on the first attempt: Tries left: 2",
-                inputs: [
-                  "0",
-                  "1111"
-                ],
-                out: "^(?=[\\s\\S]*wrong)(?=[\\s\\S]*\\b2\\b)",
-                notOut: "open|locked"
-              },
-              {
-                say: "Wrong PIN with 2 failed attempts: Tries left: 0",
-                inputs: [
-                  "2",
-                  "9999"
-                ],
-                out: "^(?=[\\s\\S]*wrong)(?=[\\s\\S]*\\b0\\b)",
-                notOut: "open|locked"
-              },
-              {
-                say: "Wrong PIN with 5 failed attempts: Locked",
-                inputs: [
-                  "5",
-                  "1111"
-                ],
-                out: "locked",
-                notOut: "open"
-              }
-            ]
-          },
-          {
-            title: "Fix the keypad",
-            prompt: "This keypad should give 3 tries, stop asking as soon as the PIN is right, say how many tries are left after each miss, and finish with Open on try N or Locked. It has 3 bugs. None of them is a syntax error, so Python will not point at them. Test it, find them and fix them.",
-            starter: "pin = \"4821\"\nmax_tries = 3\ntries = 0\nentered = \"\"\n\nwhile entered != pin or tries < max_tries:\n    entered = input(\"PIN: \")\n    if entered != pin:\n        print(\"Wrong. Tries left:\", max_tries - tries)\n    tries = tries + 1\n\nif tries < max_tries:\n    print(\"Open on try\", tries)\nelse:\n    print(\"Locked\")\n",
-            hint: "One bug is a single word on the while line: read the condition aloud as a sentence. One is two lines in the wrong order. The last one only shows up when the right PIN comes on the final try.",
-            checks: [
-              {
-                say: "Right PIN first time: stops asking and prints Open on try 1",
-                inputs: [
-                  "4821"
-                ],
-                out: "open[^\\n]*\\b1\\b",
-                notOut: "locked|wrong"
-              },
-              {
-                say: "One miss says Tries left: 2, then it opens on try 2",
-                inputs: [
-                  "1111",
-                  "4821"
-                ],
-                out: "wrong[^\\n]*\\b2\\b[\\s\\S]*open[^\\n]*\\b2\\b"
-              },
-              {
-                say: "Three misses: Tries left: 0, then Locked, and it stops asking",
-                inputs: [
-                  "1111",
-                  "2222",
-                  "3333"
-                ],
-                out: "wrong[^\\n]*\\b0\\b[\\s\\S]*locked",
-                notOut: "open"
-              },
-              {
-                say: "Right PIN on the third try still opens",
-                inputs: [
-                  "1111",
-                  "2222",
-                  "4821"
-                ],
-                out: "open[^\\n]*\\b3\\b",
-                notOut: "locked"
-              }
-            ]
-          },
-          {
-            title: "How long is long enough?",
-            prompt: "A code is built from characters, and each character has a fixed number of choices: 10 for digits, 26 for lowercase letters. An attacker can afford a certain number of guesses. Find the shortest length that gives MORE possible codes than the attacker has guesses, then print that length and the number of possible codes. Edge case: with fewer than 2 choices per character no length is ever enough, so print Impossible and do not loop.",
-            starter: "choices = int(input(\"Choices per character: \"))\nbudget = int(input(\"Guesses the attacker can afford: \"))\nlength = 1\n\n# If choices is less than 2, print Impossible.\n# Otherwise:\n#   keep adding 1 to length while the number of possible codes\n#   (choices ** length) is NOT more than budget,\n#   then print the length and the number of possible codes.\n",
-            hint: "Say the loop condition as a question: is the number of codes still not more than the budget? Test the case where the two are exactly equal. The loop sits inside else, so its block is indented twice.",
-            checks: [
-              {
-                say: "Uses a while loop",
-                src: "\\bwhile\\b"
-              },
-              {
-                say: "Digits against 5,000 guesses: length 4 (10,000 codes)",
-                inputs: [
-                  "10",
-                  "5000"
-                ],
-                out: "^(?=[\\s\\S]*\\b4\\b)(?=[\\s\\S]*\\b10,?000\\b)"
-              },
-              {
-                say: "Edge case: digits against exactly 10,000 guesses needs length 5 (100,000 codes)",
-                inputs: [
-                  "10",
-                  "10000"
-                ],
-                out: "^(?=[\\s\\S]*\\b5\\b)(?=[\\s\\S]*\\b100,?000\\b)"
-              },
-              {
-                say: "Lowercase letters against 1,000,000 guesses: length 5 (11,881,376 codes)",
-                inputs: [
-                  "26",
-                  "1000000"
-                ],
-                out: "^(?=[\\s\\S]*\\b5\\b)(?=[\\s\\S]*\\b11,?881,?376\\b)"
-              },
-              {
-                say: "A budget of 5 against digits: length 1 (10 codes), the loop never runs",
-                inputs: [
-                  "10",
-                  "5"
-                ],
-                out: "^(?=[\\s\\S]*\\b1\\b)(?=[\\s\\S]*\\b10\\b)",
-                notOut: "impossible"
-              },
-              {
-                say: "2 choices against 100 guesses: length 7 (128 codes)",
-                inputs: [
-                  "2",
-                  "100"
-                ],
-                out: "^(?=[\\s\\S]*\\b7\\b)(?=[\\s\\S]*\\b128\\b)",
-                notOut: "impossible"
-              },
-              {
-                say: "1 choice per character: prints Impossible and stops",
-                inputs: [
-                  "1",
-                  "50"
-                ],
-                out: "impossible"
-              }
-            ]
-          }
-        ]
+        type: "practice",
+        title: "Code lab"
       },
       quiz: [
         {
-          q: "A loop starts with n = 100 and count = 0. While n > 1, it does n = n // 2 and then count = count + 1. What is count when the loop ends?",
+          q: "This password is long, but it's on the list of common ones. What does the code print?",
+          code: "length = 16\ncommon = True\nif length >= 15 and not common:\n    print(\"Strong on its own\")\nelif common:\n    print(\"Pick another one\")\nelse:\n    print(\"Needs a second step\")",
           options: [
-            "7",
-            "6",
-            "50"
-          ],
-          answer: 1,
-          why: "n goes 100, 50, 25, 12, 6, 3, 1. That is 6 halvings, and the loop stops when n reaches 1. 50 is n after one pass, not the count."
-        },
-        {
-          q: "A keypad loop starts with the line while entered != pin or tries < 3: and the player types the right PIN on try 1, so tries is now 1. What happens next?",
-          options: [
-            "The loop ends, because the PIN is right",
-            "Python stops with an error",
-            "It asks again, because tries < 3 is still True and or needs only one True side"
-          ],
-          answer: 2,
-          why: "or is True when at least one side is True. entered != pin is now False, but tries < 3 is True, so the loop carries on. The line needs and: keep going only while the PIN is wrong and there are tries left."
-        },
-        {
-          q: "A lock has a 3-digit PIN and locks for good after 5 wrong tries. An attacker guesses blindly, a different PIN each time. What are the chances of getting in?",
-          options: [
-            "1 in 200",
-            "1 in 1,000",
-            "Certain, because a loop can try all 1,000 PINs in under a second"
+            "Pick another one",
+            "Strong on its own",
+            "Needs a second step"
           ],
           answer: 0,
-          why: "There are 10 ** 3 = 1,000 PINs and the lockout allows 5 guesses, so the odds are 5 in 1,000, which is 1 in 200. 1 in 1,000 would be the odds with a single guess. Trying all of them only works when nothing limits the tries."
+          why: "16 is long enough, but the first if also wants it to be not common, and it is common. So Python goes on to the elif, and that one's true. You get Strong if you only look at the length. The else only runs when nothing above it was true."
+        },
+        {
+          q: "After every wrong PIN you have to wait twice as long as before. What does this print?",
+          code: "wait = 1\ntotal = 0\nwhile wait < 10:\n    total = total + wait\n    wait = wait * 2\nprint(total)",
+          options: [
+            "7",
+            "16",
+            "15"
+          ],
+          answer: 2,
+          why: "total gets 1, then 2, then 4, then 8. That's 15. Now wait is 16, so the loop stops. 16 is what's in wait at the end, and 7 is what you get if you stop before the 8."
+        },
+        {
+          q: "A keypad has a 4-digit PIN. After every 3 wrong ones it locks for a minute, and then you can go on. About how long does it take to try all 10,000?",
+          options: [
+            "About 3 hours",
+            "A bit more than 2 days",
+            "About 7 days"
+          ],
+          answer: 1,
+          why: "10,000 PINs in groups of 3 is about 3,333 waits of a minute each. That's 55 hours, so a bit more than 2 days. 7 days is a minute for every single PIN. 3 hours is one PIN a second with no waiting at all."
         }
       ],
       task: {
-        type: "project",
         title: "Crack the vault",
-        prompt: "Build a vault game. The vault picks a secret code, answers each wrong guess with Too low or Too high, and locks after 7 tries. Then find out whether that lockout really protects it.",
+        prompt: "Build a vault that picks a secret number. You guess, it says Too low or Too high, and after 7 wrong guesses it locks. Then play it, and find out if the lock really keeps you out.",
         steps: [
-          "Ask for the vault size, then pick the secret code with random.randint(1, top).",
-          "Loop while the guess is wrong and there are tries left. Each pass: ask for a guess, turn it into a number with int(), and add 1 to tries.",
-          "After a miss, print Too low or Too high, and how many tries are left.",
-          "After the loop, work out how it ended. A win prints the word cracked and the number of tries. A loss prints the word locked and reveals the code. Use those two words only in those two lines, because the checks look for them.",
-          "Test three cases: vault size 1 (the code must be 1), a win on exactly the 7th try, and a lockout.",
-          "Play vault size 100 using halving. In your turn-in note, say whether 7 tries protects a vault of 100, and why."
+          "The starter asks how big the vault is and saves it in top. Under it, pick the secret code with random.randint(1, top).",
+          "Write a loop that keeps going while the guess is wrong and there are tries left. Each time around, ask for a guess, turn it into a number with int(), and add 1 to tries.",
+          "After a wrong guess, print Too low or Too high and how many tries are left.",
+          "After the loop, say how it ended. If they got it, print a line with the word cracked and the number of tries. If they didn't, print a line with the word locked and the secret code. Use those two words only there, because the checks look for them.",
+          "Test it with vault size 1, because then the code has to be 1. Get it right on the first try, then on the 7th try, then not at all.",
+          "Play a vault of 100 and always guess the middle. In your note, say if 7 tries keeps somebody out of a vault that size, and why."
         ],
         stretch: [
-          "After the game ends, print the fewest tries that always wins for this vault size: count how many times you can halve top with // before it reaches 0. For 100 it should print 7.",
-          "What is the largest vault size that 7 tries always beats? Work it out with powers of 2, test it with your game, and put the number and your reasoning in a comment.",
-          "Warmer or colder: from the second guess on, also say whether this guess is closer to the code than the one before. abs(guess - secret) tells you how far off a guess is."
+          "When the game is over, print how many guesses would always have been enough for a vault that size. The loop from the step called Cut it in half can count that for you. For 100 it's 7.",
+          "What's the biggest vault that 7 tries always beats? Work it out, test it with your game, and put the number and your reason in a comment.",
+          "Warmer or colder: from the second guess on, also say if this guess is closer than the last one. abs(guess - secret) tells you how far off a guess is."
         ],
-        starter: "# Crack the vault\nimport random\n\nmax_tries = 7\ntop = int(input(\"Vault size (the largest code it can pick): \"))\n\n# 1. Pick the secret code: a random whole number from 1 to top.\n\ntries = 0\nguess = 0\nprint(f\"Vault armed. The code is a whole number from 1 to {top}. You get {max_tries} tries.\")\n\n# 2. Loop while the guess is wrong AND there are tries left.\n#    Each pass: ask for a guess (as a number) and count the try.\n#    After a miss, print Too low or Too high, and how many tries are left.\n\n# 3. The loop is over. Work out how it ended.\n#    Win:  print a line with the word cracked and the number of tries.\n#    Loss: print a line with the word locked and reveal the code.\n",
+        starter: "# Crack the vault\nimport random\n\nmax_tries = 7\ntop = int(input(\"How big is the vault? \"))\n\n# 1. Pick the secret code, from 1 to top.\n\ntries = 0\nguess = 0\nprint(f\"The code is from 1 to {top}.\")\nprint(f\"You get {max_tries} tries.\")\n\n# 2. Loop while the guess is wrong\n#    and there are tries left. Each time:\n#    ask for a guess and count the try.\n#    Wrong? Say Too low or Too high,\n#    and how many tries are left.\n\n# 3. After the loop, how did it end?\n#    Got it: cracked, and the tries used.\n#    Didn't: locked, and the secret code.\n",
         checks: [
           {
             say: "Picks the secret code with random.randint",
@@ -1702,38 +2007,43 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
           }
         ],
         rubric: [
-          "It runs with no errors: it asks for the vault size, picks a random code and takes guesses.",
-          "After every miss it prints the correct hint (Too low or Too high) and the number of tries left.",
-          "It stops on a win or after 7 tries and prints the right ending for each, including a win on the 7th try.",
-          "The turn-in note explains why halving beats a vault of 100 in 7 tries, or the program includes a working stretch goal."
+          "It runs with no errors, asks for the vault size, picks a random code and takes guesses.",
+          "After every wrong guess it says Too low or Too high, whichever is right, and how many tries are left.",
+          "It stops after a right guess or after 7 tries and prints the right ending, even when the 7th try is the right one.",
+          "The note explains why always guessing the middle beats a vault of 100 in 7 tries, or the program has a stretch goal that works."
         ]
       },
       plan: {
         materials: [
-          "Laptops",
-          "Projector showing Teach mode",
-          "Whiteboard for the warm-up claims and guess counts"
+          "Laptops (one each, or one for two)",
+          "A projector showing Teach mode, and your phone for the script",
+          "The class code on the board, with room next to it for the guesses in step 1",
+          "Paper and pencils, and blue and yellow sticky notes"
         ],
         steps: [
           {
             min: 4,
-            what: "Warm-up: fewest guesses that always crack a code from 1 to 100. Pairs commit to a number."
+            what: "Wristbands at the door. Everybody logs in, then shuts the laptop for step 1."
           },
           {
-            min: 18,
-            what: "Teach steps 2 to 8, predict then run: comparisons and if / else, the elif order bug and why the first true branch wins, and / or / not, brute-forcing a PIN, lockout and break, halving the search"
+            min: 19,
+            what: "Steps 1 to 9: guess it, run it, change it. Running late? Do only the first two lines of Your turn."
           },
           {
-            min: 13,
-            what: "Code lab: door policy, fix the keypad, how long is long enough"
+            min: 11,
+            what: "Practice problems in the code lab. Four out of eight is enough."
           },
           {
-            min: 15,
-            what: "Project: crack the vault with hints and a 7-try lockout. Turn in (or finish at home)."
+            min: 7,
+            what: "The case: The keypad that never locks, in pairs"
           },
           {
-            min: 5,
-            what: "Quiz and wrap-up. The drill is for anyone who finishes early, and for home."
+            min: 10,
+            what: "Project: crack the vault. Start it here, finish it at home."
+          },
+          {
+            min: 4,
+            what: "Quiz and wrap-up. The drill is for home."
           }
         ]
       }
@@ -1750,384 +2060,660 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "MS-ALG-PS-03 Verify the accuracy of an algorithm for given inputs",
         "HS-SYS-SE-31 Identify different types of cybersecurity and physical security measures and the trade-offs for users, data, and devices"
       ],
-      learn: "How to loop through text, turn letters into numbers with ord() and chr(), wrap around with % 26, and why a cipher with only 25 keys falls to brute force.",
-      do: "Crack a coded message without being given the key, then write a cipher machine that encrypts and decrypts real text.",
-      takeHome: "A working Caesar cipher machine, and the reason real encryption uses 2 ** 128 keys and not 25.",
+      learn: "How to go through text one letter at a time, turn letters into numbers with ord() and chr(), wrap around with % 26, and why a cipher with 25 keys falls in a second.",
+      do: "Crack a locked message without the key, read four strange notes from an arcade, then build a cipher machine that works on real text.",
+      takeHome: "A Caesar cipher machine you wrote yourself, and the reason real encryption has 2 ** 128 keys in place of 25.",
       lesson: [
         {
           h: "Plaintext, ciphertext, key",
-          p: "A cipher scrambles a message so that only someone with the key can read it. The readable message is the plaintext and the scrambled one is the ciphertext. A Caesar cipher shifts every letter the same number of places along the alphabet, and that number is the key. With key 3, A becomes D and HELLO becomes KHOOR. Julius Caesar is said to have used a shift of 3 for private letters about 2,000 years ago."
+          p: [
+            "Plaintext is a message you can read. Ciphertext is what it looks like once it's locked. The key is the secret that locks it and opens it again. Locking is called encrypting. Opening is called decrypting.",
+            "In a Caesar cipher the key is a number, and every letter moves that many places down the alphabet. With key 3, A turns into D. It's named after Julius Caesar, and a Roman writer says he used a 3.",
+            "Without the key there are two ways in. Guess a word that has to be in there, like THE. Or try every key until one of them gives you English."
+          ]
         },
         {
-          h: "Looping through text",
-          p: "A string is a row of characters. for ch in message: runs the indented lines once for each character, and ch holds the current one. message[0] is the first character, because positions start at 0, so the last one is message[len(message) - 1]. To build a new string, start with result = \"\" before the loop and add to it inside: result = result + ch."
+          h: "Going through text",
+          p: [
+            "Every character in a text has a position, and the first one is 0. `word[0]` is the first letter and `len(word)` is how many there are, so the last one is at `len(word) - 1`. Go one further and you get an IndexError.",
+            "`for ch in word:` runs the lines under it once for every character. If you need the position too, use `for i in range(len(word)):` and get the letter with `word[i]`.",
+            "To build a new text, start with an empty one and add a character every time around. `built + ch` puts it at the end. `ch + built` puts it in front, so the word comes out backwards."
+          ],
+          code: "word = \"FALCON\"\nbuilt = \"\"\nfor ch in word:\n    built = ch + built\nprint(built)   # NOCLAF"
         },
         {
           h: "ord() and chr()",
-          p: "A computer stores every character as a number. ord(\"A\") is 65, ord(\"B\") is 66, and so on up to ord(\"Z\"), which is 90. Lowercase letters start at ord(\"a\"), which is 97. chr() goes the other way: chr(66) is \"B\". So ord(ch) - ord(\"A\") turns a capital letter into its spot in the alphabet: 0 for A, up to 25 for Z."
+          p: [
+            "A computer keeps every character as a number. `ord(\"A\")` is 65, and `chr(65)` is A. Capitals go from 65 to 90, small letters from 97 to 122, and the character 7 is number 55.",
+            "For a cipher you want A to be 0. `ord(ch) - ord(\"A\")` does that, so A is 0, B is 1 and Z is 25. In here we call that number the spot. `chr(spot + ord(\"A\"))` turns it back into a letter.",
+            "Letters from other alphabets have numbers too, all of them above 127. A few look exactly like ours. To a computer they're different letters."
+          ]
         },
         {
           h: "Shift, then wrap with % 26",
-          p: "To shift a capital letter, find its spot, add the key, wrap, and turn it back into a letter: new_spot = (spot + key) % 26, then chr(new_spot + ord(\"A\")). % 26 gives the remainder after dividing by 26, so the answer always lands between 0 and 25. Y is spot 24, and (24 + 3) % 26 is 1, which is B. Negative keys work too: (2 - 5) % 26 is 23, so C with key -5 becomes X. So decrypting is just encrypting with the negative key."
+          p: [
+            "To move a letter, turn it into its spot, add the key and turn it back. Y is spot 24. Add 3 and you're at 27, and there is no spot 27.",
+            "`% 26` keeps what's left over once all the 26s are out. 27 leaves 1, and that's B. The adding needs brackets, `(spot + key) % 26`, because Python does `%` before `+`.",
+            "A minus key goes backwards, and `%` still gives you a number from 0 to 25. Key 29 is once around plus 3, so it does the same as key 3. To undo key 3 you use -3, or 26 minus 3, which is 23."
+          ]
         },
         {
-          h: "Only shift the letters",
-          p: ".isalpha() is True for a letter, .isupper() for a capital and .islower() for a lowercase letter. Spaces, digits and punctuation are not letters, so the cipher copies them across unchanged. Capitals are measured from ord(\"A\") and lowercase letters from ord(\"a\"). Measure from the wrong place and two different characters can turn into the same letter. After that nobody can decrypt the message, even with the key."
+          h: "What kind of character is it?",
+          p: [
+            "`ch.isalpha()` is True for a letter and `ch.isdigit()` is True for a digit. `ch.isupper()` and `ch.islower()` tell capitals and small letters apart.",
+            "A cipher should only move letters. Spaces, digits and commas go into the result the way they are. Small letters move like capitals do, but you measure them from `ord(\"a\")`.",
+            "Skip that check and two different characters can land on the same letter. In step 7 the i and the 5 both turn into P. Once that happens nobody can tell what the message was, and that includes the person who wrote it."
+          ]
         },
         {
           h: "Why Caesar is weak",
-          p: "A key of 26 moves every letter all the way around to itself, so only 25 keys change anything. A brute-force attack tries all of them: for key in range(1, 26): counts from 1 to 25 (range stops just before its second number), and a second loop inside it decrypts the whole message with that key. One of the 25 lines will be readable. There is a second leak as well: every E turns into the same letter, so a common word or a double letter shows straight through."
+          p: [
+            "Only 25 keys do anything. A loop inside a loop tries all of them in under a second, and you look for the line that reads like English. That's a brute-force attack.",
+            "The letters give it away too. Every E turns into the same letter, so in a long message the letter that shows up most was probably an E. Find that one letter and you have the key."
+          ]
         },
         {
-          h: "What real encryption changes",
-          p: "Modern ciphers are public. Anyone can read exactly how AES works, and it is one of the standard ciphers behind https. All of the security sits in the key. A 128-bit key means 2 ** 128 possible keys, and every extra bit doubles that count. A good cipher also leaves no patterns in the ciphertext to guess from. Trying every key is not a realistic attack, so attackers go for something easier: a weak password, or a person who can be tricked. Those are the next two weeks."
+          h: "Encryption with enough keys",
+          p: [
+            "On almost every site your browser encrypts what it sends, and the way it does that isn't a secret. The method used most is called AES, and anybody can read how it works. What protects you is a key that nobody can find by trying.",
+            "There are at least `2 ** 128` of those keys, and that number has 39 digits. At a billion tries a second you'd need about 780 billion times as long as the universe has been around.",
+            "Writing a message in numbers, in 0s and 1s or backwards isn't encryption. There's no key, so anybody who knows the trick can read it.",
+            "Nobody can try that many keys, so people go around them. They guess a weak password, or they trick somebody into typing it on a fake page."
+          ]
         }
       ],
       walkthrough: [
         {
-          title: "Warm-up: crack it with no key",
-          kids: "WKH NHB LV WKUHH. Every letter was shifted by the same amount. What does it say?",
-          do: [
-            "Work in pairs, on paper. No laptops yet.",
-            "Find the message. You have four minutes.",
-            "Got it? Keep it quiet and work out the shift number."
-          ],
-          say: "There is a scrambled message on the board. Every letter was shifted the same number of places along the alphabet, and I am not telling you how many. Work in pairs, on paper, and find out what it says. You have four minutes. If you get it early, keep it to yourselves and work out the shift.",
-          tip: "Write WKH NHB LV WKUHH on the board before anyone arrives. After two minutes, give one hint: the first word is the most common three-letter word in English. Answer: THE KEY IS THREE, shift of 3. Ask the first pairs how they got in, and save what they say for the next step."
-        },
-        {
-          title: "How you got in",
+          title: "Crack it on paper",
+          min: 4,
+          big: "WKH NHB LV WKUHH. Somebody moved every letter the same number of places down the alphabet. What does it say?",
           lesson: 0,
           do: [
-            "Tell the room how your pair cracked it: guessing a word, or trying shifts?"
+            "Write it on paper and work out what it says. Nobody gets the key.",
+            "Write down how many places the letters moved."
           ],
-          say: "It says THE KEY IS THREE. Nobody gave you the key and you still got in. Some of you guessed the first word was THE, and some of you tried shifts until one worked. Both are real attacks, and today you write the programs that do them. Three terms first: plaintext is the readable message, ciphertext is the scrambled one, and the key is the shift number.",
-          tip: "Keep this under two minutes. Name the two attacks out loud, because they come back: guessing from a pattern is challenge 3 in the code lab, and trying every shift is the brute-force step."
+          more: [
+            "Lock two words of your own with a different number. Swap with the person next to you."
+          ],
+          script: [
+            [
+              "say",
+              "Hey, welcome back. Pencils out. Every letter in this message got moved the same number of places down the alphabet."
+            ],
+            [
+              "do",
+              "Write the alphabet across the board with 0 to 25 under it. Leave it up the whole time."
+            ],
+            [
+              "ask",
+              "Which word would you start with?",
+              "WKH, because it's short. Or the last one, because it ends in HH."
+            ],
+            [
+              "do",
+              "Give them two minutes. Whoever gets it whispers it to you."
+            ],
+            [
+              "ask",
+              "Okay, what's it say? How'd you get in?",
+              "THE KEY IS THREE. They guessed that WKH is THE, or they tried going back 1, then 2, then 3."
+            ],
+            [
+              "note",
+              "Both ways in come back today. The locked text is called ciphertext and the number is the key. Use those names once they've cracked it."
+            ]
+          ],
+          look: "THE KEY IS THREE on paper, with a 3 next to it.",
+          stuck: "What three-letter word do a lot of sentences start with?",
+          answer: "THE KEY IS THREE. Every letter moved 3 places, so you go 3 back."
         },
         {
-          title: "Loop through text",
+          title: "Count from 0",
+          min: 1,
+          big: "FALCON has six letters. Which one is number 5?",
           lesson: 1,
-          code: "word = \"CIPHER\"\nprint(word[0], word[5], len(word))\n\nbuilt = \"\"\nfor ch in word:\n    built = ch + built\n    print(built)\n",
+          code: "word = \"FALCON\"\nprint(word[0])\nprint(len(word))\nfor i in range(len(word)):\n    print(i, word[i])\nprint(word[5])",
           do: [
-            "Before you run it, write down the first line and the last line it will print.",
-            "Press Run. Were you right?",
-            "Change ch + built to built + ch. Predict, then run.",
-            "Change word[5] to word[6] and run it. Read the error, then put it back."
+            "Guess what line 6 prints, then run it.",
+            "Put a 6 in line 6 and run it again. What does Python say?"
           ],
-          say: "A cipher has to handle a message one character at a time, and a for loop does exactly that. ch is the current character, and the indented lines run once for each one. Square brackets pick out one character by its position, and positions start at 0. Before you press Run, write down the last line this prints. On paper, so you cannot change your story.",
-          tip: "The usual wrong prediction for the last line is CIPHER. It prints REHPIC, because each new letter goes on the front. Ask why before you explain it. word[6] is an IndexError: six letters means positions 0 to 5. Point out there is no counter to manage, unlike last week's while loop."
+          more: [
+            "What does `word[-1]` give you? Try -2 as well."
+          ],
+          script: [
+            [
+              "ask",
+              "Line 6 wants letter number 5. Hands up if you think that's the O. Hands up for N.",
+              "O, most of them."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "Now put a 6 there and run it. There's six letters, so why'd it break?",
+              "It starts counting at 0, so the last one's 5."
+            ]
+          ],
+          look: "N at the bottom, then an IndexError.",
+          stuck: "What number is next to the F?",
+          answer: [
+            "Line 6 prints N. The positions go from 0 to 5.",
+            "With a 6 you get an IndexError, because there is no letter 6. `word[-1]` is the last letter, N, and `word[-2]` is O."
+          ]
         },
         {
-          title: "Characters are numbers",
+          title: "One letter at a time",
+          min: 2,
+          big: "This takes a word apart and builds a new one out of it. What's the last thing it prints?",
+          lesson: 1,
+          code: "word = \"FALCON\"\nbuilt = \"\"\nfor ch in word:\n    built = ch + built\n    print(ch, built)",
+          do: [
+            "Guess the last thing it prints, then run it.",
+            "Turn line 4 around so it says `built + ch`. What changes?"
+          ],
+          more: [
+            "Make it put a dash after every letter.",
+            "Move line 5 all the way to the left. What do you get now?"
+          ],
+          script: [
+            [
+              "say",
+              "Line 2 is an empty word. Every time around, one more letter goes in."
+            ],
+            [
+              "ask",
+              "So what's it say at the very end? Read line 4 before you answer.",
+              "FALCON. Then somebody sees that the new letter goes in front."
+            ],
+            [
+              "say",
+              "Run it. Then flip line 4 so the letter goes on the end."
+            ],
+            [
+              "ask",
+              "What'd you get?",
+              "FALCON again."
+            ],
+            [
+              "note",
+              "Every program today works like this one. Start empty, add one letter at a time."
+            ]
+          ],
+          look: "N NOCLAF, then N FALCON.",
+          stuck: "After the F, where does the A go?",
+          answer: [
+            "`ch + built` puts the new letter in front, so you get NOCLAF. `built + ch` puts it at the end, so you get FALCON.",
+            "Dashes: `built = built + ch + \"-\"`. With line 5 on the left it prints once, after the loop is done."
+          ]
+        },
+        {
+          title: "Every letter is a number",
+          min: 2,
+          big: "A is 65. What do the other lines print?",
           lesson: 2,
-          code: "print(ord(\"A\"), ord(\"B\"), ord(\"Z\"))\nprint(ord(\"a\"), ord(\" \"), ord(\"7\"))\nprint(chr(72) + chr(73))\n\nletter = \"Y\"\nspot = ord(letter) - ord(\"A\")\nprint(letter, \"is at spot\", spot)\n",
+          code: "print(ord(\"A\"))\nprint(ord(\"Z\"))\nprint(ord(\"a\"))\nprint(ord(\"7\"))\nprint(chr(67))\nprint(ord(\"C\") - ord(\"A\"))",
           do: [
-            "Predict what line 3 prints. Then press Run.",
-            "Change letter to \"Z\", then to \"A\". What are the biggest and smallest spots?",
-            "Print a three-letter word using only chr() and numbers."
+            "Line 1 prints 65. Write down a guess for the other five, then run it.",
+            "Change the last line so it tells you how far Z is from A."
           ],
-          say: "You cannot add 3 to a letter. Try it and Python gives you a TypeError. But every character is stored as a number, and ord tells you which one. chr goes the other way, from a number back to a character. Predict what line 3 prints, then run it and work out what spot is for.",
-          tip: "Line 3 prints HI. The idea to land: subtracting ord(\"A\") turns 65 to 90 into 0 to 25, which is what the cipher math needs. Someone will notice that ord(\"7\") is 55 and not 7. Good. The character and the number are different things, same as Week 1."
+          more: [
+            "Try `chr(1046)` and a few numbers near it. What alphabet is that?"
+          ],
+          script: [
+            [
+              "ask",
+              "Every letter's got a number in the computer. A is 65. So what's B? What's Z?",
+              "66. Z takes some finger counting. It's 90."
+            ],
+            [
+              "ask",
+              "What about the 7 on line 4? Hands up if you think it prints 7.",
+              "Nearly everybody."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "Why'd it say 55?",
+              "It's in quotes, so it's a character, and it's got its own number."
+            ],
+            [
+              "say",
+              "Last line. C minus A is 2. Make it do Z minus A."
+            ]
+          ],
+          look: "65, 90, 97, 55, C, 2. Then 25 for Z.",
+          stuck: "Which letter do you have to change on line 6?",
+          answer: [
+            "65, 90, 97, 55, C and 2.",
+            "`print(ord(\"Z\") - ord(\"A\"))` gives 25. `chr(1046)` is a Russian letter, and so are the ones around it."
+          ]
         },
         {
-          title: "Shift one letter: find the bug",
-          kids: "Y shifted by 3 should come out as B. This code runs with no error and gets it wrong. Why?",
-          code: "letter = \"Y\"\nkey = 3\n\nspot = ord(letter) - ord(\"A\")\nnew_spot = spot + key\nprint(\"spot\", spot, \"moves to spot\", new_spot)\nprint(letter, \"becomes\", chr(new_spot + ord(\"A\")))\n",
-          do: [
-            "Press Run. What did Y turn into, and why is that not a letter?",
-            "Change line 5 so the new spot always lands between 0 and 25. One operator from Week 1 does it.",
-            "Test your fix: Y with key 3 has to give B, and A with key 3 still has to give D."
-          ],
-          say: "This shifts one letter by the key. It runs with no error, and it is wrong. Run it and look at what Y turns into. The fix is a change to one line, and you already know the operator from Week 1.",
-          tip: "The fix is new_spot = (spot + key) % 26. If they are stuck, ask what the biggest legal spot is, and what 27 ought to become. Hold the next step until most of the room has B, because its text gives the fix away."
-        },
-        {
-          title: "Shift, then wrap",
+          title: "Three places past Y",
+          min: 2,
+          big: "This moves a letter three places. A gives you D. What should Y give you?",
           lesson: 3,
-          code: "letter = \"B\"\nkey = -3\n\nspot = ord(letter) - ord(\"A\")\nnew_spot = (spot + key) % 26\nprint(\"spot\", spot, \"moves to spot\", new_spot)\nprint(letter, \"becomes\", chr(new_spot + ord(\"A\")))\n",
+          code: "letter = \"A\"\nspot = ord(letter) - ord(\"A\")\nnew = spot + 3\nprint(letter, \"->\", chr(new + ord(\"A\")))",
           do: [
-            "Predict what B becomes with key -3. Then press Run.",
-            "Set letter to \"Y\" and try key 3, then key 29. Why do both give the same answer?",
-            "Encrypt any letter with key 10. Then get it back two ways: with a negative key, and with a positive one."
+            "Say what Y should turn into. Then put a Y on line 1 and run it.",
+            "Find the line that goes wrong. Don't fix it yet."
           ],
-          say: "The fix is % 26. It keeps the remainder after dividing by 26, so the new spot always lands between 0 and 25. This is the fixed version, with a negative key. Predict what B becomes, then run it. A negative key shifts backwards, so decrypting is encrypting with the negative key, and it costs no extra code.",
-          tip: "B with key -3 gives Y: (1 - 3) % 26 is 24. In Python, % 26 never gives a negative answer, which is why this works. Key 29 is 26 + 3, one full lap and then 3. A letter encrypted with key 10 comes back with key -10 or with key 16. Short on time? Do the first task only."
+          more: [
+            "Three letters break it. Which three?"
+          ],
+          script: [
+            [
+              "ask",
+              "Go three letters past Y. Where do you end up?",
+              "B. You go Z, A, B. Some of them will say you can't."
+            ],
+            [
+              "say",
+              "Put a Y on line 1 and run it."
+            ],
+            [
+              "ask",
+              "What's it say?",
+              "A backslash."
+            ],
+            [
+              "ask",
+              "So which line messed up? Tell the person next to you.",
+              "Line 3. It goes past the end and never comes back."
+            ],
+            [
+              "note",
+              "Y is 24, so new is 27, and the letters stop at 25. Don't tell them the fix. It's in the next step."
+            ]
+          ],
+          look: "A backslash where the B should be.",
+          stuck: "What's new when the letter is Y?",
+          answer: "Y is spot 24, and 24 plus 3 is 27. The letters stop at 25, so you get whatever sign comes after Z. X, Y and Z all break."
+        },
+        {
+          title: "Back around to A",
+          min: 2,
+          big: "`% 26` keeps what's left over when you take 26 out. What's left of 27?",
+          lesson: 3,
+          code: "letter = \"Y\"\nkey = 3\nspot = ord(letter) - ord(\"A\")\nnew = (spot + key) % 26\nprint(letter, \"->\", chr(new + ord(\"A\")))",
+          do: [
+            "Run it with Y. Then make the key -3 and try it on B.",
+            "Guess what key 29 does to Y, then check."
+          ],
+          more: [
+            "Find a key that undoes key 3 and isn't a minus number."
+          ],
+          script: [
+            [
+              "ask",
+              "Line 4's got the percent sign from week 1 on it. Take 26 out of 27. What's left?",
+              "1, and that's the B."
+            ],
+            [
+              "say",
+              "Run it. Then make the key minus 3 and try it on B."
+            ],
+            [
+              "ask",
+              "What's key 29 going to do to Y?",
+              "An error. Something weird. It's B again."
+            ],
+            [
+              "ask",
+              "Try it. Why's that the same as 3?",
+              "You go once around and then 3 more."
+            ],
+            [
+              "note",
+              "So only 25 keys do anything. They need that in step 8."
+            ]
+          ],
+          look: "Y -> B, then B -> Y.",
+          stuck: "What's 29 minus 26?",
+          answer: [
+            "27 leaves 1, so Y turns into B. Key -3 turns the B back into Y.",
+            "Key 29 is once around plus 3, so Y gives B again. Key 23 undoes key 3, because 3 plus 23 is 26."
+          ]
         },
         {
           title: "Feed it real text",
-          kids: "This code treats every character as a capital letter. Which of the five rows come out right?",
-          code: "message = \"Hi 5!\"\nkey = 1\nfor ch in message:\n    spot = (ord(ch) - ord(\"A\") + key) % 26\n    new = chr(spot + ord(\"A\"))\n    print(ch, ch.isalpha(), ch.isupper(), \"->\", new)\n",
+          min: 3,
+          big: "Moved one place, Hi 5! should come out as Ij 5! How many of the five characters come out right?",
+          lesson: 4,
+          code: "message = \"Hi 5!\"\nout = \"\"\nfor ch in message:\n    spot = (ord(ch) - ord(\"A\") + 1) % 26\n    ch = chr(spot + ord(\"A\"))\n    out = out + ch\nprint(out)",
           do: [
-            "Predict which rows will come out right. Then press Run.",
-            "Find two different characters that came out as the same letter. What does that do to the person who has to decrypt the message?",
-            "Decide what a cipher should do with each kind of character: capital, lowercase, anything else."
+            "Run it. Which two characters turned into the same letter?",
+            "Type `if ch.isupper():` above line 4, then push lines 4 and 5 in under it.",
+            "Swap `isupper` for `isdigit`. What moves now?"
           ],
-          say: "Real messages have lowercase letters, spaces, digits and punctuation, and this code pushes every one of them through the capital-letter formula. The two middle columns are ch.isalpha(), which is True for any letter, and ch.isupper(), which is True for a capital. Predict which of the five rows come out right, then run it. Then find two different characters that came out as the same letter, and work out what that means for whoever has to decrypt the message.",
-          tip: "Only the H row is right. The row that starts with a blank is the space. The i and the 5 both come out as P, so the person decrypting cannot tell which one a P used to be, even with the key. Do not write the fix on the board: choosing between .isupper(), .islower() and everything else is the project. The one thing to say out loud is that lowercase is measured from ord(\"a\")."
+          more: [
+            "Try `isalpha`. One letter still comes out wrong. Why?"
+          ],
+          script: [
+            [
+              "say",
+              "This code thinks everything's a capital letter. We're giving it Hi, a space, a 5 and an exclamation point."
+            ],
+            [
+              "ask",
+              "How many of those five come out right? Hold up fingers.",
+              "All over the place. It's one, the H."
+            ],
+            [
+              "ask",
+              "Run it. Two of them turned into the same letter. Which two?",
+              "The i and the 5. They're both P."
+            ],
+            [
+              "ask",
+              "So I send you that message and you see a P. What did I type?",
+              "Nobody can know. Wait until one of them says that."
+            ],
+            [
+              "say",
+              "So only move the capitals. Put an if above line 4 and push lines 4 and 5 in."
+            ]
+          ],
+          look: "IPUPV, then Ii 5!",
+          stuck: "Which lines should only run for a capital?",
+          answer: [
+            "Only the H comes out right: IPUPV. The i and the 5 are both P, so nobody can turn it back.",
+            "With isupper you get Ii 5! With isdigit you get Hi P! because only the 5 moves.",
+            "With isalpha you get IP 5! The i is measured from the capital A, so it lands on P. Small letters need `ord(\"a\")`, and they'll do that in the project."
+          ]
         },
         {
-          title: "Why Caesar is weak",
+          title: "Try every key",
+          min: 2,
+          big: "Nobody gave us the key for this one, but there are only 25 to try.",
           lesson: 5,
-          code: "secret = \"SILKV WFITV SVRKJ R JDRCC BVP JGRTV\"\n\nfor key in range(1, 26):\n    guess = \"\"\n    for ch in secret:\n        if ch.isalpha():\n            spot = (ord(ch) - ord(\"A\") - key) % 26\n            guess = guess + chr(spot + ord(\"A\"))\n        else:\n            guess = guess + ch\n    print(key, guess)\n",
+          code: "secret = \"KYVIV RIV FECP KNVEKP WZMV BVPJ\"\nfor key in range(1, 26):\n    guess = \"\"\n    for ch in secret:\n        if ch.isalpha():\n            spot = (ord(ch) - ord(\"A\") - key) % 26\n            ch = chr(spot + ord(\"A\"))\n        guess = guess + ch\n    print(key, guess)",
           do: [
-            "Press Run. Which key gives a line you can read?",
-            "Change range(1, 26) to range(1, 4). Predict how many lines print, then run.",
-            "The message has 35 characters. With all 25 keys, how many times does the inner loop's body run?"
+            "Run it and find the line you can read. What's the key?",
+            "Put WKH NHB LV WKUHH on line 1 and run it again."
           ],
-          say: "This is the other attack from the warm-up, written as a program. The outer loop goes through every key from 1 to 25, and the inner loop decrypts the whole message with that key. Run it and find the line you can read. One rule, and it applies every week: only run attacks on your own programs and made-up messages. Going after someone else's account or messages is illegal, and it is not what we do here.",
-          tip: "This is their first loop inside a loop. Trace key 1 for the first three letters on the board, so they see the inner loop finish before the outer loop moves on. Readable line: key 17. range(1, 4) gives 3 lines. Inner body: 25 x 35 = 875 runs, done in well under a second. Compare 25 keys with the 10 ** 4 PINs from last week."
+          more: [
+            "Did somebody hand you two locked words in step 1? Crack those.",
+            "Which letter shows up most in the locked message? What was it before?"
+          ],
+          script: [
+            [
+              "say",
+              "Same rule as always, only stuff we made. I'm not telling you the key for this one."
+            ],
+            [
+              "ask",
+              "On paper that took you a couple of minutes. How long's this going to take?",
+              "A minute. A second. Take a few guesses."
+            ],
+            [
+              "say",
+              "Run it and look for the line you can read."
+            ],
+            [
+              "ask",
+              "What key was it?",
+              "17."
+            ],
+            [
+              "ask",
+              "Say you wanted this cipher to be harder to break. What would you change?",
+              "More keys. A different key for every letter. Both are good answers."
+            ]
+          ],
+          look: "17 THERE ARE ONLY TWENTY FIVE KEYS",
+          stuck: "Which of these lines can you read?",
+          answer: [
+            "Key 17 gives THERE ARE ONLY TWENTY FIVE KEYS. The message from step 1 opens with key 3.",
+            "V shows up most, six times. Every one of them was an E."
+          ]
         },
         {
-          title: "Code lab",
-          kids: "Three challenges, each one a piece of the cipher: clean up the text, shift one character, recover a key from one guess.",
+          title: "How many keys is enough?",
+          min: 2,
+          big: "The encryption in your browser has `2 ** 128` keys, or more. How many digits does that number have?",
+          lesson: 6,
+          code: "keys = 2 ** 128\nprint(keys)\nprint(len(str(keys)), \"digits\")\nseconds = keys // 10 ** 9     # a billion a second\nyears = seconds // 31536000   # seconds in a year\nprint(f\"{years:,} years\")",
           do: [
-            "Open the Code lab task.",
-            "Press Check my code after each challenge.",
-            "Stuck? Take one hint, then try again before you take the next."
+            "Guess how many digits it has, then run it.",
+            "Put 25 on line 1, for Caesar. How many years is it now?"
+          ],
+          more: [
+            "Which is the smallest power of 2 that takes at least a year?"
+          ],
+          script: [
+            [
+              "ask",
+              "Two times two times two, 128 times. How many digits do you think that number has?",
+              "10. 50. 128. It's 39."
+            ],
+            [
+              "say",
+              "Run it and look at the bottom line."
+            ],
+            [
+              "ask",
+              "So nobody's trying all those keys. If you still wanted in, what would you go after?",
+              "The password. The person. Somebody's phone."
+            ],
+            [
+              "note",
+              "That's the next two weeks. If somebody asks, the universe is about 14 billion years old. A billion tries a second is our own guess."
+            ]
+          ],
+          look: "39 digits, and a number of years nobody can read out loud.",
+          stuck: "What's line 3 counting?",
+          answer: [
+            "39 digits, and 10,790,283,070,806,014,188,970 years.",
+            "25 keys take 0 years, because it's over in less than a second. `2 ** 55` is the first one that takes a whole year."
+          ]
+        },
+        {
+          title: "Practice problems",
+          min: 11,
+          big: "Eight problems about text. Solve any four and the case opens.",
+          do: [
+            "Open the code lab and start with problem 1.",
+            "Before you press Check my code, try your code with the second row of the table. Change line 1 and run it.",
+            "Stuck for two minutes? Open a hint or put your yellow note up."
+          ],
+          more: [
+            "In problem 8 you crack a message because you know one word in it."
           ],
           go: "activity",
-          say: "Code lab, three challenges. Each one is a piece of the cipher machine, so whatever you write here you will reuse in the project. The checks run your code with several different inputs, so getting one example right is not enough. The hints come one at a time and get more specific. Try again after each one before you take the next.",
-          tip: "Challenge 2 matters most for the project. At minute 34 move everyone to the project, wherever they are, and let them come back to challenge 3 afterwards. The usual failure is a missing % 26, which shows up as a symbol where a letter should be. Ask them to test Y with key 3."
+          script: [
+            [
+              "say",
+              "Code lab. There's eight problems, and any four will do."
+            ],
+            [
+              "say",
+              "Before you hit check, put the second row of the table in yourself and run it. That's where these usually break."
+            ],
+            [
+              "do",
+              "Walk the same loop around the room. Stop at anybody who hasn't typed for a minute."
+            ],
+            [
+              "ask",
+              "Pretend you're Python. What do you do with the first letter?",
+              "They talk it through, and a lot of them hear the mistake."
+            ]
+          ],
+          look: "Three or four green ticks on most screens after ten minutes.",
+          stuck: "What's in that variable after the first time around?",
+          answer: "All eight solutions are in the answer key on your run sheet."
+        },
+        {
+          title: "Four notes",
+          min: 7,
+          big: "Four notes turned up next to the copier at Pinwheel Arcade. One of them starts with STOP.",
+          do: [
+            "Open the Case tab in the code lab and read all four notes.",
+            "Answer the questions from the top. For note D, copy your code from step 8 over.",
+            "Three right answers finish it."
+          ],
+          more: [
+            "Questions 4 and 5 are about a link that only looks right. Get those too."
+          ],
+          go: "activity",
+          script: [
+            [
+              "do",
+              "Get everybody's hands off the keyboards and wait until it's quiet."
+            ],
+            [
+              "say",
+              "Somebody left four notes by the copier at the arcade, and one of them says stop. Marta runs the place and thinks it's a break-in."
+            ],
+            [
+              "say",
+              "Open the Case tab and work with the person next to you."
+            ],
+            [
+              "do",
+              "Two minutes before the end, stop everybody."
+            ],
+            [
+              "ask",
+              "Which of the four notes was really locked?",
+              "Only D. You can read the other three if you know the trick."
+            ],
+            [
+              "ask",
+              "So what are you going to tell Marta?",
+              "That nobody's breaking in. Somebody will want to tell Marta about the cake."
+            ]
+          ],
+          look: "Three answers ticked, and somebody laughing about a cake.",
+          stuck: "What do you get if you read note A from the end?",
+          answer: "The answers are in the answer key on your run sheet, so they don't end up on the projector."
         },
         {
           title: "Project: Caesar cipher machine",
-          lesson: 4,
+          min: 8,
+          big: "A message and a key go in. The locked message comes out, and so does the key that opens it again.",
           do: [
-            "Open the Project task: a cipher machine for any message and any key.",
-            "Write the loop. Test it: Hello, World! with key 3 should give Khoor, Zruog!",
-            "Decrypt that with key -3, then with the undo key your program printed.",
-            "Swap a ciphertext with a neighbor. Give them the key, or make them crack it.",
-            "Write your note and press Turn in."
+            "Open the Project task and read all five steps.",
+            "Get the capitals to work and run it. Then do the small letters.",
+            "Press Check my code, write your note, then press Turn in."
           ],
           go: "takehome",
-          say: "The project is the full cipher machine. It takes any message and any key, shifts capitals and lowercase letters separately, and leaves everything else alone. The starter asks the two questions and prints the result. The loop in the middle is yours. When it passes the checks, encrypt something and hand the ciphertext to a neighbor, with or without the key.",
-          tip: "Common bugs: adding ch to result where the shifted letter should go, so nothing changes. Calling .upper() on the message, which fails the lowercase check. No else branch, so spaces vanish. For the undo key, ask what number added to their key makes a full lap of 26. A good last test is key 26: the message should come back unchanged."
-        },
-        {
-          title: "Drill",
-          kids: "Project turned in with time to spare? The drill is quick questions on loops, positions and shifting. Get 8 right.",
-          do: [
-            "Open the Drill task.",
-            "Get 8 right. Work out each one before you click."
+          script: [
+            [
+              "say",
+              "You're building the machine now. Read all five steps, then get the capitals to work before you touch anything else."
+            ],
+            [
+              "ask",
+              "I lock a message with 3. How do I get it back?",
+              "Minus 3. Or 23, if somebody's quick."
+            ],
+            [
+              "note",
+              "Weird signs in the result mean the percent 26 is missing. Anybody who isn't done finishes at home."
+            ]
           ],
-          go: "drill",
-          say: "If your project is turned in and there is still time, open the drill. It is quick questions on loops, positions in a string and shifting letters, and you need 8 right. If you are still on the project, stay on the project. The drill works from home too, and the week only counts as finished once it is done.",
-          tip: "This is for fast finishers. Nobody should leave the project half done to start the drill. The app marks the week finished when the code lab, the drill and the quiz are all done, so remind anyone who skips the drill here to do it at home."
-        },
-        {
-          title: "What real encryption changes",
-          lesson: 6,
-          code: "keys = 2 ** 128\nprint(f\"{keys:,}\")\nprint(len(str(keys)), \"digits\")\n\n# Assumption: the attacker tests a billion keys every second.\nper_second = 10 ** 9\nyears = keys // per_second // (60 * 60 * 24 * 365)\nprint(f\"{years:,} years to try every key\")\n\n# The universe is about 14 billion years old.\nprint(f\"{years // (14 * 10 ** 9):,} times the age of the universe\")\n",
-          do: [
-            "Predict how many digits 2 ** 128 has. Then press Run.",
-            "Change 128 to 256 and run it again.",
-            "If trying every key is hopeless, where would an attacker look for an easier way in?"
-          ],
-          say: "Stop typing for three minutes and look up here. Caesar has 25 keys. AES, one of the standard ciphers behind https, can use a 128-bit key, which means 2 to the power of 128 possible keys. Guess how many digits that number has, then run this. The last lines use the same assumption as Week 1: an attacker who tests a billion keys every second.",
-          tip: "39 digits. On average the attacker finds the key halfway through, so halve the years if you like. It does not help. The point to finish on: the method is public and the key space is the defense, so real attackers go around it, through weak passwords and tricking people. That is Weeks 4 and 5. If time is short, run this yourself on the projector."
+          look: "Khoor, Zruog! for Hello, World! with key 3.",
+          stuck: "What should your program do with a space?",
+          answer: "One finished version is in the answer key on your run sheet."
         },
         {
           title: "Quiz and wrap-up",
-          kids: "Three questions. They need working out, not remembering.",
+          min: 4,
+          big: "Three questions. You need two.",
           do: [
-            "Open the Quiz task. You need 2 out of 3.",
+            "Open the Quiz task. Do it on paper first if that helps.",
             "Check that your project says Turned in.",
-            "To take home: give someone a ciphertext with no key and time how long they take."
+            "The Drill is for home: eight right answers and you're done."
           ],
           go: "quiz",
-          say: "Last thing is the quiz. Three questions, and you need two. None of them are definitions, so work them out on paper if that helps. Then check your project says Turned in. If you want something to take home, hand someone a ciphertext with no key and see how long it takes them.",
-          tip: "If someone misses two, have them read the note under each question and try again. The quiz allows retries. Projects that are not finished can be turned in from home."
+          script: [
+            [
+              "say",
+              "Quiz time. Three questions, and two right is enough."
+            ],
+            [
+              "do",
+              "With three minutes left: \"Get your project to run, even if it's not finished.\""
+            ],
+            [
+              "ask",
+              "What took you longer today, building the cipher or breaking it?",
+              "Building it, by a lot."
+            ],
+            [
+              "say",
+              "Next time it's passwords. You'll write something that tells you how long one would last."
+            ],
+            [
+              "note",
+              "Show them where the Drill is. It's for home."
+            ]
+          ],
+          look: "Turned in, next to the project.",
+          stuck: "What does the loop do the first time around?",
+          answer: "The quiz answers are on your run sheet."
         }
       ],
       activity: {
-        type: "pylab",
-        title: "Code lab: pieces of a cipher",
-        intro: "Three challenges. Each one is a piece of the cipher machine you build in the project. The checks run your code with several different inputs.",
-        challenges: [
-          {
-            title: "Strip it down",
-            prompt: "The warm-up message gave itself away through its word lengths. Close that leak: ask for a message, then build a new string that keeps only the letters, all in capitals. Print the new string, then print how many characters were removed. Example: Meet at 9, ok? gives MEETATOK and 6.",
-            starter: "message = input(\"Message: \")\nclean = \"\"\n# Loop through message. Keep a character only if it is a letter.\n# Capitals only: \"a\" goes into clean as \"A\".\n\nprint(clean)\n# Then print how many characters were removed.\n",
-            hint: "Start with a for loop over message, and decide inside it whether to keep each character. The test for a letter is .isalpha(). Add the capital version of the character to clean, not the character itself. The number removed is the difference between two lengths.",
-            checks: [
-              {
-                say: "meet at noon becomes MEETATNOON, in capitals",
-                inputs: [
-                  "meet at noon"
-                ],
-                out: "MEETATNOON",
-                flags: ""
-              },
-              {
-                say: "It says 2 characters were removed from meet at noon",
-                inputs: [
-                  "meet at noon"
-                ],
-                out: "(^|\\D)2(\\D|$)"
-              },
-              {
-                say: "Digits and punctuation go too: Go, now! 2 exits. becomes GONOWEXITS with 7 removed",
-                inputs: [
-                  "Go, now! 2 exits."
-                ],
-                out: "^(?=[\\s\\S]*GONOWEXITS)(?=[\\s\\S]*(^|\\D)7(\\D|$))",
-                flags: ""
-              },
-              {
-                say: "Edge case: 1234 has no letters, so 4 are removed and no digits are kept",
-                inputs: [
-                  "1234"
-                ],
-                out: "(^|\\D)4(\\D|$)",
-                notOut: "1234"
-              }
-            ]
-          },
-          {
-            title: "Shift one character",
-            prompt: "Ask for one character and a key. If the character is a capital letter, print the letter it shifts to. The key can be negative or bigger than 26, so the result has to wrap around. If the character is anything else (a digit, a space, punctuation), print it unchanged.",
-            starter: "ch = input(\"One character: \")\nkey = int(input(\"Key (can be negative): \"))\n# Capital letter: find its spot (0 to 25), add the key, wrap, print the new letter.\n# Anything else: print it unchanged.\n",
-            hint: "You need two cases: a capital letter, and everything else. ch.isupper() is True for a capital. For a capital, work in spots: ord(ch) - ord(\"A\") gives a number from 0 to 25. Add the key and wrap with % 26, then go back to a letter with chr(). Test Y with key 3 before you press Check.",
-            checks: [
-              {
-                say: "A with key 3 becomes D",
-                inputs: [
-                  "A",
-                  "3"
-                ],
-                out: "(^|[^A-Za-z])D([^A-Za-z]|$)",
-                flags: ""
-              },
-              {
-                say: "Wraps past Z: Y with key 3 becomes B",
-                inputs: [
-                  "Y",
-                  "3"
-                ],
-                out: "(^|[^A-Za-z])B([^A-Za-z]|$)",
-                flags: ""
-              },
-              {
-                say: "A negative key goes backwards: B with key -3 becomes Y",
-                inputs: [
-                  "B",
-                  "-3"
-                ],
-                out: "(^|[^A-Za-z])Y([^A-Za-z]|$)",
-                flags: ""
-              },
-              {
-                say: "A big key wraps too: D with key 100 becomes Z",
-                inputs: [
-                  "D",
-                  "100"
-                ],
-                out: "(^|[^A-Za-z])Z([^A-Za-z]|$)",
-                flags: ""
-              },
-              {
-                say: "Not a letter: 5 with key 9 is printed unchanged",
-                inputs: [
-                  "5",
-                  "9"
-                ],
-                out: "(^|\\D)5(\\D|$)",
-                notOut: "(^|[^a-z])X([^a-z]|$)"
-              }
-            ]
-          },
-          {
-            title: "Recover the key",
-            prompt: "The variable secret holds a message you intercepted. It starts with a three-letter word, so its first letter is probably T. Ask what the first letter really is, work out the key from that one guess, and decrypt the whole message with it. Print the key (a number from 0 to 25) and the decrypted message. Spaces stay as spaces.",
-            starter: "secret = \"ESP DALCP VPJ TD FYOPC ESP XLE\"\nguess = input(\"The first letter is really: \").upper()\n\n# 1. Work out the key: how far is it from guess forward to secret[0]?\n# 2. Loop through secret and shift every letter BACK by the key.\n#    Spaces are copied across unchanged.\n# 3. Print the key, then the decrypted message.\n",
-            hint: "Work in spots: how far is it from your guess forward to secret[0]? Subtract one ord() from the other and wrap with % 26. To decrypt, subtract the key from each letter's spot, where encrypting would add it. Spaces are not letters, so test with .isalpha() and copy anything else across unchanged.",
-            checks: [
-              {
-                say: "Guess T: the message decrypts to THE SPARE KEY IS UNDER THE MAT",
-                inputs: [
-                  "T"
-                ],
-                out: "THE\\s+SPARE\\s+KEY\\s+IS\\s+UNDER\\s+THE\\s+MAT",
-                flags: ""
-              },
-              {
-                say: "Guess T: the key is 11",
-                inputs: [
-                  "T"
-                ],
-                out: "(^|\\D)11(\\D|$)"
-              },
-              {
-                say: "Guess A: the key is 4 and the message comes out as AOL ZWHYL RLF PZ BUKLY AOL THA",
-                inputs: [
-                  "A"
-                ],
-                out: "^(?=[\\s\\S]*(^|\\D)4(\\D|$))(?=[\\s\\S]*AOL\\s+ZWHYL\\s+RLF\\s+PZ\\s+BUKLY\\s+AOL\\s+THA)",
-                flags: ""
-              },
-              {
-                say: "Edge case, guess E: the key is 0 and the message does not change",
-                inputs: [
-                  "E"
-                ],
-                out: "^(?=[\\s\\S]*(^|\\D)0(\\D|$))(?=[\\s\\S]*ESP\\s+DALCP\\s+VPJ\\s+TD\\s+FYOPC\\s+ESP\\s+XLE)",
-                flags: ""
-              }
-            ]
-          }
-        ]
+        type: "practice",
+        title: "Code lab"
       },
       quiz: [
         {
-          q: "out starts as an empty string. Then the loop for ch in \"a1B2\": runs two lines: if ch.isalpha(): and, indented under it, out = ch + out. What is out when the loop ends?",
+          q: "What does this print?",
+          code: "word = \"KEY\"\nfor ch in word:\n    out = \"\"\n    out = out + ch\nprint(out)",
           options: [
-            "aB",
-            "Ba",
-            "2B1a"
+            "KEY",
+            "Y",
+            "YEK"
           ],
           answer: 1,
-          why: "Only the letters pass the test, and each one goes on the front: a, then Ba. Writing out + ch would give aB. 2B1a is what you get with no if at all."
+          why: "Line 3 empties out again before every letter, so only the last one is left. You'd get KEY with line 3 above the for. For YEK the new letter would have to go in front."
         },
         {
-          q: "A program shifts a capital letter with chr(ord(ch) + key) and nothing else. With key = 3, which test letter shows the bug?",
+          q: "A cipher is missing its % 26. Somebody tested it with key 3 and one word, and it looked fine. Which word was it?",
           options: [
-            "A",
-            "M",
-            "Y"
+            "PIZZA",
+            "CRYPT",
+            "HELLO"
           ],
           answer: 2,
-          why: "ord(\"Y\") + 3 is 92, which is past ord(\"Z\") at 90, so you get a symbol where a letter should be. A and M stay inside the alphabet and hide the bug. Test near the edges, and wrap the spot with % 26."
+          why: "With key 3 only X, Y and Z run past the end, and HELLO has none of those. PIZZA has two Zs and CRYPT has a Y, so both of them would have shown the mistake. Pick a test that can go wrong."
         },
         {
-          q: "Someone tries to make the Caesar cipher stronger by allowing any key from 1 to 1,000,000. How many keys does an attacker need to try, at most?",
+          q: "You lock a message with key 10. Then you lock the result again with key 20. Somebody tries every key. How many tries do they need at most?",
           options: [
             "25",
-            "1,000,000",
-            "26 ** 6"
+            "30",
+            "625"
           ],
           answer: 0,
-          why: "Because of % 26, key 27 does exactly what key 1 does. However large the key is, there are only 25 different shifts, so 25 tries still cracks it."
+          why: "10 places and then 20 more is 30 places, and that's the same as key 4. It's still one Caesar key, so 25 tries cover it. 30 is the two keys added up. 625 is 25 times 25, as if the second lock made it harder. It doesn't."
         }
       ],
       task: {
-        type: "project",
         title: "Caesar cipher machine",
-        prompt: "Build a program that encrypts any message with any key, and decrypts it with the negative key. It has to cope with real text: capitals, lowercase, spaces, digits and punctuation.",
+        prompt: "Ask for a message and a key and print the locked message. Capitals, small letters, spaces and punctuation all have to come out right. Under it, print the key that opens it again.",
         steps: [
-          "Ask for a message and a key. The key is a whole number and can be negative.",
-          "Loop through the message one character at a time and build the result.",
-          "Shift capital letters by the key, measured from ord(\"A\"), wrapping with % 26.",
-          "Shift lowercase letters the same way, measured from ord(\"a\"), so they stay lowercase.",
-          "Copy everything else across unchanged: spaces, digits, punctuation.",
-          "After the result, print the undo key: the key from 0 to 25 that turns the result back into the message. Key 3 is undone by 23, because 3 + 23 makes a full lap of 26.",
-          "Test it: Hello, World! with key 3 gives Khoor, Zruog! and key -3 turns that back. Then try key 26 and key 29. In your note, say what happened and why."
+          "Run the starter with Hello and 3. It asks both questions and prints an empty result. Your code goes in between.",
+          "Go through the message one character at a time. Move every capital by the key, measured from ord(\"A\"), and wrap it with % 26. XYZ with key 3 gives ABC.",
+          "Do the same for small letters, measured from ord(\"a\"). Put everything else into the result the way it is. Hello, World! with key 3 gives Khoor, Zruog!",
+          "Print the key that undoes this one, as a number from 0 to 25. For key 3 that's 23, and for key 26 it's 0.",
+          "Put your result back in with the minus key and check that you get your message back. Then try keys 26 and 29, and write in your note what they did and why."
         ],
         stretch: [
-          "Crack mode: if the key typed is 0, print the message decrypted with every key from 1 to 25, one per line, each line starting with its key.",
-          "Auto-crack: make crack mode choose the answer itself. E, T, A and O are the most common letters in English, so for each key count how many of them the result has, and print only the line with the highest count. Find out how short a message has to be before it fools your program.",
-          "Keyword cipher (Vigenere): let the key be a word. If what was typed for the key is all letters, shift the first letter of the message by the keyword's first letter (A is 0, B is 1, and so on), the second by its second letter, and start the keyword again when it runs out. A number key still has to work as before, so call int() only when the key is not a word. Then print how many 5-letter keywords exist: 26 ** 5."
+          "Add a crack mode. If the key is 0, print all 25 versions of the message with the key in front of each one.",
+          "Let the program pick the right key by itself. Count E, T, A and O in every version and keep the one with the most.",
+          "Use a word as the key. With CAB the first letter moves 2, the second 0, the third 1, and then it starts over. How many five-letter words would somebody have to try if any five letters count?"
         ],
-        starter: "# Caesar cipher machine\n# Encrypts any message with any key. A negative key decrypts.\n\nmessage = input(\"Message: \")\nkey = int(input(\"Key (whole number, negative to decrypt): \"))\n\nresult = \"\"\n# 1. Loop through message one character at a time.\n# 2. Capital letter: shift it, measured from ord(\"A\"), and wrap with % 26.\n# 3. Lowercase letter: same idea, measured from ord(\"a\").\n# 4. Anything else: copy it across unchanged.\n# Every character, shifted or not, has to be added to result.\n\nprint(\"Result:\", result)\n# 5. Print the key that undoes this one, as a number from 0 to 25.\n",
+        starter: "# Caesar cipher machine\n# Encrypts any message with any key. A negative key decrypts.\n\nmessage = input(\"Message: \")\nkey = int(input(\"Key (whole number, negative to decrypt): \"))\n\nresult = \"\"\n\n# 1. Go through message one character at a time.\n# 2. Capital: move it by key, measured from ord(\"A\"), wrap with % 26.\n# 3. Small letter: the same, measured from ord(\"a\").\n# 4. Anything else stays the way it is.\n#    Every character ends up in result, moved or not.\n\nprint(\"Result:\", result)\n\n# 5. Print the key that undoes this one, from 0 to 25.\n",
         checks: [
           {
             say: "Capitals and lowercase both shift: Hello with key 3 becomes Khoor",
@@ -2201,39 +2787,43 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
           }
         ],
         rubric: [
-          "It runs with no errors for any message and any whole-number key, including negative keys and keys above 26.",
-          "Capitals and lowercase letters are both shifted correctly and wrap around: Xyz with key 3 gives Abc.",
-          "Spaces, digits and punctuation come through unchanged, the negative key decrypts, and it prints the right undo key (23 for key 3).",
-          "The note says, in the student's own words, what keys 26 and 29 do and why, or why 25 keys is too few to keep anything secret."
+          "It runs with any message and any whole-number key, minus numbers and numbers above 26 too.",
+          "Capitals and small letters both move and wrap around, so Xyz with key 3 comes out as Abc.",
+          "Spaces, digits and punctuation stay the way they were, a minus key opens the message again, and the undo key is right.",
+          "The note explains what keys 26 and 29 do, or why 25 keys aren't enough."
         ]
       },
       plan: {
         materials: [
-          "Laptops",
-          "Projector showing Teach mode",
-          "WKH NHB LV WKUHH written on the board before students arrive",
-          "Scrap paper and pencils for the warm-up and for written predictions"
+          "Laptops (one each, or one for two)",
+          "A projector showing Teach mode, and your phone for the script",
+          "The alphabet on the board, with 0 to 25 under it",
+          "Paper and pencils, and blue and yellow sticky notes"
         ],
         steps: [
           {
             min: 5,
-            what: "Warm-up: pairs crack WKH NHB LV WKUHH on paper with no key given"
+            what: "Canned goods, wristbands and logging in"
           },
           {
-            min: 17,
-            what: "Teach steps 2 to 8: the two attacks, for loops and positions, ord() and chr(), the wrap bug and % 26, what real text does to the formula, and a brute-force attack with a loop inside a loop"
+            min: 20,
+            what: "Steps 1 to 9: guess it, run it, change it. Running late? Do only the first two lines of Your turn."
           },
           {
-            min: 12,
-            what: "Code lab: strip a message down to letters, shift one character, recover a key from one guessed letter. Move everyone on at minute 34"
-          },
-          {
-            min: 14,
-            what: "Project: Caesar cipher machine. Swap ciphertexts with a neighbor. Turn in (or finish at home). Drill for anyone who finishes early."
+            min: 11,
+            what: "Practice problems in the code lab. Four out of eight is enough."
           },
           {
             min: 7,
-            what: "Step 12: what real encryption changes (2 ** 128 keys). Then the quiz and wrap-up."
+            what: "The case: Four notes, in pairs"
+          },
+          {
+            min: 8,
+            what: "Project: Caesar cipher machine. Start it here, finish it at home."
+          },
+          {
+            min: 4,
+            what: "Quiz and wrap-up. The drill is for home."
           }
         ]
       }
@@ -2250,449 +2840,658 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "MS-PRO-PD-12 Use a procedure to structure code for clarity and reusability",
         "MS-SYS-SE-33 Evaluate common types of cyber attacks and preventions"
       ],
-      learn: "How to write functions that take parameters and return values, and how to estimate the number of guesses it takes to crack a password.",
-      do: "Write the functions for a password checker that measures the search space, catches common passwords and gives a rating.",
-      takeHome: "A password strength checker you built, to try on made-up passwords at home.",
+      learn: "How to write your own functions, what return does that print doesn't, how stolen passwords get cracked, and what makes a password last.",
+      do: "Solve short code problems, crack the passwords that leaked from a made-up arcade, then build a password strength checker.",
+      takeHome: "A password strength checker you wrote yourself, to try on made-up passwords at home.",
       lesson: [
         {
-          h: "Counting guesses: pool ** length",
-          p: "A brute-force attack tries every possible password. The number of possibilities is pool ** length. The pool is how many different characters each position could be, the number Weeks 1 and 2 called the choices: 10 for digits, 26 for lowercase letters, 52 with capitals, 62 with digits as well, and 94 with the 32 symbols on a standard US keyboard. Each extra character multiplies the total by the pool again, so length counts for more than variety: 26 ** 14 is over 10,000 times bigger than 94 ** 8. To turn guesses into time, divide by a speed. We use 10 ** 9 guesses a second, which is an assumption, not a measurement. The estimate also assumes the characters are random. A password built from a word or a pattern is weaker than this math says."
+          h: "Counting guesses",
+          p: [
+            "To count every password somebody could try, you need two numbers: how many characters there are to pick from, and how many spots you fill. The first one is called the pool.",
+            "Small letters only is a pool of 26. Small letters and digits is 36. Everything on a keyboard except the space is 94.",
+            "The total is `pool ** length`. A bigger pool helps. More length helps a lot more, because every extra character multiplies the whole thing again.",
+            "This only works for random characters. If it's a word, a name or a row of keys, nobody has to try every combination to get it."
+          ],
+          code: "print(94 ** 8)    # 8 of anything\nprint(26 ** 14)   # 14 small letters"
         },
         {
-          h: "def, parameters and calls",
-          p: "def name(parameters): creates a function. The indented lines under it are the body, and they only run when the function is called by name. Parameters are variables that the call fills in, in order: with def badge(codename, level), the call badge(\"fox\", 2) sets codename to \"fox\" and level to 2. Give them in the wrong order and Python uses them in the wrong order. A function has to be defined above the line that calls it."
+          h: "Making a function",
+          p: [
+            "`def` turns your own lines into a new command. Python doesn't run them when it gets to the `def`. It saves them under that name and runs them when you call it, like `badge(\"fox\", 2)`.",
+            "The names in the brackets of the `def` are parameters. The values you hand over when you call it are arguments. They go in by position: first value, first name.",
+            "The lines inside start 4 spaces in. The `def` has to come before the first call, or you get a NameError.",
+            "A variable you make inside a function only exists in there. To get something out, hand it back with `return`."
+          ],
+          code: "def badge(codename, level):\n    print(f\"{codename} is level {level}\")\n\nbadge(\"fox\", 2)   # fox is level 2"
         },
         {
-          h: "return hands a value back",
-          p: "return ends the function and sends a value back to the line that called it, so you can store it, compare it or do math with it: total = guesses(26, 8). print only puts text on the screen. A function with no return hands back None, and None * 2 is a TypeError. A good habit: functions return, the main program prints."
+          h: "return and print",
+          p: [
+            "`print` shows something to the person at the screen. `return` hands a value back to the line that called the function, so the program can keep using it.",
+            "A function without a `return` hands back `None`, which is Python's word for nothing. Do math with a None and you get a TypeError. The line with the math is usually fine. Look in the function for the missing `return`.",
+            "`return` also ends the function. Nothing after it runs."
+          ],
+          code: "def half(n):\n    return n // 2\n\nprint(half(10) + 1)   # 6"
         },
         {
-          h: "Functions that answer True or False",
-          p: "A comparison like len(password) >= 12 is already True or False, so a function can return it directly. To ask whether text contains a kind of character, loop over it and return True the moment you find one. return False goes after the loop, not inside it, because you can only say no once you have looked at every character. ch.isdigit(), ch.isupper() and ch.islower() test one character. ch.isalnum() is True for letters and digits, so not ch.isalnum() finds symbols."
+          h: "Functions that say True or False",
+          p: [
+            "Lots of functions answer one question: is there a digit in here, is this long enough. They give back `True` or `False`, and you can put them straight into an if, like `if has_digit(word):`.",
+            "Say you're looking for a digit. One is enough for a yes, so `return True` can sit inside the loop. For a no you have to look at everything first, so `return False` goes after the loop, lined up with the `for`.",
+            "A comparison is already True or False, so you can hand it back as it is: `return len(word) >= 15`.",
+            "For one character there's `isdigit()`, `isalpha()`, `islower()` and `isupper()`. `isalnum()` is True for a letter or a digit, so `not ch.isalnum()` finds the symbols."
+          ]
         },
         {
-          h: "How passwords really get cracked",
-          p: "Attackers do not start with brute force. They start with lists of passwords that leaked from other sites, because people keep choosing the same ones: 123456, password, qwerty. Next they try those with capitals and digits added, so Password123 is no better than password. In Python, in asks whether a value is in a list: \"dragon\" in common is True. The match has to be exact, capitals included, so a checker has to compare the lowercase version of the password. A lockout only protects the login page. A well-built site stores only a scrambled form of each password, called a hash. If that file is stolen, the attacker scrambles guesses and compares them on their own computer, as fast as it will go, with no lockout. Reuse is the other shortcut: a password leaked from one site gets tried, with your email, on all the others."
+          h: "What attackers try first",
+          p: [
+            "Nobody starts at aaaaaaaa. They start with passwords that leaked from other sites, most used ones first. Then they try the same words dressed up: a capital at the front, a digit or a ! at the end, @ for a.",
+            "So `Password123` goes in the first few seconds, whatever the math says. The math only counts when nobody can predict it.",
+            "`in` checks if something is there. In a list it has to match a whole item, like `\"dragon\" in common`. In a text it finds a piece, so `\"dragon\" in \"dragon99\"` is True. Capitals count, so check a copy in small letters: `password.lower()`.",
+            "`for word in common:` goes through a list one item at a time. You'll make your own lists next week."
+          ]
         },
         {
-          h: "What actually protects an account",
-          p: "Three habits do most of the work. A different password for every account, so one leak stays one leak. A password manager, which makes long random passwords and stores them, so you only memorize one. Two-step login, where the site also asks for a code from your phone, so a stolen password is not enough to get in. For the one you memorize, use a passphrase: several words picked at random, not a sentence you thought of. Word lists for this often have 7,776 words, because 6 ** 5 is 7776 and five dice rolls can pick one. Five words from that list gives 7776 ** 5 possibilities, over 4,000 times more than 8 random characters. And never type a real password into a checker, including one you wrote. Made-up passwords only."
+          h: "What a hash is",
+          p: [
+            "A good site doesn't keep your password. It keeps a hash, a short code worked out from it. The same password always gives the same hash, and there's no way to turn a hash back.",
+            "When you log in, the site hashes what you typed and compares. Somebody who steals the list can do that too, one guess after another, and nothing locks them out.",
+            "Good sites make that slow. Every account gets its own salt, some random text that's hashed along with the password, so the same password never looks the same twice. And the hash itself is slow on purpose.",
+            "Our billion guesses a second is for a fast hash, the wrong kind for passwords. With a slow one it's thousands. `toy_hash` is fast and has no salt. It's a toy, so don't use it for anything real."
+          ]
+        },
+        {
+          h: "What keeps an account safe",
+          p: [
+            "Use a different password everywhere. When one site leaks yours, people try it on other sites too. A password manager makes them up and remembers them for you.",
+            "For one you have to remember, take five or six words picked by dice or a computer. Five from a list of 7,776 last about 900 years at a billion guesses a second. Words you think of yourself aren't random.",
+            "Turn on two-step login, and do your email first, because that's where your other accounts send the reset link. Then a stolen password isn't enough. A fake page can still ask you for the code, and so can a person on the phone. Week 5 is about that.",
+            "The US government's standard for logins says 15 characters or more when a password is the only lock, 8 with a second step. It doesn't ask for symbols, and you only change it after a leak. Never type a real one into a password checker, yours included."
+          ]
         }
       ],
       walkthrough: [
         {
-          title: "Warm-up: which one lasts longer?",
-          kids: "A is 8 characters using everything on the keyboard. B is 14 lowercase letters. Which one takes more guesses to crack?",
-          code: "# Two made-up passwords. Which one survives a brute-force attack longer?\na = \"t#9Kq!2x\"          # 8 characters, any of the 94 on the keyboard\nb = \"qhzrmwkvuxpjty\"    # 14 characters, lowercase letters only\n\nguesses_a = 94 ** len(a)\nguesses_b = 26 ** len(b)\nprint(f\"A: {guesses_a:,} possible passwords\")\nprint(f\"B: {guesses_b:,} possible passwords\")",
-          do: [
-            "Do not run it yet. With a partner, pick A or B and agree on a reason.",
-            "Vote. Then run it and see who was right."
-          ],
-          say: "Two made-up passwords. A is 8 characters from all 94 on the keyboard, and B is 14 characters, lowercase only. An attacker trying every combination needs pool to the power of length guesses, where pool is how many characters each position could be, the same math as the PINs in Week 1. Do not run it yet: pick the one you think needs more guesses, have a reason, and we vote.",
-          tip: "Most of the room votes A because symbols look strong. Let them be wrong before anyone runs it. Tally the vote on the board, then have everyone run it. Hold the next step until the vote is in, because its text gives the answer away."
-        },
-        {
-          title: "Counting guesses: pool ** length",
+          title: "Eight or fourteen?",
+          min: 3,
+          big: "A is 8 characters and can be anything on the keyboard. B is 14 small letters. Which one's harder to guess?",
           lesson: 0,
-          code: "# Two made-up passwords. Which one survives a brute-force attack longer?\na = \"t#9Kq!2x\"          # 8 characters, any of the 94 on the keyboard\nb = \"qhzrmwkvuxpjty\"    # 14 characters, lowercase letters only\n\nguesses_a = 94 ** len(a)\nguesses_b = 26 ** len(b)\nprint(f\"A: {guesses_a:,} possible passwords\")\nprint(f\"B: {guesses_b:,} possible passwords\")",
+          code: "a = \"t#9Kq!2x\"         # a pool of 94: any key\nb = \"qhzrmwkvuxpjty\"   # a pool of 26: small letters\n\nprint(f\"A: {94 ** len(a):,} guesses\")\nprint(f\"B: {26 ** len(b):,} guesses\")",
           do: [
-            "Add a line that prints how many times bigger the larger number is. Use //",
-            "Suppose the attacker tries 10 ** 9 guesses a second. Print how many days A would last."
+            "Vote for A or B before you run it.",
+            "Run it. Then add a line that prints how many times bigger the winner's number is."
           ],
-          say: "B wins by about ten thousand times. Each extra character multiplies the total by the pool again, so six more characters beat a bigger pool. Now turn guesses into time. Suppose the attacker tries a billion guesses a second, which is an assumption and not a measurement, and print how many days A would last.",
-          tip: "Answers: guesses_b // guesses_a is 10,582. A lasts guesses_a // 10 ** 9 // 86400 = 70 days, B about 2,045 years. If someone is stuck on the days, ask how many seconds are in a day: 60 * 60 * 24. Keep steps 1 and 2 to 4 minutes together, and skip the days question if you are short."
+          more: [
+            "At a billion guesses a second, how many days does A last? How many years does B?",
+            "How short can you make B before A beats it?"
+          ],
+          script: [
+            [
+              "ask",
+              "Two passwords, both random. Which one's harder to guess? Hands up for A. Okay, hands up for B.",
+              "Mostly A, because of all the weird characters."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "B wins, and it's not close. What's B got that A doesn't?",
+              "It's longer. Ask what one more letter does to the number."
+            ],
+            [
+              "say",
+              "So how many times bigger is it? Add a line that works it out."
+            ],
+            [
+              "note",
+              "The pool is how many characters there are to pick from. 94 is everything on a keyboard except the space. B comes out about 10,000 times bigger."
+            ]
+          ],
+          look: "A third line that says about 10,000.",
+          stuck: "How do you find out how many times 5 fits in 20?",
+          answer: [
+            "`print(26 ** 14 // 94 ** 8)` gives 10582.",
+            "A lasts 70 days: `94 ** 8 // 10 ** 9 // 86400`. B lasts 2,045 years.",
+            "12 small letters still beat A. 11 don't."
+          ]
         },
         {
-          title: "def: write your own function",
+          title: "Make your own command",
+          min: 3,
+          big: "Lines 1 to 3 make a function, a command of your own called `badge`. What's the very first thing this prints?",
           lesson: 1,
-          code: "def badge(codename, level):\n    tag = codename.upper()\n    print(f\"[{tag}] clearance {level}\")\n\nprint(\"start\")\nbadge(\"fox\", 2)\nbadge(\"otter\", 5)\nprint(\"end\")",
+          code: "def badge(codename, level):\n    tag = codename.upper()\n    print(f\"[{tag}] level {level}\")\n\nprint(\"start\")\nbadge(\"fox\", 2)\nbadge(\"otter\", 5)\nprint(\"end\")",
           do: [
-            "Write down the four lines you expect. Then run it and compare.",
-            "Swap the arguments in one call: badge(2, \"fox\"). Run it and read the error. What is in codename when it fails?",
-            "Fix it. Then delete both badge calls and run again. What is left?"
+            "Say what comes out first. Then run it.",
+            "Swap the two values on line 6, so the 2 comes first. Run it and read the error.",
+            "Put it back. Add one more badge at the bottom."
           ],
-          say: "You have called functions since Week 1: print, input, len. def is how you write your own. The first line gives it a name and its parameters, which are variables the call fills in, in order. The body does not run when Python reads the def, only when something calls it. Predict the four lines of output exactly, then run it.",
-          tip: "The swapped call gives AttributeError: 'int' object has no attribute 'upper'. The editor points at the call they changed, but the part that failed is codename.upper() inside the function, because codename is now the number 2. Ask what codename held at that moment before you explain it. With the calls deleted only start and end print: a function that is never called does nothing."
+          more: [
+            "Delete lines 6 and 7 and run it. What happened to lines 2 and 3?",
+            "Give `badge` a third value, like a team, and print that too."
+          ],
+          script: [
+            [
+              "ask",
+              "Lines 1 to 3 make a function called badge. So what's the first thing this prints?",
+              "FOX, mostly. One or two say start."
+            ],
+            [
+              "say",
+              "Run it. Then swap the two values on line 6, so the 2 comes first."
+            ],
+            [
+              "ask",
+              "It stops. What's in codename now?",
+              "The 2. You can't put a 2 in capitals."
+            ],
+            [
+              "say",
+              "Put it back and add a badge of your own at the bottom."
+            ],
+            [
+              "note",
+              "Python only saves lines 1 to 3. They run when line 6 calls badge. The names on line 1 are parameters, the values on line 6 are arguments, and they go in by position."
+            ]
+          ],
+          look: "start, two badges, end, and a badge of their own.",
+          stuck: "The first value in the brackets goes into which name?",
+          answer: [
+            "start comes first. Nothing inside the def runs until line 6 calls it.",
+            "After the swap codename is 2, and a number has no `.upper()`.",
+            "With lines 6 and 7 gone you get start and end. Nobody called badge, so lines 2 and 3 never ran."
+          ]
         },
         {
-          title: "Predict: return or print?",
-          kids: "Both functions work out 10 ** 4. What do a and b hold afterwards?",
-          code: "def guesses(pool, length):\n    return pool ** length\n\ndef guesses_loud(pool, length):\n    print(pool ** length)\n\na = guesses(10, 4)\nb = guesses_loud(10, 4)\nprint(\"a is\", a)\nprint(\"b is\", b)\nprint(\"Two PINs in a row:\", a * a)",
-          do: [
-            "Predict all four lines of output and write them down.",
-            "Run it. Which line is not what you wrote?"
-          ],
-          say: "Both of these work out 10 to the 4th. One returns the number and the other prints it. Predict all four lines of output, including what a and b hold, before you run it.",
-          tip: "The output is 10000, a is 10000, b is None, then 100000000. Most predictions have b as 10000. Ask what guesses_loud handed back to the line that called it. The next step's text explains it, so hold that step until they have run the code."
-        },
-        {
-          title: "return, not print",
+          title: "What's in b?",
+          min: 2,
+          big: "These two functions do the same math. What does line 9 print?",
           lesson: 2,
-          code: "def guesses(pool, length):\n    return pool ** length\n\ndef guesses_loud(pool, length):\n    print(pool ** length)\n\na = guesses(10, 4)\nb = guesses_loud(10, 4)\nprint(\"a is\", a)\nprint(\"b is\", b)\nprint(\"Two PINs in a row:\", a * a)",
+          code: "def guesses(pool, length):\n    return pool ** length\n\ndef guesses_loud(pool, length):\n    print(pool ** length)\n\na = guesses(10, 4)\nb = guesses_loud(10, 4)\nprint(a, b)",
           do: [
-            "Change the last line to use b * b. Run it and read the error.",
-            "Put it back. Then write half(n) that returns n // 2, and print half(guesses(10, 4))."
+            "Write down everything you think it prints. Then run it.",
+            "Change one word so line 9 prints 10000 10000."
           ],
-          say: "guesses_loud put the number on the screen and handed back nothing, so b is None and you cannot do math with it. If the rest of the program needs the answer, the function has to return it. Change the last line to use b times b and read the error, because you will meet it again today.",
-          tip: "Printing where a return is needed is the most common bug this week. It shows up later, as a TypeError that mentions NoneType, on a line that looks innocent. half(guesses(10, 4)) is 5000: on average a brute-force attacker gets there after trying half the possibilities, if anyone asks why half. That task is for the fast ones; skip it if you are past minute 12."
+          more: [
+            "Write a third function that does both: it shows the number and hands it back."
+          ],
+          script: [
+            [
+              "ask",
+              "Two functions, same math, one word's different. Hands up if you think line 9 prints 10,000 twice.",
+              "Nearly everybody."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "Where'd that None come from?",
+              "It's b. If nobody has it, ask what line 8 got back."
+            ],
+            [
+              "say",
+              "Change one word so line 9 says 10,000 twice."
+            ],
+            [
+              "note",
+              "None is Python's word for nothing. If they're still lost: print tells the person, return tells the program."
+            ]
+          ],
+          look: "First 10000 and then 10000 None. After the fix, one line: 10000 10000.",
+          stuck: "What does line 5 do with the number once it has it?",
+          answer: [
+            "Line 5: return where it says print. Now line 8 shows nothing and b has the 10000.",
+            "Both: `print(pool ** length)` and under it `return pool ** length`. It has to be in that order, because return ends the function."
+          ]
         },
         {
-          title: "Find the bug: does it contain a digit?",
-          kids: "has_digit should say whether the text has a digit in it. One of the three answers is wrong. Which one, and why?",
-          code: "def has_digit(text):\n    for ch in text:\n        if ch.isdigit():\n            return True\n        else:\n            return False\n\nprint(has_digit(\"7maple\"))\nprint(has_digit(\"maple7\"))\nprint(has_digit(\"maple\"))",
+          title: "Line 6 looks fine",
+          min: 3,
+          big: "It stops on line 6, and there's nothing wrong with line 6. Where's the real mistake?",
+          lesson: 2,
+          code: "def guesses(pool, length):\n    print(pool ** length)\n\ntotal = guesses(10, 4)\nprint(\"One PIN:\", total)\nprint(\"Two PINs in a row:\", total * total)",
           do: [
-            "Predict the three results. Run it. Which one is wrong?",
-            "Trace has_digit(\"maple7\") by hand. How many characters does it look at before it answers?",
-            "Fix it. The fix removes one line and moves another."
+            "Run it and read the error. Then find the line that's really wrong and fix that one.",
+            "Write a function `half(n)` that hands back half of n. Print `half(guesses(10, 4))`."
           ],
-          say: "This is the pattern the whole checker is built on: loop over the characters, the same for loop as the cipher, and return True as soon as you find what you are looking for. ch.isdigit() is True when ch is a digit. This version has a bug: it runs with no error and gives a wrong answer, which is the worst kind. Predict the three results, run it, and work out which one is wrong and why.",
-          tip: "It prints True, False, False, and the middle one should be True. return ends the function, so the else answers False after looking at one character. Ask 'how many characters did it check before it answered?' The fix: delete the else line and put return False after the loop, lined up with for. Give them two minutes before you show the next step, because its text gives the fix away."
+          more: [
+            "Get a quarter of 10,000 with `half` and nothing else.",
+            "You find the right PIN about halfway through, on average. So how many tries is that for 6 digits?"
+          ],
+          script: [
+            [
+              "say",
+              "Run this one. It's going to stop."
+            ],
+            [
+              "ask",
+              "It says line 6. Read line 6 to me. What's wrong with it?",
+              "Nothing. It's fine."
+            ],
+            [
+              "ask",
+              "So what's in total?",
+              "None. It's on the screen, one line up."
+            ],
+            [
+              "say",
+              "Find the line that's really wrong and fix that one. Then write a function called half."
+            ],
+            [
+              "note",
+              "The error names the line where Python got stuck. With a None, the mistake is nearly always up in the function."
+            ]
+          ],
+          look: "100000000 on the last line, then 5000.",
+          stuck: "What did line 4 get back?",
+          answer: [
+            "Line 2 needs return where it says print.",
+            "`def half(n):` and under it `return n // 2`. `half(guesses(10, 4))` is 5000.",
+            "A quarter: `half(half(guesses(10, 4)))` is 2500. Six digits: `half(guesses(10, 6))` is 500000."
+          ]
         },
         {
-          title: "Functions that answer True or False",
+          title: "One of these is wrong",
+          min: 3,
+          big: "`has_digit` should say True when there's a digit in the text. Both of these have a 7. Which one does it get wrong, and why?",
           lesson: 3,
-          code: "def has_digit(text):\n    for ch in text:\n        if ch.isdigit():\n            return True\n    return False\n\nprint(has_digit(\"maple7\"))\nprint(has_digit(\"\"))\nprint(len(\"maple7\") >= 12)\n",
+          code: "def has_digit(text):\n    for ch in text:\n        if ch.isdigit():\n            return True\n        else:\n            return False\n\nprint(has_digit(\"7maple\"))\nprint(has_digit(\"maple7\"))",
           do: [
-            "Predict all three results before you run it.",
-            "Why does the empty text give False and not an error?",
-            "The buggy version gave a different answer for the empty text. Work out what it was, and why."
+            "Run it. How many letters of maple7 did it look at?",
+            "Fix it so you get True twice. Then check that maple gives you False."
           ],
-          say: "This is the fixed version. Inside the loop you can only be sure of a yes, so return True goes there. A no has to wait until every character has been checked, so return False goes after the loop, lined up with for. The last line shows that a comparison is already True or False, so a function can return one directly.",
-          tip: "It prints True, False, False. For the empty text the loop body never runs, so the function goes straight to return False. The buggy version printed None there, because it reached the end without meeting a return. If you are past minute 16, do the first task only."
+          more: [
+            "What does `has_digit(\"\")` give you? What should it give you?",
+            "Write `long_enough(text)`: True for 15 characters or more. You don't need an if."
+          ],
+          script: [
+            [
+              "say",
+              "Both of these have a 7 in them. Run it."
+            ],
+            [
+              "ask",
+              "So why'd it miss the second one?",
+              "It only looked at the m."
+            ],
+            [
+              "ask",
+              "You're looking for a number and you hit an m. Can you say no yet?",
+              "No. There's five more to look at."
+            ],
+            [
+              "say",
+              "So when can you say no? Fix it, and try it on maple too."
+            ],
+            [
+              "note",
+              "return ends the function on the spot. One digit is enough for a yes. A no has to wait for the end of the loop, so it lines up with the for."
+            ]
+          ],
+          look: "True, True, and False for maple.",
+          stuck: "It's looking at the m. Which line runs next?",
+          answer: [
+            "It looked at one letter. Take out the else, and put `return False` after the loop, lined up with the for.",
+            "An empty text gives None before the fix, because the loop never starts. After the fix it's False.",
+            "`return len(text) >= 15`"
+          ]
         },
         {
-          title: "How passwords really get cracked",
+          title: "What they try first",
+          min: 3,
+          big: "Attackers go down a list of passwords people really use, so dragon is gone right away. What about Dragon?",
           lesson: 4,
-          code: "common = [\"123456\", \"password\", \"qwerty\", \"iloveyou\", \"dragon\", \"password123\"]\n\ndef is_common(password):\n    return password in common\n\nprint(is_common(\"qwerty\"))\nprint(is_common(\"Qwerty\"))\nprint(is_common(\"Password123\"))\nprint(f\"Password123 by the math: {62 ** 11:,} guesses\")",
+          code: "common = [\"123456\", \"password\", \"qwerty\", \"dragon\"]\n\ndef is_common(password):\n    return password in common\n\nprint(is_common(\"dragon\"))\nprint(is_common(\"Dragon\"))\nprint(\"Password123:\")\nprint(f\"{62 ** 11:,} guesses by the math\")",
           do: [
-            "Predict the three True or False results, then run it.",
-            "An attacker would not be fooled by Qwerty. Change one line so is_common is not fooled either.",
-            "Is dragon99 safe? What would an attacker try straight after the plain list?"
+            "Run it. Why does Dragon get past?",
+            "Fix line 4 with `.lower()`. It's `.upper()` the other way around.",
+            "Print `\"dragon\" in \"dragon99\"`. What does `in` do with a text?"
           ],
-          say: "Real attackers do not start with brute force. They start with lists of passwords leaked from other sites, because people keep choosing the same ones, and then they try those with a capital or some digits added. So Password123 has 62 to the 11th combinations on paper and is still among the first guesses an attacker makes. common here is a list, several values in square brackets, and in asks whether a value is one of them. Predict the three results, then fix is_common so Qwerty gets caught.",
-          tip: "It prints True, False, False. The fix is return password.lower() in common. dragon99 is not safe: a common word plus digits is the first variation attackers try, and lab challenge 3 handles it. If someone asks why guess counts matter when sites lock you out, the lesson card has the answer: stolen password files get guessed offline, where nothing locks."
+          more: [
+            "`for word in common:` goes through the list. Print every word with its length."
+          ],
+          script: [
+            [
+              "say",
+              "Nobody starts guessing at four A's. They've got a list of passwords people really use, and they go down it."
+            ],
+            [
+              "ask",
+              "Our list's got four. Run it. Why'd Dragon get past?",
+              "The capital D."
+            ],
+            [
+              "say",
+              "Fix line 4 so it catches that one too."
+            ],
+            [
+              "ask",
+              "Look at the last line. By the math, Password123 is as good as 14 random letters. Would it last that long?",
+              "No, it's on every list. Somebody still says yes."
+            ],
+            [
+              "note",
+              "52 quintillion, about the same as B in step 1. The math only counts when nobody can predict it."
+            ]
+          ],
+          look: "True and False. After the fix, True and True.",
+          stuck: "Is there a Dragon with a big D on the list?",
+          answer: [
+            "Line 4: `return password.lower() in common`",
+            "`\"dragon\" in \"dragon99\"` is True. In a text, `in` looks for a piece. In a list it wants the whole item.",
+            "`for word in common:` and under it `print(word, len(word))`"
+          ]
         },
         {
-          title: "What actually protects an account",
+          title: "All they got was hashes",
+          min: 3,
+          big: "A good site saves a hash of your password, and a hash only goes one way. Somebody stole this one: `52a3f557`. What was the password?",
           lesson: 5,
-          code: "random_8 = 94 ** 8        # 8 random characters, like t#9Kq!2x\nfive_words = 7776 ** 5    # 5 random words from a list of 7,776 words\n\nprint(f\"8 random characters: {random_8:,}\")\nprint(f\"5 random words:      {five_words:,}\")\nprint(\"The passphrase takes\", five_words // random_8, \"times more guesses\")",
+          code: "def toy_hash(text):\n    h = 5381\n    for ch in text:\n        h = (h * 33 + ord(ch)) % 4294967291\n    return f\"{h * 1103515245 % 4294967291:08x}\"\n\nfor word in [\"123456\", \"qwerty\", \"dragon\"]:\n    print(toy_hash(word), word)",
           do: [
-            "A game you play gets breached and your password leaks. Which of your other accounts are now at risk? Decide with a partner.",
-            "Run the code. Which of the two would you rather type every day?"
+            "Run it. Which word has the stolen hash?",
+            "Change dragon to dragoN. How much of its hash is still the same?",
+            "Change it back. Then put an if in the loop, so it only prints the word that matches."
           ],
-          say: "Suppose a game you play gets breached and your password is in the leak. Attackers will try that email and password on every other site, so the real fix is a different password for each account. A password manager makes them and stores them, you memorize one long passphrase, and two-step login means a stolen password is not enough. One rule for this room: we only test made-up passwords, on programs we wrote. Trying passwords on someone else's account is illegal, and it is not what we do here.",
-          tip: "The answer is every account that shares that password, and no others. Never ask anyone what their passwords are or how they make them. The code is the case for passphrases: five random words take 4,663 times more guesses than eight random characters, and a person can remember them. The words have to be picked at random. Two minutes, then the lab."
+          more: [
+            "You can't run it backwards. Which sign on line 4 throws something away?"
+          ],
+          script: [
+            [
+              "say",
+              "A good site doesn't save your password. It saves a hash, and you can't turn a hash back."
+            ],
+            [
+              "ask",
+              "So somebody steals this one. How could they still find the password?",
+              "Nothing at first. Then somebody says you hash your guesses and look for a match."
+            ],
+            [
+              "say",
+              "Run it. Which word is it?"
+            ],
+            [
+              "ask",
+              "How many guesses did you get before it locked you out?",
+              "It never did. You're not at the login page."
+            ],
+            [
+              "note",
+              "This one's a toy. Real ones for passwords are slow on purpose, and every account gets its own salt. The billion guesses a second is our number for a fast hash, the wrong kind for passwords. With a good one it's thousands."
+            ]
+          ],
+          look: "52a3f557 next to dragon. At the end, the word dragon and nothing else.",
+          stuck: "Read me the stolen hash. Which line has it?",
+          answer: [
+            "dragon. With a capital N it's 19da278f, and nothing is the same. A hash never tells you that you're close.",
+            "`if toy_hash(word) == \"52a3f557\":` and under it `print(word)`.",
+            "The `%`. It keeps what's left over and drops the rest, so lots of texts end up at the same number.",
+            "If somebody asks: `:08x` on line 5 writes the number with 8 characters, 0 to 9 and a to f."
+          ]
         },
         {
-          title: "Code lab",
-          kids: "Three challenges: count the guesses, scan for characters, catch a common password in disguise.",
+          title: "How long for three words?",
+          min: 2,
+          big: "mapleriverfog has 13 letters, and it's three ordinary words. How long does it last: minutes, days or years?",
+          lesson: 6,
+          code: "words = 3\ntotal = 7776 ** words   # a list of 7,776 words\nseconds = total // 10 ** 9\n\nprint(f\"{total:,} guesses\")\nprint(f\"{seconds // 60:,} minutes\")\nprint(f\"{seconds // 86400 // 365:,} years\")",
           do: [
-            "Open the Code lab task.",
-            "Press Check my code after each challenge.",
-            "If a check fails, read what it says before you change anything."
+            "Guess first. Then run it.",
+            "Change line 1 until it lasts more than 100 years."
+          ],
+          more: [
+            "Which takes more guesses: 4 random words or 10 random small letters?"
+          ],
+          script: [
+            [
+              "ask",
+              "mapleriverfog. Thirteen letters. Minutes, days or years?",
+              "Years. It's longer than the ones before."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "Seven minutes. What are they guessing, if it's that fast?",
+              "Whole words."
+            ],
+            [
+              "say",
+              "Change line 1 until it lasts more than a hundred years."
+            ],
+            [
+              "ask",
+              "Say a site leaks one of your passwords. Which of your other accounts are in trouble?",
+              "All the ones with the same password."
+            ],
+            [
+              "note",
+              "So a different one everywhere, and a password manager to remember them. Two-step login goes on your email first, because that's where the reset links go."
+            ]
+          ],
+          look: "Five words and 901 years.",
+          stuck: "One word is 7,776 guesses. What are two words?",
+          answer: [
+            "3 words last 7 minutes, 4 words 42 days, 5 words 901 years.",
+            "4 words: `7776 ** 4` is about 26 times more than `26 ** 10`.",
+            "The words have to be picked by dice or a computer. 7,776 is how many ways five dice can land."
+          ]
+        },
+        {
+          title: "Practice problems",
+          min: 10,
+          big: "Eight short problems. Four of them get you to the case.",
+          do: [
+            "Open the code lab and start with problem 1.",
+            "The checker calls your function and looks at what comes back. Printing it doesn't count.",
+            "Stuck for two minutes? Open a hint or put your yellow note up."
+          ],
+          more: [
+            "Problem 8 is the check from the US government's standard for logins."
           ],
           go: "activity",
-          say: "Code lab, three challenges. Each one is a piece of a real password checker: how many guesses, what kinds of characters, and whether it is a common password in disguise. The checks run your program with several different inputs, so code that only works for the example will not pass. When a check fails, read what it says before you change anything.",
-          tip: "Challenge 1: the function returns, the main program prints. Challenge 2: look for return False inside the loop, the bug from step 6. Challenge 3 is the hardest and the project does not depend on it, so move everyone to the project at minute 34 whether or not it is done."
+          script: [
+            [
+              "say",
+              "Open the code lab. Four problems out of the eight, then there's a case."
+            ],
+            [
+              "say",
+              "This week it calls your function and looks at what comes back. If you only print it, it doesn't count."
+            ],
+            [
+              "do",
+              "Walk the same way around the room every time. Look for None in the table."
+            ],
+            [
+              "ask",
+              "Yours says None. What did your function hand back?",
+              "Nothing. It printed it."
+            ]
+          ],
+          look: "Three or four green ticks on most screens after ten minutes.",
+          stuck: "What did your function hand back?",
+          answer: "All eight solutions are in the answer key on your run sheet."
         },
         {
-          title: "Project: password strength checker",
-          kids: "Build a checker that estimates the guesses needed to crack a made-up password and rates it Weak, OK or Strong.",
+          title: "The list that leaked",
+          min: 8,
+          big: "Somebody posted the logins from the arcade's prize counter. Seven staff, 240 players, and all of it hashed. Whose password can you find?",
           do: [
-            "Open the Project task and read the six numbered steps.",
-            "Do steps 1 and 2. Test them with a temporary line: print(pool_size(\"maple7\")) should show 36.",
-            "Finish the steps. Test with made-up passwords only.",
-            "Press Check my code, fix what fails, then Turn in."
+            "Open the Case tab in the code lab.",
+            "Start with staff.txt. You don't need code for question 1.",
+            "Three right answers finish it."
+          ],
+          more: [
+            "Get all five. Number 5 is why real sites use salt."
+          ],
+          go: "activity",
+          script: [
+            [
+              "say",
+              "Okay, stop for a second and look up here."
+            ],
+            [
+              "say",
+              "Somebody posted the arcade's logins online. They're all hashed. You've got to find the bad passwords before somebody else does."
+            ],
+            [
+              "say",
+              "Same rule as always, only stuff we made. Open the Case tab and do it with the person next to you."
+            ],
+            [
+              "do",
+              "Two minutes before the end, stop everybody."
+            ],
+            [
+              "ask",
+              "Two people have the same hash. What do you know about their passwords, and what don't you know?",
+              "It's the same one. Nobody can say what it is."
+            ]
+          ],
+          look: "Three answers ticked, and a loop that goes through common.txt.",
+          stuck: "You've got Hana's hash. What could you compare it with?",
+          answer: "The answers are in the answer key on your run sheet, so they don't end up on the projector."
+        },
+        {
+          title: "Project: password checker",
+          min: 7,
+          big: "Somebody types a made-up password. Your program counts the guesses, catches the common ones and rates it.",
+          do: [
+            "Open the Project task and read the starter once before you change anything.",
+            "Do step 1 and run it with maple7. The pool should be 36.",
+            "Press Check my code, write your note, then press Turn in."
           ],
           go: "takehome",
-          say: "The project is the full checker. It works out the pool from the kinds of characters in the password, estimates the guesses as pool to the power of length, and turns that into a rating. One rule overrides the math: anything on the common list is Weak, however big its number is. The four has_ functions are already written, so the work is in pool_size, is_common and rating. Made-up passwords only, including when you show it to someone at home.",
-          tip: "Most common bug: elif in pool_size, so only one pool is added and maple7 gives 10, not 36. Second: checking the guess count before the common list, so Password123 comes out Strong. Fast finishers pick a stretch goal; passphrase mode is the hardest. Not finishing in class is normal. It is the take-home."
-        },
-        {
-          title: "Drill",
-          kids: "Quick practice. Get 8 right.",
-          do: [
-            "Open the Drill task.",
-            "Get 8 answers right. A question you miss comes back later."
+          script: [
+            [
+              "say",
+              "Most of this one's already there. You've got four functions to fill in."
+            ],
+            [
+              "say",
+              "Do the first one and run it with maple7. Make your passwords up. Don't type a real one, even to see what it says."
+            ],
+            [
+              "ask",
+              "It should say 36. Where's the 36 come from?",
+              "26 for the letters, 10 for the 7."
+            ],
+            [
+              "note",
+              "Still 10? They used elif. mapleriverfog comes out Strong at the end, and that's on purpose: their note says why it's wrong. Anybody who isn't done finishes at home."
+            ]
           ],
-          go: "drill",
-          say: "Open the Drill. It is quick practice on this week's skills, and you need 8 right to finish it. A question you miss comes back later, so read why it was wrong and do not just click through.",
-          tip: "The week only counts as finished when the code lab, the drill and the quiz are all done, so stop project work at minute 47 and get everyone here. Anyone who runs out of time can do the drill and the quiz from home."
+          look: "A pool of 36, and later 2,176,782,336 guesses for maple7.",
+          stuck: "Which kinds of character are in maple7?",
+          answer: "One finished version is in the answer key on your run sheet."
         },
         {
           title: "Quiz and wrap-up",
-          kids: "Three questions. Work each one out before you answer.",
+          min: 4,
+          big: "Three questions. You need two.",
           do: [
-            "Open the Quiz task. You need 2 out of 3.",
-            "Check whether your project says Turned in. If not, finish it at home."
+            "Open the Quiz task.",
+            "Check that your project says Turned in.",
+            "The Drill is for home: eight right answers and you're done."
           ],
           go: "quiz",
-          say: "Last thing: the quiz, three questions, two right to pass. Each one needs working out, so trace the code or do the math before you pick. If your project is not turned in yet, finish it at home. Something to do at home: check whether the accounts you use have two-step login turned on, and ask whether anyone at home uses a password manager. Next week is phishing, where the attacker skips the guessing and just asks you for the password.",
-          tip: "If someone fails the quiz, have them read the note under each question and retake it. Do not hand out the answers. The question for home is whether those tools are in use, never what any password is, and nobody reports back."
+          script: [
+            [
+              "say",
+              "Three questions, and you need two. You can take it again if you miss."
+            ],
+            [
+              "do",
+              "With three minutes left, tell them to turn in what they've got, finished or not."
+            ],
+            [
+              "ask",
+              "Somebody uses mapleriverfog for everything. What do you tell them?",
+              "It's only three words, and it's the same one everywhere."
+            ],
+            [
+              "say",
+              "Next week nobody guesses anything. They send you a message and ask for your password."
+            ],
+            [
+              "note",
+              "For home: find out if two-step login is on for your email. Nobody has to report back. The Drill's for home too."
+            ]
+          ],
+          look: "Turned in, next to the project.",
+          stuck: "What comes back from that function?",
+          answer: "The quiz answers are on your run sheet."
         }
       ],
       activity: {
-        type: "pylab",
-        title: "Code lab: functions",
-        intro: "Three pieces of a real password checker. The checks run your code with several different inputs.",
-        challenges: [
-          {
-            title: "How long would it last?",
-            prompt: "Write guesses(pool, length) so that it returns pool ** length. Then finish the program: print the number of guesses after the label Guesses:, then work out how many whole days a brute-force attack would take at a billion guesses a second. If that is less than one day, print Under a day. Otherwise print Days: and the number.",
-            starter: "# Assumption: the attacker tries a billion guesses every second.\nSPEED = 10 ** 9\nDAY = 60 * 60 * 24   # seconds in one day\n\n# 1. Write guesses(pool, length). It returns pool ** length. It does not print.\n\n\npool = int(input(\"Pool size: \"))\nlength = int(input(\"Length: \"))\n\n# 2. Call guesses() and print the result after the label Guesses:\n# 3. Work out the whole days: the guesses divided by SPEED, then by DAY. Use //\n# 4. If that is less than 1, print Under a day\n#    Otherwise print Days: and the number.\n",
-            hint: "Store what the function returns in a variable, because you need it twice. Guesses divided by guesses per second gives seconds, and seconds divided by seconds per day gives days. One if and one else choose which line to print.",
-            checks: [
-              {
-                say: "Has a function guesses(pool, length) that returns a value",
-                src: "def\\s+guesses\\s*\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)\\s*:[\\s\\S]*?\\breturn\\b"
-              },
-              {
-                say: "Pool 10, length 4: 10,000 guesses, under a day",
-                inputs: [
-                  "10",
-                  "4"
-                ],
-                out: "(?=[\\s\\S]*\\b10,?000\\b)(?=[\\s\\S]*under a day)"
-              },
-              {
-                say: "Pool 26, length 12: 26 ** 12 guesses, about 1,104 days",
-                inputs: [
-                  "26",
-                  "12"
-                ],
-                out: "(?=[\\s\\S]*95,?428,?956,?661,?682,?176)(?=[\\s\\S]*(days\\W*1,?10[45]\\b(?!,\\d)|\\b1,?10[45](\\.\\d+)?\\s*days))",
-                notOut: "under a day"
-              },
-              {
-                say: "Pool 94, length 8: 70 days",
-                inputs: [
-                  "94",
-                  "8"
-                ],
-                out: "(days\\W*7[01]\\b(?!,\\d)|\\b7[01](\\.\\d+)?\\s*days)",
-                notOut: "under a day"
-              },
-              {
-                say: "Pool 26, length 9: about 90 minutes, so under a day",
-                inputs: [
-                  "26",
-                  "9"
-                ],
-                out: "(?=[\\s\\S]*5,?429,?503,?678,?976)(?=[\\s\\S]*under a day)"
-              },
-              {
-                say: "Pool 10, length 14: just over the line, 1 day",
-                inputs: [
-                  "10",
-                  "14"
-                ],
-                out: "(days\\W*1\\b(?!,\\d)|\\b1(\\.\\d+)?\\s*days?\\b)",
-                notOut: "under a day"
-              }
-            ]
-          },
-          {
-            title: "What is in it?",
-            prompt: "Write has_digit(text) and has_upper(text). Each one returns True or False and prints nothing. Then finish the end of the program: print Has both if the password has a digit and a capital letter, and Needs work if either one is missing.",
-            starter: "# Each function returns True or False. Neither one prints.\n\ndef has_digit(text):\n    # Loop over the characters. Decide where each return belongs.\n    return False\n\ndef has_upper(text):\n    return False\n\npassword = input(\"Made-up password: \")\nprint(\"Digit:\", has_digit(password))\nprint(\"Capital:\", has_upper(password))\n\n# Print Has both if it has a digit and a capital letter.\n# Print Needs work if either one is missing.\n",
-            hint: "Inside the loop you can only be sure of a yes. A no has to wait until the loop has finished. The two functions have the same shape with one method changed. The last part is one if that uses and, plus an else.",
-            checks: [
-              {
-                say: "Still has both functions, has_digit and has_upper",
-                src: "def\\s+has_digit\\s*\\([\\s\\S]*def\\s+has_upper\\s*\\("
-              },
-              {
-                say: "maple: no digit, no capital, Needs work",
-                inputs: [
-                  "maple"
-                ],
-                out: "digit\\W*false[\\s\\S]*capital\\W*false[\\s\\S]*needs work"
-              },
-              {
-                say: "maple7: the digit is the last character and it is still found",
-                inputs: [
-                  "maple7"
-                ],
-                out: "digit\\W*true[\\s\\S]*capital\\W*false[\\s\\S]*needs work"
-              },
-              {
-                say: "Maple: a capital but no digit, Needs work",
-                inputs: [
-                  "Maple"
-                ],
-                out: "digit\\W*false[\\s\\S]*capital\\W*true[\\s\\S]*needs work"
-              },
-              {
-                say: "7Maple: the capital comes after a digit and it is still found. Has both",
-                inputs: [
-                  "7Maple"
-                ],
-                out: "digit\\W*true[\\s\\S]*capital\\W*true[\\s\\S]*has both",
-                notOut: "needs work"
-              },
-              {
-                say: "Typing nothing: False, False, Needs work, and no crash",
-                inputs: [
-                  ""
-                ],
-                out: "digit\\W*false[\\s\\S]*capital\\W*false[\\s\\S]*needs work",
-                ends: true
-              }
-            ]
-          },
-          {
-            title: "Common, in disguise",
-            prompt: "Attackers try common passwords first, then the same words with capitals and digits added. Write letters_only(text), which returns the text with everything except letters removed. Then finish is_common so it returns True for a password on the list and also for a listed word in disguise: Dragon, dragon99 and DRAGON2024 all count. dragonfly does not.",
-            starter: "common = [\"123456\", \"password\", \"qwerty\", \"iloveyou\", \"dragon\", \"monkey\"]\n\ndef letters_only(text):\n    # Build a new string that keeps only the letters.\n    # Same idea as building the coded message in Week 3.\n    return text\n\ndef is_common(password):\n    # True if the password is on the list (capitals do not count as a disguise),\n    # OR if what is left after removing everything except letters is on the list.\n    return False\n\npassword = input(\"Made-up password: \")\nprint(\"Letters only:\", letters_only(password))\nprint(\"Common:\", is_common(password))\n",
-            hint: "letters_only is the build-a-string loop: start with an empty string and add each character that passes ch.isalpha(). In is_common there are two questions to ask about the lowercase password, and either one being True is enough.",
-            checks: [
-              {
-                say: "dragon is on the list: True",
-                inputs: [
-                  "dragon"
-                ],
-                out: "common\\W*true"
-              },
-              {
-                say: "Qwerty: capitals are not a disguise. True",
-                inputs: [
-                  "Qwerty"
-                ],
-                out: "common\\W*true"
-              },
-              {
-                say: "dragon99: letters only gives dragon, so True",
-                inputs: [
-                  "dragon99"
-                ],
-                out: "letters only\\W*dragon\\b[\\s\\S]*common\\W*true"
-              },
-              {
-                say: "DRAGON2024: capitals and digits together. True",
-                inputs: [
-                  "DRAGON2024"
-                ],
-                out: "letters only\\W*dragon\\b[\\s\\S]*common\\W*true"
-              },
-              {
-                say: "123456 is on the list with no letters at all: still True",
-                inputs: [
-                  "123456"
-                ],
-                out: "common\\W*true"
-              },
-              {
-                say: "maple-otter-lamp: letters only gives mapleotterlamp, not on the list. False",
-                inputs: [
-                  "maple-otter-lamp"
-                ],
-                out: "letters only\\W*mapleotterlamp\\b[\\s\\S]*common\\W*false"
-              },
-              {
-                say: "dragonfly only starts with a listed word: False",
-                inputs: [
-                  "dragonfly"
-                ],
-                out: "common\\W*false"
-              }
-            ]
-          }
-        ]
+        type: "practice",
+        title: "Code lab"
       },
       quiz: [
         {
-          q: "A program has: def area(w, h): print(w * h). Then it runs x = area(3, 4) and print(x). What appears on the screen?",
+          q: "What does this print?",
+          code: "def first_digit(text):\n    for ch in text:\n        if ch.isdigit():\n            return ch\n\nprint(first_digit(\"ab7c9\") * 2)",
           options: [
-            "12, then None",
-            "12, then 12",
-            "Only 12"
-          ],
-          answer: 0,
-          why: "The call prints 12. The function has no return, so it hands back None, and that is what x holds. For x to be 12, the function needs return w * h."
-        },
-        {
-          q: "A password of 8 lowercase letters has 26 ** 8 possibilities. Which change multiplies that number the most?",
-          options: [
-            "Allow digits as well, same length: 36 ** 8",
-            "Make the first letter a capital",
-            "Add two more lowercase letters: 26 ** 10"
+            "79",
+            "14",
+            "77"
           ],
           answer: 2,
-          why: "Two more letters multiply the total by 26 ** 2, which is 676. Allowing digits multiplies it by (36 / 26) ** 8, about 13.5. A capital first letter at best doubles it, and it is the first variation an attacker tries."
+          why: "return ends the function at the first digit, so it hands back the 7 and never gets to the 9. That 7 is still text, so times 2 puts it there twice. With a real number you'd get 14. You'd only get 79 if the function collected every digit."
         },
         {
-          q: "An attacker has a stolen password file, a list of leaked passwords and a fast computer. Three made-up passwords are in the file. A is Password123. B is qhzrmwkv, 8 random lowercase letters. C is maple-otter-lamp-river, 4 words picked at random from a 7,776-word list. Which falls first, and which lasts longest?",
+          q: "This should print 6. It prints 3 and then stops with a TypeError. What fixes it?",
+          code: "def triple(n):\n    print(n * 3)\n\nprint(triple(1) + 3)",
           options: [
-            "B first, because it is the shortest. A lasts longest, because it mixes capitals, lowercase and digits.",
-            "A first, because it is a common password with a capital and digits added. C lasts longest, because 7776 ** 4 is far more than 26 ** 8.",
-            "C first, because it is made of dictionary words. B lasts longest, because its letters are random."
+            "Add a line under line 2 with only the word return",
+            "On line 2, write return where it says print",
+            "On line 4, put int() around triple(1)"
           ],
           answer: 1,
-          why: "A is a common password in a thin disguise, so it is among the first guesses, whatever 62 ** 11 says. B has 26 ** 8 possibilities, about 209 billion, which is under four minutes at a billion guesses a second. C has 7776 ** 4, over 17,000 times as many as B. The words do not make C weak, because they were picked at random and the count already assumes the attacker has the word list."
+          why: "triple(1) shows the 3 but hands back None, and you can't add 3 to None. With return n * 3 it hands back the 3. A return on its own still gives None, and int() can't make a number out of None."
+        },
+        {
+          q: "Somebody stole a list of hashes. They can make a billion guesses a second, and they have a week. Which password is still safe?",
+          options: [
+            "qwertyuiopasdfghjkl, 19 characters",
+            "hzkqwmtrvxbjnp, 14 random small letters",
+            "P@ssw0rd!2, all four kinds of character"
+          ],
+          answer: 1,
+          why: "14 random small letters are 26 ** 14 guesses, about 2,000 years. The one with 19 characters goes straight along the keyboard, so it's on the lists too. P@ssw0rd!2 is one of the most common passwords dressed up, and attackers try those in the first minute."
         }
       ],
       task: {
-        type: "project",
         title: "Password strength checker",
-        prompt: "Build a checker for made-up passwords. It estimates how many guesses a brute-force attack would need, catches passwords on the common list, and prints a rating with one line of advice.",
+        prompt: "Somebody types a made-up password. Your program counts how many guesses it would take, catches the common ones, rates it, and gives one line of advice.",
         steps: [
-          "Finish pool_size: a digit adds 10, a lowercase letter adds 26, a capital adds 26 and a symbol adds 32. maple7 should give 36.",
+          "Finish pool_size, the number of characters there are to pick from. A digit adds 10, and that one's done. A small letter adds 26, a capital adds 26 and a symbol adds 32. A password can have more than one kind. maple7 should give 36.",
           "Finish guesses_needed: the pool to the power of the length. maple7 should give 2,176,782,336.",
-          "Finish is_common so it returns True for a password on the list, and capital letters do not fool it.",
-          "Finish rating: Weak if it is on the common list or needs fewer than 10 ** 14 guesses, Strong for 10 ** 18 or more, OK in between. At a billion guesses a second those two lines are just over a day and about 32 years.",
-          "Print the report with the labels Guesses: and Rating:, then one line of advice that fits the password that was typed.",
-          "Test it with at least five made-up passwords. Include one from the common list, one that is only digits, and typing nothing at all."
+          "Finish is_common. It's True when any word from the list is anywhere in the password, and capitals don't count. Dragon99! is common, because there's still a dragon in it.",
+          "Finish rating. Common is Weak. Under 10 ** 14 guesses is Weak, 10 ** 18 or more is Strong, and everything in between is OK. At a billion guesses a second, those two lines are about a day and about 32 years.",
+          "Print the report. Use the labels Guesses: and Rating: so the checks can find them. Then print one line of advice that fits. Under 15 characters, that could be to make it longer or only use it with two-step login.",
+          "Test it with five made-up passwords. Make one of them only digits, and one of them nothing at all. Then try mapleriverfog. The math says Strong, and that's wrong. Write why in your note."
         ],
         stretch: [
-          "Print how long the attack would take at 10 ** 9 guesses a second, in units that make sense for the size: seconds, days or years.",
-          "Catch disguises: dragon2024 should be rated Weak too. Reuse letters_only from code lab challenge 3.",
-          "Passphrase mode: if the password contains dashes, count the words (dashes plus 1) and work out 7776 ** words, the number of passphrases from a 7,776-word list. Report the smaller of the two estimates, because that is the attack a real attacker would pick."
+          "Print how long it would last at a billion guesses a second. Use a unit that fits: seconds, days or years.",
+          "Add a word mode. If there are dashes in it, count the words (dashes plus 1) and work out 7776 ** words. Use the smaller of your two numbers, because that's the attack somebody would pick.",
+          "copper-fjord-dragon-mosaic-lantern comes out Weak now, because there's a dragon in it. Is that fair? Change your rule so a common word only counts when it's most of the password."
         ],
-        starter: "# Password strength checker\n# Only type made-up passwords. Never a real one.\n\ncommon = [\"123456\", \"password\", \"qwerty\", \"iloveyou\", \"dragon\", \"monkey\",\n          \"letmein\", \"abc123\", \"111111\", \"password123\", \"qwerty123\", \"football\"]\n\ndef has_digit(password):\n    for ch in password:\n        if ch.isdigit():\n            return True\n    return False\n\ndef has_lower(password):\n    for ch in password:\n        if ch.islower():\n            return True\n    return False\n\ndef has_upper(password):\n    for ch in password:\n        if ch.isupper():\n            return True\n    return False\n\ndef has_symbol(password):\n    for ch in password:\n        if not ch.isalnum():\n            return True\n    return False\n\ndef pool_size(password):\n    # 1. Add up the pool. A digit adds 10 (done). A lowercase letter adds 26,\n    #    a capital adds 26 and a symbol adds 32. A password can have several.\n    pool = 0\n    if has_digit(password):\n        pool = pool + 10\n    return pool\n\ndef guesses_needed(password):\n    # 2. Return the pool to the power of the password's length.\n    return 0\n\ndef is_common(password):\n    # 3. Return True if the password is on the common list.\n    #    Capital letters must not fool it: Dragon is still dragon.\n    return False\n\ndef rating(password):\n    # 4. Return \"Weak\", \"OK\" or \"Strong\".\n    #    On the common list: Weak, whatever the math says.\n    #    Fewer than 10 ** 14 guesses: Weak.\n    #    10 ** 18 guesses or more: Strong.\n    #    In between: OK.\n    return \"?\"\n\npassword = input(\"Type a made-up password: \")\n# 5. Print the report with these two labels, so the checks can read it:\n#    Guesses: (the number)\n#    Rating: (Weak, OK or Strong)\n# 6. Print one line of advice that fits this password.\n",
+        starter: "# Password strength checker\n# Made-up passwords only. Never a real one.\n\ncommon = [\"123456\", \"password\", \"qwerty\",\n          \"dragon\", \"iloveyou\", \"monkey\",\n          \"letmein\", \"abc123\", \"111111\",\n          \"football\", \"sunshine\", \"welcome\"]\n\ndef has_digit(password):\n    for ch in password:\n        if ch.isdigit():\n            return True\n    return False\n\ndef has_lower(password):\n    for ch in password:\n        if ch.islower():\n            return True\n    return False\n\ndef has_upper(password):\n    for ch in password:\n        if ch.isupper():\n            return True\n    return False\n\ndef has_symbol(password):\n    for ch in password:\n        if not ch.isalnum():\n            return True\n    return False\n\ndef pool_size(password):\n    # 1. A digit adds 10. That one's done.\n    #    Small letter: 26. Capital: 26.\n    #    Symbol: 32.\n    pool = 0\n    if has_digit(password):\n        pool = pool + 10\n    return pool\n\ndef guesses_needed(password):\n    # 2. The pool to the power of the length.\n    return 0\n\ndef is_common(password):\n    # 3. True if any word from the list is\n    #    somewhere in the password.\n    #    Capitals don't count.\n    return False\n\ndef rating(password):\n    # 4. Hand back \"Weak\", \"OK\" or \"Strong\".\n    #    Common: Weak, whatever the math says.\n    #    Under 10 ** 14 guesses: Weak.\n    #    10 ** 18 or more: Strong.\n    #    In between: OK.\n    return \"?\"\n\npassword = input(\"Type a made-up password: \")\nprint(\"Pool:\", pool_size(password))\n\n# 5. Print the report. Use these two labels:\n#    Guesses:\n#    Rating:\n#    Then one line of advice that fits.\n",
         checks: [
           {
-            say: "maple7: a pool of 36 and a length of 6 give 2,176,782,336 guesses. Weak",
+            say: "maple7: a pool of 36 and 6 characters, so 2,176,782,336 guesses. Weak",
             inputs: [
               "maple7"
             ],
             out: "(?=[\\s\\S]*2,?176,?782,?336)(?=[\\s\\S]*rating\\W*weak)"
-          },
-          {
-            say: "mapleotter: 26 ** 10 = 141,167,095,653,376 guesses, just over 10 ** 14. OK",
-            inputs: [
-              "mapleotter"
-            ],
-            out: "(?=[\\s\\S]*141,?167,?095,?653,?376)(?=[\\s\\S]*rating\\W*ok\\b)"
-          },
-          {
-            say: "MAPLEOTTERLAMP: only capitals is still a pool of 26. 26 ** 14 guesses. Strong",
-            inputs: [
-              "MAPLEOTTERLAMP"
-            ],
-            out: "(?=[\\s\\S]*64,?509,?974,?703,?297,?150,?976)(?=[\\s\\S]*rating\\W*strong)"
-          },
-          {
-            say: "m@ple7X: all four kinds make a pool of 94. 94 ** 7 guesses is still under 10 ** 14. Weak",
-            inputs: [
-              "m@ple7X"
-            ],
-            out: "(?=[\\s\\S]*64,?847,?759,?419,?264)(?=[\\s\\S]*rating\\W*weak)"
-          },
-          {
-            say: "Password123: on the common list once capitals are ignored, so Weak whatever the math says",
-            inputs: [
-              "Password123"
-            ],
-            out: "rating\\W*weak",
-            notOut: "rating\\W*(ok|strong)"
-          },
-          {
-            say: "qwerty123: 36 ** 9 guesses would be OK by the math, but it is on the common list. Weak",
-            inputs: [
-              "qwerty123"
-            ],
-            out: "rating\\W*weak",
-            notOut: "rating\\W*(ok|strong)"
           },
           {
             say: "7391: only digits is a pool of 10, so 10,000 guesses. Weak",
@@ -2702,21 +3501,74 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
             out: "(?=[\\s\\S]*\\b10,?000\\b)(?=[\\s\\S]*rating\\W*weak)"
           },
           {
-            say: "mapleriverfog: 26 ** 13 is just over 10 ** 18. Strong",
+            say: "m@ple7X: all four kinds, a pool of 94, but only 7 characters. Under 10 ** 14, so Weak",
             inputs: [
-              "mapleriverfog"
+              "m@ple7X"
             ],
-            out: "(?=[\\s\\S]*2,?481,?152,?873,?203,?736,?576)(?=[\\s\\S]*rating\\W*strong)"
+            out: "(?=[\\s\\S]*64,?847,?759,?419,?264)(?=[\\s\\S]*rating\\W*weak)"
           },
           {
-            say: "m@ple7Xq2: 94 ** 9 guesses is just under 10 ** 18. OK, not Strong",
+            say: "qhzrmwkvux: 10 random small letters are 141,167,095,653,376 guesses, over 10 ** 14. OK",
+            inputs: [
+              "qhzrmwkvux"
+            ],
+            out: "(?=[\\s\\S]*141,?167,?095,?653,?376)(?=[\\s\\S]*rating\\W*ok\\b)"
+          },
+          {
+            say: "m@ple7Xq2: 94 ** 9 guesses is a lot, but it's under 10 ** 18. OK",
             inputs: [
               "m@ple7Xq2"
             ],
             out: "(?=[\\s\\S]*572,?994,?802,?228,?616,?704)(?=[\\s\\S]*rating\\W*ok\\b)"
           },
           {
-            say: "Typing nothing does not crash it",
+            say: "qhzrmwkvuxpjt: 13 random small letters, 26 ** 13, over 10 ** 18. Strong",
+            inputs: [
+              "qhzrmwkvuxpjt"
+            ],
+            out: "(?=[\\s\\S]*2,?481,?152,?873,?203,?736,?576)(?=[\\s\\S]*rating\\W*strong)"
+          },
+          {
+            say: "QHZRMWKVUXPJTY: only capitals is a pool of 26 too, and there are 14 of them. Strong",
+            inputs: [
+              "QHZRMWKVUXPJTY"
+            ],
+            out: "(?=[\\s\\S]*64,?509,?974,?703,?297,?150,?976)(?=[\\s\\S]*rating\\W*strong)"
+          },
+          {
+            say: "Password123: there's a common word in it, so Weak whatever the math says",
+            inputs: [
+              "Password123"
+            ],
+            out: "rating\\W*weak",
+            notOut: "rating\\W*(ok|strong)"
+          },
+          {
+            say: "Password1!: a symbol at the end doesn't help. Weak",
+            inputs: [
+              "Password1!"
+            ],
+            out: "rating\\W*weak",
+            notOut: "rating\\W*(ok|strong)"
+          },
+          {
+            say: "qwerty123: 36 ** 9 guesses would be OK by the math, but there's a qwerty in it. Weak",
+            inputs: [
+              "qwerty123"
+            ],
+            out: "rating\\W*weak",
+            notOut: "rating\\W*(ok|strong)"
+          },
+          {
+            say: "qwertyuiopasdf: 14 small letters, and it starts with qwerty. Weak",
+            inputs: [
+              "qwertyuiopasdf"
+            ],
+            out: "rating\\W*weak",
+            notOut: "rating\\W*(ok|strong)"
+          },
+          {
+            say: "Typing nothing doesn't crash it",
             inputs: [
               ""
             ],
@@ -2725,37 +3577,41 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         ],
         rubric: [
           "It runs with no errors for anything typed, including nothing at all.",
-          "pool_size and guesses_needed give the right numbers: maple7 gives a pool of 36 and 2,176,782,336 guesses.",
-          "The rating is right in all three bands, and a password on the common list is Weak even when its guess count is huge.",
-          "The advice fits the password that was typed, and the student can explain why length adds more guesses than symbols do."
+          "pool_size and guesses_needed give the right numbers: maple7 is a pool of 36 and 2,176,782,336 guesses.",
+          "The rating is right in all three bands, and anything with a common word in it is Weak, dressed up or not.",
+          "The advice fits the password that was typed, and the note says in the student's own words why mapleriverfog is weaker than its rating."
         ]
       },
       plan: {
         materials: [
-          "Laptops",
-          "Projector showing Teach mode",
-          "A whiteboard or paper to tally the warm-up vote"
+          "Laptops (one each, or one for two)",
+          "A projector showing Teach mode, and your phone for the script",
+          "Paper and pencils, and blue and yellow sticky notes"
         ],
         steps: [
           {
             min: 4,
-            what: "Steps 1 and 2, warm-up: 8 mixed characters or 14 lowercase letters? Vote first, then run the numbers"
+            what: "Canned goods, wristbands, and everybody logs in"
           },
           {
-            min: 17,
-            what: "Teach steps 3 to 9: def and parameters, return or print, find the bug in has_digit, how passwords really get cracked, what protects an account"
+            min: 22,
+            what: "Steps 1 to 8: guess it, run it, change it. Running late? Do only the first two lines of Your turn."
           },
           {
-            min: 13,
-            what: "Code lab: three challenges. Move everyone on at minute 34, even if challenge 3 is not done"
-          },
-          {
-            min: 13,
-            what: "Project: password strength checker. Start in class, finish at home"
+            min: 10,
+            what: "Practice problems in the code lab. Four out of eight is enough."
           },
           {
             min: 8,
-            what: "Drill, then quiz and wrap-up"
+            what: "The case: The list that leaked, in pairs"
+          },
+          {
+            min: 7,
+            what: "Project: password strength checker. Start it here, finish it at home."
+          },
+          {
+            min: 4,
+            what: "Quiz and wrap-up. The drill is for home."
           }
         ]
       }
@@ -2772,370 +3628,720 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "MS-SYS-SE-33 Evaluate common types of cyber attacks and preventions",
         "HS-PRO-VD-16 Create a program that uses appropriate data structures to store, access, and manipulate data"
       ],
-      learn: "How phishing gets past people, how to find the site a web address really leads to, and how lists and dictionaries let a program work through a whole inbox.",
-      do: "Sort a practice inbox, write code that pulls the real site out of a link, then build a phishing quiz from messages you write.",
-      takeHome: "A phishing quiz game with your own messages, to try out on your family.",
+      learn: "How phishing gets past people, how to read where a link really goes, and how lists, split() and dictionaries let a program go through a whole inbox.",
+      do: "Sort a practice inbox, solve short code problems, find out who fell for a fake email at a made-up arcade, then build a phishing quiz.",
+      takeHome: "A phishing quiz with messages you wrote yourself, to try on your family.",
       tabs: {
         activity: "Inbox and code lab"
       },
       lesson: [
         {
           h: "How phishing works",
-          p: "Phishing is a message that pretends to come from someone you trust (a game, your school, a friend) so that you do something for the attacker: type your password into a fake login page, send over a login code, or open a file. It skips the hard part of an attack. Guessing a long password means working through an enormous number of possibilities, which costs an attacker time and computing power. A convincing message takes one tap, and you do the typing for them."
-        },
-        {
-          h: "Red flags, and why they work",
-          p: "Pressure: a deadline, a threat or a prize. People in a hurry skip the checking, which is the whole idea. A request for a password or a login code: real services do not ask you to send those in a message. A sender address that is slightly off, like gamehub-acc0unt.net. A link that goes somewhere other than it claims. One flag is enough to stop and check. No flags does not prove a message is real: careful attackers write calm, well-spelled messages, and a stolen account sends from a name you know."
+          p: [
+            "Phishing is a message that pretends to come from somebody you trust: a game, your school, a friend. It wants one thing from you, like a password typed into a fake page or a code from your phone.",
+            "Attackers use it because guessing is slow. A long password can take thousands of years to guess. One message goes to a hundred thousand people at once. Nearly all of them can ignore it and it still pays.",
+            "The things to look for are called red flags. It rushes you, scares you, or offers you a prize. It wants a password or a code, and real services don't ask you to send those in a message. The address it came from is a little off, or the link goes somewhere else than it says.",
+            "One red flag is enough to stop and check. No red flags doesn't prove it's real. Careful fakes are calm and spelled right, real people make typos, and a stolen account writes to you under a name you know."
+          ]
         },
         {
           h: "Reading a web address",
-          p: "The host is the part between the // and the next single /. Read the host from the right. For most addresses, the last two parts (like gamehub.com) are the site you actually land on. Anything to the left of them is a subdomain the site's owner chose, and anything after the / is just a page name. So https://mail.schoolmail.org/inbox is SchoolMail, but https://schoolmail.org.sign-in-help.net/inbox belongs to whoever owns sign-in-help.net. Some country endings have two parts, like .co.uk, and there the last three parts name the site."
+          p: [
+            "Addresses in here end in .example so nobody lands on a real site. Read it like .com.",
+            "Go from the two slashes to the next single slash. That part is called the host. Look at its last two parts. In `https://mail.gamehub.example/reset` they're `gamehub.example`, and that's the site you end up on.",
+            "The owner of a site can put any word in front of it. So `gamehub.example.login-check.example` belongs to whoever owns `login-check.example`. Anything after the slash is only the name of a page.",
+            "The rule has two holes. Some countries have endings with two parts, like .co.uk, and there you need the last three. And on some sites lots of people share one address, with their own word in front. There the last two parts tell you who runs the site, but you still don't know who made the page."
+          ]
         },
         {
           h: "When one reaches you",
-          p: "Do not use the link and do not reply. If the message might be real, get to the site the way you normally do: the app, a bookmark, or typing the address yourself. If it claims to be from a person, ask them some other way. Report it (most mail and chat apps have a report button) and tell an adult you trust. If you already typed a password into a fake page, change it on the real site right away and say so. Two-step login limits the damage, as long as you never pass the code to anyone."
+          p: [
+            "Don't use the link and don't answer. If it could be real, open the site the way you always do, in the app or from your own bookmark, and look there. If it's from a person, ask them some other way, because whoever is in their account reads that chat too.",
+            "Report it. Most mail and chat apps have a button for that. Then tell an adult, even if all you did was look.",
+            "Already typed your password in? Change it on the real site right away, and everywhere else you used the same one. Changing one of them doesn't help the others.",
+            "Two-step login helps, because then a password isn't enough. But a fake page can ask for the code too, and so can somebody who says it went to you by mistake. A passkey is the strongest: you can't type one in, so a fake page has nothing to ask for."
+          ]
         },
         {
           h: "Lists",
-          p: "A list holds many values in order: sites = [\"gamehub.com\", \"schoolmail.org\", \"quickmail.co\"]. Positions start at 0, so sites[0] is \"gamehub.com\", and sites[-1] is the last item. len(sites) counts them, sites.append(x) adds x to the end, x in sites is True or False, and a for loop visits each item in turn. Asking for a position that is not there gives an IndexError."
+          p: [
+            "A list keeps several values in order, inside square brackets. Counting starts at 0, so `sites[0]` is the first one. `sites[-1]` is the last one, no matter how long the list is.",
+            "`len(sites)` counts them, `sites.append(x)` puts x on the end, and `x in sites` is True or False. In a list, `in` only finds a whole item. In a text it finds any piece.",
+            "Ask for a number that isn't there and you get an IndexError. If there are five things in the list, the last one is number 4."
+          ],
+          code: "sites = [\"gamehub.example\", \"mybank.example\"]\nsites.append(\"schoolmail.example\")\nprint(len(sites), sites[-1])   # 3 schoolmail.example"
+        },
+        {
+          h: "One answer from a list",
+          p: [
+            "Most questions about a list work the same way. Make a variable before the loop, change it in the loop, use it after the loop.",
+            "For a total, start at 0 and add every item. For the biggest, compare every item with the best one so far. To keep only some of them, start with an empty list, `[]`, and `append` the ones you want.",
+            "For the first one that fits, stop as soon as you've got it: `break` gets you out of a loop, `return` out of a whole function.",
+            "If your answer is always about the last item, look where you made the variable. In the loop, it starts over every time. Python also has `sum()`, `max()` and `min()`, but you'll need the loop for every question they can't answer."
+          ],
+          code: "biggest = 0\nfor n in [4, 9, 2]:\n    if n > biggest:\n        biggest = n\nprint(biggest)   # 9"
         },
         {
           h: "split() takes text apart",
-          p: "text.split(\"/\") cuts a string at every / and gives back a list of the pieces. \"a.b.c\".split(\".\") is [\"a\", \"b\", \"c\"]. To take a link apart: split on / and the host is at position 2, then split the host on . and join the last two parts. Three more string tools: .lower() makes text lowercase so GameHub.com and gamehub.com compare as equal, .strip() removes spaces from both ends, and .endswith(\".net\") gives True or False."
+          p: [
+            "`\"a/b/c\".split(\"/\")` cuts the text at every slash and gives you a list, `['a', 'b', 'c']`. With nothing in the brackets, `split()` cuts at the spaces.",
+            "Cut a link at the slashes and the host is number 2. Number 0 is `https:`, and number 1 is empty, because there's nothing between the two slashes. Cut the host at the dots and the last two pieces are the site. You get them with -2 and -1, however many there are.",
+            "An email address comes apart at the @. What's behind it is the site it says it came from. The name in front can be anything, so `gamehub@quickmail.example` isn't GameHub. It's somebody who signed up at quickmail.example, and anybody can do that.",
+            "For text that people type in: `.strip()` takes the spaces off both ends and `.lower()` gives you small letters. `.endswith()` checks the end of a text. Careful with that one, because `free-gamehub.example` also ends with gamehub.example."
+          ],
+          code: "sender = \"gamehub@quickmail.example\"\nprint(sender.split(\"@\")[1])   # quickmail.example"
         },
         {
-          h: "Dictionaries hold records",
-          p: "A dictionary stores values under names called keys: msg = {\"sender\": \"coach@schoolmail.org\", \"answer\": \"real\"}. You look a value up by its key: msg[\"sender\"]. A key that is not there gives a KeyError. A dictionary key is a label, not a secret: it has nothing to do with the key of a cipher from Week 3. A list of dictionaries is how programs hold records: one dictionary per message, all with the same keys, and a for loop to go through them. inbox[1][\"sender\"] reads left to right: the message at position 1, then its sender."
+          h: "Dictionaries",
+          p: [
+            "A dictionary keeps values under names, and those names are called keys: `email = {\"from\": \"Coach\", \"flags\": 0}`. You get a value back with its key, like `email[\"from\"]`.",
+            "One dictionary is one thing, like one email. Put several of them in a list and you've got an inbox. Read `inbox[1][\"from\"]` from the left: email number 1, then who it's from.",
+            "A KeyError means there's no key with that name. It's nearly always a spelling mistake. And it has nothing to do with the key from week 3, the one that opens a secret message."
+          ],
+          code: "inbox = [{\"from\": \"Coach\", \"flags\": 0}]\ninbox.append({\"from\": \"Jay\", \"flags\": 2})\nprint(inbox[1][\"from\"])   # Jay"
         }
       ],
       walkthrough: [
         {
-          title: "Warm-up: what does this message want?",
-          kids: "A friend's real account sends you: \"is this you in this clip??\" with the link https://gamehub.com.clip-share.net/watch",
-          do: [
-            "In pairs, one minute: decide what the sender wants you to do next.",
-            "Name one way to check that does not use the link.",
-            "Decide whether it matters that the message came from your friend's real account."
-          ],
-          say: "Read the message on the screen. It comes from a friend's actual account, in a game chat you both use. In pairs, one minute: what does the sender want you to do, and how would you check without touching the link? (Take answers.) The catch is that the account is real, but your friend may not be the one typing: a stolen account gets used to message everyone on its friends list, because people trust a name they know.",
-          tip: "The answer you are after: it wants a tap, and the tap leads to a fake login page. If someone says \"ask the friend\", push on how. Replying in the same chat asks the attacker. Leave the link alone for now. Step 4 covers how to read an address, and step 8 takes this exact link apart in code."
-        },
-        {
-          title: "Why attackers phish",
+          title: "What does it want?",
+          min: 2,
+          big: "A friend's real account: \"is this you in this clip??\" and a link. A minute later, GameHub: your account closes in 10 minutes, log in to keep it. What does each one want you to do?",
           lesson: 0,
           do: [
-            "Predict: more than a year or less? Then press Run.",
-            "Each extra letter multiplies the answer by 26. Work out roughly what length 14 gives, then change length and run it."
+            "Write down what each message wants you to do.",
+            "Next to it, write what makes you want to do it right away."
           ],
-          code: "length = 12\nguesses = 26 ** length\nper_second = 10 ** 9\nyears = guesses / per_second / 60 / 60 / 24 / 365\nprint(f\"A {length}-letter password: {guesses:,} possible\")\nprint(f\"At a billion guesses a second: {years:,.1f} years to try them all\")\nprint(\"By phishing: 1 message, and you type the password in for them\")",
-          say: "That message is phishing: pretending to be someone you trust so that you hand over access yourself. Here is why attackers bother. Use the assumption we have used since Week 1, a computer that tries a billion guesses a second: predict how long a 12-letter lowercase password holds out, then run it. A fake login page gets that same password the moment you type it in.",
-          tip: "Two minutes at most. The point is the comparison, not the arithmetic. Length 12 gives 3.0 years, and length 14 is 26 ** 2 = 676 times that, about 2,000 years. If someone points out that the attacker finds it halfway through on average: correct, and half of years is still years."
+          more: [
+            "Your friend's account says it's really them. How do you find out without using that chat?"
+          ],
+          script: [
+            [
+              "say",
+              "Two messages, a minute apart. The first one's from your friend's real account. Write down what each one wants from you."
+            ],
+            [
+              "do",
+              "Give them a minute. Anybody still logging in can start here, it's only paper."
+            ],
+            [
+              "ask",
+              "What do they want you to do?",
+              "Click. Both of them."
+            ],
+            [
+              "ask",
+              "And what makes you want to?",
+              "You want to see the clip. You don't want to lose your account."
+            ],
+            [
+              "ask",
+              "It's your friend's real account, though. So how can it be fake?",
+              "Somebody got into it. If they say they'd ask the friend, ask them where. Whoever's in there reads that chat too."
+            ],
+            [
+              "note",
+              "It's called phishing. Use the word once somebody has said what the messages are after."
+            ]
+          ],
+          look: "Two short lines on paper for each message.",
+          stuck: "You press the link. What do you see next?",
+          answer: [
+            "Both want you to open a link and type your password into the page behind it.",
+            "The first one works because you're curious. The second one scares you and starts a clock.",
+            "Ask your friend in person, or call them. An answer in the same chat could come from anybody."
+          ]
         },
         {
-          title: "Red flags, and why they work",
-          lesson: 1,
+          title: "Why they bother",
+          min: 2,
+          big: "Say somebody sends 100,000 fake messages, and 1 person in 1,000 falls for it. How many passwords do they get?",
+          lesson: 0,
+          code: "messages = 100000\none_in = 1000\nprint(messages // one_in, \"passwords by asking\")\n\nseconds = 26 ** 14 // 10 ** 9   # 14 small letters\nyears = seconds // 86400 // 365\nprint(f\"{years:,} years to guess one of them\")",
           do: [
-            "Read the four flags on the card.",
-            "Check the warm-up message against each one: \"is this you in this clip??\" from a friend's real account, with the link https://gamehub.com.clip-share.net/watch. Which of the four does it have?",
-            "Explain how a message with no deadline and no threat can still be phishing."
+            "Work out the first number in your head. Then run it.",
+            "Make it 1 in 10,000. How many passwords do they still get?"
           ],
-          say: "Four things to look for. Pressure: a deadline, a threat or a prize, because people who are rushed skip the checking. A request for a password or a login code, which real services do not ask you to send in a message. A sender address that is slightly off. A link that goes somewhere other than it claims. Now check the warm-up message against the list: it has exactly one of the four, and that is why it works.",
-          tip: "Someone will say bad spelling. It can be a sign, but plenty of phishing is spelled perfectly, so do not let them lean on it. The warm-up message hooks you with curiosity, which is not on the list, and that is the point. The question that works on nearly every message: what does it want me to do next?"
+          more: [
+            "How rare does it have to be before they get no password at all?"
+          ],
+          script: [
+            [
+              "ask",
+              "Somebody sends a hundred thousand fake messages. One person in a thousand falls for it. How many passwords do they get?",
+              "A hundred. Somebody will say ten."
+            ],
+            [
+              "say",
+              "Run it. The second line's how long it takes to guess one of them."
+            ],
+            [
+              "ask",
+              "Nearly everybody ignores the message. Why do they keep sending it?",
+              "It's still a hundred passwords, and it takes no time at all."
+            ],
+            [
+              "ask",
+              "Make it one in ten thousand. Would they still bother?",
+              "Ten passwords from one message. Yeah."
+            ],
+            [
+              "note",
+              "One in a thousand is made up for this, and the billion guesses a second is our own guess. The longest password in the world doesn't help if you type it into their page."
+            ]
+          ],
+          look: "100 passwords by asking, 2,045 years to guess one of them.",
+          stuck: "How many thousands are there in a hundred thousand?",
+          answer: [
+            "100 passwords, and 10 if it's only 1 in 10,000.",
+            "It has to be rarer than 1 in 100,000. Put in 100001 and you get 0."
+          ]
         },
         {
           title: "Read the address",
-          lesson: 2,
+          min: 3,
+          big: "Addresses in here end in .example so nobody lands on a real site. Read it like .com. Two of these four links go to GameHub. Which two?",
+          lesson: 1,
+          code: "a = \"https://gamehub.example/login\"\nb = \"https://gamehub.example.login-check.example/\"\nc = \"https://clip-share.example/gamehub.example\"\nd = \"https://mail.gamehub.example/reset\"\nprint(\"gamehub.example\" in a)\nprint(\"gamehub.example\" in b)\nprint(\"gamehub.example\" in c)\nprint(\"gamehub.example\" in d)",
           do: [
-            "Find the host in each address: everything between the // and the next single /.",
-            "Read each host from the right and say its last two parts.",
-            "Sort these into GameHub and not GameHub: https://gamehub.com/login, https://gamehub.com.login-check.net/account, https://gamehub-support.co/gamehub.com, https://login.gamehub.com/reset"
+            "Pick your two. Ignore everything after the first single slash, then read the last two parts.",
+            "Run it. Which ones does Python get wrong, and why?",
+            "Change line 2 so it really goes to GameHub. Use the same words."
           ],
-          say: "A fake link has to hide one thing: the site it really leads to. Here is how to read that off any address. Find the host: everything between the double slash and the next single slash. Read it from the right: the last two parts are the site you actually land on, anything left of them is a subdomain the owner made up, and anything after the slash is just a page name. So decide for each of the four: GameHub, or someone else?",
-          tip: "Write the four on the board and have students underline the last two parts of each host. The first and the last are GameHub. The one that catches people is login.gamehub.com: a subdomain on the left is normal. If a strong student brings up .co.uk, say yes, some country endings need three parts, and the rule covers the common case."
+          more: [
+            "Write a link with gamehub.example in it twice that goes to clip-share.example."
+          ],
+          script: [
+            [
+              "ask",
+              "Line 2. Where does that one go? Hands up for GameHub.",
+              "Most of them."
+            ],
+            [
+              "ask",
+              "Ignore everything after the first single slash. What are the last two parts now?",
+              "login-check.example. Cover the rest with your hand if they can't see it."
+            ],
+            [
+              "say",
+              "That's where you'd end up. The GameHub part's only there to fool you. Do the other three with your partner, then run it."
+            ],
+            [
+              "ask",
+              "It says True four times. What's Python checking?",
+              "Only if the words are in there somewhere."
+            ],
+            [
+              "note",
+              "Lines 1 and 4 go to GameHub. The owner can put any word in front, so mail is fine. If somebody brings up .co.uk, they're right: some endings have two parts, and then you need the last three."
+            ]
+          ],
+          look: "True four times, and a and d on paper.",
+          stuck: "Where's the first single slash?",
+          answer: [
+            "a and d go to GameHub. b goes to login-check.example and c goes to clip-share.example.",
+            "`in` only looks if the text is in there, wherever that is. In step 7 you'll write a better check.",
+            "Line 2: `https://login-check.gamehub.example/` or `https://gamehub.example/login-check.example`. Both end up at GameHub.",
+            "Twice in one link: `https://gamehub.example.clip-share.example/gamehub.example`"
+          ]
         },
         {
           title: "Sort the practice inbox",
-          kids: "Eight emails. Report the phishing, keep the real ones.",
+          min: 4,
+          big: "Eight emails. Which ones are fake? Links in here never open. Point at one, or tap it, and you'll see where it goes.",
           do: [
-            "Open the Inbox and code lab task.",
-            "For each email, check the sender's address, what it asks for, and where the link really goes.",
-            "Point at a link to see its real address before you decide.",
-            "Stop when the inbox is sorted. The code challenges come later."
+            "Open Inbox and code lab.",
+            "For each email, check who sent it, where the link goes and what it wants. Then report it or keep it.",
+            "Stop when all eight are sorted. The code comes later."
+          ],
+          more: [
+            "Which of the real ones looks the most like a fake?"
           ],
           go: "activity",
-          say: "Open the practice inbox: eight emails, four minutes. Report each one as phishing or keep it. Check three things first: the sender's address, what the email wants you to do, and where the link really goes, which you can see by pointing at it. A link does not make an email fake, and a missing link does not make it real. Stop when the inbox is sorted; we do the code part together.",
-          tip: "Four minutes, then call it. Watch for students who report the GameHub news email because it has a link. It is real, and that mistake is the one to talk about in the next step."
+          script: [
+            [
+              "say",
+              "Open Inbox and code lab. There's eight emails. Report the fakes and keep the real ones."
+            ],
+            [
+              "say",
+              "The links in there don't open. Point at one and you'll see where it goes. You've got three minutes."
+            ],
+            [
+              "do",
+              "No hints for the first two minutes. Look for anybody who's reporting all of them."
+            ],
+            [
+              "ask",
+              "Which real one did you report?",
+              "The GameHub one from 11:30, or the library, because it rushes you."
+            ],
+            [
+              "ask",
+              "How could you tell that GameHub one's real?",
+              "It doesn't want anything. There's no link, and it says to go there the way you always do."
+            ]
+          ],
+          look: "Practice inbox sorted.",
+          stuck: "What does this one want you to do?",
+          answer: [
+            "Fake: GameHub Rewards, GameHub Security from 9:40, Jay, and the SchoolMail Help Desk.",
+            "Real: the library, Coach, GameHub from 11:30, and the class website. A deadline or a typo doesn't make it fake."
+          ]
         },
         {
-          title: "When a real one reaches you",
+          title: "When one reaches you",
+          min: 2,
+          big: "Ten at night. A message says somebody's in your GameHub account, and there's a link to lock it. What do you do in the next minute?",
+          lesson: 2,
+          do: [
+            "Write down what you'd do, one line.",
+            "Swap with your partner and look for the hole in their plan."
+          ],
+          more: [
+            "A login code shows up on your phone and you didn't ask for one. What does that tell you?"
+          ],
+          script: [
+            [
+              "say",
+              "It's ten at night. A message says somebody's in your account, and there's a link to lock it. Write down what you do next."
+            ],
+            [
+              "do",
+              "One minute. Then they swap with their partner."
+            ],
+            [
+              "ask",
+              "Say you press the link. What happens?",
+              "It's a fake login page. Now somebody really is in your account."
+            ],
+            [
+              "ask",
+              "So how do you find out if it's true?",
+              "Open the app yourself. Somebody will say write back and ask."
+            ],
+            [
+              "ask",
+              "Okay, worse. You already typed your password in. What do you change?",
+              "That password. Keep going until somebody says everywhere else you used it."
+            ],
+            [
+              "note",
+              "Three things have to come up: leave the link alone, go there the way you always do, tell an adult. If it really happened to somebody in the room, don't ask what the password was."
+            ]
+          ],
+          look: "One line on paper from everybody, and no link in it.",
+          stuck: "How do you open GameHub on a normal day?",
+          answer: [
+            "Leave the link alone and don't answer. Open GameHub the way you always do and look there. Then tell an adult.",
+            "Typed it in already? Change it right away, there and everywhere else you used it.",
+            "Somebody's trying to log in as you, and they may have your password already. Change it, and don't give the code to anybody."
+          ]
+        },
+        {
+          title: "A list of red flags",
+          min: 2,
+          big: "Red flags from that inbox, in a list. What does line 3 print, hurry or threat?",
           lesson: 3,
+          code: "flags = [\"hurry\", \"threat\", \"gift\", \"wants a code\"]\nprint(len(flags))\nprint(flags[1])\nprint(flags[-1])\nprint(\"threat\" in flags)\nprint(\"thr\" in flags)\nflags.append(\"strange address\")\nprint(len(flags), flags[-1])",
           do: [
-            "Say which email was hardest to call, and why.",
-            "Read the card and put the steps in your own words.",
-            "Explain why a login code is worth as much to an attacker as the password."
+            "Guess lines 2 to 6. Then run it.",
+            "Add `print(flags[5])` at the bottom and read the error. Why isn't there a number 5?"
           ],
-          say: "Which email was hardest to call? (Take two answers.) In the inbox you pressed Report. Outside it: do not use the link, get to the site the way you normally would, and if the message claims to be from a person, ask them some other way. If you already typed a password into a fake page, change it on the real site right then and tell an adult. Careful people get fooled too; how fast you react is the part you control.",
-          tip: "Keep it matter-of-fact so nobody feels judged for having fallen for one. One sentence on two-step login: it stops a stolen password from being enough, unless you hand over the code as well, which is exactly what the \"oops, my code went to you\" email is after."
+          more: [
+            "Print every red flag on its own line with a for loop.",
+            "Put a number in front of each one, starting at 1."
+          ],
+          script: [
+            [
+              "say",
+              "These are the red flags from that inbox. They're in a list, like the common passwords last week."
+            ],
+            [
+              "ask",
+              "Line 3. Hands up for hurry. Okay, hands up for threat.",
+              "Hurry, about half the room."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "Line 5 says True and line 6 says False. What's the difference?",
+              "In a list it has to be the whole thing."
+            ],
+            [
+              "ask",
+              "There's five in there now. What happens if you ask for number 5?",
+              "An error. Counting starts at 0, so the last one's number 4."
+            ]
+          ],
+          look: "4, threat, wants a code, True, False, 5 strange address. Then an IndexError.",
+          stuck: "What number does the first one have?",
+          answer: [
+            "Five things, numbered 0 to 4. Number 5 is one too far.",
+            "`for flag in flags:` and under it `print(flag)`",
+            "`for i in range(len(flags)):` and under it `print(i + 1, flags[i])`"
+          ]
         },
         {
-          title: "Lists: predict, then run",
-          lesson: 4,
-          do: [
-            "Before you press Run, write down what the four print lines above the loop will show.",
-            "Press Run and compare with your prediction.",
-            "Change flags[0] to flags[5]. Read the error, then fix it."
-          ],
-          code: "flags = [\"deadline\", \"threat\", \"prize\", \"asks for a code\"]\nprint(len(flags))\nprint(flags[0], \"/\", flags[-1])\nflags.append(\"odd sender address\")\nprint(len(flags))\nprint(\"prize\" in flags)\nfor flag in flags:\n    print(\"Check for:\", flag)",
-          say: "That inbox kept eight emails in one variable. That is a list: values in order, inside square brackets, the same thing you used for the common passwords in Week 4. Before anyone presses Run, predict the first four lines of output. Two facts you need: positions start at 0, and position -1 means the last item. Then ask for flags[5] and read what Python tells you.",
-          tip: "The usual wrong predictions: flags[0] is \"threat\", or the second len is still 4. Let the output correct them. Spend 30 seconds on the IndexError, because they will meet it again in the lab."
-        },
-        {
-          title: "split() takes an address apart",
+          title: "Take a link apart",
+          min: 3,
+          big: "This should say where the link really goes. Run it. Is it right?",
           lesson: 5,
+          code: "link = \"https://gamehub.example.clip-share.example\"\npieces = link.split(\"/\")\nprint(pieces)\n\nhost = pieces[2]\nparts = host.split(\".\")\nprint(parts)\nprint(\"It goes to\", parts[0] + \".\" + parts[1])",
           do: [
-            "Predict the list that pieces holds, position 1 especially. Then press Run.",
-            "Explain why pieces[1] came out the way it did.",
-            "Change the link to https://login.gamehub.com/reset and predict the last line before you run it.",
-            "Add print(host.endswith(\".com\")) as the last line. Predict it for both links, then run."
+            "Run it and look at the two lists. Why is there an empty piece in the first one?",
+            "Fix the last line so it says where you'd really end up.",
+            "Now put in `https://mail.gamehub.example/login`. Does your fix still work?"
           ],
-          code: "link = \"https://gamehub.com.clip-share.net/watch\"\npieces = link.split(\"/\")\nprint(pieces)\nhost = pieces[2]\nparts = host.split(\".\")\nprint(parts)\nsite = parts[-2] + \".\" + parts[-1]\nprint(\"Really goes to:\", site)",
-          say: "Now make Python do what you did by hand in step 4. split cuts a string at every copy of the character you give it and hands back a list of the pieces. This is the link from the warm-up. Split on the slash and the host is at position 2; split the host on the dot and the last two parts are the real site. Predict what pieces holds before you run it, position 1 especially.",
-          tip: "pieces[1] is an empty string because nothing sits between the two slashes. A student who can explain that has understood split. If someone asks why not just test whether \"gamehub.com\" is in the link, have them try that test on this link by hand. If someone suggests host.endswith(\"gamehub.com\"), ask what it says about notgamehub.com: True, which is why the lab compares the last two parts with ==."
+          more: [
+            "Add `print(host.endswith(\"gamehub.example\"))` and try it on `https://free-gamehub.example/`. What's wrong with that check?"
+          ],
+          script: [
+            [
+              "say",
+              "Line 2 cuts the link at every slash. Run it and look at the first list."
+            ],
+            [
+              "ask",
+              "There's an empty one in there. Where'd that come from?",
+              "There's nothing between the two slashes."
+            ],
+            [
+              "ask",
+              "The last line says gamehub.example. Is that where you'd end up?",
+              "No, that part's the fake. You'd be on clip-share."
+            ],
+            [
+              "say",
+              "Fix that line. Then try it on the link with mail in front."
+            ],
+            [
+              "note",
+              "Most of them write 2 and 3. That works here and crashes on the mail link, because it's shorter. Let it crash. Minus 2 and minus 1 work for both."
+            ]
+          ],
+          look: "It goes to clip-share.example. With the other link, gamehub.example.",
+          stuck: "How did you get the last thing out of a list?",
+          answer: [
+            "There's nothing between the two slashes, so that piece is empty.",
+            "`print(\"It goes to\", parts[-2] + \".\" + parts[-1])`. With 2 and 3 the mail link crashes, because it only has three parts.",
+            "`endswith` says True for free-gamehub.example, and that site belongs to somebody else."
+          ]
         },
         {
-          title: "A dictionary is one record",
+          title: "One answer from a list",
+          min: 3,
+          big: "Every hour, somebody counted how many fakes got reported. What does the last line print?",
+          lesson: 4,
+          code: "reports = [2, 3, 41, 0, 40]   # one per hour\nbiggest = 0\nbusy = []\nfor n in reports:\n    if n > biggest:\n        biggest = n\n    if n > 10:\n        busy.append(n)\nprint(biggest, busy)",
+          do: [
+            "Do it by hand first: what's in `biggest` after each number? Then run it.",
+            "Make it print the total too. You should get 86."
+          ],
+          more: [
+            "Move line 2 into the loop, right under the for. Why does it say 40 now?",
+            "Print only the first hour over 10 and stop there, with `break`."
+          ],
+          script: [
+            [
+              "ask",
+              "Do it by hand first. What's in biggest after the 3? And after the 41?",
+              "3, then 41."
+            ],
+            [
+              "ask",
+              "There's a zero and a 40 to go. What's in it at the end?",
+              "Still 41. 40 isn't bigger."
+            ],
+            [
+              "say",
+              "Run it. Then make it add them all up too. You should get 86."
+            ],
+            [
+              "ask",
+              "Where'd you put the line that sets your total to zero?",
+              "Above the loop. In the loop it starts over every time."
+            ],
+            [
+              "note",
+              "Nearly every list question works like this: a variable above the loop, a change in it, the answer below it. Python has max() and sum() too. Bring them up once somebody's got the loop."
+            ]
+          ],
+          look: "41 [41, 40], and an 86.",
+          stuck: "What should your total be before it's seen any numbers?",
+          answer: [
+            "`total = 0` above the loop, `total = total + n` in it, `print(total)` below it.",
+            "In the loop, `biggest` goes back to 0 every time, so only the last hour counts.",
+            "`if n > 10:` and under it `print(n)`, then `break`. It prints 41."
+          ]
+        },
+        {
+          title: "One email, one dictionary",
+          min: 2,
+          big: "Lines 2 and 3 are two emails. What do lines 5 and 6 print?",
           lesson: 6,
+          code: "inbox = [\n    {\"from\": \"news@gamehub.example\", \"flags\": 0},\n    {\"from\": \"hi@claim-coins.example\", \"flags\": 4},\n]\nprint(len(inbox))\nprint(inbox[1][\"from\"])\nfor email in inbox:\n    if email[\"flags\"] > 1:\n        print(\"Report\", email[\"from\"])",
           do: [
-            "Predict what inbox[1][\"sender\"] prints, then press Run.",
-            "Add a fourth message: copy the last dictionary's line, paste it under that line, and change the three values.",
-            "Change msg[\"text\"] to msg[\"txt\"]. Read the error, then fix it."
+            "Guess lines 5 and 6. Then run it.",
+            "Add a third email with 5 flags: copy line 3, paste it below and change the words."
           ],
-          code: "inbox = [\n    {\"sender\": \"coach@schoolmail.org\", \"text\": \"Practice moved to 5:00.\", \"answer\": \"real\"},\n    {\"sender\": \"prizes@gamehub-g1fts.biz\", \"text\": \"You won. Type your password in 5 minutes.\", \"answer\": \"phish\"},\n    {\"sender\": \"news@gamehub.com\", \"text\": \"New levels on Saturday.\", \"answer\": \"real\"},\n]\nprint(inbox[1][\"sender\"])\ncount = 0\nfor msg in inbox:\n    if msg[\"answer\"] == \"phish\":\n        count = count + 1\n        print(\"PHISH:\", msg[\"text\"])\nprint(\"Phishing:\", count, \"of\", len(inbox))",
-          say: "One email is several values at once: a sender, a text, and whether it is phishing. A dictionary keeps them together under names called keys, and you look a value up with square brackets and the key. Put several dictionaries in a list and you have a whole inbox, with a loop to go through it. Read inbox[1][\"sender\"] left to right: the message at position 1, then its sender. Predict it, then run.",
-          tip: "Typing dictionaries is where the time goes: a missing comma between two of them, or a key without quotes. Tell them to copy a whole line and edit it. KeyError only means the key is spelled differently from the data. If the word key causes confusion: a dictionary key is a label, not the secret number from the Week 3 cipher."
+          more: [
+            "Write form instead of from in line 6 and read the error.",
+            "Print only the part after the @ for every email."
+          ],
+          script: [
+            [
+              "ask",
+              "How many things are in this list? Hands up for 2. Hands up for 4.",
+              "2 wins, but not by much. One pair of curly brackets is one thing."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "Line 6 has a 1 and a word in it. What's each one for?",
+              "The 1 picks the email. The word picks what you want to know about it."
+            ],
+            [
+              "say",
+              "Add a third one with five flags. Copy line 3, and keep the comma."
+            ],
+            [
+              "note",
+              "It's called a dictionary, because you look things up by a word. That word's the key. A KeyError is nearly always a spelling mistake."
+            ]
+          ],
+          look: "2, hi@claim-coins.example, and a Report line for every email with more than one flag.",
+          stuck: "Where does the first email start, and where does it end?",
+          answer: [
+            "2, then hi@claim-coins.example.",
+            "`{\"from\": \"jay@quickmail.example\", \"flags\": 5},` gives you another Report line.",
+            "form is a KeyError. There's no key with that name.",
+            "In the loop: `print(email[\"from\"].split(\"@\")[1])`"
+          ]
         },
         {
-          title: "Code lab",
-          kids: "Two challenges: a link checker and an inbox scanner.",
+          title: "Practice problems",
+          min: 10,
+          big: "Eight short problems, right under the inbox. Solve any four and the case opens.",
           do: [
-            "Go back to the Inbox and code lab task.",
-            "Challenge 1: decide whether a link is safe from the site it really goes to.",
-            "Challenge 2: flag every sender whose site is not on the trusted list.",
-            "Press Check my code after each one, and read any check that fails."
+            "Go back to Inbox and code lab and start with problem 1.",
+            "Lost? Print the list and look at what's in it.",
+            "Stuck for two minutes? Open a hint or put your yellow note up."
+          ],
+          more: [
+            "In problem 6 you don't write any code. You get a fake past somebody else's."
           ],
           go: "activity",
-          say: "Back to the same task for two challenges, about ten minutes. The first takes a link and decides whether it really goes to gamehub.com. The checks feed it look-alike links, so testing whether the name shows up somewhere in the link will not pass. The second scans a list of messages and flags every sender whose site is not on a trusted list, and one of those senders is a look-alike too. When a check fails, read it before you ask for help: it names the input that broke your code.",
-          tip: "Challenge 1: an IndexError means they split on the wrong character or took the wrong piece, so have them print the list. Challenge 2: the usual bug is testing the whole sender against the trusted list when only the part after the @ belongs there. The sender at secure-gamehub.com is there to catch endswith. Anyone done early starts the project."
+          script: [
+            [
+              "say",
+              "Same place as before. The problems are right under the inbox, and any four of the eight will do."
+            ],
+            [
+              "say",
+              "If you get lost, print your list and look at what's really in there."
+            ],
+            [
+              "do",
+              "Walk the same way around the room every time. Look for a table with an empty list in it."
+            ],
+            [
+              "ask",
+              "What's in your list right before that line?",
+              "They don't know, so they print it. Half the time that's the whole fix."
+            ]
+          ],
+          look: "Three or four green ticks on most screens after ten minutes.",
+          stuck: "What do you want to have at the end: a number, a word or a list?",
+          answer: "All eight solutions are in the answer key on your run sheet."
+        },
+        {
+          title: "The email from the arcade",
+          min: 7,
+          big: "Everybody at the arcade got an email from Marta: log in again before three. Marta never sent it. Who typed a password in?",
+          do: [
+            "Open the Case tab and read the email first.",
+            "The log has more than 200 lines. Write a loop that only prints the ones you want.",
+            "Three right answers finish it."
+          ],
+          more: [
+            "Get all five. Then write one line to the staff: what do they do when the next one comes?",
+            "Copy the From address into Python and compare it with `marta@pinwheel.example`. What do you get?"
+          ],
+          go: "activity",
+          script: [
+            [
+              "do",
+              "Get their hands off the keyboards first. Wait until it's quiet."
+            ],
+            [
+              "say",
+              "Everybody at the arcade got an email from Marta, and Marta never sent it. Somebody typed a password in. You're finding out who."
+            ],
+            [
+              "say",
+              "Two of you on one laptop. Open the Case tab and read the email before you touch anything else."
+            ],
+            [
+              "do",
+              "Two minutes before the end, stop everybody."
+            ],
+            [
+              "ask",
+              "How'd you find the one who typed something in?",
+              "A loop that looks for POST. Somebody scrolled through the whole thing."
+            ],
+            [
+              "ask",
+              "And what did that person do right?",
+              "They told somebody, fast. Some will say nothing, because they fell for it."
+            ]
+          ],
+          look: "Three answers ticked, and a loop with an if in it.",
+          stuck: "What's in the lines you want that isn't in the others?",
+          answer: [
+            "The answers are in the answer key on your run sheet, so they don't end up on the projector.",
+            "Comparing the two addresses gives you False. One letter in the From line comes from another alphabet, like in week 3."
+          ]
         },
         {
           title: "Project: phishing quiz game",
-          kids: "Write a quiz that tests whether someone can tell phishing from real.",
+          min: 8,
+          big: "You write the messages. Somebody else has to say which ones are fake.",
           do: [
-            "Open the Project task and run the starter once.",
-            "Add at least 2 messages of your own. Made-up senders and sites only.",
-            "Finish the numbered steps: check the answer, keep score, print why, list what was missed.",
-            "Swap seats and play a neighbor's quiz, then Turn in."
+            "Open the Project task and run it once before you change anything.",
+            "Do step 1: two messages of your own. Run it again.",
+            "Press Check my code, write your note, then press Turn in."
+          ],
+          more: [
+            "Swap seats with somebody who's done and try to beat their quiz."
           ],
           go: "takehome",
-          say: "The project is a phishing quiz that you write and someone else plays. The starter holds three messages as dictionaries; add at least two of your own. A good fake is hard to call: no shouting, just one thing wrong, like a link whose last two parts are not the site it claims to be. Your code checks each answer, keeps score, prints the reason, and lists what the player missed. Everything in it is made up and stays inside the quiz: sending a fake message to fool a real person is not what we do here, and it can be against the law.",
-          tip: "Typing the messages takes longest, so have them copy one of the starter's dictionaries and edit it. Check that every message has all four keys, spelled the same. Anyone who finishes the six steps takes the first stretch goal, which turns their challenge 1 code into a function."
-        },
-        {
-          title: "Drill",
-          kids: "Short questions on lists and on reading messages.",
-          do: [
-            "Open the Drill task.",
-            "Read why each answer is right or wrong before you move on."
+          script: [
+            [
+              "say",
+              "You write the messages, and somebody else has to guess which ones are fake."
+            ],
+            [
+              "ask",
+              "If it's all caps and says YOU WON, nobody's falling for it. What would you actually click on?",
+              "Something about a friend, or a game they play. That's the one to write."
+            ],
+            [
+              "say",
+              "Same rule as always. It stays in the quiz, so don't send one to anybody, even as a joke."
+            ],
+            [
+              "say",
+              "Add two of your own. Copy one that's already there and change the words."
+            ],
+            [
+              "note",
+              "Python names a line that looks fine? Look for a missing comma between two messages. Anybody who isn't done finishes at home."
+            ]
           ],
-          go: "drill",
-          say: "The drill is short questions on lists and on reading messages. A question you miss comes back later, so read the explanation before you move on. If the project used up your time today, do the drill at home."
+          look: "A question after every message, and two of them are new.",
+          stuck: "Hold your message next to the one above it. What's different?",
+          answer: "One finished version is in the answer key on your run sheet."
         },
         {
           title: "Quiz and wrap-up",
-          kids: "Three questions. Trace the code before you look at the options.",
+          min: 4,
+          big: "Three questions. You need two.",
           do: [
-            "Open the Quiz task. You need 2 out of 3.",
-            "Work out each answer yourself before you read the options.",
-            "Check that your project says Turned in, or finish it at home."
+            "Open the Quiz task.",
+            "Check that your project says Turned in.",
+            "The Drill is for home: eight right answers and you're done."
           ],
           go: "quiz",
-          say: "Three questions, and each one needs you to trace code, not recall a definition. Work out your own answer before you read the options, because the wrong ones are the mistakes people usually make. Then check that your project is turned in, or finish it at home and run it on someone in your family. Next week is Showcase Day: you put your tools behind one menu and present to parents, so start deciding which project you want to show.",
-          tip: "If time is short, skip the drill and go straight to the quiz. Students who miss a question should read the explanation under it; all three come back to code from steps 7 to 9."
+          script: [
+            [
+              "say",
+              "Last thing, the quiz. Do the first one by hand before you look at the answers."
+            ],
+            [
+              "do",
+              "With three minutes left: \"Get your project to run, even if it's not finished.\""
+            ],
+            [
+              "ask",
+              "Who are you trying your quiz on first?",
+              "Whoever says they'd never fall for one."
+            ],
+            [
+              "say",
+              "Next time's Showcase Day and your families come. Pick the project you want to show them."
+            ],
+            [
+              "note",
+              "The Drill's for home. So is telling one person there what to do when a fake message shows up."
+            ]
+          ],
+          look: "Turned in, next to the project.",
+          stuck: "What's in the variable after the first time round?",
+          answer: "The quiz answers are on your run sheet."
         }
       ],
       activity: {
-        type: "pylab",
-        pre: "realfake",
-        title: "Practice inbox, then code lab",
-        intro: "First sort the eight emails in the practice inbox. Then two code challenges: a link checker and an inbox scanner.",
-        challenges: [
-          {
-            title: "Link checker",
-            prompt: "Ask for a link and decide whether it really goes to gamehub.com. Work out the site from the last two parts of the host. If it is the trusted site, print SAFE. If not, print WARNING and the site it really goes to. Every test link starts with https:// and some are typed with capital letters.",
-            starter: "trusted = \"gamehub.com\"\nlink = input(\"Link: \")\n\n# 1. Split the link on \"/\" and pick out the host.\n# 2. Split the host on \".\" and join its last two parts with a dot.\n#    That is the site the link really goes to.\n# 3. If that site is the trusted one, print SAFE.\n#    Otherwise print WARNING and the site.\n",
-            hint: "Print link.split(\"/\") on its own first and count positions from 0 to find the host. Negative positions count from the end, so parts[-1] is the last part and parts[-2] is the one before it. If only the capital letters check fails, find the string method from today that makes GameHub.com and gamehub.com match, and use it before you split.",
-            checks: [
-              {
-                say: "Takes the link apart with split()",
-                src: "\\.\\s*r?(split|partition)\\s*\\("
-              },
-              {
-                say: "https://gamehub.com/login is SAFE",
-                inputs: [
-                  "https://gamehub.com/login"
-                ],
-                out: "\\bsafe\\b",
-                notOut: "warning"
-              },
-              {
-                say: "Trusted name at the front: https://gamehub.com.login-check.net/account gets WARNING and login-check.net",
-                inputs: [
-                  "https://gamehub.com.login-check.net/account"
-                ],
-                out: "warning[\\s\\S]*login-check\\.net"
-              },
-              {
-                say: "Trusted name after the slash: https://gamehub-support.co/gamehub.com gets WARNING and gamehub-support.co",
-                inputs: [
-                  "https://gamehub-support.co/gamehub.com"
-                ],
-                out: "warning[\\s\\S]*gamehub-support\\.co"
-              },
-              {
-                say: "A subdomain is fine: https://login.gamehub.com/reset is SAFE",
-                inputs: [
-                  "https://login.gamehub.com/reset"
-                ],
-                out: "\\bsafe\\b",
-                notOut: "warning"
-              },
-              {
-                say: "Close is not the same: https://notgamehub.com/login gets WARNING and notgamehub.com",
-                inputs: [
-                  "https://notgamehub.com/login"
-                ],
-                out: "warning[\\s\\S]*notgamehub\\.com"
-              },
-              {
-                say: "Capital letters: HTTPS://GameHub.com/News is still SAFE",
-                inputs: [
-                  "HTTPS://GameHub.com/News"
-                ],
-                out: "\\bsafe\\b",
-                notOut: "warning"
-              }
-            ]
-          },
-          {
-            title: "Inbox scanner",
-            prompt: "The school trusts two sites. Ask for one more site to trust and add it to the list. Then go through the inbox: for every message whose sender's site (the part after the @) is not on the trusted list, print SUSPECT and the sender. Print nothing for trusted senders. A site only counts as trusted if it matches one on the list exactly. Finish with one line that gives the count and the total. With no extra site it should read: 4 of 6 look suspicious",
-            starter: "inbox = [\n    {\"sender\": \"coach@schoolmail.org\", \"text\": \"Practice starts at 5:00 today. Bring water.\"},\n    {\"sender\": \"prizes@gamehub-g1fts.biz\", \"text\": \"You won free coins. Type your password to claim.\"},\n    {\"sender\": \"news@gamehub.com\", \"text\": \"Three new levels come out on Saturday.\"},\n    {\"sender\": \"helpdesk@schoolmail-reset.org\", \"text\": \"Mailbox full. Sign in today or lose your email.\"},\n    {\"sender\": \"newfriend22@quickmail.co\", \"text\": \"my login code went to you by mistake, send it over\"},\n    {\"sender\": \"security@secure-gamehub.com\", \"text\": \"Your account is on hold. Sign in to fix it.\"},\n]\ntrusted = [\"schoolmail.org\", \"gamehub.com\"]\n\nextra = input(\"One more site to trust (or none): \")\n# 1. Add extra to the trusted list.\n\nsuspects = 0\n# 2. Loop over the inbox. For each message, get the site: the part of the sender after the @.\n# 3. If that site is not in the trusted list, print SUSPECT and the sender, and count it.\n\n# 4. After the loop, print the count and the total. With no extra site: 4 of 6 look suspicious\n",
-            hint: "A list grows with .append(), the same as in step 7. Try print(\"coach@schoolmail.org\".split(\"@\")) to see the two pieces you get. The site is the second piece, at position 1. Use not in to test whether that site is missing from the trusted list. Count inside the if, and print the total after the loop with no indent.",
-            checks: [
-              {
-                say: "Reads each sender out of its dictionary",
-                src: "\\[\\s*[\"']sender[\"']\\s*\\]|get\\s*\\(\\s*[\"']sender[\"']"
-              },
-              {
-                say: "With no extra site (type none), it flags the untrusted senders and says 4 of 6",
-                inputs: [
-                  "none"
-                ],
-                out: "^(?=[\\s\\S]*prizes@gamehub-g1fts\\.biz)(?=[\\s\\S]*helpdesk@schoolmail-reset\\.org)(?=[\\s\\S]*newfriend22@quickmail\\.co)[\\s\\S]*\\b4\\s*(of|out of|/)\\s*6\\b"
-              },
-              {
-                say: "A look-alike is not trusted: security@secure-gamehub.com is flagged, even though it ends in gamehub.com",
-                inputs: [
-                  "none"
-                ],
-                out: "security@secure-gamehub\\.com"
-              },
-              {
-                say: "It does not flag the coach or the GameHub news",
-                inputs: [
-                  "none"
-                ],
-                ends: true,
-                notOut: "coach@schoolmail\\.org|news@gamehub\\.com"
-              },
-              {
-                say: "The count is printed once, after the loop, not after every message",
-                inputs: [
-                  "none"
-                ],
-                ends: true,
-                notOut: "\\d\\s*(of|out of|/)\\s*6\\b[\\s\\S]*\\d\\s*(of|out of|/)\\s*6\\b"
-              },
-              {
-                say: "Trusting quickmail.co as well brings it down to 3 of 6",
-                inputs: [
-                  "quickmail.co"
-                ],
-                out: "\\b3\\s*(of|out of|/)\\s*6\\b",
-                notOut: "newfriend22"
-              },
-              {
-                say: "Trusting gamehub-g1fts.biz (a bad idea) stops that sender being flagged",
-                inputs: [
-                  "gamehub-g1fts.biz"
-                ],
-                out: "^(?=[\\s\\S]*helpdesk@schoolmail-reset\\.org)(?=[\\s\\S]*newfriend22@quickmail\\.co)[\\s\\S]*\\b3\\s*(of|out of|/)\\s*6\\b",
-                notOut: "prizes@"
-              }
-            ]
-          }
-        ]
+        type: "practice",
+        title: "Code lab",
+        pre: "realfake"
       },
       quiz: [
         {
-          q: "link = \"https://schoolmail.org.inbox-renewal.net/login\". Then pieces = link.split(\"/\"), host = pieces[2] and parts = host.split(\".\"). What is parts[-2] + \".\" + parts[-1]?",
+          q: "This should find the shortest wait. What does it print?",
+          code: "waits = [14, 6, 9]\nshortest = 0\nfor w in waits:\n    if w < shortest:\n        shortest = w\nprint(shortest)",
           options: [
-            "schoolmail.org",
-            "inbox-renewal.net",
-            "schoolmail.org.inbox-renewal.net"
-          ],
-          answer: 1,
-          why: "link.split(\"/\") gives ['https:', '', 'schoolmail.org.inbox-renewal.net', 'login'], so the host is the piece at position 2. Its parts are schoolmail, org, inbox-renewal and net. The last two are inbox-renewal and net: that is the site the link really goes to."
-        },
-        {
-          q: "inbox = [{\"sender\": \"coach@schoolmail.org\"}, {\"sender\": \"win@gamehub-g1fts.biz\"}]. Then inbox.append({\"sender\": \"news@gamehub.com\"}). What does print(len(inbox), inbox[1][\"sender\"]) show?",
-          options: [
-            "3 win@gamehub-g1fts.biz",
-            "3 coach@schoolmail.org",
-            "2 win@gamehub-g1fts.biz"
-          ],
-          answer: 0,
-          why: "append adds a third dictionary, so len(inbox) is 3. Positions start at 0, so inbox[1] is the second message, and its sender is win@gamehub-g1fts.biz."
-        },
-        {
-          q: "A link checker has host = link.split(\"/\")[2] and then: if host.endswith(\"gamehub.com\"): print(\"SAFE\"). Which link does it wrongly call SAFE?",
-          options: [
-            "https://gamehub.com.login-check.net/account",
-            "https://login.gamehub.com/reset",
-            "https://notgamehub.com/login"
+            "6",
+            "14",
+            "0"
           ],
           answer: 2,
-          why: "endswith only looks at the last characters of the host. The host notgamehub.com ends in gamehub.com, so it is called SAFE, but it is a different site. The first host ends in login-check.net, so it is not called SAFE. The second is called SAFE and really is GameHub. Comparing the last two parts with == closes the gap."
+          why: "shortest starts at 0 and no wait is smaller than 0, so it never changes. 6 is what it should say, and it will if you start with waits[0]. 14 is only the first one it looks at, and 14 isn't smaller than 0 either."
+        },
+        {
+          q: "Which of these opens a page on schoolmail.example?",
+          options: [
+            "https://forms.schoolmail.example/login-check",
+            "https://schoolmail.example.login-check.example/",
+            "https://clip-share.example/schoolmail.example"
+          ],
+          answer: 0,
+          why: "Stop at the first single slash and read the last two parts. forms is a word the owner put in front, and login-check is only the name of a page. The second one goes to login-check.example, whatever it starts with. The third one goes to clip-share.example. What comes after the slash doesn't count."
+        },
+        {
+          q: "You typed your password into a fake page. You use the same one for a game. What do you do?",
+          options: [
+            "Change the first one. The game is a different site.",
+            "Change both of them today.",
+            "Nothing, if you closed the page fast enough."
+          ],
+          answer: 1,
+          why: "They've got your password now, and they'll try it in other places too. If you only change the first one, the game stays open. Closing the page doesn't help either, because your password was sent the moment you pressed the button."
         }
       ],
       task: {
-        type: "project",
         title: "Phishing quiz game",
-        prompt: "Build a quiz that shows messages one at a time and asks: phish or real? Each message is a dictionary with a text, a link, the answer and the reason. Your program checks each answer, keeps score, explains why, and finishes with a list of what the player missed. Write some of the messages yourself, then have someone play it.",
+        prompt: "Build a quiz that shows one message at a time and asks: phish or real? You write some of the messages. The program checks every answer, keeps score, says why, and lists what the player got wrong at the end.",
         steps: [
-          "Add at least 2 messages of your own to the list, so there are 5 or more. Each one needs the same four keys: text, link, answer and why. Use \"\" for the link when a message has none. Made-up senders and sites only.",
-          "Clean up what the player types with .strip() and .lower(), so \" Phish \" and \"REAL\" still count.",
-          "If the guess matches the message's answer, add 1 to the score and print Correct. Otherwise print Wrong and append the message to the missed list.",
+          "Add at least 2 messages of your own, so there are 5 or more. Copy one that's there, brackets and comma too, and change the words. Each one needs text, link, answer and why. No link? Write \"\". Made-up names only, and every address ends in .example.",
+          "Clean up the guess, so \" Phish \" and \"REAL\" still count. guess.strip() takes the spaces off both ends, and .lower() makes it small letters. Save what you get back into guess.",
+          "If the guess matches msg[\"answer\"], add 1 to score and print Correct. Otherwise print Wrong and append msg to the missed list.",
           "Right or wrong, print the message's why.",
           "After the loop, print the score, like: You got 3 out of 5",
-          "If the player missed anything, print \"Review these:\" and the text of each missed message."
+          "If anything is in missed, print Review these: and then the text of each message in it."
         ],
         stretch: [
-          "Write a function real_site(link) that returns the last two parts of the host, using your code from the link checker. After each answer, if the message has a link, print the site it really goes to.",
-          "If the player types anything other than phish or real, ask again until they do, so a typo does not cost a point. Then add a percent to the final score with score * 100 // len(messages).",
-          "Shuffle the messages with random.shuffle(messages) so the order changes every game. Then give each phish a fifth key, flag, that names its main red flag, and finish by printing the flags the player fell for, each one only once."
+          "Write a function real_site(link) that gives back the site a link really goes to. After every answer, print it if the message has a link.",
+          "A typo shouldn't cost a point. Keep asking until the player types phish or real. Then print the score in percent too: score * 100 // len(messages).",
+          "random.shuffle(messages) mixes up the list, so every game is different. Then give every phish a fifth key, flag, for the red flag it uses. At the end, print the ones the player fell for, each one only once."
         ],
-        starter: "# Phishing quiz game. Every sender, site and message in here is made up.\nmessages = [\n    {\n        \"text\": \"GameHub News: three new levels come out on Saturday.\",\n        \"link\": \"https://gamehub.com/news\",\n        \"answer\": \"real\",\n        \"why\": \"The link really goes to gamehub.com, and it asks you for nothing.\",\n    },\n    {\n        \"text\": \"GameHub Security: confirm your password in 10 minutes or lose your account.\",\n        \"link\": \"https://gamehub.com.login-check.net/confirm\",\n        \"answer\": \"phish\",\n        \"why\": \"A deadline, a threat, and the link really goes to login-check.net.\",\n    },\n    {\n        \"text\": \"hey, my login code got sent to you by mistake. can you send it to me?\",\n        \"link\": \"\",\n        \"answer\": \"phish\",\n        \"why\": \"A login code sent to you opens your account, not theirs.\",\n    },\n    # 1. Add at least 2 messages of your own here, with the same four keys.\n    #    Made-up senders and sites only.\n]\n\nscore = 0\nmissed = []\nprint(\"PHISH OR REAL?\")\n\nfor msg in messages:\n    print()\n    print(msg[\"text\"])\n    if msg[\"link\"] != \"\":\n        print(\"Link:\", msg[\"link\"])\n    guess = input(\"phish or real? \")\n    # 2. Clean up guess, so \" Phish \" and \"REAL\" still count.\n    # 3. If guess matches the message's answer, add 1 to score and print Correct.\n    #    Otherwise print Wrong and add the message to the missed list.\n    # 4. Either way, print the message's why.\n\n# 5. Print the score, like: You got 3 out of 5\n# 6. If anything was missed, print \"Review these:\" and the text of each missed message.\n",
+        starter: "# Phishing quiz game\n# Every name, site and message is made up.\n\nmessages = [\n    {\n        \"text\": \"GameHub: 3 new levels are out today.\",\n        \"link\": \"https://gamehub.example/news\",\n        \"answer\": \"real\",\n        \"why\": \"It really goes to gamehub.example.\",\n    },\n    {\n        \"text\": \"GameHub: log in by 5 or lose your account.\",\n        \"link\": \"https://gamehub.example.login-check.example/\",\n        \"answer\": \"phish\",\n        \"why\": \"It rushes you to login-check.example.\",\n    },\n    {\n        \"text\": \"hey my code went to your phone, send it?\",\n        \"link\": \"\",\n        \"answer\": \"phish\",\n        \"why\": \"That code opens your account.\",\n    },\n    # 1. Your own go here, 2 or more.\n    #    Same four keys, made-up names,\n    #    addresses that end in .example.\n]\n\nscore = 0\nmissed = []\nprint(\"PHISH OR REAL?\")\n\nfor msg in messages:\n    print()\n    print(msg[\"text\"])\n    if msg[\"link\"] != \"\":\n        print(\"Link:\", msg[\"link\"])\n    guess = input(\"phish or real? \")\n    # 2. Clean up the guess.\n    # 3. Right: 1 more point, print Correct.\n    #    Wrong: print Wrong, append msg\n    #    to missed.\n    # 4. Print the why, right or wrong.\n\n# 5. Print the score, like this:\n#    You got 3 out of 5\n# 6. Anything in missed? Print\n#    Review these: and every text in it.\n",
         checks: [
           {
             say: "Has at least 5 messages and prints the score, like 3 out of 5",
@@ -3249,46 +4455,54 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
           }
         ],
         rubric: [
-          "It runs to the end with no errors, whatever mix of phish and real the player types.",
-          "It has 5 or more messages, both phish and real, at least 2 written by the student, and every message has all four keys.",
-          "It cleans up the player's answer, checks it against the message, keeps score, prints the why each time, and ends with the score and the missed messages.",
-          "The student's own phish uses a believable red flag, such as a look-alike link, and its why names that flag. Nothing in the quiz is a real person, number or site."
+          "It runs to the end with no errors, whatever mix of phish and real somebody types.",
+          "It has 5 or more messages, phish and real, at least 2 of them the student's own, and every message has all four keys.",
+          "It cleans up the guess, checks it against the message, keeps score, prints the why every time, and ends with the score and the missed messages.",
+          "The student's own phish is believable, with a look-alike link for example, and its why says what gives it away. No real person, number or site is in it."
         ]
       },
       plan: {
         materials: [
-          "Laptops",
-          "Projector showing Teach mode",
-          "Whiteboard and marker for the four web addresses in step 4"
+          "Laptops (one each, or one for two)",
+          "A projector showing Teach mode, and your phone for the script",
+          "Paper and pencils, and blue and yellow sticky notes"
         ],
         steps: [
           {
+            min: 3,
+            what: "Canned goods, wristbands, and everybody logs in. Put step 1 on the big screen before they come in."
+          },
+          {
+            min: 7,
+            what: "Steps 1 to 3: what a message wants, why they send it, where a link goes"
+          },
+          {
             min: 4,
-            what: "Step 1, warm-up: a message from a friend's real account. What does the sender want, and how would you check?"
+            what: "Step 4: sort the practice inbox, eight emails"
+          },
+          {
+            min: 2,
+            what: "Step 5: what to do when one reaches you. Don't skip it, even if you're running late."
+          },
+          {
+            min: 10,
+            what: "Steps 6 to 9: lists, split and dictionaries. Guess it, run it, change it. Running late? Do only the first two lines of Your turn."
+          },
+          {
+            min: 10,
+            what: "Practice problems in the code lab. Four out of eight is enough."
+          },
+          {
+            min: 7,
+            what: "The case: The email from the arcade, in pairs"
           },
           {
             min: 8,
-            what: "Steps 2 to 4: why attackers phish (run the numbers), the red flags, reading a web address by hand"
-          },
-          {
-            min: 6,
-            what: "Steps 5 and 6: sort the practice inbox (4 minutes), then what to do when a real one reaches you"
-          },
-          {
-            min: 10,
-            what: "Steps 7 to 9: lists, split() on a link, dictionaries. Predict, then run."
-          },
-          {
-            min: 10,
-            what: "Step 10, code lab: link checker and inbox scanner"
-          },
-          {
-            min: 13,
-            what: "Step 11, project: phishing quiz game. Swap and play, then turn in or finish at home."
+            what: "Project: phishing quiz game. Start it here, finish it at home."
           },
           {
             min: 4,
-            what: "Steps 12 and 13: quiz and wrap-up. The drill is for anyone with time left, otherwise at home."
+            what: "Quiz and wrap-up. The drill is for home."
           }
         ]
       }
@@ -3305,203 +4519,526 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "MS-PRO-TR-19 Use systematic strategies to test, refine, and document changes to a computing technology to meet the intended purpose",
         "HS-PRO-PD-12 Create a modular program that uses procedures, external libraries, or objects to improve reusability and readability"
       ],
-      learn: "How to put several functions behind one menu, check what the user types before trusting it, and find bugs with tests and error messages.",
-      do: "Build a security toolkit that survives bad input, then present it to your family.",
-      takeHome: "A certificate, and a security toolkit you can keep adding tools to.",
-      tabs: {
-        activity: "Plan your talk"
-      },
+      learn: "How to put several functions behind one menu, how to check what people type before you use it, how to follow an error into a function, and how to test code with code.",
+      do: "Build a security toolkit that holds up when somebody types the wrong thing, then show it to your family.",
+      takeHome: "A security toolkit you can keep adding tools to, and a certificate once every week is finished.",
       lesson: [
         {
           h: "One menu, many functions",
-          p: "A toolkit is a while loop that prints the choices, reads one, and calls the function that matches. It repeats until the user types q. Each tool is its own function: it takes what it needs as parameters and returns its answer. The menu does the asking and the printing. That split is what lets you fix, test or reuse one tool without touching the others."
+          p: [
+            "A toolkit is a `while` loop. It shows the choices, reads one, and calls the function that goes with it. Then it starts over, until somebody types q.",
+            "Every tool is its own function. It takes what it needs and gives back its answer with `return`. The menu does the asking and the printing.",
+            "Keep those two jobs apart. Then you can fix or test one tool without touching the others, and use it again in your next program."
+          ],
+          code: "if choice == \"1\":\n    wait = int(input(\"How many seconds? \"))\n    print(timer(wait))"
         },
         {
           h: "Reading an error",
-          p: "An error message gives you three things: a type, a reason and a line number. Start at that line. If the line calls one of your functions, the mistake is often inside that function, so read it next. The types you will meet most: NameError means a name is misspelled or was never made, TypeError usually means text and numbers got mixed, and ValueError from int() means the text was not a whole number. Change one thing, then run again."
+          p: [
+            "An error has three parts: what kind, which line, and a short reason. Start with the line.",
+            "If that line is inside a function and looks fine, find the line that called the function. It may have sent in the wrong kind of value. Other editors list every call on the way, and the last one is where it broke.",
+            "The ones you'll see most: NameError is a name Python doesn't know, often a typo. TypeError is text and numbers mixed up. ValueError is `int()` getting something that isn't a whole number.",
+            "Change one thing, then run it again. If you change three, you won't know which one did it."
+          ]
         },
         {
-          h: "Check input before you trust it",
-          p: "input() gives back whatever was typed: letters, a minus sign, or nothing at all. int() crashes on anything that is not a whole number, so check first. answer.isdigit() is True only when there is at least one character and every character is a digit. This is called input validation. One check is not enough if the program then gives up: it should ask again until the answer passes. Many real attacks are nothing more than someone typing what the programmer never planned for into a box that does not check."
+          h: "Check it before you use it",
+          p: [
+            "`input()` gives you whatever they typed: letters, a minus sign, or nothing at all. `int()` crashes on most of that, so check first.",
+            "`answer.isdigit()` is True when there's at least one character and every one of them is a digit. That turns away ten, -50, 2.5 and an empty answer.",
+            "All digits can still be a bad number. So check the size too, and check it second. `and` goes from left to right and stops at the first False, so `int()` never gets to see the word ten.",
+            "Programmers call this input validation. Plenty of real attacks are somebody typing something the programmer never planned for."
+          ],
+          code: "if answer.isdigit() and int(answer) <= 25:\n    key = int(answer)"
         },
         {
           h: "Test with code",
-          p: "A function that returns its answer can be tested in one line: print(pin_count(4) == 10000) prints True if it works. Write three kinds of test: an ordinary case, an edge case (the first or last value that should still work, an empty string, zero) and input that should be turned away. Bugs sit at the edges. A crash at least tells you something is wrong. A wrong answer that looks fine tells you nothing, and tests are how you catch it."
+          p: [
+            "If a function gives back its answer, you can test it in one line. `print(locked(3) == True)` prints True when it works.",
+            "Use three kinds of test. A normal one. One right on the edge, like the first number that should lock. And one that should get turned away, like an empty answer.",
+            "Bugs sit on the edges. A test that's far away from the edge passes with the bug still in there.",
+            "Do the same with code you got from a friend or an AI. \"It worked once\" isn't a test."
+          ],
+          code: "print(locked(2) == False)\nprint(locked(3) == True)"
         },
         {
           h: "Explaining your code",
-          p: "Two minutes, four parts. Say what the program does in one sentence. Run it, and include an input that used to crash it. Point at one function and say what goes in, what comes out and how it gets there. Finish with one bug you fixed and what told you where to look. If you can explain a piece of code to someone who has never seen it, you understand it."
+          p: [
+            "You have two minutes. Start with one sentence about what it does. Then run it, and type something that used to crash it.",
+            "Pick one function. Say what goes in, what comes out, and how it gets there.",
+            "Finish with one bug you fixed and how you found it. People remember that part.",
+            "If you get stuck, run it again and say what you see."
+          ]
         },
         {
-          h: "Build in small steps",
-          p: "Change one thing, run it, then change the next. If it worked a minute ago and is broken now, the bug is in what you just changed. Keep the program in a state that runs: two tools that work are worth more than five that are half finished. Write the comment above a function first (what goes in, what comes out) and the code under it gets easier to write."
+          h: "Small steps",
+          p: [
+            "Change one thing, run it, then change the next. If it worked a minute ago and now it doesn't, it's the last thing you touched.",
+            "Two tools that work beat five that are half done.",
+            "Write the comment above a function first: what goes in, what comes out. Then write the code under it."
+          ]
         }
       ],
       walkthrough: [
         {
-          title: "Warm-up: what breaks it?",
-          kids: "Try four answers: 4, four, -1, and Enter with nothing typed. Which ones crash it? Which one is worse than a crash?",
+          title: "What breaks it?",
+          min: 4,
+          big: "You have 100 coins and you're sending some to a friend. Crash it. Then try to end up with more than 100.",
+          code: "coins = 100\namount = int(input(\"Send how many coins? \"))\ncoins = coins - amount\nprint(f\"Sent {amount}. You have {coins} left.\")",
           do: [
-            "Log in and open Week 6.",
-            "With a partner, predict what happens for each answer: 4, four, -1, and Enter with nothing typed.",
-            "Run it four times and check your predictions."
+            "Read the code. Write down two things you could type that would crash it.",
+            "Run it and try them. Then try to end up with more than 100 coins."
           ],
-          code: "digits = int(input(\"How many digits in the PIN? \"))\nprint(f\"{10 ** digits:,} possible PINs\")",
-          say: "Log in, open Week 6 and look at the two lines on the screen. The program works if you type 4. With a partner, predict what it does if someone types the word four, or minus 1, or just presses Enter. Two of those crash it, and one does something worse than crashing. Decide which is which, then run it and check.",
-          tip: "Answers: four and Enter both stop it with a ValueError. -1 prints 0.1 possible PINs with no error at all. Ask why that is worse: a crash tells you something broke, but a wrong answer looks fine and gets believed. Families arrive about 30 minutes in, so set out chairs and settle the presenting order before the session starts."
+          more: [
+            "Send 500. What should a real game say?",
+            "Find something with a digit in it that still crashes it."
+          ],
+          script: [
+            [
+              "say",
+              "Log in and open Week 6. You've got 100 coins, and you're sending some to a friend."
+            ],
+            [
+              "ask",
+              "Don't run it yet. What could you type that'd crash it? Write down two.",
+              "Letters, or nothing at all. Somebody says a huge number, and that one works."
+            ],
+            [
+              "say",
+              "Okay, try them. Then see if you can end up with more than 100 coins."
+            ],
+            [
+              "ask",
+              "Anybody rich? What'd you type?",
+              "Minus 50. Give it a minute, somebody always gets there."
+            ],
+            [
+              "ask",
+              "So which one's worse, the crash or the free coins?",
+              "The free coins, because nobody notices."
+            ],
+            [
+              "note",
+              "Families get here in about 30 minutes. Put the chairs out and settle who goes first before you start."
+            ]
+          ],
+          look: "Sent -50. You have 150 left.",
+          stuck: "What does line 3 do with a minus number?",
+          answer: [
+            "ten, 2.5, 1,000 and Enter all stop it with a ValueError on line 2. int() can't read any of those.",
+            "-50 gives you 150 coins, because 100 minus -50 is 150. And 500 leaves you with -400. Python doesn't mind either one."
+          ]
         },
         {
-          title: "One menu, many functions",
+          title: "One menu, many tools",
+          min: 3,
+          big: "A menu that keeps coming back, and every tool is a function. Why won't it quit with a capital Q?",
           lesson: 0,
+          code: "def timer(seconds):\n    return f\"{seconds // 60} min {seconds % 60} sec\"\n\nchoice = \"\"\nwhile choice != \"q\":\n    choice = input(\"1 timer, q quit: \")\n    if choice == \"1\":\n        wait = int(input(\"How many seconds? \"))\n        print(timer(wait))",
           do: [
-            "Run it. Pick 1, type 4, then quit with q.",
-            "Run it again and type Q. It does not quit. Work out why.",
-            "Fix it by changing one line."
+            "Run it. Pick 1, type 200, then quit with q.",
+            "Run it again and type a capital Q. Change line 6 so that quits too."
           ],
-          code: "def ask_number(prompt):\n    return int(input(prompt))\n\ndef pin_count(digits):\n    return 10 ** digits\n\nchoice = \"\"\nwhile choice != \"q\":\n    print(\"1. PIN counter   q. Quit\")\n    choice = input(\"Pick one: \")\n    if choice == \"1\":\n        digits = ask_number(\"How many digits? \")\n        print(f\"{pin_count(digits):,} possible PINs\")\nprint(\"Closed.\")",
-          say: "Today your tools go behind one menu, and this is the whole pattern. A while loop prints the choices, reads one and calls the function that matches, until someone types q. Look at how the work is split: pin_count only does the math and returns it, and the menu does the asking and the printing. Run it, then try to quit with a capital Q. It will not quit, and the fix is one method from Week 1.",
-          tip: "The fix is .lower() on the end of the input line. Adding .strip() as well means a stray space stops mattering. Point out that typing 2 does nothing and says nothing, which is a problem they fix in the project. If someone asks why pin_count does not just print its answer, hold that for step 5."
+          more: [
+            "Add choice 2: a function that gets a word and gives back how many letters it has.",
+            "Pick 9. What does it do, and what should it do?"
+          ],
+          script: [
+            [
+              "say",
+              "Your project's going to look like this. The menu keeps coming back, and every tool's a function."
+            ],
+            [
+              "say",
+              "Run it, pick 1 and type 200. Then quit with a q."
+            ],
+            [
+              "ask",
+              "Now do it again and type a capital Q. What happened?",
+              "It asks again. A small q still gets them out."
+            ],
+            [
+              "ask",
+              "What could you put on the end of line 6 so a big Q works too?",
+              "lower. Somebody says upper, and then line 5 has to change as well."
+            ]
+          ],
+          look: "3 min 20 sec, and then the menu again.",
+          stuck: "Is a capital Q the same text as a small q?",
+          answer: [
+            "Line 6: `choice = input(\"1 timer, q quit: \").lower()`. With `.strip()` in there too, a space by accident doesn't matter.",
+            "9 does nothing and says nothing. They fix that in the project."
+          ]
         },
         {
-          title: "Read the error, follow the call",
+          title: "Follow the call",
+          min: 2,
+          big: "It stops on the first person. Make all three lines work, and change only one line.",
           lesson: 1,
+          code: "def report(name, tries):\n    return name + \" had \" + tries + \" wrong tries\"\n\nprint(report(\"dez\", 3))\nprint(report(\"lou\", 12))\nprint(report(\"hana\", 0))",
           do: [
-            "Run it, pick 1, and type the word four.",
-            "Read the error. What type is it, and which line does it name?",
-            "That line is not where the mistake is. Find the line where it really is."
+            "Run it. Python names line 2. Which line sent it there?",
+            "Don't fix the three calls one by one. Find the one line that fixes them all."
           ],
-          code: "def ask_number(prompt):\n    return int(input(prompt))\n\ndef pin_count(digits):\n    return 10 ** digits\n\nchoice = \"\"\nwhile choice != \"q\":\n    print(\"1. PIN counter   q. Quit\")\n    choice = input(\"Pick one: \").strip().lower()\n    if choice == \"1\":\n        digits = ask_number(\"How many digits? \")\n        print(f\"{pin_count(digits):,} possible PINs\")\nprint(\"Closed.\")",
-          say: "Pick 1 and type the word four. It stops, and the error gives you a type, a reason and a line number. Go to that line and it looks fine, because all it does is call ask_number. So read ask_number: that is where int() was handed text that is not a number. That is the method for any error: start at the line it names, and if that line calls a function, read the function next.",
-          tip: "The editor names the line the main program was on, which is the call on line 12. The cause is line 2. Have them say the three parts out loud: ValueError, the reason, line 12. Do not fix the crash yet. That is the next step and then the project."
+          more: [
+            "When all three work, take the word return off line 2. What gets printed now, and why?"
+          ],
+          script: [
+            [
+              "say",
+              "Three people, three lines. Run it and see how far you get."
+            ],
+            [
+              "ask",
+              "It says line 2. But line 2 doesn't run by itself. Who called it?",
+              "Line 4, with dez and a 3."
+            ],
+            [
+              "ask",
+              "Say you put quotes around that 3. What happens next?",
+              "Line 4 works, and then line 5 stops it."
+            ],
+            [
+              "ask",
+              "So you'd be fixing calls all day. Where do you fix it once?",
+              "Inside report. Line 2 glues a number onto words."
+            ],
+            [
+              "note",
+              "Python names the line where it stopped, and that's inside the function. Line 4 only started it. An f-string on line 2 fixes it, or str() around tries. Running late? Skip this one, week 4 had one like it."
+            ]
+          ],
+          look: "Three lines, one for each person.",
+          stuck: "Line 2 is inside a function. Which line calls it first?",
+          answer: [
+            "A TypeError on line 2. Line 4 called it with the number 3, and you can't glue a number onto text.",
+            "Line 2: `return f\"{name} had {tries} wrong tries\"`. Without return it prints None three times."
+          ]
         },
         {
-          title: "Check before you trust",
+          title: "Try to break it again",
+          min: 3,
+          big: "Line 3 checks what you typed before it does anything. Can you still break it?",
           lesson: 2,
+          code: "coins = 100\nanswer = input(\"Send how many coins? \")\nif answer.isdigit():\n    amount = int(answer)\n    coins = coins - amount\n    print(f\"Sent {amount}. You have {coins} left.\")\nelse:\n    print(\"You can't send that.\")",
           do: [
-            "Run it with four, with -1, and with nothing typed. None of them should crash it.",
-            "Add this line at the bottom: print(\"4.0\".isdigit()). Predict what it prints, then run it.",
-            "Decide what you would change so it keeps asking until the answer is good."
+            "Try everything that broke it the first time.",
+            "There's one hole left. Find it, then close it on line 3."
           ],
-          code: "answer = input(\"How many digits in the PIN? \")\nif answer.isdigit():\n    digits = int(answer)\n    print(f\"{10 ** digits:,} possible PINs\")\nelse:\n    print(\"Digits only, like 4.\")",
-          say: "input() hands you whatever was typed, so check it before you use it. isdigit is True only when there is at least one character and all of them are digits, which rules out letters, an empty answer and a minus sign. This is called input validation, and plenty of real attacks are just someone typing what the programmer never planned for into a box that does not check. This version survives all three bad answers, but it gives up after the first one. In the project you will make it keep asking, so start thinking about which loop does that.",
-          tip: "\"4.0\".isdigit() is False because the dot is not a digit. Do not write the loop for them. Ask: which loop repeats until something changes, and what has to happen inside it so it can ever stop? The answer (ask again inside a while loop) is step 1 of the project."
+          more: [
+            "Turn your new line 3 around so the size comes first. Then type ten. Why does it crash now?",
+            "Give 500 its own message, so people know they don't have that many."
+          ],
+          script: [
+            [
+              "say",
+              "Same coins, but line 3's new. Try to break it. You've got two minutes."
+            ],
+            [
+              "ask",
+              "Who got something weird out of it? What'd you type?",
+              "500. You're at minus 400 coins, and it didn't say a word."
+            ],
+            [
+              "ask",
+              "So what else does line 3 need to check?",
+              "If you've even got that many coins. They need an and."
+            ],
+            [
+              "ask",
+              "It's kind of annoying, though. You mess up once and it quits. How do you make it keep asking?",
+              "A loop, and somebody will say while. Don't write it for them, it's the first thing in the project."
+            ]
+          ],
+          look: "\"You can't send that.\" It says it for ten, and now for 500 too.",
+          stuck: "How many coins does line 1 give you?",
+          answer: [
+            "500 is all digits, so it goes through. Line 3: `if answer.isdigit() and int(answer) <= coins:`",
+            "The other way around, `int()` gets the word ten before isdigit can stop it. `and` goes left to right and stops at the first False."
+          ]
         },
         {
-          title: "Test with code",
+          title: "Test it with code",
+          min: 2,
+          big: "Three wrong tries should lock it. The last three lines test that. Which one comes out False?",
           lesson: 3,
+          code: "def locked(wrong):\n    return wrong > 3\n\nprint(locked(0) == False)\nprint(locked(9) == True)\nprint(locked(3) == True)",
           do: [
-            "Predict True or False for each of the four test lines. Then run it.",
-            "Fix the bug by changing one line. Run again until all four print True.",
-            "Look at the last test. Work out why key 23 undoes key 3."
+            "Guess which line prints False. Then run it.",
+            "Fix line 2 so you get True three times."
           ],
-          code: "def caesar(text, key):\n    result = \"\"\n    for ch in text:\n        if ch.isupper():\n            spot = ord(ch) - ord(\"A\") + key\n            result = result + chr(ord(\"A\") + spot)\n        else:\n            result = result + ch\n    return result\n\nprint(caesar(\"HELLO\", 3) == \"KHOOR\")\nprint(caesar(\"XYZ\", 3) == \"ABC\")\nprint(caesar(\"ROOM 12\", 0) == \"ROOM 12\")\nprint(caesar(\"KHOOR\", 23) == \"HELLO\")",
-          say: "Because caesar returns its answer, you can test it with a line of code instead of typing into it by hand. Each of these four lines prints True if the function got it right. Two of them print False, so there is a bug in there. Predict which two before you run it, then find the piece of Week 3 that is missing. Once it is fixed, work out which tests caught the bug and which ones could never have.",
-          tip: "Tests 2 and 4 fail because the shift goes past Z. Tests 1 and 3 pass with the bug still in: no letter in them goes past Z, so an ordinary case alone would have missed it. The fix is % 26 on the spot line: spot = (ord(ch) - ord(\"A\") + key) % 26. Key 23 undoes key 3 because 3 + 23 = 26, one full lap of the alphabet. They need that in the project, because isdigit turns away -3."
+          more: [
+            "Add a test for 2 wrong tries. What should come back?",
+            "Two of the tests passed with the bug still in there. Why didn't they catch it?"
+          ],
+          script: [
+            [
+              "say",
+              "Three wrong tries and it should lock. The last three lines check if it does."
+            ],
+            [
+              "ask",
+              "One of them's going to say False. Which one?",
+              "Line 6. A few say line 5."
+            ],
+            [
+              "say",
+              "Run it. Then fix line 2."
+            ],
+            [
+              "ask",
+              "Lines 4 and 5 said True the whole time. So why'd they miss the bug?",
+              "0 and 9 are nowhere near 3."
+            ]
+          ],
+          look: "True, True, True.",
+          stuck: "Is 3 bigger than 3?",
+          answer: [
+            "True, True, False. Line 2 should be `return wrong >= 3`.",
+            "A test for 2: `print(locked(2) == False)`. 2 and 3 are the two that matter, because that's where the answer changes."
+          ]
         },
         {
           title: "Project: security toolkit",
+          min: 15,
+          big: "Your own toolkit: three tools behind one menu, and it keeps going when somebody types nonsense.",
           lesson: 5,
-          go: "takehome",
           do: [
-            "Open the Project task.",
-            "Do the numbered steps in order: fix the crash, finish the guess counter, add a tool of your own. Run it after each one.",
-            "Try to break it: letters for the key, Enter with nothing typed, a choice that is not on the menu.",
-            "Press Check my code, then Turn in."
+            "Open the Project task and run the starter. Pick 1 and type a word for the key.",
+            "Do the steps in order, and run it after every change.",
+            "Swap seats and try to break each other's. Fix yours, then turn it in."
           ],
-          say: "You have about fifteen minutes. The starter is a working toolkit with a finished cipher, and it has the same crash you just found. Do the numbered steps in order and run it after each one, so when something breaks you know which change did it. Step 3 is a tool of your own: reuse a function from an earlier week or write a new one. Then try to break it yourself, because the audience will.",
-          tip: "Walk the room at minute 8. Anyone still on step 1 needs the loop question again, not the answer. A toolkit with steps 1 and 2 done is worth presenting, and the site stays open for finishing the rest. Step 2 of the project uses the Week 4 pool rule, so anyone with a finished Week 4 project can paste pool_size and its helper functions in and call them. For a quick third tool, pin_count from step 2 of today is fine. Anyone far behind can present an earlier project. Everybody presents something."
+          more: [
+            "Done early? Open the Code lab. You need two of the eight problems to finish it."
+          ],
+          go: "takehome",
+          script: [
+            [
+              "say",
+              "You've got 15 minutes. It runs already. But type a word where it wants a number and it crashes, same as the coins."
+            ],
+            [
+              "ask",
+              "So what should it do when somebody types a word?",
+              "Ask again. If they say \"tell them it's wrong\", ask what happens after that."
+            ],
+            [
+              "say",
+              "Do the steps in order, and run it after every change. Then you'll know what broke it."
+            ],
+            [
+              "do",
+              "Halfway through, stop everybody for ten seconds."
+            ],
+            [
+              "say",
+              "Swap seats and try to break each other's. Same rule as always, only stuff we made."
+            ],
+            [
+              "note",
+              "Steps 1 and 2 are enough to show. For a quick third tool they can use the timer from before. Way behind? They show an earlier project. Everybody shows something."
+            ]
+          ],
+          look: "A menu with a 3 on it. Type a word for the key and it asks again.",
+          stuck: "What did you want it to do, and what did it do instead?",
+          answer: "One finished version is in the answer key on your run sheet."
         },
         {
           title: "Plan your talk",
+          min: 4,
+          big: "Two minutes in front of the families. What are you going to show them?",
           lesson: 4,
-          go: "activity",
           do: [
-            "Open the Plan your talk task and pick the project you will present.",
-            "Answer the three questions in a sentence or two each.",
-            "Say it out loud once to a partner. The partner asks one question."
+            "Open the Code lab and go to the Talk tab.",
+            "Pick your project and fill in the three boxes, a sentence or two each.",
+            "Say it out loud once to the person next to you."
           ],
-          say: "You get two minutes in front of the families, so plan them. One sentence on what the program does, then run it, and include an input that used to crash it. Then pick one function and explain what goes in, what comes out and how it gets there. Fill in the plan, then say it out loud once to a partner. Partners: ask one real question.",
-          tip: "Presenting in pairs is fine, and so is presenting an earlier week's project. The strongest move in a demo is typing a bad input on purpose and showing the program handle it. Tell everyone to have their program open and already run once before they stand up. Seat families while students practice."
+          more: [
+            "Pick the wrong thing you'll type on purpose, and try it once before you go up."
+          ],
+          go: "activity",
+          script: [
+            [
+              "say",
+              "You get two minutes up there, so plan them. Open the code lab and go to the Talk tab."
+            ],
+            [
+              "ask",
+              "What are you going to type that used to break it?",
+              "Ten, or minus 50, or nothing. Get them to pick one now."
+            ],
+            [
+              "say",
+              "Now say the whole thing once to the person next to you. They get to ask you one question."
+            ],
+            [
+              "do",
+              "Seat the families while they practice. Get everybody's program open and run once."
+            ],
+            [
+              "note",
+              "Two people can go up together, and an earlier project is fine."
+            ]
+          ],
+          look: "Three boxes filled in, and Saved.",
+          stuck: "What would you tell somebody at home it does?",
+          answer: "No right answer here. A good plan has something to type, one function to explain and one bug."
         },
         {
           title: "Showcase",
-          kids: "Two minutes each: say what it does, run it, explain one function.",
+          min: 18,
+          big: "Two minutes each. Say what it does, run it, and explain one part.",
           do: [
-            "Have your program open and already run once before your turn.",
-            "Say what it does, run it, and explain one function.",
-            "While others present, think of one question worth asking."
+            "Have your program open, and run it once before it's your turn.",
+            "Say what it does, run it, then explain one part.",
+            "While you're watching, think of one question."
           ],
-          say: "Families, welcome. In these workshops the students learned Python and used it to build security tools: a cipher, a password checker, a phishing quiz and more. All of it was tested on made-up data only. Each presenter has two minutes to run a program they wrote and explain how one part of it works. We take one question after each, and a good one is: what happens if I type the wrong thing?",
-          tip: "Keep a timer where everyone can see it. With more than eight presenters, run two or three stations at once and let families walk between laptops, or it will not fit. If a program breaks live, have the presenter read the error out loud and say where they would look first. Photos only with permission."
+          script: [
+            [
+              "say",
+              "Hi everybody, thanks for coming. They've been writing Python, and they're going to show you what they built."
+            ],
+            [
+              "say",
+              "Everyone gets two minutes, and then you get one question. If you can't think of one, ask what happens if you type the wrong thing."
+            ],
+            [
+              "do",
+              "Start with somebody who wants to go first. Start the timer when their screen's up, and hold up a hand at 30 seconds left."
+            ],
+            [
+              "ask",
+              "That was ___. Who's got a question for them?",
+              "Often it goes quiet. Ask one yourself: \"What took you the longest to get working?\""
+            ],
+            [
+              "say",
+              "Okay, next up is ___. Come on up and plug in."
+            ],
+            [
+              "do",
+              "Somebody freezes? Don't wait for it to pass. Ask them this."
+            ],
+            [
+              "ask",
+              "Can you show us what happens if I type the wrong thing?",
+              "Typing. Once their hands are busy, the words come back."
+            ],
+            [
+              "note",
+              "It breaks in front of everybody: ask what line it says, and let them read it out. Explaining a bug is a good talk."
+            ],
+            [
+              "note",
+              "More than eight people? Run two or three laptops at once and let the families walk around. Only take photos if the family said yes."
+            ]
+          ],
+          look: "Somebody types the wrong thing on purpose, and it keeps going.",
+          stuck: "What does it do when you run it?",
+          answer: "Nothing to check. Two minutes and one question each."
         },
         {
           title: "Quiz and certificate",
-          go: "quiz",
-          kids: "Three questions. Trace the code before you answer.",
+          min: 4,
+          big: "Three questions. You need two.",
           do: [
-            "Open the Quiz task.",
-            "Do the Week 6 drill, then finish anything you missed in earlier weeks. The certificate needs the lab (this week, the talk plan), the drill and the quiz from every week.",
-            "Open your certificate from the menu and print it."
+            "Open the Quiz task and go through the code one line at a time.",
+            "Check that your project says Turned in.",
+            "For home: the last case, two problems in the Code lab, and the Drill."
           ],
-          say: "Last quiz. It is three questions and each one makes you trace code, so go line by line. Finish every week and you earn your certificate, so use any time left on tasks you missed. The site stays open after today, and your toolkit will still be there when you want to add to it. Every can you brought in went to MESA Outreach, so thank you for that.",
-          tip: "If the showcase ran long, go straight to certificates and thank-yous and let students take the quiz at home. Quiz answers: it returns -5, the str() fix on line 5, and the WAX test."
+          more: [
+            "Your certificate is in the menu. It's ready when every week is finished."
+          ],
+          go: "quiz",
+          script: [
+            [
+              "say",
+              "Last quiz. Three questions, and you need two. Use paper if you want."
+            ],
+            [
+              "say",
+              "There's one more case in the code lab, and it's for home. Somebody gets into the arcade's computer in the middle of the night, with the right password."
+            ],
+            [
+              "do",
+              "Hand out the certificates that are ready, and say every name out loud."
+            ],
+            [
+              "say",
+              "Every can you brought in went to MESA Outreach. Thank you for that."
+            ],
+            [
+              "ask",
+              "The site stays open, so you can keep going. What's the next tool you're adding?",
+              "Anything. Ask one or two of them how it'd work."
+            ],
+            [
+              "note",
+              "For the certificate they need the code lab, the drill and the quiz of every week. The showcase ran long? Skip the quiz, they can do it at home."
+            ]
+          ],
+          look: "Turned in, next to the project.",
+          stuck: "What's in that variable after the first time around?",
+          answer: "The quiz answers are on your run sheet."
         }
       ],
       activity: {
-        type: "showcase",
-        title: "Plan your talk",
-        intro: "Pick the project you will present and plan your two minutes: what it does, one part of the code you will explain, and one bug you fixed."
+        type: "practice",
+        title: "Code lab",
+        plan: true
       },
       quiz: [
         {
-          q: "ask_number starts with answer = input(prompt). Its next two lines are: if not answer.isdigit(): answer = input(prompt). Its last line is return int(answer). The user types ten, then -5, then 12. What happens?",
+          q: "Somebody picks 3. What happens?",
+          code: "tools = [\"cipher\", \"counter\", \"timer\"]\nanswer = \"3\"\nif answer.isdigit():\n    print(tools[int(answer)])\nelse:\n    print(\"Digits only.\")",
           options: [
-            "It returns 12",
-            "It stops with a ValueError",
-            "It returns -5"
+            "It prints timer",
+            "It prints Digits only.",
+            "It stops with an error"
           ],
           answer: 2,
-          why: "\"ten\" fails the check, so it asks one more time. An if runs once, so \"-5\" is never checked, and int(\"-5\") is a real whole number: -5 comes back and 12 is never asked for. A while in place of the if would keep asking until the answer was all digits."
+          why: "3 is a digit, so the check lets it through. But a list starts at 0, so the last position is 2 and there's nothing at 3. You'd get timer if you counted from 1. And it would only say Digits only if the check looked at how big the number is, which it doesn't."
         },
         {
-          q: "The editor says TypeError on line 7. Line 7 is print(report(4)). Inside report, line 5 is return \"PINs: \" + pin_count(digits), and pin_count returns 10 ** digits. Which change fixes it?",
+          q: "This should count the fails in a log, and it has a bug. Which test comes out False?",
+          code: "def fails(log):\n    for word in log:\n        count = 0\n        if word == \"FAIL\":\n            count = count + 1\n    return count",
           options: [
-            "On line 7, change print to return",
-            "On line 5, write str(pin_count(digits))",
-            "In pin_count, return 10 * digits"
+            "fails([\"OK\", \"FAIL\"]) == 1",
+            "fails([\"FAIL\", \"FAIL\"]) == 2",
+            "fails([\"OK\", \"OK\"]) == 0"
           ],
           answer: 1,
-          why: "Line 7 only calls report, so the mistake is inside report. Line 5 joins text to a number, which Python will not do. str() turns the number into text first."
+          why: "count goes back to 0 for every word, so it only knows about the last one. Two fails come out as 1. The other two tests are right by luck: one fail at the end gives 1, and no fails give 0."
         },
         {
-          q: "A caesar function is missing its % 26. Which test prints False and exposes the bug?",
+          q: "You type 2, and the last line stops with a TypeError. Which change fixes it?",
+          code: "def left(wrong):\n    return 5 - wrong\n\nanswer = input(\"Wrong tries? \")\nprint(\"Tries left:\", left(answer))",
           options: [
-            "caesar(\"WAX\", 5) == \"BFC\"",
-            "caesar(\"HELLO\", 3) == \"KHOOR\"",
-            "caesar(\"TOP\", 6) == \"ZUV\""
+            "Put int() around the input(...)",
+            "Write 5 - str(wrong) inside left",
+            "Write left(\"2\") in the last line"
           ],
           answer: 0,
-          why: "The bug only shows when a letter goes past Z. HELLO shifted by 3 stays well inside the alphabet. In TOP, T plus 6 lands exactly on Z and does not go past it. In WAX, W plus 5 goes past Z, so without % 26 it never wraps around to B."
+          why: "The last line only calls left, and left is fine as long as it gets a number. It gets text, because input() always gives you text. So you fix it where the text comes in. str() makes more text, and \"2\" in quotes is text too."
         }
       ],
       task: {
-        type: "project",
         title: "Security toolkit",
-        prompt: "Build one program that puts several security tools behind a menu and does not break when someone types the wrong thing. Use made-up passwords and messages only. These tools are for your own programs and made-up data. Trying them on someone else's account is illegal, and it is not what we do here.",
+        prompt: "Put your security tools behind one menu, and make it hold up when somebody types the wrong thing. Only use it on made-up passwords and your own messages.",
         steps: [
-          "Fix ask_number. It must keep asking until the answer is all digits, then return it as an int. Typing three, or pressing Enter with nothing, must not crash the program.",
-          "Finish count_guesses(password). It returns pool ** length, and the pool is built the way Week 4 built it: digits add 10, lowercase letters add 26, capitals add 26, and anything else (a symbol or a space) adds 32. Each kind counts once, however many times it appears. The starter handles digits. Add the other three kinds, or paste in your own Week 4 functions and call them.",
-          "Write a third tool of your own as a function that takes parameters and returns its answer. Add it to the menu as choice 3.",
-          "If the choice is not on the menu, print a line that includes what was typed, like: banana is not on the menu. Then show the menu again.",
-          "Test it. HELLO with key 3 gives KHOOR. The made-up password 4821 takes 10,000 guesses, tiger takes 11,881,376, tiger7 takes 2,176,782,336 and Tiger7! takes 64,847,759,419,264. If tiger gives 656,356,768, an else is catching letters it should not: use elif so only one branch runs for each character.",
-          "Keep a comment above each function that says what goes in and what comes out."
+          "Fix ask_number. A word or an empty answer crashes it right now. Make it ask again until the answer is all digits, then give it back as an int.",
+          "Finish count_guesses. Work out the pool first: digits add 10, small letters 26, capitals 26, and anything else 32. Each kind counts once, no matter how often it shows up. Then return pool ** length. Digits are done. If you finished the project in week 4, you can paste in your functions from there and call them.",
+          "Write a third tool of your own. It's a function that gets something and returns an answer. Put it on the menu as choice 3.",
+          "When somebody picks something that isn't on the menu, print what they typed and say so, like: banana is not on the menu. Then the menu comes back.",
+          "Test it. HELLO with key 3 gives KHOOR. 4821 takes 10,000 guesses, tiger takes 11,881,376, tiger7 takes 2,176,782,336 and Tiger7! takes 64,847,759,419,264. If tiger gives you 656,356,768, its letters are getting counted as symbols too. Use elif, so every character lands in one place.",
+          "Put a comment above every function that says what goes in and what comes out."
         ],
         stretch: [
-          "Add a cracker tool: print the message shifted by every key from 1 to 25, so a person can pick out the line that reads as English. It only needs a few lines, because caesar already does the work.",
-          "Add a choice t that tests the toolkit itself: run at least five lines like caesar(\"XYZ\", 3) == \"ABC\" and print how many passed out of how many.",
-          "Make the guess counter say how long the guessing would take. Use the same assumption as every week: 10 ** 9 guesses a second. Print the time in seconds, and in years when it is more than a year."
+          "Add a cracker. It prints the message with every key from 1 to 25, and you pick out the line that reads like English. caesar already does the work.",
+          "Add a choice t that tests your own toolkit. Run at least five lines like caesar(\"XYZ\", 3) == \"ABC\" and print how many came out True.",
+          "Make the guess counter say how long it would take at 10 ** 9 guesses a second. That speed is our guess for a stolen list. Print the seconds, and the years when it's more than one."
         ],
-        starter: "# Security toolkit: several tools behind one menu.\n# Use made-up passwords and messages only.\n\n# In: the question to ask. Out: the answer as an int.\ndef ask_number(prompt):\n    # 1. This crashes if someone types three, or just presses Enter.\n    #    Keep asking until the answer is all digits. Then return it as an int.\n    return int(input(prompt))\n\n# In: some text and a key. Out: the text with every letter shifted by the key.\ndef caesar(text, key):\n    result = \"\"\n    for ch in text:\n        if ch.isupper():\n            spot = (ord(ch) - ord(\"A\") + key) % 26\n            result = result + chr(ord(\"A\") + spot)\n        elif ch.islower():\n            spot = (ord(ch) - ord(\"a\") + key) % 26\n            result = result + chr(ord(\"a\") + spot)\n        else:\n            result = result + ch\n    return result\n\n# In: a made-up password. Out: how many guesses it takes to try every password like it.\ndef count_guesses(password):\n    # 2. Build the pool the way Week 4 did. Each kind of character counts once:\n    #    digits add 10, lowercase letters add 26, capitals add 26, anything else adds 32.\n    #    Digits are done. Handle the other three kinds the same way, add the four numbers\n    #    up to get the pool, then return pool ** length instead of 0.\n    digit = 0\n    for ch in password:\n        if ch.isdigit():\n            digit = 10\n    return 0\n\n# 3. Write a tool of your own here: a function that takes parameters and returns its answer.\n\n\nchoice = \"\"\nwhile choice != \"q\":\n    print()\n    print(\"--- SECURITY TOOLKIT ---\")\n    print(\"1. Caesar cipher\")\n    print(\"2. Password guess counter\")\n    print(\"q. Quit\")\n    choice = input(\"Pick one: \").strip().lower()\n    if choice == \"1\":\n        text = input(\"Message: \")\n        key = ask_number(\"Key (0 to 25): \")\n        print(\"Result:\", caesar(text, key))\n    elif choice == \"2\":\n        password = input(\"A made-up password: \")\n        print(f\"Guesses to try them all: {count_guesses(password):,}\")\n    # 3. Add your tool as choice 3, and add a line for it to the menu above.\n    # 4. Any other choice except q: print what was typed and say it is not on the menu.\n\nprint(\"Toolkit closed.\")\n",
+        starter: "# Security toolkit: several tools behind one menu.\n# Use made-up passwords and messages only.\n\n# In: the question to ask. Out: the answer as an int.\ndef ask_number(prompt):\n    # 1. This crashes if somebody types three, or presses Enter.\n    #    Keep asking until the answer is all digits.\n    #    Then return it as an int.\n    return int(input(prompt))\n\n# In: some text and a key. Out: the text with every letter shifted by the key.\ndef caesar(text, key):\n    result = \"\"\n    for ch in text:\n        if ch.isupper():\n            spot = (ord(ch) - ord(\"A\") + key) % 26\n            result = result + chr(ord(\"A\") + spot)\n        elif ch.islower():\n            spot = (ord(ch) - ord(\"a\") + key) % 26\n            result = result + chr(ord(\"a\") + spot)\n        else:\n            result = result + ch\n    return result\n\n# In: a made-up password. Out: how many guesses it takes to try every one like it.\ndef count_guesses(password):\n    # 2. Each kind of character counts once: digits add 10, small letters 26,\n    #    capitals 26, anything else 32. Digits are done. Do the other three\n    #    the same way, add up all four to get the pool, and return\n    #    pool ** length instead of 0.\n    digit = 0\n    for ch in password:\n        if ch.isdigit():\n            digit = 10\n    return 0\n\n# 3. Your own tool goes here: a function that returns its answer.\n\n\nchoice = \"\"\nwhile choice != \"q\":\n    print()\n    print(\"--- SECURITY TOOLKIT ---\")\n    print(\"1. Caesar cipher\")\n    print(\"2. Password guess counter\")\n    print(\"q. Quit\")\n    choice = input(\"Pick one: \").strip().lower()\n    if choice == \"1\":\n        text = input(\"Message: \")\n        key = ask_number(\"Key (0 to 25): \")\n        print(\"Result:\", caesar(text, key))\n    elif choice == \"2\":\n        password = input(\"A made-up password: \")\n        print(f\"Guesses to try them all: {count_guesses(password):,}\")\n    # 3. Add your tool as choice 3, and give it a line in the menu above.\n    # 4. Anything else except q: say what they typed, and that it's not on the menu.\n\nprint(\"Toolkit closed.\")\n",
         checks: [
           {
             say: "Has at least 4 functions: ask_number, caesar, count_guesses and one of your own",
@@ -3642,43 +5179,44 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
           }
         ],
         rubric: [
-          "It runs, shows the menu again after each tool, and quits cleanly with q.",
-          "Bad input does not break it: a key that is not a number is asked for again, and a choice that is not on the menu gets a clear message.",
-          "It has at least 3 working tools. Each one is a function that takes parameters and returns its answer, with a comment above it.",
-          "The student presented it and explained one function, or the turned-in note explains how one part works and one bug they fixed."
+          "It runs, the menu comes back after every tool, and q quits.",
+          "The wrong thing doesn't break it: a key that isn't a number gets asked for again, and a choice that isn't on the menu gets a clear message.",
+          "It has at least three tools that work. Each one is a function that gets something and returns its answer, with a comment above it.",
+          "The student presented it and explained one function, or the note explains how one part works and one bug they fixed."
         ]
       },
       plan: {
         materials: [
-          "Laptops, with one connected to the projector for presenting",
+          "Laptops, with one plugged into the projector for the talks",
           "A timer everyone can see",
-          "Printed certificates (or a printer)",
-          "Chairs set up for families, who arrive about 30 minutes in"
+          "Printed certificates, or a printer",
+          "Chairs for the families, who get here about 30 minutes in",
+          "Paper and pencils"
         ],
         steps: [
           {
             min: 4,
-            what: "Warm-up while logging in: predict what breaks the two-line PIN program. Settle the presenting order."
+            what: "Log in and break the coin program. Settle who goes first."
           },
           {
             min: 10,
-            what: "Teach steps 2 to 5: the menu loop, reading an error, checking input, testing a function with code"
+            what: "Steps 2 to 5: a menu with tools, an error that points at the wrong line, checking what people type, testing with code"
           },
           {
             min: 15,
-            what: "Project: security toolkit. Fix the crash, finish the guess counter, add a tool, try to break it. Turn in."
+            what: "Project: security toolkit. Swap seats halfway and try to break each other's. Turn it in."
           },
           {
             min: 4,
-            what: "Plan your talk and say it once to a partner. Families arrive and sit down."
+            what: "Plan the talk in the code lab and say it once to a partner. Families sit down."
           },
           {
             min: 18,
-            what: "Showcase: two minutes each, one question from the audience after each"
+            what: "Showcase: two minutes each, one question after each"
           },
           {
             min: 4,
-            what: "Quiz, certificates, thank-yous"
+            what: "Quiz, certificates and thank-yous. The last case and the drill are for home."
           }
         ]
       }

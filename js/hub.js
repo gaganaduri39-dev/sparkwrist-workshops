@@ -499,7 +499,7 @@ const Hub = (() => {
             </div>
             <div class="card">
               <header><h2>Quiz answers</h2><p>The right answer is in bold.</p></header>
-              <section><ol class="ml-6 list-decimal space-y-3 text-sm">${W.quiz.map((q) => `<li>${esc(q.q)}<br><strong class="font-semibold">${esc(q.options[q.answer])}</strong></li>`).join("")}</ol></section>
+              <section><ol class="ml-6 list-decimal space-y-3 text-sm">${W.quiz.map((q) => `<li>${esc(q.q)}${q.code ? Drills.py(q.code) : "<br>"}<strong class="font-semibold">${esc(q.options[q.answer])}</strong></li>`).join("")}</ol></section>
             </div>
           </div>
         </div>

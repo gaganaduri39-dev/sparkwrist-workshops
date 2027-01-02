@@ -21,17 +21,17 @@
      to its first step with code, as main.py, so a file name never sits over the wrong program. */
   const SAMPLE = {
     1: ["How long would it last?", "guesses.py"],
-    2: ["while: brute force a PIN", "pin.py", "Brute force a PIN"],
-    3: ["Why Caesar is weak", "crack.py"],
-    4: ["Functions that answer True or False", "digits.py"],
-    5: ["split() takes an address apart", "link.py"],
-    6: ["One menu, many functions", "menu.py"]
+    2: ["Brute force a PIN", "pin.py"],
+    3: ["Try every key", "crack.py"],
+    4: ["Eight or fourteen?", "compare.py"],
+    5: ["One email, one dictionary", "email.py"],
+    6: ["Test it with code", "test.py"]
   };
   const sample = (w) => {
     const steps = (w.walkthrough || []).filter((s) => s.code);
-    const [title, file, short] = SAMPLE[w.n] || [];
+    const [title, file] = SAMPLE[w.n] || [];
     const hit = steps.find((s) => s.title === title), step = hit || steps[0];
-    return step ? { code: step.code.replace(/\s+$/, ""), title: hit && short || step.title, file: hit ? file : "main.py" } : null;
+    return step ? { code: step.code.replace(/\s+$/, ""), title: step.title, file: hit ? file : "main.py" } : null;
   };
 
   /* What each finished project prints. The programs were written by following the project's own steps in js/content.js
