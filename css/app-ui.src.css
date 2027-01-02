@@ -301,6 +301,20 @@
 /* 2. Example editors inside Step by step (app.js mountCode) */
 .wt-code { margin-block: 1rem; }
 
+/* 2b. The results table of a practice problem (js/practice.js). On a phone every row is a block with its own names
+   beside the values, so nobody has to scroll sideways to see what their code gave. */
+@media (max-width: 479px) {
+  .lab-rows, .lab-rows tbody { display: block; }
+  .lab-rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lab-rows tr { display: grid; grid-template-columns: minmax(0, 1fr) 1.25rem; gap: .125rem .5rem; padding: .625rem .75rem; }
+  .lab-rows td { display: grid; grid-column: 1; grid-template-columns: 6.25rem minmax(0, 1fr); gap: .5rem; width: auto; padding: 0; overflow-wrap: anywhere; }
+  .lab-rows td::before { content: attr(data-l); font-family: var(--font-sans); color: var(--muted-foreground); }
+  .lab-rows td[data-l=""] { grid-template-columns: minmax(0, 1fr); }
+  .lab-rows td:is([data-l=""], :last-child)::before { content: none; }
+  .lab-rows td:empty { display: none; }
+  .lab-rows td:last-child { display: block; grid-area: 1 / 2; }
+}
+
 /* 3. Drill (js/drills.js): no rules here any more. The answer rows are Basecoat's choice cards as they come;
       after checking, js/drills.js puts a Basecoat Badge in the row ("Right answer", "Your answer") and adds the
       utilities "pointer-events-none opacity-100" to the rows. */

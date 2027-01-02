@@ -76,24 +76,27 @@ const Practice = (() => {
 
   /* ---------- The results table ----------
      What goes in and what should come out are there from the start. The last two columns fill in after a check.
-     Rows past P.show (3 unless the problem says so) appear after the first check. */
+     Rows past P.show (3 unless the problem says so) appear after the first check. On a phone every row is a small block
+     with the names of the columns in it (data-l, css/app-ui.src.css), so the roles say that it is still a table. */
   function tableParts(P) {
     const R = P.rows, r0 = R[0];
     const names = r0.set ? Object.keys(r0.set) : [];
-    const heads = r0.set ? names.map((n) => `<th scope="col"><span class="font-mono font-medium">${esc(n)}</span></th>`) : r0.type ? [`<th scope="col">Someone types</th>`] : r0.call ? [`<th scope="col">Call</th>`] : [];
+    const heads = r0.set ? names.map((n) => `<th scope="col" role="columnheader"><span class="font-mono font-medium">${esc(n)}</span></th>`) : r0.type ? [`<th scope="col" role="columnheader">Someone types</th>`] : r0.call ? [`<th scope="col" role="columnheader">Call</th>`] : [];
+    const WANT = r0.call ? "Should give" : "Should print", GOT = r0.call ? "Yours gave" : "Yours printed";
     const V = "align-top font-mono text-sm whitespace-pre-wrap [font-variant-ligatures:none] [overflow-wrap:break-word]";
-    const cell = (t) => `<td class="${V}">${t === "" ? `<span class="font-sans text-muted-foreground">nothing</span>` : esc(t)}</td>`;
-    const ins = (r) => r.set ? names.map((n) => cell(PyRun.pyValue(r.set[n]))).join("") : r.type ? `<td class="${V}">${r.type.map((x) => x === "" ? `<span class="font-sans text-muted-foreground">nothing</span>` : esc(x)).join("\n")}</td>` : r.call ? cell(r.call) : "";
+    const cell = (t, l) => `<td role="cell" data-l="${esc(l)}" class="${V}">${t === "" ? `<span class="font-sans text-muted-foreground">nothing</span>` : esc(t)}</td>`;
+    const ins = (r) => r.set ? names.map((n) => cell(PyRun.pyValue(r.set[n]), n)).join("") : r.type ? `<td role="cell" data-l="Someone types" class="${V}">${r.type.map((x) => x === "" ? `<span class="font-sans text-muted-foreground">nothing</span>` : esc(x)).join("\n")}</td>` : r.call ? cell(r.call, "").replace("(", "(<wbr>") : "";
     const want = (r) => r.call ? r.gives : PyRun.tidy(r.out);
     const mark = (k) => k === "ok" ? `${lu("circle-check", "!size-5 text-success")}<span class="sr-only">Right</span>`
       : k === "no" || k === "crash" || k === "slow" || k === "lost" ? `${lu("circle-x", "!size-5 text-destructive")}<span class="sr-only">Not yet</span>`
       : k === "wait" ? `${lu("loader-circle", "!size-5 animate-spin text-muted-foreground")}<span class="sr-only">Checking</span>` : `<span class="sr-only">Not checked</span>`;
-    const yours = (x) => !x || x.state === "skip" || x.state === "wait" ? `<td class="${V}"></td>`
-      : x.state === "crash" ? (x.error && x.error.kind === "noinput" ? `<td class="align-top text-sm">asked again</td>` : `<td class="align-top text-sm">crashed</td>`)
-      : x.state === "slow" ? `<td class="align-top text-sm">never stopped</td>` : x.state === "lost" ? `<td class="align-top text-sm">line missing</td>` : cell(x.got);
-    const row = (r, x) => `<tr>${ins(r)}${cell(want(r))}${yours(x)}<td class="w-8 pe-3 text-end align-top">${mark(x && x.state)}</td></tr>`;
+    const said = (t) => `<td role="cell" data-l="${GOT}" class="align-top text-sm">${t}</td>`;
+    const yours = (x) => !x || x.state === "skip" || x.state === "wait" ? `<td role="cell" class="${V}"></td>`
+      : x.state === "crash" ? (x.error && x.error.kind === "noinput" ? said("asked again") : said("crashed"))
+      : x.state === "slow" ? said("never stopped") : x.state === "lost" ? said("line missing") : cell(x.got, GOT);
+    const row = (r, x) => `<tr role="row">${ins(r)}${cell(want(r), WANT)}${yours(x)}<td role="cell" class="w-8 ps-0 pe-3 text-end align-top">${mark(x && x.state)}</td></tr>`;
     return {
-      head: `<tr>${heads.join("")}<th scope="col">${r0.call ? "Should give" : "Should print"}</th><th scope="col">${r0.call ? "Yours gave" : "Yours printed"}</th><th scope="col"><span class="sr-only">Right or not</span></th></tr>`,
+      head: `<tr role="row">${heads.join("")}<th scope="col" role="columnheader">${WANT}</th><th scope="col" role="columnheader">${GOT}</th><th scope="col" role="columnheader"><span class="sr-only">Right or not</span></th></tr>`,
       row
     };
   }
@@ -288,7 +291,7 @@ const Practice = (() => {
       let results = ctx.pass ? R.map((r) => ({ state: "ok", got: r.call ? r.gives : PyRun.tidy(r.out) })) : null;
       const table = () => {
         const rows = results ? R : R.slice(0, cut), hidden = R.length - rows.length;
-        tb.innerHTML = `<div class="grid gap-2"><div class="table-container rounded-md border" tabindex="0" role="region" aria-label="What goes in and what should come out"><table class="table"><thead>${T.head}</thead><tbody>${rows.map((r, k) => T.row(r, results && results[k])).join("")}</tbody></table></div>
+        tb.innerHTML = `<div class="grid gap-2"><div class="table-container rounded-md border" tabindex="0" role="region" aria-label="What goes in and what should come out"><table class="table lab-rows" role="table"><thead role="rowgroup">${T.head}</thead><tbody role="rowgroup">${rows.map((r, k) => T.row(r, results && results[k])).join("")}</tbody></table></div>
           ${hidden ? `<p class="text-sm text-muted-foreground">${hidden === 1 ? "One more row shows" : `${hidden} more rows show`} up after your first check.</p>` : ""}</div>`;
       };
       table();
@@ -346,12 +349,12 @@ const Practice = (() => {
       const good = (v) => Array.isArray(v) && v.length === P.lines.length && v.slice().sort().join("\n") === P.lines.slice().sort().join("\n");
       let L2 = P.lines.slice();
       try { const v = JSON.parse(st.codes[s]); if (good(v)) L2 = v; } catch { /* nothing saved yet */ }
-      work.innerHTML = `<div class="grid gap-2"><p class="label" id="ord-h">Mixed-up lines</p>
-        <ol class="grid gap-1" aria-labelledby="ord-h" data-lines></ol>
+      work.innerHTML = `<div class="grid min-w-0 gap-2"><p class="label" id="ord-h">Mixed-up lines</p>
+        <ol class="grid min-w-0 gap-1" aria-labelledby="ord-h" data-lines></ol>
         <div class="flex flex-wrap items-center gap-2"><button type="button" class="btn" data-variant="secondary" data-reset>${lu("rotate-ccw")}Start over</button><span class="ms-auto" data-end></span></div></div>`;
       const ol = $("[data-lines]", work);
       const draw = (f) => {
-        ol.innerHTML = L2.map((l, k) => `<li class="flex items-center gap-2 rounded-md border bg-background py-1 ps-3 pe-1">
+        ol.innerHTML = L2.map((l, k) => `<li class="flex min-w-0 items-center gap-2 rounded-md border bg-background py-1 ps-3 pe-1">
             <code class="min-w-0 flex-1 overflow-x-auto py-1 font-mono text-sm whitespace-pre [font-variant-ligatures:none]">${esc(l)}</code>
             <button type="button" class="btn shrink-0" data-variant="ghost" data-size="icon-sm" data-up="${k}" aria-label="Move line ${k + 1} up"${k ? "" : " disabled"}>${lu("chevron-up")}</button>
             <button type="button" class="btn shrink-0" data-variant="ghost" data-size="icon-sm" data-down="${k}" aria-label="Move line ${k + 1} down"${k < L2.length - 1 ? "" : " disabled"}>${lu("chevron-down")}</button>

@@ -39,8 +39,8 @@
   const RUNS = {
     1: ["codename.py", "A made-up word: [[silver]]\nAnother word: [[comet]]\nA number from 1 to 999: [[32]]\nCodename: Silver Comet\nAgent number: 24\nIn capitals: SILVER COMET\nCharacters: 12"],
     2: ["vault.py", "Vault size (the largest code it can pick): [[100]]\nGuess: [[50]]\nToo low. Tries left: 6\nGuess: [[75]]\nToo low. Tries left: 5\nGuess: [[88]]\nVault cracked in 3 tries."],
-    3: ["cipher.py", "Message: [[Meet at noon]]\nKey (whole number, negative to decrypt): [[3]]\nResult: Phhw dw qrrq\nUndo key: 23"],
-    4: ["checker.py", "Type a made-up password: [[maple7]]\nGuesses: 2,176,782,336\nRating: Weak"],
+    3: ["cipher.py", "Message: [[Meet at noon]]\nKey (negative to unlock): [[3]]\nResult: Phhw dw qrrq\nUndo key: 23"],
+    4: ["checker.py", "A made-up password: [[maple7]]\nGuesses: 2,176,782,336\nRating: Weak"],
     5: ["phish.py", "GameHub Security: confirm your password in 10 minutes or lose your account.\nLink: https://gamehub.example.login-check.example/confirm\nphish or real? [[phish]]\nCorrect\nA deadline, a threat, and the link really goes to login-check.example."],
     6: ["toolkit.py", "--- SECURITY TOOLKIT ---\n1. Caesar cipher\n2. Password guess counter\n3. Phishing quiz\nq. Quit\nPick one: [[2]]\nA made-up password: [[tiger]]\nGuesses to try them all: 11,881,376"]
   };
