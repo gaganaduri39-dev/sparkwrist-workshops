@@ -29,7 +29,7 @@
         <p class="m-lede">Python and cybersecurity workshops for 6th to 8th graders<span class="order-wide">, through the end of the school year. 6 projects, ending with Showcase Day.</span><span class="order-narrow">. Every Monday and Tuesday, <span class="nowrap">3:10 to 4:05 PM,</span> in Room 2008 at Bridgeland High School.</span></p>
       </div>
 
-      <div class="m-frame order-frame fade-up i-1">
+      <div class="m-frame order-frame">
       <section class="card order-card" aria-labelledby="form-h">
         <header class="order-card-head">
           <h2 id="form-h">Parent sign-up</h2>
@@ -152,7 +152,7 @@
     }
 
     root.innerHTML = `
-      <section class="card order-done fade-up" role="status" aria-labelledby="done-h">
+      <section class="card order-done" role="status" aria-labelledby="done-h">
         <div class="order-done-head">
           <h1 id="done-h" tabindex="-1">Thanks, ${esc(hello(signup.parent))}. <span>We got your sign-up.</span></h1>
           <p class="lead">${kids(q)} signed up: ${esc(signup.kid)} (${esc(signup.grade)}).</p>

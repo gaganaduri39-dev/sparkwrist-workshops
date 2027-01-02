@@ -25,9 +25,11 @@ window.Scene = (() => {
   const play = (designs, opening = 1500) => document.querySelectorAll("[data-scene]").forEach((root) => {
     const make = designs[root.dataset.scene], fx = make && make(root);
     if (!fx) return;
-    let ms = 0, seen = false, id = 0, last = 0;
+    let ms = 0, seen = false, id = 0, last = 0, dots = devicePixelRatio;
     const show = () => fx.draw(ms, still ? 1 : 1 - (1 - Math.min(1, ms / opening)) ** 4);
-    addEventListener("resize", () => { fx.measure(); show(); });
+    const again = () => { dots = devicePixelRatio; fx.measure(); show(); };
+    addEventListener("resize", again);
+    root.addEventListener("webglcontextrestored", again, true);   // the graphics card was away and is back
     fx.measure();
     show();
     if (still) return;
@@ -35,7 +37,7 @@ window.Scene = (() => {
     const tick = (now) => {
       ms += last ? Math.min(100, now - last) : 0;
       last = now;
-      show();
+      if (dots !== devicePixelRatio) again(); else show();   // moved to a sharper screen: no resize event says so
       id = seen && !calm.matches ? requestAnimationFrame(tick) : 0;
     };
     const go = () => { if (seen && !id && !calm.matches) { last = 0; id = requestAnimationFrame(tick); } };
@@ -55,7 +57,7 @@ window.Scene = (() => {
     el.className = name;
     root.append(el);
     c.measure = () => {
-      c.r = Math.min(2, devicePixelRatio || 1);
+      c.r = Math.min(3, devicePixelRatio || 1);
       c.w = el.clientWidth;
       c.h = el.clientHeight;
       fit(el, Math.round(c.w * c.r), Math.round(c.h * c.r));
@@ -69,23 +71,33 @@ window.Scene = (() => {
     const el = document.createElement("canvas");
     const gl = el.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
     if (!gl) return null;
-    const program = gl.createProgram();
-    [[gl.VERTEX_SHADER, "#version 300 es\nvoid main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2. - 1., 0., 1.); }"], [gl.FRAGMENT_SHADER, source]].forEach(([kind, code]) => {
-      const part = gl.createShader(kind);
-      gl.shaderSource(part, code); gl.compileShader(part); gl.attachShader(program, part);
-    });
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-    gl.useProgram(program);
-    gl.bindVertexArray(gl.createVertexArray());
+    let program, places;
+    const kept = {};   // every value set so far, for when the graphics card was away and is back
+    const start = () => {
+      program = gl.createProgram();
+      places = {};
+      [[gl.VERTEX_SHADER, "#version 300 es\nvoid main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2. - 1., 0., 1.); }"], [gl.FRAGMENT_SHADER, source]].forEach(([kind, code]) => {
+        const part = gl.createShader(kind);
+        gl.shaderSource(part, code); gl.compileShader(part); gl.attachShader(program, part);
+      });
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+      gl.useProgram(program);
+      gl.bindVertexArray(gl.createVertexArray());
+      for (const n in kept) kept[n]();
+      return true;
+    };
+    if (!start()) return null;
+    el.addEventListener("webglcontextlost", (e) => e.preventDefault());
+    el.addEventListener("webglcontextrestored", start);
     el.className = name;
     root.append(el);
-    const places = {}, at = (n) => (n in places ? places[n] : (places[n] = gl.getUniformLocation(program, n)));
+    const at = (n) => (n in places ? places[n] : (places[n] = gl.getUniformLocation(program, n)));
     const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
     const c = {
       el, w: 0, h: 0, r: 1,
-      set(values) { for (const n in values) { const v = [].concat(values[n]); gl[`uniform${v.length}f`](at(n), ...v); } },
-      colors(n, list) { gl.uniform3fv(at(n), list.flatMap(rgb)); },
+      set(values) { for (const n in values) { const v = [].concat(values[n]); (kept[n] = () => gl[`uniform${v.length}f`](at(n), ...v))(); } },
+      colors(n, list) { (kept[n] = () => gl.uniform3fv(at(n), list.flatMap(rgb)))(); },
       measure() {
         c.r = Math.min(sharpest, devicePixelRatio || 1);
         c.w = el.clientWidth; c.h = el.clientHeight;

@@ -214,23 +214,23 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-fx--learn { bottom: 24px; }
 .m-wire { right: 0; top: 0; width: calc(max(660px, 50% - 8px) - var(--big)); height: 100%; -webkit-mask-image: linear-gradient(#000 calc(100% - 110px), transparent); mask-image: linear-gradient(#000 calc(100% - 110px), transparent); }
 @media (max-width: 1199px) { .m-wire { width: min(50% - 30px - var(--big), 100% - 3.75rem * 6.25 - 56px); } }   /* not into the title */
-@media (max-width: 699px) { .m-fx--learn { top: auto; bottom: 28px; height: 150px; } .m-wire { width: 100%; -webkit-mask-image: none; mask-image: none; } }
+@media (max-width: 699px) { .m-fx--learn { top: auto; bottom: 28px; height: 150px; } .m-wire { width: 100%; -webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); } }
 .m-fx--close .m-wire { --side: calc(50vw - 24px - clamp(3.75rem, 5.2vw, 4.75rem) * 5.65); width: 560px; -webkit-mask-image: linear-gradient(270deg, #000 calc(var(--side) * 0.5), transparent var(--side)); mask-image: linear-gradient(270deg, #000 calc(var(--side) * 0.5), transparent var(--side)); }   /* gone before they reach the title */
 .m-fx--close .m-wire--l { left: 0; right: auto; transform: scaleX(-1); }
-@media (max-width: 899px) { .m-fx--close .m-wire { top: auto; bottom: 20px; width: 50%; height: 150px; -webkit-mask-image: linear-gradient(270deg, #000 60%, transparent); mask-image: linear-gradient(270deg, #000 60%, transparent); } }
-@media (max-width: 599px) { .m-fx--close .m-wire { width: 100%; -webkit-mask-image: none; mask-image: none; } .m-fx--close .m-wire--r { display: none; } }
+@media (max-width: 899px) { .m-fx--close .m-wire { top: auto; bottom: 20px; width: 50%; height: 150px; -webkit-mask: linear-gradient(270deg, #000 60%, transparent), linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); -webkit-mask-composite: source-in; mask: linear-gradient(270deg, #000 60%, transparent) intersect, linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); } }
+@media (max-width: 599px) { .m-fx--close .m-wire { width: 100%; -webkit-mask: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); mask: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); } .m-fx--close .m-wire--r { display: none; } }
 
 /* ---- food drive: they stand behind the navy box, one step higher after another up to the edge of the page.
-     --col: how wide one is. --low and --high: the lowest and the highest one. --sink: how far one goes down. --free: stays empty above them */
+     --col: how wide one is. --low and --high: the lowest and the highest one. --sink: twice as far as one goes down. --free: stays empty above them */
 .m-fx--food { bottom: -150px; }
-.m-steps { --col: 84px; --low: 170px; --high: 520px; --sink: 130px; --free: 122px; position: absolute; right: 0; bottom: 0; left: calc(44% + var(--big)); height: 100%; display: flex; align-items: flex-end; -webkit-mask-image: linear-gradient(#000 calc(100% - 140px), transparent calc(100% - 12px)); mask-image: linear-gradient(#000 calc(100% - 140px), transparent calc(100% - 12px)); }
+.m-steps { --col: 84px; --low: 225px; --high: 520px; --sink: 130px; --free: 122px; position: absolute; right: 0; bottom: 0; left: calc(44% + var(--big)); height: 100%; display: flex; align-items: flex-end; -webkit-mask-image: linear-gradient(#000 calc(100% - 140px), transparent calc(100% - 12px)); mask-image: linear-gradient(#000 calc(100% - 140px), transparent calc(100% - 12px)); }
 .m-steps i { flex: 1 1 0; margin-right: -0.5px; background: linear-gradient(#8DB4F8, #CFE0FF 45%, #EAF2FF 80%); will-change: transform; }
 .m-steps i:nth-child(3n + 1) { background: linear-gradient(#CFE0FF, #EAF2FF 60%); }
 .m-steps i:nth-child(3n) { background: linear-gradient(#5E93F3, #A9C7FB 45%, #EAF2FF 85%); }
 .m-steps i.is-sun { background: linear-gradient(#FFD23F, #FFE58C 40%, #FFF6D9 80%); }
 @media (max-width: 699px) { .m-fx--food { top: auto; bottom: -60px; height: 226px; } .m-steps { --col: 46px; --low: 70px; --high: 226px; --sink: 46px; --free: 0px; left: 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); } }
-.m-fx--close .m-steps { --low: 24px; --high: 380px; --sink: 60px; --free: 40px; left: 0; -webkit-mask-image: none; mask-image: none; }
-@media (max-width: 899px) { .m-fx--close .m-steps { --col: 54px; --low: 18px; --high: 172px; --sink: 34px; --free: 0px; } }
+.m-fx--close .m-steps { --low: 24px; --high: 380px; --sink: 60px; --free: 40px; left: 0; height: calc(100% - var(--big) * 2); -webkit-mask-image: none; mask-image: none; }
+@media (max-width: 899px) { .m-fx--close .m-steps { --col: 54px; --low: 18px; --high: 172px; --sink: 34px; --free: 0px; height: 100%; } }
 
 /* ---- parents: the light is strongest at the edge of the page and gone before it reaches the words. --slat: how wide one blind is */
 .m-fx--parents { bottom: -170px; }
@@ -242,9 +242,10 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 @media (max-width: 899px) { .m-fx--close .m-blinds { --slat: 38px; --from: 50%; top: auto; bottom: 0; width: 50%; height: 168px; } }
 
 /* ---- sign up: the sheets lie under the form (js/pages/scene-sheets.js puts them there). --turn: how far each one is turned at least, in degrees */
-.m-fx--order { --turn: 1.6; bottom: 0; }
+.m-fx--order { --turn: 0.65; bottom: 0; }
 .m-paper { position: absolute; border: 1px solid transparent; border-radius: 21px; background-clip: padding-box; transform-origin: 100% 100%; will-change: transform; }   /* the clear border keeps the turned edges smooth */
-@media (max-width: 999px) { .m-fx--order { --turn: 1.9; } .order-frame { margin-top: 56px; } }
+@media (max-width: 999px) { .m-fx--order { --turn: 1.2; } .order-frame { margin-top: clamp(56px, 8vw + 1px, 80px); } }
+@media (max-width: 699px) { .m-fx--order { --turn: 1.9; } }
 
 @media print { .m-fx { display: none; } .page-public details::details-content { content-visibility: visible; block-size: auto; height: auto; opacity: 1; } }   /* on paper every question has its answer */
 @media (forced-colors: active) { .m-fx { display: none; } .sw-header-inner { background: Canvas; } .page-public :is(.sw-header, .m-foot-panel) .logo-name { fill: CanvasText; } }   /* Windows contrast themes: a solid bar, and the name in the logo */
@@ -429,7 +430,7 @@ html { background: var(--page); scroll-padding-top: calc(var(--under-bar) + 12px
 .m-foot-links a { display: inline-flex; align-items: center; min-height: 36px; color: var(--text-2); font-size: 1.0625rem; text-decoration: none; }
 .m-foot-links a:hover { color: var(--white); text-decoration: underline; }
 .m-foot-contact p + p { margin-top: 12px; }
-.m-foot-contact a { color: var(--white); white-space: nowrap; }
+.m-foot-contact a { color: var(--white); overflow-wrap: anywhere; }
 .m-foot-contact > p:first-of-type { display: flex; align-items: center; min-height: 36px; }   /* as tall as the links beside it */
 .m-foot-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 32px; padding-top: 24px; border-top: 1px solid var(--edge); font-size: 0.9375rem; line-height: 1.55; }
 .m-foot-bar p + p { margin-top: 2px; }

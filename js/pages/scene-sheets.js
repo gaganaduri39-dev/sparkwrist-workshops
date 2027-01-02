@@ -3,10 +3,12 @@
    It is "Stack" from React Bits by David Haz (https://reactbits.dev/components/stack, MIT + Commons Clause; the licence is
    in vendor/react-bits). CHANGED from the original: rewritten from React to plain JavaScript; its "fan" only, turned
    around the corner and as wide open as the page has room for; plain sheets in our colours instead of photos, and the form
-   is the card on top, which never moves; a slower spring. When it plays: js/pages/scene.js. */
+   is the card on top, which never moves; a slower spring; and the front sheet does not fly off, it slips under the form and
+   comes out again behind the others. When it plays: js/pages/scene.js. */
 (() => {
   const COLORS = ["#8DB4F8", "#CFE0FF", "#2F6FEB", "#EAF2FF", "#FFD23F"];
   const OPEN = 1.1, EVERY = 2.6, LATER = 0.06;   // seconds: to open, between two changes, and between one sheet and the next
+  const UNDER = 0.35;                         // seconds the front sheet takes to slip under the form
   const BREATH = 0.06;                        // the whole fan opens and closes this much all the time
   const STIFF = 42, DAMP = 9.5;               // the spring of the original, slower
   const WAVE = Math.sqrt(STIFF - (DAMP * DAMP) / 4);
@@ -31,9 +33,10 @@
         let x = -root.offsetLeft, y = -root.offsetTop;
         for (let el = card; el && el !== root.parentElement; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; }
         sheets.forEach((el) => { el.style.cssText += `;left:${x}px;top:${y}px;width:${card.offsetWidth}px;height:${card.offsetHeight}px`; });
-        // the whole fan fits between the form and the edge of the page, but it never closes further than --turn
+        root.style.bottom = "auto"; root.style.height = `${y + card.offsetHeight}px`;   // the area ends with the form, so the sheets rest once the form is off the screen
+        // the whole fan fits between the form and the edge of the page and stays under the navy bar, but it never closes further than --turn
         const css = parseFloat(getComputedStyle(root).getPropertyValue("--turn")) || 2, room = root.offsetWidth - x - card.offsetWidth;
-        turn = Math.min(3.1, Math.max(css, (Math.asin(Math.min(1, room / card.offsetHeight)) * 180) / Math.PI / n / (1 + BREATH)));
+        turn = Math.max(css, Math.min(1.7, (Math.asin(Math.min(1, room / card.offsetHeight)) * 180) / Math.PI / n / (1 + BREATH)));
       };
       const watch = new ResizeObserver(place);
       const find = () => { if (form() !== card) { watch.disconnect(); place(); if (card) watch.observe(card); } };   // js/order.js draws the form, and the message once it is sent
@@ -45,10 +48,11 @@
           const wide = turn * (Scene.still ? 1 : 1 + BREATH * Math.sin(t * 1.1));
           sheets.forEach((el, i) => {
             const now = (((i - step) % n) + n) % n;       // its place in the stack: 0 is right under the form
-            const from = step ? (now + 1) % n : -1;       // where it comes from: the place behind, or from under the form when the page opens
-            const late = step ? (now === n - 1 ? 0 : now * LATER) : (n - 1 - now) * LATER;
-            const at = from + (now - from) * (Scene.still ? 1 : spring((step ? since : t) - late));
-            el.style.zIndex = n - now;
+            const back = step > 0 && now === n - 1, slips = back && since < UNDER;   // the front one, on its way to the back
+            const from = step && !back ? now + 1 : -1;       // where it comes from: the place behind, or from under the form
+            const late = step ? (back ? UNDER : now * LATER) : (n - 1 - now) * LATER;
+            const at = slips ? -((since / UNDER) ** 2) * (3 - (2 * since) / UNDER) : from + (now - from) * (Scene.still ? 1 : spring((step ? since : t) - late));
+            el.style.zIndex = slips ? n + 1 : n - now;
             el.style.transform = `rotate(${((at + 1) * wide).toFixed(3)}deg)`;
           });
         }

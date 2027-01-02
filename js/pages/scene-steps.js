@@ -20,6 +20,7 @@
         const n = Math.max(5, Math.round(row.clientWidth / num("--col"))), sink = num("--sink");
         const low = num("--low"), high = Math.max(low, Math.min(num("--high"), row.clientHeight - num("--free")));   // the numbers are in css/main-site.css
         if (columns.length !== n) row.replaceChildren(...(columns = Array.from({ length: n }, () => ({ el: document.createElement("i") }))).map((c) => c.el));
+        row.style.visibility = row.clientWidth < 150 ? "hidden" : "";   // very large letters leave no room for them
         const yellow = sun(n);
         columns.forEach((c, i) => {
           c.tall = Math.round(low + (high - low) * climb((i + 0.5) / n));
@@ -31,7 +32,7 @@
       draw(ms) {
         columns.forEach((c, i) => {
           const up = Scene.still ? 1 : 1 - (1 - Math.min(1, Math.max(0, (ms - i * 70) / 1100))) ** 4;   // it opens: one after another
-          c.el.style.transform = `translateY(${((1 - up) * c.tall + (1 - wave(ms / 1000 + 100 - i * LATER)) * c.sink).toFixed(2)}px)`;
+          c.el.style.transform = `translateY(${((1 - up) * c.tall + (1 - wave(ms / 1000 + 1010 - i * LATER)) * c.sink).toFixed(2)}px)`;
         });
       }
     };

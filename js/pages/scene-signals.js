@@ -57,6 +57,7 @@
     let k = 1;
     // the part of a line between two lengths
     const trace = (g2, p, a, b) => {
+      if (a >= b) return;   // its tail is further than the line has grown
       let on = false;
       for (let i = 1; i < p.length; i++) {
         const s = p[i - 1], e = p[i], len = e.at - s.at;
@@ -88,6 +89,7 @@
       draw(ms, open) {
         if (!c.w || !c.h) return;
         c.clear();
+        if (c.w < 240 && innerWidth > 699) return;   // very large letters leave no room for it
         if (open >= 1) g.drawImage(rest, 0, 0);
         else { pen(g, LINE, 2); signals.forEach((s) => trace(g, s.p, 0, length(s.p) * open)); g.stroke(); }   // it opens: the lines grow in from the edge
         const reach = (s) => length(s.p) * open, head = (s) => ((ms / 1000) * SPEED + s.from * s.every) % s.every;
