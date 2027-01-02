@@ -433,8 +433,9 @@
     const p = prog(u, W.n);
     if (k === "lesson") { const M = W.walkthrough.length; return p.wstep ? `Step ${Math.min(M, p.wstep + 1)} of ${M}. You stopped here last time.` : `${M} short steps with your leader.`; }
     if (k === "activity") {
-      const C = (W.activity.challenges || []).length, ok = ((p.actData || {}).ok || []).filter(Boolean).length;
-      return C ? `${W.activity.title}. Challenge ${Math.min(C, ok + 1)} of ${C}.` : W.activity.title + ".";
+      const at = labAt(p, W.n);
+      if (W.activity.plan && at.talk) return `Plan your talk, then solve ${at.need.problems} problems.`;
+      return at.solved < at.need.problems ? `Practice problems. ${at.solved ? `${at.solved} solved, ${at.need.problems - at.solved} to go` : `Solve ${at.need.problems} of ${at.all}`}.` : at.need.case && labOf(W.n).case ? `The case: ${labOf(W.n).case.title}.` : W.activity.title + ".";
     }
     if (k === "drill") return `Get ${window.Drills ? Drills.GOAL : 8} answers right. Misses come back later.`;
     if (k === "quiz") return `${W.quiz.length} questions. Get 2 right to pass.`;
@@ -777,6 +778,12 @@
      Skills this week is the Cards example's team-members.tsx: a Card of rows with the status at the end (a Badge).
      Breadcrumb, Card, Alert, Badge, Progress, Accordion, Button, Radio and Textarea are Basecoat 1.3.0 markup.
      Each task keeps its own address (#/week/3/quiz): the task links are plain links. */
+  const labOf = (n) => (window.SPARK_LABS || {})[n] || { problems: [] };
+  // How far the code lab is: problems solved and case questions right (the places are explained in js/practice.js).
+  function labAt(p, n) {
+    const L = labOf(n), ok = (p.actData || {}).ok || [], need = Object.assign({ problems: Math.min(4, L.problems.length), case: L.case ? 3 : 0 }, L.need);
+    return { all: L.problems.length, solved: L.problems.filter((x) => ok[x.slot]).length, cased: L.case ? L.case.questions.filter((_, q) => ok[30 + q]).length : 0, need, talk: !(p.actData && p.actData.what) };
+  }
   // What a task says under its title: real progress only, in sentences (never facts joined by dots).
   function taskInfo(u, W, n, k) {
     const p = prog(u, n), dn = stepDone(p, k);
@@ -785,8 +792,10 @@
       return { started: !dn && at > 0, sub: dn ? `Done. All ${M} steps read.` : at > 0 ? `Started. You are on step ${at + 1} of ${M}.` : `${M} short steps.` };
     }
     if (k === "activity") {
-      const c = (W.activity.challenges || []).length, what = c ? `${c} code challenge${c === 1 ? "" : "s"}.` : "";
-      return { started: !dn && !!p.actData, sub: [dn ? "Done." : p.actData ? "Started." : c ? "" : "Not started yet.", what].filter(Boolean).join(" ") };
+      const at = labAt(p, n), started = !dn && !!p.actData;
+      const what = `${at.all} problems${labOf(n).case ? " and a case" : ""}.`;
+      if (W.activity.plan && at.talk && !dn) return { started, sub: `Plan your talk, then solve ${at.need.problems} of the ${at.all} problems. The case is extra.` };
+      return { started, sub: dn ? (at.solved ? `Done. You solved ${at.solved} of ${what}` : "Done. These problems are new if you want more.") : at.solved ? `Started. You solved ${at.solved} so far. ${at.need.problems} finishes this part${at.need.case ? ", then there's a case" : ""}.` : `${what} Solve ${at.need.problems}${at.need.case ? ", then do the case" : ""}.` };
     }
     if (k === "drill") return { started: false, sub: dn ? `Done. You got ${Drills.GOAL} right.` : `Get ${Drills.GOAL} answers right to finish.` };
     if (k === "quiz") {
@@ -903,7 +912,7 @@
         </nav>`;
       save(n, { wstep: i, ...(i === M - 1 ? { lesson: true } : {}) });
     } else if (step === "activity") {
-      body = `<div class="space-y-2"><h3 class="text-base font-semibold">${esc(W.activity.title)}</h3><p class="leading-7">${ph(W.activity.intro)}</p></div><div id="act"></div>${foot(!!p.activity)}`;
+      body = `${W.activity.intro ? `<p class="leading-7">${ph(W.activity.intro)}</p>` : ""}<div id="act"></div>${foot(!!p.activity)}`;
     } else if (step === "drill") {
       body = `<div class="space-y-2"><h3 class="text-base font-semibold">Make it stick</h3>
         <p class="leading-7">Get ${Drills.GOAL} right to finish. Miss one and it comes back a little later.${n > 1 ? " Some questions review earlier weeks so you don't forget them." : ""} Tip: press 1, 2 or 3 to answer.</p></div>
@@ -1023,7 +1032,7 @@
         save(n, { activity: true, actData: data });
         afterSave(n, was);
         nextOn();
-      }, p.actData, W.activity, (data) => save(n, { actData: data }));
+      }, p.actData, { ...W.activity, lab: labOf(n) }, (data) => save(n, { actData: data }));
     }
     if (step === "drill") {
       Drills.run(view.querySelector("#drill"), W, recordAnswer, () => {
@@ -1037,15 +1046,18 @@
     if (step === "takehome") task(u, W, n);
   }
 
-  /* One walkthrough step: what kids see on their screens (the week page and the teach projector). The text and the
-     example code, then the "do" lines in a Basecoat Card ("Your turn"), and a link to the task it leads to.
+  /* One walkthrough step: what students see on their screens (the week page and the teach projector).
+     big = a sentence or two, code = the example to run, do = what everybody does, more = for anyone who is ahead,
+     lesson = the longer explanation, folded under "Read more" (left out on the projector), go = the task it leads to.
      The wt-* class names stay: teach mode can find them. */
-  function stepBody(W, n, st, h = 2) {
-    const L = st.lesson != null ? W.lesson[st.lesson] : null;
+  function stepBody(W, n, st, h = 2, board = false) {
+    const L = st.lesson != null ? W.lesson[st.lesson] : null, H = Math.min(6, h + 1), md = UI.md;
     return `<h${h} class="wt-title text-xl font-semibold tracking-tight">${esc(st.title)}</h${h}>
-      ${L ? `<p class="wt-text leading-7">${ph(L.p)}</p>` : st.kids ? `<p class="wt-text leading-7">${ph(st.kids)}</p>` : ""}
+      ${st.big ? `<p class="wt-text leading-7">${md(st.big)}</p>` : ""}
       ${st.code ? `<div class="wt-code" data-code="${esc(st.code)}"></div>` : ""}
-      ${st.do ? `<div class="card wt-do-card"><header><h${Math.min(6, h + 1)}>Your turn</h${Math.min(6, h + 1)}></header><section><ol class="wt-do ml-6 list-decimal leading-6">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol></section></div>` : ""}
+      ${st.do ? `<div class="card wt-do-card"><header><h${H}>Your turn</h${H}></header><section class="grid gap-4"><ol class="wt-do ml-6 grid list-decimal gap-1 leading-6">${st.do.map((d) => `<li>${md(d)}</li>`).join("")}</ol>
+        ${st.more ? `<div class="grid gap-1"><p class="font-medium">If you're ahead</p><ul class="wt-do ml-6 grid list-disc gap-1 leading-6">${st.more.map((d) => `<li>${md(d)}</li>`).join("")}</ul></div>` : ""}</section></div>` : ""}
+      ${L && !board ? `<section class="accordion"><details><summary>Read more: ${esc(L.h)}${UI.lucide("chevron-down")}</summary><section class="grid gap-3">${[].concat(L.p).map((t) => `<p class="text-base leading-7">${md(t)}</p>`).join("")}${L.code ? `<pre class="overflow-x-auto rounded-md border bg-muted p-3 font-mono text-sm leading-relaxed [font-variant-ligatures:none]" tabindex="0">${esc(L.code)}</pre>` : ""}</section></details></section>` : ""}
       ${st.go ? `<p class="wt-go"><a class="btn" data-variant="outline" href="#/week/${n}/${st.go}">Open the ${esc(tabName(W, st.go))} task${UI.lucide("arrow-right")}</a></p>` : ""}`;
   }
   // Turn each example in a step into a small editor students (and the projector) can run and change.
@@ -1086,7 +1098,6 @@
     const i = Math.max(0, Math.min(M - 1, (sub || 1) - 1));
     const st = WT[i];
     const mode = teachView();
-    const L = st.lesson != null ? W.lesson[st.lesson] : null;
     const lu = (name, cls) => (window.Hub && Hub.icon ? Hub.icon(name, cls) : UI.lucide(name, cls));
     /* Teach mode: a presenter view built from shadcn/ui pieces (Basecoat markup):
        dashboard/page.tsx's heading row (title on the left, actions on the right); a Tabs list that switches what
@@ -1095,8 +1106,6 @@
        screen on a phone, where its button sits at the left); Cards for the student screen and the script; Back (outline) and
        Next (the one filled button) at the bottom of the screen. */
     const VIEWS = [["screen", "Projector", " (no script)"], ["notes", "My script", ""], ["both", "Both", ""]];
-    const notes = (big) => `<div class="space-y-2"><h3 class="text-base font-semibold">You say</h3><p class="${big ? "text-xl leading-relaxed" : "text-sm"}">${ph(st.say || "")}</p></div>
-            ${st.tip ? `<div class="alert">${lu("lightbulb")}<h2 class="text-sm">Tip</h2><section><p class="${big ? "text-lg" : ""}">${ph(st.tip)}</p></section></div>` : ""}`;
     const pc = Math.round(((i + 1) / M) * 100);
     render(`
       <div class="teach space-y-4 is-${mode}">
@@ -1131,22 +1140,26 @@
         <div role="tabpanel" id="teach-panel" aria-labelledby="teach-tab-${mode}">
         ${mode === "notes" ? `
           <div class="card" aria-label="Leader notes">
-            <header><h2 class="text-2xl">${i + 1}. ${esc(st.title)}</h2><p>Your script, only on your screen. The projector shows step ${i + 1}.</p></header>
+            <header><h2 class="text-2xl">${i + 1}. ${esc(st.title)}</h2><p>${st.min ? `About ${st.min} minute${st.min === 1 ? "" : "s"}. ` : ""}Only on your screen. The projector shows step ${i + 1}.</p></header>
             <section class="space-y-6">
-              ${notes(true)}
-              <div class="space-y-2"><h3 class="text-base font-semibold">On the big screen</h3>
-                <p class="text-lg leading-relaxed">${ph(L ? L.p : st.kids || "")}</p>
-                ${st.code ? `<p class="text-lg">There is example code to run${st.do ? ":" : "."}</p>` : ""}
-                ${st.do ? `<ol class="ml-6 list-decimal text-lg">${st.do.map((d) => `<li>${ph(d)}</li>`).join("")}</ol>` : ""}
-              </div>
+              ${Hub.script(st, true)}
+              <section class="accordion"><details>
+                <summary class="text-base">What's on the big screen${lu("chevron-down")}</summary>
+                <section class="grid gap-3">
+                  ${st.big ? `<p class="text-lg leading-relaxed">${UI.md(st.big)}</p>` : ""}
+                  ${st.code ? `<pre class="overflow-x-auto rounded-md border bg-muted p-3 font-mono text-sm leading-relaxed [font-variant-ligatures:none]" tabindex="0">${esc(st.code)}</pre>` : ""}
+                  ${st.do ? `<ol class="ml-6 list-decimal text-lg">${st.do.map((d) => `<li>${UI.md(d)}</li>`).join("")}</ol>` : ""}
+                  ${st.more ? `<p class="text-lg">If they're ahead:</p><ul class="ml-6 list-disc text-lg">${st.more.map((d) => `<li>${UI.md(d)}</li>`).join("")}</ul>` : ""}
+                </section>
+              </details></section>
             </section>
           </div>` : `
           <div class="grid items-start gap-4 ${mode === "both" ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : ""}">
             <div class="card teach-screen min-w-0" aria-label="What students see">
               <header><p class="flex items-center gap-2 text-sm font-medium">${lu("presentation", "size-4 text-muted-foreground")}<span>Students: go to <strong>step ${i + 1}</strong> of ${M}</span></p></header>
-              <section${mode === "screen" ? ' class="space-y-4 text-xl leading-relaxed [&_.wt-text]:text-xl [&_.wt-text]:leading-relaxed [&_.wt-do]:text-xl [&_.wt-do]:leading-relaxed [&_.wt-title]:text-3xl [&_.wt-do-card_h3]:text-xl"' : ""}>${stepBody(W, n, st, 2)}</section>
+              <section${mode === "screen" ? ' class="space-y-4 text-xl leading-relaxed [&_.wt-text]:text-xl [&_.wt-text]:leading-relaxed [&_.wt-do]:text-xl [&_.wt-do]:leading-relaxed [&_.wt-title]:text-3xl [&_.wt-do-card_h3]:text-xl"' : ""}>${stepBody(W, n, st, 2, true)}</section>
             </div>
-            ${mode === "both" ? `<div class="card lg:sticky lg:top-6" aria-label="Leader notes"><header><h2>Your script</h2><p>Only on your screen.</p></header><section class="space-y-4">${notes(false)}</section></div>` : ""}
+            ${mode === "both" ? `<div class="card lg:sticky lg:top-6" aria-label="Leader notes"><header><h2>Your script</h2><p>${st.min ? `About ${st.min} minute${st.min === 1 ? "" : "s"}. ` : ""}Only on your screen.</p></header><section class="space-y-4">${Hub.script(st, false)}</section></div>` : ""}
           </div>`}
         </div>
         <div class="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-2 border-t bg-background px-4 py-3 pe-24 md:-ml-8 md:-mr-24 md:px-8 md:pe-28">

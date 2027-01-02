@@ -6,6 +6,10 @@ const UI = (() => {
   // Highlight [placeholders]. Brackets right after a word, like flags[0] in a Python lesson, are code, not placeholders.
   const ph = (s) => esc(s).replace(/(^|[^\w\])])\[[^\]]+\]/g, (m, pre) => `${pre}<span class="ph">${m.slice(pre.length)}</span>`);
   const isPh = (s) => /\[[^\]]+\]/.test(String(s));
+  // Lesson words with `code` in backticks: the code gets the mono chip (shadcn's typography "inline code").
+  const CODE = "rounded bg-muted px-[0.3rem] py-[0.15rem] font-mono text-[0.9em] [font-variant-ligatures:none] [overflow-wrap:anywhere]";
+  const code = (s) => `<code class="${CODE}">${esc(s)}</code>`;
+  const md = (s) => String(s ?? "").split(/(`[^`]+`)/).map((t) => t.length > 2 && t[0] === "`" ? code(t.slice(1, -1)) : ph(t)).join("");
   // Fill {items}, {bank} and {phrase} in a line of text from the top of js/content.js.
   const fill = (s) => String(s ?? "").replace(/\{items\}/g, S.foodItems).replace(/\{bank\}/g, S.foodBank).replace(/\{phrase\}/g, S.wristbandPhrase);
 
@@ -108,5 +112,5 @@ const UI = (() => {
   const py = (code) => (window.SWEditor && typeof window.SWEditor.highlight === "function"
     ? window.SWEditor.highlight(String(code ?? "")) : esc(code));
 
-  return { esc, ph, isPh, fill, logo, mark, icon, lucide, sparky, thisWeek, weekDate, py };
+  return { esc, ph, isPh, md, code, fill, logo, mark, icon, lucide, sparky, thisWeek, weekDate, py };
 })();

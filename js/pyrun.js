@@ -1,8 +1,9 @@
 /* Python in the browser.
  *
- * PyRun.run(code, opts)     run code; opts: { inputs, onOut, onAsk, limitMs } -> { done: Promise, stop(), answer(text) }
+ * PyRun.run(code, opts)     run code; opts: { inputs, quiet, files, onOut, onAsk, limitMs } -> { done: Promise, stop(), answer(text) }
  * PyRun.test(code, inputs)  run with typed-in answers already filled in -> { out, error }
  * PyRun.check(code, checks) run a project's automatic checks -> [{ say, ok }]
+ * PyRun.rows(code, rows)    run a practice problem's rows -> what each one gave (js/practice.js draws the table)
  * PyRun.editor(root, opts)  the code editor (CodeMirror 6) with Run, Stop and a console
  *
  * The Python itself runs inside a hidden, sandboxed iframe (py/runner.html), so student code
@@ -46,7 +47,7 @@ const PyRun = (() => {
     job.done = new Promise((resolve) => { job.finish = resolve; });
     job.cancel = () => { if (cur === job) cur = null; job.finish({ ok: false, error: { kind: "stopped" }, out: job.out }); };
     cur = job;
-    boot().then(() => { if (cur === job) frame.contentWindow.postMessage({ cmd: "run", id: job.id, code, inputs: opts.inputs || null, limitMs: opts.limitMs || 15000 }, "*"); });
+    boot().then(() => { if (cur === job) frame.contentWindow.postMessage({ cmd: "run", id: job.id, code, inputs: opts.inputs || null, quiet: !!opts.quiet, files: opts.files || null, limitMs: opts.limitMs || 15000 }, "*"); });
     return {
       done: job.done,
       answer: (text) => { if (cur === job && frame) frame.contentWindow.postMessage({ cmd: "input", id: job.id, text }, "*"); },
@@ -83,9 +84,125 @@ const PyRun = (() => {
     return res;
   }
 
+  /* ---------- Practice problems: one result for every row ----------
+     A row is one of
+       { set: { seconds: 200 }, out: "3 min 20 sec" }   the line  seconds = ...  at the top gets this value, then the program runs
+       { type: ["1111", "2580"], out: "..." }           these answers are typed in; the questions are not compared
+       { call: 'has_digit("pass7")', gives: "True" }    the code runs once, then every call runs on its own
+       { out: "..." }                                   the program runs as it is
+     Every row comes back as { state, got, want, said, error, line }:
+       ok / no     it ran; got is what came out (said: what a called function printed)
+       crash       this row stopped with an error, the others still ran
+       slow        it never finished, so the rows after it were not run
+       lost        the line to change is not in the code any more
+       skip        not run
+     stop is set when the code could not run at all (a typing slip): { error }. */
+  const tidy = (t) => String(t == null ? "" : t).replace(/\r/g, "").split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
+  const pyValue = (v) => v === true ? "True" : v === false ? "False" : Array.isArray(v) ? `[${v.map(pyValue).join(", ")}]` : typeof v === "string" ? JSON.stringify(v) : String(v);
+  const setLine = (name) => new RegExp(`^${name}[ \\t]*=(?!=).*$`, "m");
+  const ROW_LIMIT = 4000, MARK = "@@spk@@";
+  async function rows(code, list, opts = {}) {
+    const res = list.map((r) => ({ state: "skip", got: "", want: r.call ? r.gives : tidy(r.out) }));
+    const tell = (i) => { if (opts.onRow) opts.onRow(i, res[i]); };
+    const broken = (e) => e && e.kind === "python" && /SyntaxError|IndentationError|TokenError|ParseError/.test(e.type);
+    const calls = list.some((r) => r.call);
+    if (calls) {
+      // The tests go under the student's code, so the line numbers in an error stay right.
+      const tail = ["", "", "def _spk_row(n, f):", "    print()", `    print("${MARK}" + str(n) + "|start")`, "    try:", "        got = f()",
+        `        print("\\n${MARK}" + str(n) + "|gave|" + repr(got))`, "    except Exception as e:",
+        `        print("\\n${MARK}" + str(n) + "|crash|" + type(e).__name__ + ": " + str(e))`]
+        .concat(list.map((r, i) => `_spk_row(${i}, lambda: ${r.call})`)).join("\n") + "\n";
+      const r = await run(code + tail, { inputs: [], quiet: true, files: opts.files, limitMs: ROW_LIMIT }).done;
+      if (r.error && r.error.kind === "stopped") return { rows: res, stop: { error: r.error } };
+      const mine = code.split("\n").length;
+      let at = -1, began = false;
+      r.out.split("\n").forEach((l) => {
+        const m = l.startsWith(MARK) && /^(\d+)\|(start|gave|crash)(?:\|([\s\S]*))?$/.exec(l.slice(MARK.length));
+        if (!m) { if (at >= 0 && res[at].state === "slow") res[at].said = (res[at].said ? res[at].said + "\n" : "") + l; return; }
+        at = +m[1]; began = true;
+        if (m[2] === "start") { res[at].state = "slow"; return; }
+        if (m[2] === "crash") { const e = /^(\w+): ?([\s\S]*)$/.exec(m[3]) || [0, "Error", m[3]]; res[at].state = "crash"; res[at].error = { kind: "python", type: e[1], msg: e[2], line: 0 }; }
+        else { res[at].got = m[3]; res[at].state = m[3] === res[at].want ? "ok" : "no"; }
+        res[at].said = tidy(res[at].said || "").replace(/^\n+/, "");
+      });
+      // Stopped before the first test: a typing slip, an error in the lines outside the functions, or a loop that never ends there.
+      if (r.error && !began) return { rows: res, stop: { error: r.error.line > mine ? { ...r.error, line: mine } : r.error } };
+      res.forEach((_, i) => tell(i));
+      return { rows: res, stop: null };
+    }
+    for (let i = 0; i < list.length; i++) {
+      const row = list[i];
+      let src = code;
+      for (const [name, v] of Object.entries(row.set || {})) {
+        if (!setLine(name).test(src)) { res[i].state = "lost"; res[i].name = name; break; }
+        src = src.replace(setLine(name), () => `${name} = ${pyValue(v)}`);
+      }
+      if (res[i].state === "lost") { tell(i); return { rows: res, stop: null }; }
+      const r = await run(src, { inputs: row.type || [], quiet: true, files: opts.files, limitMs: ROW_LIMIT }).done;
+      const e = r.error;
+      if (e && (e.kind === "stopped" || broken(e))) return { rows: res, stop: { error: e } };
+      res[i].got = tidy(r.out);
+      if (e && (e.kind === "timeout" || e.kind === "toomuch")) { res[i].state = "slow"; res[i].error = e; tell(i); return { rows: res, stop: null }; }
+      if (e) { res[i].state = "crash"; res[i].error = e; }
+      else res[i].state = res[i].got === res[i].want ? "ok" : "no";
+      tell(i);
+    }
+    return { rows: res, stop: null };
+  }
+  // The line in the code that sets this name, counted from 1 (0 when it is gone). For "change line 1 to ..." notes.
+  const lineOf = (code, name) => { const m = setLine(name).exec(code); return m ? code.slice(0, m.index).split("\n").length : 0; };
+
+  /* Most typing slips come back from our Python as "bad input" and a line number. The number is right, so look at
+     that line and the one above it, and name the slip when it can be told for sure. */
+  const KEYS = /^(?:if|elif|else|while|for|def|try|except|finally|with|class)\b/;
+  const WORDS = new Set(["and", "or", "not", "in", "is", "if", "else", "elif", "while", "return", "print", "for", "lambda", "import", "from"]);
+  const bare = (l) => l.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""').replace(/#.*$/, "").replace(/\s+$/, "");
+  const count = (t, c) => t.split(c).length - 1;
+  const padOf = (l) => l.replace(/\t/g, "    ").match(/^ */)[0].length;
+  function slip(code, n, msg) {
+    const L = String(code || "").split("\n");
+    if (/multi-line|EOF/i.test(msg || "")) {
+      for (let k = L.length - 1; k >= 0; k--) { const t = bare(L[k]); if (count(t, "(") > count(t, ")")) return `Line ${k + 1} opens a bracket that never closes. Add the missing ).`; if (count(t, "[") > count(t, "]")) return `Line ${k + 1} opens a [ that never closes. Add the missing ].`; }
+      return "A bracket opens somewhere and never closes. Count them: every ( needs a ).";
+    }
+    if (!n || L[n - 1] == null) return "";
+    const raw = L[n - 1], b = bare(raw), t = b.trim();
+    let p = n - 2;
+    while (p >= 0 && !bare(L[p]).trim()) p--;
+    const up = p >= 0 ? bare(L[p]) : "", tu = up.trim(), word = (tu.match(/^\w+/) || [""])[0];
+    if (/[\u201c\u201d\u2018\u2019]/.test(raw)) return `Line ${n} has curly quotes. Python only reads straight ones. Delete them and type them again here.`;
+    if (count(up, "(") > count(up, ")")) return `Line ${p + 1} opens a bracket that never closes. Add the missing ) there.`;
+    if (count(up, "[") > count(up, "]")) return `Line ${p + 1} opens a [ that never closes. Add the missing ] there.`;
+    if (/["']/.test(b.replace(/""/g, ""))) return `Line ${n} has a quote mark on its own. Text needs one at the start and one at the end.`;
+    if (/^else +if\b/.test(t)) return `On line ${n}, Python wants one word: elif.`;
+    if (tu.endsWith(":") && KEYS.test(tu) && padOf(raw) <= padOf(L[p])) return `Line ${n} belongs to the ${word} on line ${p + 1}, so it has to start 4 spaces further in.`;
+    if (/^(?:if|elif|while)\b/.test(t) && /[^=!<>]=(?!=)/.test(t)) return `Line ${n} uses one =, which stores a value. To compare two things, use ==.`;
+    if (KEYS.test(t) && !t.includes(":")) return `Line ${n} needs a colon : at the end.`;
+    if (/^(?:else|elif)\b/.test(t)) {
+      let k = n - 2;
+      while (k >= 0 && (!bare(L[k]).trim() || padOf(L[k]) > padOf(raw))) k--;
+      if (k < 0 || !/^(?:if|elif|for|while)\b/.test(bare(L[k]).trim())) return `The ${t.match(/^\w+/)[0]} on line ${n} has no if above it that starts at the same distance from the left.`;
+    }
+    if (p >= 0 && padOf(raw) > padOf(L[p]) && !tu.endsWith(":")) return `Line ${n} starts too far in. Move it back so it lines up with line ${p + 1}.`;
+    if (count(b, ")") > count(b, "(")) return `Line ${n} has one ) too many.`;
+    if (/^\d+[A-Za-z_]\w* *=/.test(t)) return `A name can't start with a number. Put a letter first on line ${n}.`;
+    if (/^[A-Za-z_]\w*(?: +[A-Za-z_]\w*)+ *=(?!=)/.test(t)) return `A name can't have a space in it. On line ${n}, join the words with _ instead.`;
+    if (/^[A-Za-z_]\w*(?:-[A-Za-z_]\w*)+ *=(?!=)/.test(t)) return `Python reads the - on line ${n} as minus. Join the words of a name with _ instead.`;
+    if (/&&|\|\|/.test(b)) return `Python writes those in words: and, or. Change line ${n}.`;
+    if (/\+\+|--/.test(b)) return `Python has no ++ or --. On line ${n}, write it out, like n = n + 1.`;
+    if (/^print +[^( =]/.test(t)) return `print needs brackets around what it prints, like print("hi"). Fix line ${n}.`;
+    if (/literal/.test(msg || "")) return `Line ${n} is the wrong way round. The name goes on the left of =, the value on the right.`;
+    if (/f-string/.test(msg || "")) return `The f"..." text on line ${n} has a { without its }.`;
+    if (/outside function/.test(msg || "")) return `return only works inside a def. Check how far in line ${n} starts.`;
+    const pair = /(\w+|[)\]])? +""|"" +(\w+)/.exec(t.replace(/\b[fr]""/g, '""'));
+    if (pair && !WORDS.has(pair[1] || pair[2] || "") && /\(/.test(t)) return `Two things sit next to each other on line ${n} with nothing between them. Put a comma or a + there.`;
+    return "";
+  }
+
+  const KNOWN = { print: "print", input: "input", len: "len", int: "int", str: "str", float: "float", range: "range", true: "True", false: "False", none: "None", max: "max", min: "min", sum: "sum", ord: "ord", chr: "chr" };
   /* Turn a Python error into a hint a beginner can act on. The real error is shown too,
      because learning to read real error messages is part of learning to code. */
-  function explain(err) {
+  function explain(err, code) {
     if (!err) return null;
     if (err.kind === "stopped") return { hint: "Stopped.", raw: "" };
     if (err.kind === "timeout") return { hint: "Your program ran for a long time, so we stopped it. Is there a loop that never ends? Check that something inside the loop changes.", raw: "" };
@@ -95,8 +212,15 @@ const PyRun = (() => {
     let hint = "Read the error below, then look at that line.";
     const name = (/name '([^']+)'/.exec(m) || [])[1];
     if (/Indentation|unindent|indent/i.test(t + m)) hint = `The spaces at the start of a line${on} don't line up. Lines inside an if, a loop or a function need 4 spaces, and they must all match.`;
-    else if (/SyntaxError|ParseError|TokenError/.test(t)) hint = `Python couldn't read your code${on}. Check that line and the one above it for a missing colon :, a missing quote " or a missing bracket ).`;
+    else if (/SyntaxError|ParseError|TokenError/.test(t)) hint = slip(code, err.line, m) || `Python couldn't read your code${on}. Check that line and the one above it for a missing colon :, a missing quote " or a missing bracket ).`;
+    else if (t === "NameError" && name && KNOWN[name.toLowerCase()] && KNOWN[name.toLowerCase()] !== name) hint = `Capital letters matter. Python calls it ${KNOWN[name.toLowerCase()]}, not ${name}. Fix it${on}.`;
     else if (t === "NameError") hint = `Python doesn't know ${name ? `"${name}"` : "that name"}${on}. Check the spelling and capital letters. If it's a word to print, it needs quotes. If it's a variable, make it before you use it.`;
+    else if (t === "TypeError" && /NoneType/.test(m)) hint = `One of the values${on} is None, which means "nothing". That happens when a function prints its answer and never returns it.`;
+    else if (t === "TypeError" && /missing \d+ required/.test(m)) hint = `The function${on} needs more values in its brackets${(/: (.+)$/.exec(m) || [])[1] ? `. It also wants ${(/: (.+)$/.exec(m))[1]}` : ""}.`;
+    else if (t === "TypeError" && /takes .*argument/.test(m)) hint = `The function${on} got a different number of values than it asks for. Look at the names in its def line.`;
+    else if (t === "TypeError" && /not callable/.test(m)) hint = `There are brackets${on} after something that isn't a function. Did you use that name for a variable, or leave out a * ?`;
+    else if (t === "TypeError" && /has no len/.test(m)) hint = `len() counts letters or items, and${on} it got a number. Put str() around the number first.`;
+    else if (t === "TypeError" && /multiply sequence/.test(m)) hint = `Text can only be repeated a whole number of times, and${on} both sides of the * are text. Did you forget len() or int()?`;
     else if (t === "TypeError" && /concatenate|unsupported operand|must be str|can only|cannot/i.test(m)) hint = `You're mixing text and numbers${on}. Use int() to turn text into a number, or str() to turn a number into text.`;
     else if (t === "TypeError") hint = `Something${on} is the wrong kind of value. Check what's inside each variable with print().`;
     else if (t === "ValueError" && /int\(\)|literal/.test(m)) hint = `int() only works on digits like "42". ${on ? "Line " + err.line : "That line"} got something that isn't a whole number.`;
@@ -204,7 +328,7 @@ const PyRun = (() => {
     function busy(on) { box.classList.toggle("is-running", on); look(); }
     function clearErr() { errBox.hidden = true; errBox.innerHTML = ""; cm.clearMark(); }
     function showErr(error) {
-      const ex = explain(error);
+      const ex = explain(error, cm.get());
       if (!ex || error.kind === "stopped") { if (ex) write("\n[stopped]\n", "py-dim"); return; }
       errBox.hidden = false;
       // A real Python error: the destructive alert with what Python said (code type) and what it means.
@@ -221,6 +345,7 @@ const PyRun = (() => {
       const code = cm.get();
       if (!code.trim()) { write("Type some code first, then press Run.\n", "py-dim"); return null; }
       job = run(code, {
+        files: opts.files,
         onOut: (t) => write(t),
         onAsk: (prompt) => { write(prompt); ask.hidden = false; askIn.value = ""; askIn.focus(); }
       });
@@ -268,5 +393,5 @@ const PyRun = (() => {
     };
   }
 
-  return { run, test, check, explain, editor, boot };
+  return { run, test, check, rows, lineOf, tidy, pyValue, explain, editor, boot };
 })();

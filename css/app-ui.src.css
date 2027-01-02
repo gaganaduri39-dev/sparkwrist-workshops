@@ -23,6 +23,7 @@
 @source "../js/app.js";
 @source "../js/hub.js";
 @source "../js/activities.js";
+@source "../js/practice.js";
 @source "../js/drills.js";
 @source "../js/sparky.js";
 @source "../js/inbox.js";
@@ -318,6 +319,15 @@ body.app .sparky-dock > .card { height: 100%; overflow: hidden; }
 @media (max-width: 599px) {
   body.app .sparky-dock { inset: 0.75rem 0.75rem calc(1.5rem + 60px) 0.75rem; width: auto; height: auto; }
 }
+
+/* ---------- The evidence in a case (js/practice.js): a file with line numbers that scrolls in its own box ---------- */
+body.app .sw-ev {
+  counter-reset: ev; margin: 0; padding: 0.5rem 0; max-height: 24rem; overflow: auto; list-style: none;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--background);
+  font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.6; font-variant-ligatures: none;
+}
+body.app .sw-ev > li { counter-increment: ev; display: flex; margin: 0; line-height: 1.6; gap: 0.875rem; padding: 0 0.875rem; white-space: pre; }
+body.app .sw-ev > li::before { content: counter(ev); flex: none; min-width: 1.75rem; text-align: right; color: var(--muted-foreground); user-select: none; }
 
 /* ---------- Leader tools: what to print (js/hub.js, teach() in js/app.js) ---------- */
 @media print {

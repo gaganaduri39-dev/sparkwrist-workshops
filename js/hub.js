@@ -394,6 +394,27 @@ const Hub = (() => {
      ${S.weeks.map((w) => `<a role="menuitemradio" aria-checked="${w.n === on}" href="${href(w.n)}"><span class="truncate">Week ${w.n}: ${esc(w.title)}</span>${w.n === tw() && thisWeek().started ? '<span class="sr-only"> (this week)</span><span class="ms-auto text-xs text-muted-foreground" aria-hidden="true">This week</span>' : ""}<span data-indicator>${check}</span></a>`).join("")}`,
     "w-[280px] max-w-[calc(100vw-1rem)]", "end", true);
 
+  /* A step's script. script: [["say", words], ["ask", question, what they'll probably say], ["do", ...], ["note", ...]]:
+     lines to say are in quotes and bigger, what to do and the notes are plain. look = what their screens show when they
+     have it, stuck = one question to ask, answer = folded. Used here and in teach mode (js/app.js). */
+  const SAID = { say: "Say", ask: "Ask", do: "Do", note: "Note" };
+  function script(st, big) {
+    const md = UI.md, T = big ? "text-xl leading-relaxed" : "text-base leading-relaxed", N = big ? "text-lg leading-relaxed" : "text-sm leading-relaxed";
+    const line = ([k, t, x]) => `<li class="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-3">
+        <span class="${big ? "pt-1" : "pt-0.5"} text-sm text-muted-foreground">${SAID[k] || ""}</span>
+        <div class="grid gap-1"><p class="${k === "say" || k === "ask" ? `${T} font-medium` : `${N}${k === "note" ? " text-muted-foreground" : ""}`}">${k === "say" || k === "ask" ? `&ldquo;${md(t)}&rdquo;` : md(t)}</p>
+        ${x ? `<p class="${N} text-muted-foreground">You'll get: ${md(x)}</p>` : ""}</div>
+      </li>`;
+    return `<ol class="grid gap-4">${(st.script || []).map(line).join("")}</ol>
+      ${st.look || st.stuck ? `<div class="grid gap-2 rounded-md bg-muted p-4 ${N}">${st.look ? `<p><span class="font-medium">On their screens:</span> ${md(st.look)}</p>` : ""}${st.stuck ? `<p><span class="font-medium">If someone's stuck, ask:</span> &ldquo;${md(st.stuck)}&rdquo;</p>` : ""}</div>` : ""}
+      ${st.answer ? `<section class="accordion"><details><summary>Answer${lu("chevron-down")}</summary><section class="grid gap-2">${[].concat(st.answer).map((t) => `<p class="${N}">${md(t)}</p>`).join("")}</section></details></section>` : ""}`;
+  }
+  // For every week: what to say when it goes off script, and how to run the room (S.leading in js/content.js).
+  const room = () => { const R = S.leading; return !R ? "" : `
+      <div class="card"><header><h2>When it goes off script</h2><p>Keep this open on your phone.</p></header>
+        <section><dl class="grid gap-3 text-sm">${R.lines.map(([w, t]) => `<div class="grid gap-0.5"><dt class="text-muted-foreground">${esc(w)}</dt><dd class="text-base">${UI.md(t)}</dd></div>`).join("")}</dl></section></div>
+      ${R.cards.map((c) => `<div class="card"><header><h2>${esc(c.title)}</h2>${c.sub ? `<p>${esc(c.sub)}</p>` : ""}</header><section><ul class="ml-6 grid list-disc gap-1 text-sm">${c.items.map((x) => `<li>${UI.md(x)}</li>`).join("")}</ul></section></div>`).join("")}`; };
+
   function sheet(u, n) {
     const W = WK(n || tw()) || S.weeks[0];
     const total = W.plan.steps.reduce((s, x) => s + x.min, 0);
@@ -455,13 +476,15 @@ const Hub = (() => {
           </div>
         </div>
         <div role="tabpanel" id="rs-script" aria-labelledby="rs-tab-script" tabindex="0" class="${PANEL}" hidden>
-          <div class="card">
-            <header><h2>Step-by-step script</h2><p>What to say at each step. Teach mode shows these one at a time on the projector.</p></header>
-            <section><ol class="space-y-6">${W.walkthrough.map((x, i) => `<li class="grid gap-2">
-                <h3 class="text-base font-semibold">${i + 1}. ${esc(x.title)}</h3>
-                <p class="text-sm">${ph(x.say || "")}</p>
-                ${x.tip ? `<div class="alert">${lu("lightbulb")}<h2 class="text-sm">Tip</h2><section><p>${ph(x.tip)}</p></section></div>` : ""}
-              </li>`).join("")}</ol></section>
+          <div class="grid items-start gap-4 lg:grid-cols-7">
+            <div class="card lg:col-span-4">
+              <header><h2>Step-by-step script</h2><p>The lines in quotes are yours to say. Say them your own way, and stop as soon as you've asked a question. Teach mode shows one step at a time.</p></header>
+              <section><ol class="grid gap-8">${W.walkthrough.map((x, i) => `<li class="grid gap-3">
+                  <div><h3 class="text-base font-semibold">${i + 1}. ${esc(x.title)}</h3>${x.min ? `<p class="text-sm text-muted-foreground">About ${x.min} minute${x.min === 1 ? "" : "s"}</p>` : ""}</div>
+                  ${script(x, false)}
+                </li>`).join("")}</ol></section>
+            </div>
+            <div class="grid gap-4 lg:col-span-3">${room()}</div>
           </div>
         </div>
         <div role="tabpanel" id="rs-project" aria-labelledby="rs-tab-project" tabindex="0" class="${PANEL}" hidden>
@@ -507,14 +530,16 @@ const Hub = (() => {
     Auth.api("GET", "/api/class/answers").then((k) => {
       if (location.hash !== mine) return;
       const key = (k.weeks || {})[W.n];
-      if (!key) { $("#key").innerHTML = empty("No answer key for this week.", "This week has no code to check."); return; }
-      const labs = W.activity.challenges || [];
+      if (!key) { $("#key").innerHTML = k.locked ? empty("The answer key is locked on this copy of the site.", "It opens when the server has its ANSWER_KEY setting.") : empty("No answer key for this week.", "This week has no code to check."); return; }
+      const CS = key.case;
       $("#key").innerHTML = `<div class="space-y-4">
           ${note("info", "Only leaders can see this.", "<p>Keep it off the projector.</p>")}
           <div class="card"><header><h2>Watch for</h2><p>Where students usually get stuck.</p></header>
-            <section><ul class="ml-6 list-disc text-sm">${key.watch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section></div>
-          ${labs.map((c, i) => `<div class="card"><header><h2>Code lab ${i + 1}: ${esc(c.title)}</h2><p>One way to solve it.</p></header><section><div data-key-code="${i}"></div></section></div>`).join("")}
-          <div class="card"><header><h2>Project: ${esc(W.task.title)}</h2><p>One way to solve it.</p></header><section><div data-key-code="p"></div></section></div>
+            <section><ul class="ml-6 grid list-disc gap-1 text-sm">${key.watch.map((x) => `<li>${UI.md(x)}</li>`).join("")}</ul></section></div>
+          ${CS ? `<div class="card"><header><h2>The case: ${esc(CS.title)}</h2><p>Every answer, and code that finds it.</p></header>
+            <section><ol class="grid list-decimal gap-4 ps-6 text-sm">${CS.answers.map((q, i) => `<li><p>${UI.md(q.q)}</p><p class="font-mono font-semibold">${esc(q.a)}</p>${q.code ? `<div class="mt-2" data-key-code="c${i}"></div>` : ""}</li>`).join("")}</ol></section></div>` : ""}
+          <div class="card"><header><h2>Project: ${esc(W.task.title)}</h2><p>One way to do it.</p></header><section><div data-key-code="p"></div></section></div>
+          ${key.lab.map((c, i) => `<div class="card"><header><h2>Problem ${i + 1}: ${esc(c.title)}</h2><p>${c.wins ? `These get past it: ${c.wins.map((w) => UI.code(w)).join(", ")}` : c.run ? "Run it to see what it prints." : "One way to do it. Any code that gets every row right counts."}</p></header>${c.code ? `<section><div data-key-code="${i}"></div></section>` : ""}</div>`).join("")}
         </div>`;
       // CodeMirror measures its lines when it is made, so make the editors once the tab is on screen (not while hidden).
       mountKey = () => {
@@ -524,8 +549,8 @@ const Hub = (() => {
           if (el.dataset.done) return;
           el.dataset.done = "1";
           const i = el.dataset.keyCode;
-          const code = i === "p" ? key.project : key.lab[+i] || "";
-          PyRun.editor(el, { code, readOnly: true, file: i === "p" ? "project.py" : `lab${+i + 1}.py`, maxRows: 30, main: false });
+          const inCase = i[0] === "c", code = i === "p" ? key.project : inCase ? key.case.answers[+i.slice(1)].code : key.lab[+i].code;
+          PyRun.editor(el, { code, readOnly: true, file: i === "p" ? "project.py" : inCase ? "case.py" : `problem${+i + 1}.py`, files: inCase && window.Practice ? Practice.moduleOf(W.n) : undefined, maxRows: 30, minRows: 2, main: false });
         });
       };
       mountKey();
@@ -1117,5 +1142,5 @@ const Hub = (() => {
     return sheet(u, a === "week" ? parseInt(b, 10) : 0);
   }
   // icon(name, cls): our icons through UI.lucide, for teach mode in js/app.js.
-  return { route, icon: lu };
+  return { route, icon: lu, script };
 })();

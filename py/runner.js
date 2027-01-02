@@ -2,7 +2,10 @@
  * The iframe has no access to the site's cookies, storage or pages: it only gets code in
  * and sends text out through postMessage. js/pyrun.js is the other end.
  *
- *  in:  { cmd: "run", id, code, inputs?, limitMs?, maxOut? }  { cmd: "input", id, text }  { cmd: "stop" }
+ *  in:  { cmd: "run", id, code, inputs?, quiet?, files?, limitMs?, maxOut? }  { cmd: "input", id, text }  { cmd: "stop" }
+ *       quiet  leave the questions of input() out of what comes back (the practice problems compare only what
+ *              the program prints)
+ *       files  { name: "python source" }: small modules the code can import, like  from case import log
  *  out: { ev: "ready" }  { ev: "out", id, text }  { ev: "ask", id, prompt }  { ev: "done", id, ok, error? }
  */
 (() => {
@@ -41,8 +44,17 @@
     return { kind: "python", type, msg, line };
   }
 
+  const given = new Set();   // the modules the last run brought along, so the next run never sees them
+  const LIB = (name) => "src/lib/" + name + ".py";
   function start(m) {
     runId = m.id; stopped = false; waiting = null;
+    given.forEach((f) => { delete Sk.builtinFiles.files[f]; });
+    given.clear();
+    Object.keys(m.files || {}).forEach((name) => {
+      if (!/^[a-z_]\w*$/.test(name) || Sk.builtinFiles.files[LIB(name)]) return;   // never over one of Python's own modules
+      Sk.builtinFiles.files[LIB(name)] = String(m.files[name]);
+      given.add(LIB(name));
+    });
     const limit = m.limitMs || 15000, maxOut = m.maxOut || 20000;
     const scripted = Array.isArray(m.inputs) ? m.inputs.map(String) : null;
     let out = 0, mark = Date.now();
@@ -55,7 +67,7 @@
         if (scripted) {
           if (!scripted.length) throw new Error("__noinput__");
           // Checks only show the question, so "what did the program print?" isn't fooled by the typed answer.
-          say(String(prompt || "") + "\n");
+          if (!m.quiet) say(String(prompt || "") + "\n");
           return scripted.shift();
         }
         return new Promise((resolve, reject) => {

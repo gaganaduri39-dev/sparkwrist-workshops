@@ -1,10 +1,10 @@
-/* In-browser activities: the code lab (Python challenges), the Week 5 practice inbox,
-   and the Week 6 talk planner. Each calls done() once its goal is met.
+/* In-browser activities: the Week 5 practice inbox and the Week 6 talk planner, and the way in to the
+   code lab (js/practice.js). Each calls done() once its goal is met.
    Every screen is a port of a shadcn/ui example (MIT, design/research/github/raw/), built from Basecoat
    1.3.0 components (btn, card, tabs, alert, badge, progress, accordion, label, select, textarea) and
    Tailwind classes; icons are our own set through UI.lucide (CHROME in js/ui.js). The code editor is CodeMirror 6 through js/pyrun.js.
-   - Code lab: the Playground example (header row, Separator, Tabs, instructions beside the editor and
-     its output), the check list as Card rows (cards/team-members.tsx), hints in an Accordion.
+   - Code lab: the Playground example (Tabs, instructions beside the editor and its output), the results as a
+     Table, hints in an Accordion.
    - Practice inbox: the Mail example (js/inbox.js, design/harvest/inbox.md).
    - Talk planner: forms/profile-form.tsx (label, control, description, message, one Button). */
 const Activities = (() => {
@@ -74,208 +74,6 @@ const Activities = (() => {
     return { tools: ed.bar, end: ed.end };
   }
 
-  /* ---------- Code lab: short Python challenges that check themselves ----------
-     def.challenges comes from content.js. def.pre (optional) is a warm-up game shown first.
-     Progress is kept as { game, codes: [...], ok: [...] }.
-     Port of shadcn's Playground example (examples/playground/page.tsx): the header row (title on the
-     left, progress on the right), a Separator, then Tabs for the challenges; inside, the instructions
-     column beside the editor column (grid, stacked when the box is narrow: a container query).
-     "What Check my code looks for" is a Card whose rows follow cards/team-members.tsx (text on the
-     left, a status Badge on the right). Hints are a Basecoat Accordion, one item per hint.
-     Check my code is the main button, at the end of the editor's button row. */
-  function pylab(root, done, saved, def, draft) {
-    const C = def.challenges;
-    const st = { game: !!(saved && saved.game), codes: (saved && saved.codes) || [], ok: (saved && saved.ok) || [] };
-    if (saved && saved.inbox) st.inbox = saved.inbox;   // keep the practice inbox score when the lab is reopened
-    let timer = null;
-    const keep = () => { clearTimeout(timer); timer = setTimeout(() => { if (draft) draft(st); }, 1500); };
-    const all = () => C.every((_, i) => st.ok[i]);
-    // One hint string, split into its sentences (futurecoder's "Get another hint"). Same words, nothing added.
-    const hintParts = (h) => String(h || "").split(/(?<=[.!?])\s+(?=[A-Z])/).filter((x) => x.trim());
-    let mo = null;
-
-    function game() {
-      root.innerHTML = `<div class="lab-pre"></div>`;
-      RUN[def.pre]($(".lab-pre", root), (res) => {
-        st.game = true;
-        if (res && res.total && !st.inbox) st.inbox = res;   // first-try score in the practice inbox: a second go never replaces it
-        if (draft) draft(st);
-        const row = document.createElement("div");
-        row.className = "card mt-4 sw-lab-pre-next";
-        row.innerHTML = `<section class="flex flex-wrap items-center justify-between gap-3">
-            <p class="font-medium">Next: ${C.length} short code challenges.</p>
-            <button type="button" class="btn">On to the code lab${lu("arrow-right")}</button>
-          </section>`;
-        $("button", row).addEventListener("click", () => lab(Math.max(0, C.findIndex((_, i) => !st.ok[i]))));
-        root.append(row);
-        focusSl($("button", row));
-      });
-    }
-
-    function lab(i, focusTab) {
-      const c = C[i];
-      const hints = hintParts(c.hint);
-      const nDone = () => C.filter((_, j) => st.ok[j]).length;
-      const pctDone = () => Math.round((nDone() / C.length) * 100);
-      const badge = (k) => k === "ok" ? `<span class="badge">Passed</span>`
-        : k === "no" ? `<span class="badge" data-variant="outline">Not yet</span>`
-        : k === "wait" ? `<span class="badge" data-variant="secondary">Checking</span>`
-        : `<span class="badge" data-variant="secondary">Not checked</span>`;
-      const row = (say, k) => `<li class="flex items-center justify-between gap-4 ${k}">
-          <span class="flex min-w-0 items-start gap-3">${lu(k === "ok" ? "circle-check" : k === "wait" ? "loader-circle" : k === "no" ? "circle-x" : "circle",
-            "mt-0.5 size-5 shrink-0 " + (k === "ok" ? "text-success" : k === "wait" ? "animate-spin text-muted-foreground" : "text-muted-foreground"))}
-            <span class="text-base">${esc(say)}</span></span>
-          ${badge(k)}
-        </li>`;
-      const tab = (x, j) => `<button type="button" role="tab" id="lab-tab-${j}" aria-controls="lab-panel" aria-selected="${j === i}" tabindex="${j === i ? 0 : -1}" data-j="${j}">${st.ok[j] ? lu("check", "text-success") : ""}<span>${j + 1}. ${esc(x.title)}</span><span class="sr-only">${st.ok[j] ? ", done" : ""}</span></button>`;
-      if (mo) mo.disconnect();
-      // The warm-up is done: say so, with the way back in. Basecoat Item (shadcn item.tsx: ItemContent with
-      // ItemTitle and ItemDescription, then ItemActions holding an outline sm Button), outline variant. On a
-      // phone the actions take their own row under the words (the item wraps, as shadcn's ItemFooter does).
-      const pre = def.pre && st.game ? `<article class="item sw-lab-pre-done" data-variant="outline">
-            <section><h3 class="text-base">Practice inbox sorted</h3>${st.inbox && st.inbox.total ? `<p class="line-clamp-none text-base">The first time you sorted it, you got ${+st.inbox.first} of ${+st.inbox.total} right on the first try.</p>` : ""}</section>
-            <aside class="max-sm:basis-full"><button type="button" class="btn" data-variant="outline" data-size="sm" data-pre-again>Sort the inbox again</button></aside>
-          </article>` : "";
-      root.innerHTML = `
-        <div class="sw-lab @container space-y-4">
-          ${pre}
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="grid gap-1">
-              <h3 class="text-lg font-semibold">Challenge ${i + 1} of ${C.length}</h3>
-              <p class="text-sm text-muted-foreground"><span data-done-n>${nDone()}</span> of ${C.length} done</p>
-            </div>
-            <div class="progress w-full sm:w-56" role="progressbar" aria-label="Challenges done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctDone()}"><span data-w="${pctDone()}"></span></div>
-          </div>
-          <hr role="separator">
-          <div class="tabs gap-6" id="lab-tabs">
-            <nav role="tablist" aria-label="Challenges" class="max-w-full justify-start overflow-x-auto">${C.map(tab).join("")}</nav>
-            <div role="tabpanel" id="lab-panel" aria-labelledby="lab-tab-${i}">
-              <div class="grid gap-6 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                <div class="grid content-start gap-6">
-                  <div class="space-y-2">
-                    <h4 class="text-xl font-semibold tracking-tight">${esc(c.title)}</h4>
-                    <p class="text-base leading-7">${esc(c.prompt)}</p>
-                  </div>
-                  <div class="card gap-4 py-4">
-                    <header class="px-4"><h2 id="lab-checks-h" aria-level="5">What Check my code looks for</h2><p>Press Check my code when you think it's right.</p></header>
-                    <section class="px-4"><ul class="sw-lab-checklist grid gap-4" aria-labelledby="lab-checks-h" aria-live="polite">${c.checks.map((k) => row(k.say, "todo")).join("")}</ul></section>
-                  </div>
-                  <div class="grid gap-2">
-                    <h5 class="text-base font-semibold" id="lab-hints-h">Stuck?</h5>
-                    ${hints.length ? `<section class="accordion" aria-labelledby="lab-hints-h">${hints.map((h, k) => `
-                      <details class="sw-lab-hint">
-                        <summary>${hints.length > 1 ? `Hint ${k + 1} of ${hints.length}` : "Show a hint"}${lu("chevron-down")}</summary>
-                        <section><p class="text-base">${esc(h)}</p></section>
-                      </details>`).join("")}</section>` : ""}
-                    <div class="flex flex-wrap items-center gap-3 pt-2">
-                      <p class="text-sm text-muted-foreground">Sparky gives hints, not answers.</p>
-                      <button type="button" class="btn" data-variant="outline" data-size="sm" data-ask-sparky>${lu("message-square")}Ask Sparky</button>
-                    </div>
-                  </div>
-                </div>
-                <div class="grid min-w-0 content-start gap-4">
-                  <div class="lab-editor"></div>
-                  <div class="sw-lab-result" hidden></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>`;
-      $("[data-w]", root).style.width = pctDone() + "%";
-      const again = $("[data-pre-again]", root);
-      if (again) again.addEventListener("click", () => { if (mo) mo.disconnect(); game(); focusSl($("[data-i]", root)); });
-      const host = $(".lab-editor", root);
-      const ed = PyRun.editor(host, { code: st.codes[i], starter: c.starter, main: false, label: `Your code for challenge ${i + 1}: ${c.title}`, onChange: (v) => { st.codes[i] = v; keep(); } });
-      // Check my code: the one main action, at the end of the editor's button row.
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn sw-lab-check";
-      btn.setAttribute("data-check", "");
-      btn.innerHTML = `${lu("check")}<span class="sw-lab-check-label">Check my code</span>`;
-      ed.end.append(btn);
-
-      // Switching challenges: Basecoat's tabs set aria-selected (click, arrow keys, Home, End); draw that challenge.
-      const tabs = [...root.querySelectorAll('[role="tab"]')];
-      mo = new MutationObserver(() => {
-        const j = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
-        if (j >= 0 && j !== i) lab(j, true);
-      });
-      tabs.forEach((t) => mo.observe(t, { attributes: true, attributeFilter: ["aria-selected"] }));
-      // On a phone the tab list can be wider than the screen: bring the picked tab into the strip (centred).
-      const strip = tabs[i].parentElement;
-      if (strip.scrollWidth > strip.clientWidth) {
-        const tr = tabs[i].getBoundingClientRect(), sr = strip.getBoundingClientRect();
-        strip.scrollLeft += tr.left - sr.left - (strip.clientWidth - tr.width) / 2;
-      }
-      if (focusTab) setTimeout(() => tabs[i].focus({ preventScroll: true }), 0);
-
-      const list = $(".sw-lab-checklist", root), box = $(".sw-lab-result", root);
-      const rows = (res) => res.map((r) => row(r.say, r.ok ? "ok" : "no")).join("");
-      // After a pass: one main action. The next challenge, or the next task of the week once the lab is done.
-      const result = (kind, title, text, focus) => {
-        const pass = kind === "pass";
-        if (pass) btn.setAttribute("data-variant", "outline"); else btn.removeAttribute("data-variant");
-        const nx = C.findIndex((_, j) => !st.ok[j]);
-        const wk = document.querySelector("[data-next]");
-        const action = !pass ? ""
-          : nx >= 0 ? `<button type="button" class="btn" data-go="${nx}">Next challenge: ${esc(C[nx].title)}${lu("arrow-right")}</button>`
-          : wk ? `<a class="btn" href="${esc(wk.getAttribute("href"))}">${esc(wk.textContent.trim())}${lu("arrow-right")}</a>` : "";
-        // The week's own Next link at the bottom steps back to outline, so the screen keeps one filled button.
-        if (pass && nx < 0 && wk) wk.setAttribute("data-variant", "outline");
-        box.hidden = false;
-        box.innerHTML = `<div class="alert" role="status">${lu(pass ? "circle-check" : "info", pass ? "text-success" : "")}
-          <h2 class="sw-lab-result-title" aria-level="5" tabindex="-1">${title}</h2>
-          <section>${text ? `<p>${text}</p>` : ""}${action ? `<div class="mt-3 flex flex-wrap gap-3">${action}</div>` : ""}</section></div>`;
-        const go = $("[data-go]", box);
-        if (go) go.addEventListener("click", () => lab(+go.dataset.go, true));
-        if (focus) { const a = $("[data-go], a.btn", box); focusSl(a || $(".sw-lab-result-title", box)); }
-      };
-      if (st.ok[i]) {
-        list.innerHTML = rows(c.checks.map((k) => ({ say: k.say, ok: true })));
-        result("pass", "You passed this challenge.", all() ? "Every challenge in this lab is done. You can still change your code and check it again." : "", false);
-      }
-      let checking = false;
-      btn.addEventListener("click", async () => {
-        if (checking) return;
-        checking = true;
-        // A disabled button drops keyboard focus to the page, so remember it and hand it back after the check.
-        const hadFocus = document.activeElement === btn;
-        btn.disabled = true;
-        btn.innerHTML = `${lu("loader-circle", "animate-spin")}<span class="sw-lab-check-label">Checking…</span>`;
-        list.innerHTML = c.checks.map((k) => row(k.say, "wait")).join("");
-        const code = ed.get();
-        st.codes[i] = code;
-        const res = await PyRun.check(code, c.checks);
-        checking = false;
-        btn.disabled = false;
-        btn.innerHTML = `${lu("check")}<span class="sw-lab-check-label">Check my code</span>`;
-        list.innerHTML = rows(res);
-        if (res.every((r) => r.ok)) {
-          const was = all();
-          st.ok[i] = true;
-          const t = tabs[i];
-          if (!$("svg", t)) t.insertAdjacentHTML("afterbegin", lu("check", "text-success"));
-          $(".sr-only", t).textContent = ", done";
-          const bar = $(".progress", root);
-          bar.setAttribute("aria-valuenow", pctDone());
-          $("[data-w]", bar).style.width = pctDone() + "%";
-          $("[data-done-n]", root).textContent = nDone();
-          // Python's last message came from an older run of this code, so it steps aside.
-          if (ed.hasError()) ed.note("Your code passed every check. Press Run to see what it prints now.", "py-dim");
-          if (all()) { result("pass", "Correct. Every check passed.", "That was the last challenge, so the code lab is done.", true); if (!was) done(st); else if (draft) draft(st); }
-          else { result("pass", "Correct. Every check passed.", "", true); if (draft) draft(st); }
-        } else {
-          const n = res.filter((r) => r.ok).length;
-          result("fail", `Not yet: ${n} of ${res.length} checks passed.`, "Press Run to see what your code prints. If Python shows an error, the note under Output says what to change. Then check again.", false);
-          if (hadFocus && (document.activeElement === document.body || !document.activeElement)) btn.focus();
-        }
-      });
-    }
-
-    if (def.pre && !st.game) game();
-    else lab(Math.max(0, C.findIndex((_, i) => !st.ok[i])));
-  }
-
   /* ---------- Week 6: plan your talk ----------
      Port of shadcn's forms/profile-form.tsx: a space-y-8 form of items (Label, control, description,
      message) and one Button. A native select and Basecoat textareas, so every field is in form.elements.
@@ -324,6 +122,8 @@ const Activities = (() => {
     });
   }
 
-  const RUN = { realfake, pylab, showcase };
+  // The code lab itself is js/practice.js (loaded after this file).
+  const practice = (...a) => Practice.run(...a);
+  const RUN = { realfake, practice, showcase };
   return { run: (type, root, done, saved, def, draft) => RUN[type](root, done, saved, def, draft), tools, focusSl };
 })();

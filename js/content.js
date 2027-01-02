@@ -363,12 +363,62 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     { q: "How long is each session?", a: "55 minutes, every Monday and Tuesday in Room 2008 at Bridgeland High School. Drop-off is at 3:10 PM (middle school lets out at 3:05 PM) and pick-up is at 4:05 PM." }
   ],
 
+  /* For the leaders, every week: what to say when it goes off script, and how to run the room. Shown next to the script
+     on the run sheet (js/hub.js). lines = [when it happens, what to say or do]. */
+  leading: {
+    lines: [
+      ["A wrong answer", "\"Okay, 23. Who got something else?\" Don't say it's wrong yet."],
+      ["A right answer", "\"Yep. How'd you know?\""],
+      ["Everybody says the same thing", "\"Nobody disagrees? Okay. Run it.\""],
+      ["Nobody answers", "Count to five in your head. Then \"Tell the person next to you.\" Then ask one person by name."],
+      ["Nobody knows, and neither do you", "\"Let's run it and find out.\""],
+      ["You typed something wrong on the projector", "\"That's not what I wanted. Somebody read me the line number.\""],
+      ["Somebody's stuck", "\"What did you want it to do? What did it do?\" One hint, then walk away. Come back in two minutes."],
+      ["Somebody's annoyed", "\"Yeah, that one's annoying.\""],
+      ["Somebody finished early", "\"Go help the table behind you. Don't touch their keyboard.\""],
+      ["Too loud", "\"Hands off the keyboards for one minute.\" Then wait. Don't talk over them."],
+      ["Almost out of time", "\"Three minutes. Get it to run, even if it's not finished.\""]
+    ],
+    cards: [
+      {
+        title: "While they work",
+        sub: "One of you teaches. The others walk.",
+        items: [
+          "Everybody gets two sticky notes. Blue on the lid means done, yellow means help.",
+          "Walk the same way around the room every time. Right step? Have they run it? Any red message that's been there for over a minute?",
+          "Their hands stay on the keyboard. Yours never do.",
+          "Their neighbor helps first, then a yellow note, then you."
+        ]
+      },
+      {
+        title: "Too slow or too fast",
+        items: [
+          "Move on when about 8 out of 10 screens show the right thing. The ones walking help the rest.",
+          "Behind? Do only the first two lines of Your turn. Skip the explaining, never the guessing and the running. Say it out loud: \"We're skipping the next one. Nobody's missing anything.\"",
+          "Start the project on time. Starting it badly beats never starting it.",
+          "Ahead? \"Now break it, and then fix it.\" Or the lines under If you're ahead. Don't add a new topic."
+        ]
+      },
+      {
+        title: "Before the first workshop",
+        sub: "Twenty minutes, all of you together.",
+        items: [
+          "Each of you runs one step out loud. The others do exactly what you say, even when it's silly. You'll hear which words don't work.",
+          "Afterwards, one thing that was good and one thing to fix.",
+          "Do the practice problems and the case yourself. You'll get stuck in the same places they will."
+        ]
+      }
+    ]
+  },
+
   /* The six weeks. Each one has:
-       lesson       short cards of new ideas
-       walkthrough  the step-by-step class. Students see "kids", "do" and "code" on their laptops.
-                    Leaders also see "say" and "tip" in Teach mode. lesson: N shows that lesson card.
-                    code: is a runnable example. go: opens that tab.
-       activity     the code lab: short challenges that check themselves
+       lesson       the longer explanations, folded under "Read more" in the steps. h, p (a list of paragraphs; words in
+                    `backticks` show as code) and code (a small example)
+       walkthrough  the step-by-step class. Students see big (a sentence or two), code (an example they can run), do (what
+                    everybody does), more (for anyone who is ahead) and lesson: N (that explanation). go: opens a task.
+                    Leaders also see min (about how long), script (say, ask, do, note), look (what the screens show), stuck
+                    (one question to ask) and answer. js/hub.js draws them.
+       activity     the code lab. Its problems and cases are in js/labs/w1.js to js/labs/w6.js
        quiz         3 questions, 2 right to pass
        task         the project students turn in. "checks" run automatically; "rubric" is what leaders grade (1 point each).
        plan         the run sheet for leaders */
@@ -376,7 +426,7 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
     {
       n: 1,
       title: "Hello, Python",
-      icon: "laptop",
+      icon: "terminal",
       skills: [
         "printinput",
         "variables"
@@ -385,415 +435,639 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
         "2-AP-11 Create clearly named variables that represent different data types and perform operations on their values",
         "2-AP-19 Document programs in order to make them easier to follow, test, and debug"
       ],
-      learn: "How print, variables, types, input() and arithmetic work in Python, how to read an error message, and how to count the PINs or passwords an attacker would have to try.",
-      do: "Predict and debug short programs, work out how many passwords of a given length exist, then build a codename generator.",
+      learn: "How to print, save values in variables, ask for input and do math in Python, how to read an error, and how to count every PIN or password somebody would have to try.",
+      do: "Solve short code problems, work out whose name is under a black bar, then build a codename generator.",
       takeHome: "A codename generator you wrote yourself, and the math behind why a longer password is harder to guess.",
       lesson: [
         {
           h: "How a Python program runs",
-          p: "Python is a programming language you type as text. It is one of the most widely used languages there is, and security teams use it to write their own tools. Press Run and Python goes through your lines from top to bottom and does exactly what each one says. print() shows a value in the output. Text goes in quotes and is called a string. Numbers have no quotes. So print(\"2 + 3\") shows 2 + 3, and print(2 + 3) shows 5. print() can take several values separated by commas and puts a space between them: print(\"PINs:\", 10 ** 4). Anything after a # is a comment: Python skips it, and it is a note for whoever reads the code."
+          p: [
+            "Python starts at the top and does one line at a time. `print()` shows something in the output.",
+            "Words go in quotes. Anything in quotes gets printed exactly as it is, so `print(\"2 + 3\")` shows 2 + 3. Without quotes Python works it out, so `print(2 + 3)` shows 5.",
+            "You can print several things at once with commas between them, and Python puts a space in between. Everything after a `#` is a note for people. Python skips it."
+          ],
+          code: "print(\"PINs:\", 10 ** 4)   # PINs: 10000"
         },
         {
-          h: "Variables and types",
-          p: "A variable is a name for a value. codename = \"falcon\" stores the string falcon under the name codename. The single = means store, not equals. Every value has a type: str is text, int is a whole number, float is a number with a decimal point. type() tells you which one a value is. The type decides what an operator does. Between two numbers, + adds and * multiplies. With strings, + joins, so \"2\" + \"3\" is \"23\", and * with a whole number repeats, so \"ab\" * 3 is \"ababab\". Capital letters count, so Codename and codename are two different names."
+          h: "Variables",
+          p: [
+            "A variable is a name you give a value so you can use it again. `codename = \"falcon\"` saves falcon under the name codename. One `=` means save, so read it as codename gets falcon.",
+            "Text is called a string. A whole number is an int. They act differently: `\"ab\" * 3` is ababab and `3 * 3` is 9. `+` adds numbers and glues strings together.",
+            "To change a variable you have to save something into it again. `lives - 1` works out a number and drops it. `lives = lives - 1` keeps it. Capital letters count, so `Lives` is a different name."
+          ]
         },
         {
-          h: "Arithmetic operators",
-          p: "+ - * work as usual. / divides and always gives a float: 7 / 2 is 3.5. // divides and drops the remainder: 7 // 2 is 3. % gives only the remainder: 7 % 2 is 1. ** is a power: 3 ** 2 is 9. Python uses the same order as math class: powers first, then multiplying and dividing, then adding and subtracting. Brackets change the order. // and % work as a pair: 200 seconds is 200 // 60 = 3 minutes and 200 % 60 = 20 seconds."
+          h: "Math in Python",
+          p: [
+            "`+`, `-` and `*` work the way you expect. `/` divides and always gives a decimal, so `17 / 5` is 3.4.",
+            "`//` divides and keeps only the whole part: `17 // 5` is 3. `%` keeps only what is left over: `17 % 5` is 2. You'll use those two as a pair all year.",
+            "`**` is to the power of. `2 ** 10` is 2 times itself ten times, 1024. Powers go first, then times and divide, then plus and minus. Brackets change the order."
+          ]
         },
         {
-          h: "input(), int() and str()",
-          p: "input(\"Codename: \") shows the prompt, waits, and gives back what was typed. The result is always a string, even if the person typed 4, so \"4\" * 2 gives \"44\". int() turns a string of digits into a whole number, float() does the same for decimals, and str() turns a number into text. The usual pattern is digits = int(input(\"How many digits? \")). int() only accepts digits, so int(\"four\") stops with a ValueError. Only convert what you are going to do math with."
+          h: "input() and int()",
+          p: [
+            "`input(\"Codename: \")` shows the question, waits, and gives you back what was typed. It always gives you text, even if somebody types 4.",
+            "`int()` turns text into a whole number. `str()` turns a number into text. `int()` only takes digits, so the word four stops the program with a ValueError.",
+            "Only turn something into a number if you're going to do math with it. A PIN like 0042 should stay text, or the zeros disappear."
+          ],
+          code: "digits = int(input(\"How many digits? \"))"
         },
         {
-          h: "f-strings and string methods",
-          p: "Put f in front of a string and anything inside curly brackets is worked out and placed in the text: f\"{word} has {len(word)} letters\". Add :, inside the brackets to put commas in a big number: f\"{26 ** 6:,}\" gives 308,915,776. len() counts every character, spaces included. .upper(), .lower() and .title() each return a new string in that case. They do not change the original, so save the result if you want to keep it: word = word.title()."
+          h: "f-strings and word tools",
+          p: [
+            "Put an `f` in front of the quotes and Python fills in whatever is inside the curly brackets.",
+            "`len(word)` counts the characters, spaces too. `word.upper()` gives you a copy in capitals and `word.title()` a copy with a capital on every word. They don't change the word itself. To keep the new one, save it: `word = word.title()`.",
+            "`:,` inside the curly brackets puts commas in a big number."
+          ],
+          code: "word = \"falcon\"\nprint(f\"{word} has {len(word)} letters\")\nprint(f\"{26 ** 6:,}\")   # 308,915,776"
         },
         {
-          h: "Reading an error message",
-          p: "An error message gives three clues: the type, the line number and a short reason. SyntaxError: Python could not read the code, usually a missing quote or bracket, and sometimes the real mistake is on the line above. NameError: a name Python does not know, usually a typo, a wrong capital letter, or a word that needed quotes. TypeError: the wrong type for the operation, like joining text to a number with +. ValueError: the right type but a value that does not work, like int(\"four\"). Fix one error, run again, repeat."
+          h: "Reading an error",
+          p: [
+            "An error tells you what kind it is, which line, and a short reason. Start with the line number.",
+            "SyntaxError: Python couldn't read the code. Usually a missing quote, bracket or colon, and sometimes the mistake is one line higher than it says.",
+            "NameError: a name it doesn't know. Look for a typo or a capital letter. TypeError: you mixed things that don't mix, like a word plus a number. ValueError: the right kind of thing, but one it can't use, like `int(\"four\")`.",
+            "Fix one, run it again, read the next one."
+          ]
         },
         {
-          h: "Counting the possibilities",
-          p: "If every position has the same number of choices, the total is choices ** length, where length is the number of positions. A PIN has 10 choices per digit, so 4 digits give 10 ** 4 = 10,000 PINs. A password of lowercase letters has 26 choices per position, so 8 letters give 26 ** 8 = 208,827,064,576. Trying every possibility is called a brute-force attack. Each extra character multiplies the attacker's work, which is why length matters so much. To turn a count into time, divide by a speed. In these workshops we use 10 ** 9 guesses a second, a billion, which is an assumption, not a measurement. Only run tests like this on your own programs and made-up passwords. Trying it on someone else's account is illegal and not what we do here."
+          h: "Counting every password",
+          p: [
+            "If every spot has the same number of choices, you multiply. A 4-digit PIN has 10 choices, four times over: `10 ** 4`, so 10,000 PINs. Eight small letters are `26 ** 8`, about 209 billion.",
+            "Trying every one of them is called brute force. Every character you add makes that job bigger: one more small letter and it takes 26 times as long.",
+            "To get a time, divide by a speed. We use a billion guesses a second. That's a fair guess for a fast computer going through a stolen list. A login page that locks you out is a lot slower.",
+            "Only try this on your own programs and made-up passwords. Getting into somebody else's account is against the law."
+          ]
         }
       ],
       walkthrough: [
         {
-          title: "Warm-up: predict the output",
-          kids: "Four lines of Python. What does each one print?",
-          do: [
-            "Work with the person next to you. Write down what each line prints.",
-            "Do not press Run until your leader says so."
-          ],
+          title: "Four lines",
+          min: 2,
+          big: "Four lines of Python. What does each one print?",
           code: "print(\"2 + 3\")\nprint(2 + 3)\nprint(\"2\" + \"3\")\nprint(2 * 3 ** 2)",
-          say: "In these workshops you write real Python, the language working programmers and security teams use, and it runs right in this page. Start with a puzzle. Four lines are on the screen. With the person next to you, write down what each line prints, and do not press Run yet. Nobody has taught you the rules, so a wrong guess costs nothing.",
-          tip: "Anyone still logging in can finish while pairs argue about it. Do not explain anything yet. Take a show of hands for line 3 (5 or 23?) and line 4 (18 or 36?) so everyone has committed to an answer before the run."
+          do: [
+            "Write down what you think each line prints. Guess if you have to.",
+            "Compare with the person next to you. Don't press Run yet."
+          ],
+          script: [
+            [
+              "say",
+              "Hey, I'm ___, and that's ___. You're writing Python today. By the end you'll have a program that makes up codenames."
+            ],
+            [
+              "say",
+              "Four lines up here. Don't run them yet. Write down what you think each one prints."
+            ],
+            [
+              "do",
+              "Give them a minute. Anyone still logging in can join in late."
+            ],
+            [
+              "ask",
+              "Hands up if you think line 3 is 5. Okay, hands up for 23.",
+              "Both, about half and half. Don't tell them who's right."
+            ]
+          ],
+          look: "Four guesses on paper, from everybody.",
+          stuck: "What do you think the quotes are for?",
+          answer: "2 + 3, then 5, then 23, then 18."
         },
         {
-          title: "What Python did",
+          title: "Run it and see",
+          min: 1,
+          big: "Now run it. Which ones did you get?",
           lesson: 0,
-          do: [
-            "Run it and check your predictions.",
-            "Change line 3 so it prints 5.",
-            "Change line 4 so it prints 36."
-          ],
           code: "print(\"2 + 3\")\nprint(2 + 3)\nprint(\"2\" + \"3\")\nprint(2 * 3 ** 2)",
-          say: "Run it. Line 1 printed the characters exactly, because quotes make it a string, and Python never does math inside a string. Line 2 has no quotes, so Python worked it out. Line 3 joined two strings, because plus between two pieces of text means join. Line 4 is 18, not 36: powers go before multiplying, same as in math class.",
-          tip: "Line 3 has two fixes: take the quotes off, or keep them and wrap each one in int(). Line 4 needs brackets: (2 * 3) ** 2. For anyone done early: what does print(\"2\" * 3) do? Let them test it."
+          do: [
+            "Run it and check your guesses.",
+            "Change line 3 so it prints 5."
+          ],
+          more: [
+            "Change line 4 so it prints 36.",
+            "What does `print(\"2\" * 3)` do? Guess first, then try it."
+          ],
+          script: [
+            [
+              "say",
+              "Okay, run it."
+            ],
+            [
+              "ask",
+              "Lines 2 and 3 both add a 2 and a 3. Why'd you get 5 and then 23?",
+              "The quotes. It's words. It just put them together."
+            ],
+            [
+              "say",
+              "Make line 3 say 5. There's more than one way."
+            ]
+          ],
+          look: "Line 3 prints 5.",
+          stuck: "What does line 3 have that line 2 doesn't?",
+          answer: [
+            "Line 3: take the quotes off, or put each one in int(): `print(int(\"2\") + int(\"3\"))`.",
+            "Line 4: `print((2 * 3) ** 2)`. Powers go first, so it needs brackets."
+          ]
         },
         {
-          title: "Variables and types",
+          title: "Names for things",
+          min: 2,
+          big: "Two of these lines say times 2. What do they print?",
           lesson: 1,
+          code: "codename = \"falcon\"\nlives = 3\nprint(codename * 2)\nprint(lives * 2)\nlives = lives - 1\nprint(codename, lives)",
           do: [
-            "Predict lines 6 and 7, then run it.",
-            "Change line 2 to pin_digits = \"4\" with quotes. Predict the last line again, then run it.",
-            "Put line 2 back the way it was."
+            "Guess lines 3, 4 and 6. Then run it.",
+            "Change falcon to a codename of your own and run it again."
           ],
-          code: "codename = \"falcon\"\npin_digits = 4\nspeed = 2.5\nprint(codename, pin_digits, speed)\nprint(type(codename), type(pin_digits), type(speed))\nprint(codename * 2)\nprint(pin_digits * 2)",
-          say: "A variable is a name for a value. The single equals sign means store, so read line 1 as codename gets falcon. Every value has a type: str is text, int is a whole number, float is a number with a decimal point. The type decides what an operator does, so the last two lines both say times 2 and do different things. Predict those two lines, then run it.",
-          tip: "The 44 they get from \"4\" * 2 is the same bug input() causes in a few minutes. Point back to this step when it shows up. Line 5 prints <class 'str'> <class 'int'> <class 'float'>: read class as type."
+          more: [
+            "Print your codename ten times with one line.",
+            "Make a second variable and print both names on one line."
+          ],
+          script: [
+            [
+              "say",
+              "Line 1. You read it as codename gets falcon."
+            ],
+            [
+              "ask",
+              "So look at line 3. What's codename times 2? Tell the person next to you.",
+              "falconfalcon. Somebody will say an error."
+            ],
+            [
+              "ask",
+              "And line 4, lives times 2?",
+              "6."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "They both said times 2. So why'd you get such different stuff?",
+              "One's a word and one's a number."
+            ],
+            [
+              "note",
+              "A word is called a string and a whole number is an int. Use those names once somebody else has said it in their own words."
+            ]
+          ],
+          look: "falconfalcon, 6, then the name and a 2.",
+          stuck: "What's in lives after line 5?",
+          answer: "falconfalcon, 6, falcon 2. Ten times on one line: `print(codename * 10)`."
         },
         {
-          title: "Break it, then read the error",
+          title: "Break it on purpose",
+          min: 2,
+          big: "This one works. Break it, and read what Python tells you.",
           lesson: 5,
+          code: "codename = \"falcon\"\ndigits = 4\nprint(\"Agent\", codename)\nprint(\"Possible PINs:\", 10 ** digits)",
           do: [
-            "Run it once so you know it works.",
-            "Break it three ways, one at a time: delete the closing quote on line 1, misspell codename on line 3, write Print with a capital P on line 4.",
-            "Each time, say the error type and the line number before you fix it."
+            "Delete the second quote on line 1 and run it. Which line does Python name?",
+            "Fix it. Now spell codename wrong on line 3 and run it."
           ],
-          code: "codename = \"falcon\"\ndigits = 4\nprint(\"Agent\", codename)\nprint(\"PIN combos:\", 10 ** digits)",
-          say: "This program works, so break it. Delete the closing quote on line 1 and run it. The error box gives you the type of error, the line number and what Python said, and those three clues are usually enough to find the problem. Fix it, then misspell codename on line 3, then write Print with a capital P on line 4. People who code for a living get errors all day, so the skill is reading them quickly.",
-          tip: "The missing quote is a SyntaxError: Python could not read the code, so nothing ran at all. The other two are NameErrors: the program ran until it met a name it did not know. Keep this step to three minutes."
+          more: [
+            "Write Print with a capital P on line 4.",
+            "Break it in a way nobody else has."
+          ],
+          script: [
+            [
+              "say",
+              "This one works, so break it. Take out the second quote on line 1 and run it."
+            ],
+            [
+              "ask",
+              "What line does it say?",
+              "Line 1."
+            ],
+            [
+              "say",
+              "Put the quote back. Now spell codename wrong on line 3."
+            ],
+            [
+              "ask",
+              "What's it complaining about this time?",
+              "It doesn't know that name."
+            ],
+            [
+              "say",
+              "You'll get these all day. I still do. Look at the line number first."
+            ]
+          ],
+          look: "A message under the code with a line number in it.",
+          stuck: "Which line does it say? What's on that line?",
+          answer: [
+            "No quote: SyntaxError on line 1, and nothing ran at all.",
+            "Wrong spelling: NameError on line 3. Capital P: NameError on line 4, after Agent falcon got printed."
+          ]
         },
         {
-          title: "Arithmetic: ** // %",
+          title: "How many games?",
+          min: 2,
+          big: "A game takes 5 minutes and you have 17. How many full games is that, and how many minutes are left?",
           lesson: 2,
+          code: "print(17 / 5)\nprint(17 // 5)\nprint(17 % 5)\nprint(2 ** 10)",
           do: [
-            "Predict all five lines, then run it.",
-            "Change both 400s to 1000. Work out the answer on paper first.",
-            "Add a line that prints how many 4-digit PINs exist."
+            "Run it. Which line is the games, and which is the minutes left over?",
+            "Now a game takes 6 minutes. Work it out in your head, then change the code and check."
           ],
-          code: "print(17 / 5)\nprint(17 // 5)\nprint(17 % 5)\nprint(2 ** 10)\nprint(400 // 60, \"min\", 400 % 60, \"sec\")",
-          say: "Plus, minus and times do what you expect. One slash divides and always gives a decimal. Two slashes divide and drop the remainder, and the percent sign gives you only the remainder, so together they turn 200 seconds into 3 minutes and 20 seconds. Two stars is a power. Predict all five lines before you run it.",
-          tip: "The five lines print 3.4, 3, 2, 1024 and 6 min 40 sec. With 1000 it is 16 min 40 sec. % is new to almost everyone. Ask what 23 % 5 is, then 20 % 5. Anyone who can explain why the second one is 0 has it. Lab challenge 3 needs // and % as a pair."
+          more: [
+            "Add a line that prints how many 4-digit PINs there are.",
+            "What does `20 % 5` give you? Why?"
+          ],
+          script: [
+            [
+              "ask",
+              "A game takes 5 minutes and you've got 17. How many full games? How many minutes left over?",
+              "3, and 2."
+            ],
+            [
+              "say",
+              "Lines 2 and 3 do those two things. Which one's which? Run it and check."
+            ],
+            [
+              "ask",
+              "Okay, what do you think the two stars do on line 4?",
+              "Times? 20? Let them be wrong, then ask for 2 to the 3rd."
+            ],
+            [
+              "note",
+              "It's 2 to the 10th. If nobody has it, get them to change the 10 to a 2, then a 3, and look for the pattern."
+            ]
+          ],
+          look: "3.4, 3, 2 and 1024.",
+          stuck: "How many 5s fit in 17? What's left?",
+          answer: [
+            "3 games and 2 minutes left. With 6-minute games it's 2 games and 5 minutes.",
+            "4-digit PINs: `print(10 ** 4)`. `20 % 5` is 0, because nothing is left over."
+          ]
         },
         {
-          title: "Double 4 is 44",
-          kids: "Why does this program think double 4 is 44?",
+          title: "Double 4 is 44?",
+          min: 1,
+          big: "Run this and type 4. It says double 4 is 44. Why?",
+          code: "digits = input(\"How many digits in the PIN? \")\nprint(\"Double that:\", digits * 2)",
           do: [
             "Run it and type 4.",
-            "Do not fix it yet. Work out why it prints 44, and explain it to the person next to you.",
-            "Test your explanation: add print(type(digits)) as a last line and run it again."
+            "Work out why it says 44. Don't fix it yet."
           ],
-          code: "digits = input(\"How many digits in the PIN? \")\nprint(\"Double that:\", digits * 2)",
-          say: "Run this and type 4. It claims double 4 is 44. Python did exactly what the code told it to, so this is a bug in the code and not a math mistake. You have seen a 44 like this once already today. Do not fix it yet: work out what is going on, and be ready to explain it.",
-          tip: "Wait for a student to explain the 44 before you press Next, because the next card gives it away. If the room is stuck, point back to the variables step, where pin_digits = \"4\" with quotes also gave 44. The type() line prints <class 'str'>, which settles it."
+          more: [
+            "Add `print(type(digits))` at the bottom. What does it tell you?"
+          ],
+          script: [
+            [
+              "say",
+              "Run this one and type 4."
+            ],
+            [
+              "ask",
+              "It says double 4 is 44. What happened?",
+              "It's text. It did the falconfalcon thing."
+            ],
+            [
+              "note",
+              "Nobody has it? Ask what falcon times 2 gave them. Wait for a student to say it, because the next step tells them."
+            ]
+          ],
+          look: "Double that: 44",
+          stuck: "What did codename times 2 do?",
+          answer: "input() always gives back text. Text times 2 is the same text twice."
         },
         {
-          title: "input() always gives back a string",
+          title: "Fix the 44",
+          min: 2,
+          big: "`int()` turns text into a whole number. Put it around the input on line 1.",
           lesson: 3,
-          do: [
-            "Fix line 1 with int(). Run it and type 4 again.",
-            "Add a line that prints 10 ** digits. Run it with 4, then with 6.",
-            "Run it once more and type the word four. Read the error."
-          ],
           code: "digits = input(\"How many digits in the PIN? \")\nprint(\"Double that:\", digits * 2)",
-          say: "input always gives back a string, even when someone types digits, so times 2 repeated the text. Wrap the input in int and you get a number you can calculate with. str goes the other way, from a number to text. Fix line 1, then make the program do something useful.",
-          tip: "Typing the word four gives a ValueError, because int() only accepts digits. Text versus number comes back every week, so do not rush this step."
+          do: [
+            "Fix line 1 so that 4 gives you 8.",
+            "Add a line that prints 10 to the power of digits. Try it with 4, then with 6."
+          ],
+          more: [
+            "Type the word four and read the error.",
+            "Make it ask for a second number and print both added together."
+          ],
+          script: [
+            [
+              "say",
+              "There's a thing called int that turns text into a number. Put it around the whole input on line 1."
+            ],
+            [
+              "do",
+              "Type it slowly on the projector. They watch first, then they type."
+            ],
+            [
+              "ask",
+              "Type 4. Who's got something that isn't 8?",
+              "A hand or two. It's nearly always the bracket at the end."
+            ],
+            [
+              "say",
+              "Add a line that prints 10 to the power of digits. Try it with 4, then 6."
+            ],
+            [
+              "ask",
+              "Two more digits. How many more PINs did that get you?",
+              "A hundred times as many."
+            ]
+          ],
+          look: "8, then 10000.",
+          stuck: "Count the brackets on line 1. How many open? How many close?",
+          answer: [
+            "`digits = int(input(\"How many digits in the PIN? \"))`",
+            "`print(10 ** digits)` gives 10000 for 4 and 1000000 for 6. The word four gives a ValueError."
+          ]
         },
         {
-          title: "f-strings and string methods",
+          title: "Words with holes in them",
+          min: 2,
+          big: "Line 2 puts the word in capitals. So what does line 3 print?",
           lesson: 4,
+          code: "word = \"falcon\"\nprint(word.upper())\nprint(word)\nprint(f\"{word} has {len(word)} letters\")\nprint(f\"{26 ** len(word):,} passwords that long\")",
           do: [
-            "Predict line 3, then run it. Did .upper() change the variable?",
-            "Change falcon to a made-up word of your own and run it again.",
-            "Delete the f in front of the quotes on line 4. Run it and see what prints."
+            "Vote on line 3, then run it.",
+            "Delete the f on line 4 and run it again. What was the f doing?"
           ],
-          code: "word = \"falcon\"\nprint(word.upper(), word.title(), len(word))\nprint(word)\nprint(f\"{word.title()} has {len(word)} letters\")\nprint(f\"Lowercase passwords that long: {26 ** len(word):,}\")",
-          say: "Strings come with tools. Dot upper, dot lower and dot title each give you a new copy in a different case, and len counts the characters. None of them change the original, so predict what line 3 prints. An f-string is a string with an f in front: whatever is inside the curly brackets gets worked out and dropped into the text. The colon and comma on the last line put commas into a big number.",
-          tip: "Deleting the f is the experiment that matters: the curly brackets print as plain text. When a student's output shows {word}, that is the cause. Short on time? Run this one on the projector and move on."
+          more: [
+            "Change `.upper()` to `.title()` and try it on two words, like red fox.",
+            "Take the `:,` out of line 5. What did it do?"
+          ],
+          script: [
+            [
+              "ask",
+              "Line 2 puts it in all caps. So what's line 3 going to print? Hands up for caps. Hands up for normal.",
+              "Caps, most of them."
+            ],
+            [
+              "say",
+              "Run it."
+            ],
+            [
+              "ask",
+              "So did line 2 change the word?",
+              "No. It made a copy."
+            ],
+            [
+              "say",
+              "Now delete the f on line 4 and run it again. What was the f doing?"
+            ],
+            [
+              "note",
+              "It fills in the curly brackets. If a student's output ever shows {word}, the f is missing."
+            ]
+          ],
+          look: "FALCON, then falcon.",
+          stuck: "What does line 4 print now? What did it print before?",
+          answer: "FALCON, falcon, falcon has 6 letters, 308,915,776 passwords that long. To keep the capitals you'd save them: `word = word.upper()`."
         },
         {
-          title: "How many guesses?",
+          title: "How long would it last?",
+          min: 2,
+          big: "Somebody tries every password made of small letters, a billion of them a second. How long until they've tried them all?",
           lesson: 6,
+          code: "length = int(input(\"Password length: \"))\ntotal = 26 ** length\nseconds = total // 10 ** 9   # a billion a second\nprint(f\"{total:,} passwords\")\nprint(f\"{seconds:,} seconds to try them all\")\nprint(f\"{seconds // 86400:,} days\")",
           do: [
-            "Run it with 4, 8, 12 and 16. How long does each length hold out?",
-            "One more letter multiplies the total by how much? Check it with two runs.",
-            "Done early? 86400 is the number of seconds in a day. Add a line that turns the days into years, with 365 days in a year, and run it with 16."
+            "Run it with 8, then with 12.",
+            "How many times longer does one more letter make it? Check with two runs."
           ],
-          code: "length = int(input(\"Password length: \"))\ntotal = 26 ** length\nseconds = total // 10 ** 9  # assumes a billion guesses a second\nprint(f\"{total:,} possible passwords\")\nprint(f\"Seconds to try them all: {seconds:,}\")\nprint(f\"Days to try them all: {seconds // 86400:,}\")",
-          say: "Here is why this matters for security. A password made of lowercase letters has 26 choices for each position, so there are 26 ** length of them, and trying every one is called brute force. Suppose an attacker's computer tries a billion guesses a second, 10 ** 9, which is our assumption, not a measurement. Run it with 4, 8, 12 and 16. One rule for every workshop: we only test this on our own programs and made-up passwords, because trying it on someone else's account is illegal and not what we do here.",
-          tip: "Get them to say the pattern themselves: each extra letter is 26 times more work. At a billion guesses a second, 4 letters shows 0 seconds because // drops the remainder. Ask why before you tell them. 8 letters lasts 208 seconds, 12 letters 1,104 days, which is about 3 years, and 16 letters 504,730,820 days, which is 1,382,824 years. The # on line 3 starts a comment, which Python ignores. They write their own in the project."
+          more: [
+            "Run it with 16 and turn the days into years.",
+            "Why does it say 0 seconds for 4 letters?"
+          ],
+          script: [
+            [
+              "say",
+              "Say somebody's trying to get in by guessing every password there is. A billion guesses a second."
+            ],
+            [
+              "ask",
+              "Eight small letters. How long till they've tried them all? Give me a guess.",
+              "A year. A minute. Never. Take three and say them back."
+            ],
+            [
+              "say",
+              "Run it with 8. Then 12."
+            ],
+            [
+              "ask",
+              "What'd you get for 12?",
+              "1,104 days. That's three years."
+            ],
+            [
+              "say",
+              "One rule in here. We only break into stuff we made. Getting into somebody else's account is illegal. Even your friend's. Even as a joke."
+            ],
+            [
+              "note",
+              "That's the only time you say the whole rule. From now on it's one short line a week."
+            ]
+          ],
+          look: "208 seconds for 8 letters, 1,104 days for 12.",
+          stuck: "What did 8 give you? So what happens with 9?",
+          answer: [
+            "One more letter takes 26 times as long.",
+            "16 letters: 504,730,820 days, about 1.4 million years. 4 letters is less than one second, and // drops the rest."
+          ]
         },
         {
-          title: "Code lab",
-          kids: "Three challenges, easiest first. Each one checks itself.",
+          title: "Practice problems",
+          min: 11,
+          big: "Eight short problems. Solve any four, and a case opens up after that.",
           do: [
-            "Open the Code lab task.",
-            "Read the challenge, write your code and press Run to test it.",
-            "Press Check my code. If a check fails, read what it says."
+            "Open the code lab and start with problem 1.",
+            "Press Run as often as you like. When it looks right, press Check my code.",
+            "Stuck for two minutes? Open a hint or put your yellow note up."
+          ],
+          more: [
+            "Problems 7 and 8 are the hard ones."
           ],
           go: "activity",
-          say: "Open the Code lab. There are three challenges, easiest first: a program with four bugs, a password report and a lockout timer. Run your code as often as you like, because nothing counts against you. When the output looks right, press Check my code. If a check fails, read what it says before you ask a leader.",
-          tip: "Challenge 1: the bugs show up one at a time, and the last is a TypeError from joining text to a number with +. Challenge 2 does not need int(), and int() on a word crashes. Challenge 3 is the hard one. Ask how many whole 3600s fit, and what is left over. It can be finished at home."
+          script: [
+            [
+              "say",
+              "Open the code lab. There's eight problems and you need four."
+            ],
+            [
+              "say",
+              "The table shows what goes in and what should come out. Get every row right and you're done with that one."
+            ],
+            [
+              "do",
+              "Walk the same way around the room every time. Stop at any red message that's been there for more than a minute."
+            ],
+            [
+              "ask",
+              "What did you want it to do? What did it do?",
+              "Half the time they fix it while they're explaining it to you."
+            ]
+          ],
+          look: "Most of the room has three or four green ticks after ten minutes.",
+          stuck: "Which row is wrong? What did it want?",
+          answer: "All eight solutions are in the answer key on your run sheet."
+        },
+        {
+          title: "The 2 a.m. copy",
+          min: 7,
+          big: "Somebody copied everything off an arcade's computer at two in the morning. You get the report, the staff list and the door log.",
+          do: [
+            "Open the Case tab in the code lab.",
+            "Read the report first. Then answer the questions from the top.",
+            "Three right answers finish it."
+          ],
+          more: [
+            "Get all five. Then explain to a leader how you know."
+          ],
+          go: "activity",
+          script: [
+            [
+              "say",
+              "Hands off the keyboards for a second."
+            ],
+            [
+              "say",
+              "Somebody copied everything off an arcade's computer at 2 in the morning. The report's got the name blacked out. You're going to work out who it was."
+            ],
+            [
+              "say",
+              "Open the Case tab. Do it with the person next to you."
+            ],
+            [
+              "do",
+              "Two minutes before the end, stop everybody."
+            ],
+            [
+              "ask",
+              "Who is it? And how do you know?",
+              "A name. Keep asking how they know until somebody mentions the door log and the length of the bar."
+            ]
+          ],
+          look: "Three answers ticked, and two people arguing about a name.",
+          stuck: "How long is the black bar?",
+          answer: "The answers are in the answer key on your run sheet, so they don't end up on the projector."
         },
         {
           title: "Project: codename generator",
-          kids: "Two made-up words and a number go in. An agent file comes out.",
+          min: 8,
+          big: "Two made-up words and a number go in. An agent file comes out.",
           do: [
             "Open the Project task and read all five steps.",
-            "Build one step at a time, and run it after each one.",
+            "Do step 1 and run it before you start step 2.",
             "Press Check my code, write your note, then press Turn in."
           ],
           go: "takehome",
-          say: "Your account here uses a nickname, because a name that is not yours tells a stranger nothing about you. The project is a program that generates names like that: it asks for two made-up words and a number, then prints an agent file. Read all five steps before you type anything. When the checks pass, write a note that explains one line of your code and press Turn in. We grade every project out of 4, and your score and feedback show up on this page.",
-          tip: "For anyone stuck on the agent number, test 32: 32 ** 2 is 1024, so the answer must be 24. If they see 1024, the % is missing. Anyone not finished can finish at home. Fast finishers take the stretch goals."
-        },
-        {
-          title: "Drill",
-          kids: "Quick practice. Answer questions until you get 8 right. A question you miss comes back later.",
-          do: [
-            "Open the Drill task.",
-            "Read each question, then pick an answer.",
-            "Read why it is right or wrong before you press Next."
+          script: [
+            [
+              "say",
+              "You're making a codename generator. Two words and a number go in, and it prints an agent file."
+            ],
+            [
+              "say",
+              "Read all five steps first. Then do step 1 and run it before you touch step 2."
+            ],
+            [
+              "ask",
+              "If I type 32, the agent number should be 24. Where does the 24 come from?",
+              "32 times 32 is 1024, and you keep the end."
+            ],
+            [
+              "note",
+              "1024 on the screen means the % is missing. Anybody who isn't done finishes at home."
+            ]
           ],
-          go: "drill",
-          say: "The Drill is quick practice on today's material. You keep going until you have 8 right, and anything you miss comes back later. Read the explanation after each question, including the ones you got right by guessing.",
-          tip: "Skip this in class if time is short. It works well as practice at home."
+          look: "Three questions, then an agent file.",
+          stuck: "Read me the step you're on. What's the first thing it asks for?",
+          answer: "One finished version is in the answer key on your run sheet."
         },
         {
           title: "Quiz and wrap-up",
-          kids: "Three questions. Work each one out before you pick.",
+          min: 4,
+          big: "Three questions. You need two.",
           do: [
-            "Open the Quiz task. You need 2 out of 3.",
+            "Open the Quiz task.",
             "Check that your project says Turned in.",
-            "Show a leader your Home page before you leave."
+            "The Drill is for home: eight right answers and you're done."
           ],
           go: "quiz",
-          say: "Last thing: three quiz questions, and you need two right. Each one asks you to work something out, so trace it on paper if that helps. Then check that your project says Turned in. Next week your programs start making decisions, and we use that to attack a vault we build ourselves.",
-          tip: "A project that is not turned in yet can be finished at home. Say so before people leave."
+          script: [
+            [
+              "say",
+              "Three questions, and you need two. Use paper if you want."
+            ],
+            [
+              "do",
+              "With three minutes left: \"Get your project to run, even if it's not finished.\""
+            ],
+            [
+              "ask",
+              "What did Python do today that you didn't expect?",
+              "44. Everybody says 44."
+            ],
+            [
+              "say",
+              "Next week we break into a vault. We're the ones who build it, so it's allowed."
+            ],
+            [
+              "note",
+              "Show them where the Drill is. It's for home."
+            ]
+          ],
+          look: "Turned in, next to the project.",
+          stuck: "What would it print if you ran it?",
+          answer: "The quiz answers are on your run sheet."
         }
       ],
       activity: {
-        type: "pylab",
-        title: "Code lab: first lines",
-        intro: "Three challenges, easiest first: fix a program with four bugs, size up a password, and turn a lockout time into hours, minutes and seconds.",
-        challenges: [
-          {
-            title: "Four bugs",
-            prompt: "This program should ask for a codename and how many digits a PIN has, then print the codename in capitals and how many PINs are possible. It has 4 bugs. Run it, read the error type and the line number, fix that one bug, and run it again. With viper and 4 it should print Agent VIPER and Possible PINs: 10000.",
-            starter: "# Should print the codename in capitals and how many PINs are possible.\n# It has 4 bugs. Fix one, press Run, read the next error, repeat.\ncodename = input(\"Codename: )\ndigits = input(\"How many digits in the PIN? \")\ncombos = 10 ** digits\nprint(f\"Agent {codname.upper()}\")\nprint(\"Possible PINs: \" + combos)\n",
-            hint: "The bugs show up in this order. Line 3: a SyntaxError, so look at the quotes. Line 5: a TypeError, so ask what type input() gave you. Line 6: a NameError, so compare the spelling with line 3. Line 7: a TypeError, because + cannot join text to a number. You know three ways around that last one.",
-            checks: [
-              {
-                say: "Runs with no errors",
-                inputs: [
-                  "viper",
-                  "4"
-                ],
-                ends: true
-              },
-              {
-                say: "Prints the codename in capitals: viper becomes VIPER",
-                inputs: [
-                  "viper",
-                  "4"
-                ],
-                out: "VIPER",
-                flags: ""
-              },
-              {
-                say: "4 digits gives 10000 possible PINs",
-                inputs: [
-                  "viper",
-                  "4"
-                ],
-                out: "(?<!\\d)(?<!\\d,)10,?000(?!,?\\d)"
-              },
-              {
-                say: "Works for other answers: ghost becomes GHOST",
-                inputs: [
-                  "ghost",
-                  "6"
-                ],
-                out: "GHOST",
-                flags: ""
-              },
-              {
-                say: "6 digits gives 1000000 possible PINs",
-                inputs: [
-                  "ghost",
-                  "6"
-                ],
-                out: "(?<!\\d)(?<!\\d,)1,?000,?000(?!,?\\d)"
-              },
-              {
-                say: "1 digit gives 10 possible PINs",
-                inputs: [
-                  "Nova",
-                  "1"
-                ],
-                out: "(?<!\\d)(?<!\\d,)10(?!,?\\d)"
-              }
-            ]
-          },
-          {
-            title: "Password report",
-            prompt: "Ask for a made-up password. Then print three things, each with a label: how many characters it has, how many passwords of that length exist using only the letters a to z, and how many exist using a to z plus the digits 0 to 9. For cab the three numbers are 3, 17576 and 46656.",
-            starter: "# Only type a made-up password here. Never one you use.\npassword = input(\"Made-up password: \")\n\n# 1. Work out how many characters it has.\n# 2. How many passwords of that length exist using only a to z?\n# 3. How many exist using a to z plus the digits 0 to 9?\n# 4. Print all three numbers, each with a label.\n",
-            hint: "len() already gives you a number, so think about whether int() belongs anywhere in this program. With letters only, each position has 26 choices. Count the choices again when the 10 digits are allowed too. Then it is choices ** length, once for each case.",
-            checks: [
-              {
-                say: "Runs when the password is letters, not a number",
-                inputs: [
-                  "cab"
-                ],
-                ends: true
-              },
-              {
-                say: "cab: 26 ** 3 is 17576 letter-only passwords",
-                inputs: [
-                  "cab"
-                ],
-                out: "(?<!\\d)(?<!\\d,)17,?576(?!,?\\d)"
-              },
-              {
-                say: "cab: 46656 passwords once digits are allowed",
-                inputs: [
-                  "cab"
-                ],
-                out: "(?<!\\d)(?<!\\d,)46,?656(?!,?\\d)"
-              },
-              {
-                say: "nightfalcon7 has 12 characters",
-                inputs: [
-                  "nightfalcon7"
-                ],
-                out: "(?<!\\d)(?<!\\d,)12(?!,?\\d)"
-              },
-              {
-                say: "12 characters: 26 ** 12 letter-only passwords",
-                inputs: [
-                  "nightfalcon7"
-                ],
-                out: "(?<!\\d)(?<!\\d,)95,?428,?956,?661,?682,?176(?!,?\\d)"
-              },
-              {
-                say: "12 characters: the right total once digits are allowed",
-                inputs: [
-                  "nightfalcon7"
-                ],
-                out: "(?<!\\d)(?<!\\d,)4,?738,?381,?338,?321,?616,?896(?!,?\\d)"
-              },
-              {
-                say: "Counts every character, spaces and symbols included: a b! has 4",
-                inputs: [
-                  "a b!"
-                ],
-                out: "(?<!\\d)(?<!\\d,)456,?976(?!,?\\d)[\\s\\S]*(?<!\\d)(?<!\\d,)1,?679,?616(?!,?\\d)|(?<!\\d)(?<!\\d,)1,?679,?616(?!,?\\d)[\\s\\S]*(?<!\\d)(?<!\\d,)456,?976(?!,?\\d)"
-              }
-            ]
-          },
-          {
-            title: "Lockout timer",
-            prompt: "A login screen locks after too many wrong passwords and shows the wait in seconds. Ask for the number of seconds, then print the wait as hours, minutes and seconds on one line. 3725 seconds should print 1 h 2 min 5 sec, and 500 seconds should print 0 h 8 min 20 sec. Test it with 59 and 3600 too.",
-            starter: "# A login screen says: Locked. Try again in N seconds.\n# Turn N into hours, minutes and seconds.\ntotal = input(\"Locked for how many seconds? \")\n\n# 1. total is a string right now. Convert it.\n# 2. Hours: how many whole 3600s fit into total?\n# 3. Save what is left over after the hours.\n# 4. Split the leftover into minutes and seconds.\n# 5. Print one line like: 1 h 2 min 5 sec\n",
-            hint: "Do 3725 by hand first. How many whole 3600s fit, and what is left over? Save that leftover in its own variable. Then split the leftover the same way seconds were turned into minutes and seconds on the projector.",
-            checks: [
-              {
-                say: "Runs with no errors",
-                inputs: [
-                  "3725"
-                ],
-                ends: true
-              },
-              {
-                say: "3725 seconds is 1 h 2 min 5 sec",
-                inputs: [
-                  "3725"
-                ],
-                out: "(?<!\\d)0?1\\D+0?2\\D+0?5(?!\\d)"
-              },
-              {
-                say: "500 seconds is 0 h 8 min 20 sec",
-                inputs: [
-                  "500"
-                ],
-                out: "(?<!\\d)0{1,2}\\D+0?8\\D+20(?!\\d)"
-              },
-              {
-                say: "86399 seconds is 23 h 59 min 59 sec",
-                inputs: [
-                  "86399"
-                ],
-                out: "(?<!\\d)23\\D+59\\D+59(?!\\d)"
-              },
-              {
-                say: "Exactly one hour: 3600 seconds is 1 h 0 min 0 sec",
-                inputs: [
-                  "3600"
-                ],
-                out: "(?<!\\d)0?1\\D+0{1,2}\\D+0{1,2}(?!\\d)"
-              },
-              {
-                say: "Under a minute: 59 seconds is 0 h 0 min 59 sec",
-                inputs: [
-                  "59"
-                ],
-                out: "(?<!\\d)0{1,2}\\D+0{1,2}\\D+59(?!\\d)"
-              }
-            ]
-          }
-        ]
+        type: "practice",
+        title: "Code lab"
       },
       quiz: [
         {
-          q: "A program runs n = input(\"Number: \") and then print(n * 2). The user types 4. It prints 44, but it should print 8. Which change fixes it?",
+          q: "What does this print?",
+          code: "pin = \"0042\"\nprint(int(pin) + 1)",
           options: [
-            "Change n * 2 to n + n",
-            "Change the first line to n = int(input(\"Number: \"))",
-            "Change the second line to print(\"n * 2\")"
+            "0043",
+            "43",
+            "00421"
           ],
           answer: 1,
-          why: "input() always gives back a string, so n is \"4\" and * 2 repeats it. int() turns it into the number 4 first. n + n would still join two strings and print 44, and putting quotes around n * 2 would print those five characters."
+          why: "int() makes it the number 42, and numbers don't keep zeros in front. Then it adds 1. You'd get 00421 by gluing text together, and 0043 isn't something a number can be."
         },
         {
-          q: "A lockout lasts 135 seconds. What does print(135 // 60, 135 % 60) show?",
+          q: "You're locked out for 135 seconds. What does print(135 // 60, 135 % 60) show?",
           options: [
             "2 15",
             "2 25",
             "2.25 15"
           ],
           answer: 0,
-          why: "// divides and drops the remainder: 60 fits into 135 two whole times. % is the remainder: 135 - 120 = 15. 2.25 is what a single slash gives. The 25 in 2 25 comes from reading the .25 as seconds, but a quarter of a minute is 15 seconds."
+          why: "60 fits into 135 twice, and 15 is left over. 2.25 is what one slash gives you. A quarter of a minute is 15 seconds, so 2 25 is a mix-up of the two."
         },
         {
-          q: "A door keypad has 6 buttons and its code is 4 presses long. Buttons can repeat. How many codes does a brute-force attack have to get through to be sure of opening it?",
+          q: "A door keypad has 6 buttons and its code is 4 presses long. Buttons can repeat. How many codes are there?",
           options: [
             "24",
             "4,096",
             "1,296"
           ],
           answer: 2,
-          why: "Each press has 6 choices, so the total is 6 ** 4 = 6 * 6 * 6 * 6 = 1,296. 24 is 6 * 4, which adds the choices for each press when they should be multiplied. 4,096 is 4 ** 6, with the choices and the length the wrong way round."
+          why: "Every press has 6 choices, so it's 6 times 6 times 6 times 6: 6 ** 4 is 1,296. 24 is 6 times 4, which is way too few. 4,096 is 4 ** 6, the wrong way round."
         }
       ],
       task: {
-        type: "project",
         title: "Codename generator",
-        prompt: "Build a program that asks for two made-up words and a number, then prints an agent file: a codename, an agent number worked out with math, and two facts about the codename. Made-up words only.",
+        prompt: "Ask for two made-up words and a number, then print an agent file: a codename, an agent number you work out with math, and two facts about the codename.",
         steps: [
-          "Ask three questions with input(), in this order: a made-up word, a second made-up word, then a number from 1 to 999.",
-          "Build the codename: both words in title case with a space between them, saved in one variable. midnight and falcon make Midnight Falcon, even if someone types MIDNIGHT.",
-          "Work out the agent number: turn the number into an int, square it with **, then keep only the last three digits with %. Test it: 32 squared is 1024, so the agent number is 24. Ask yourself what you would divide 1024 by to leave a remainder of 24.",
-          "Print the agent file with f-strings, one fact per line: the codename, the agent number, the codename in capitals, and how many characters the codename has.",
-          "Finish the comment at the top (the line that starts with #) so it says what the program does, and add a comment above your agent number line that explains the math."
+          "Ask three questions with input(), in this order: a made-up word, a second made-up word, and a number from 1 to 999.",
+          "Build the codename: both words with a capital at the start and a space between them, saved in one variable. midnight and falcon make Midnight Falcon, even if someone types MIDNIGHT.",
+          "Work out the agent number. Turn the number into an int, square it with **, then keep the last three digits with %. Test it with 32. That's 1024 squared out, so the agent number is 24.",
+          "Print the agent file with f-strings, one fact on each line: the codename, the agent number, the codename in capitals, and how many characters the codename has.",
+          "Finish the comment at the top so it says what the program does. Add another one above your agent number line that says how the math works."
         ],
         stretch: [
-          "Add a call sign like MF-024: the first letter of each word, a dash, and the agent number padded to three digits. word[0] gives you the first character of a string, and :03 inside an f-string pads a number with zeros the same way :, adds commas.",
-          "Make it survive messy typing. Someone types a word with spaces before or after it. .strip() removes spaces from both ends of a string. Where does it have to go so the character count is still right?",
-          "Two different numbers can give the same agent number: try 1 and 999. Find another pair, work out the rule for which numbers collide, and write the rule in a comment."
+          "Add a call sign like MF-024: the first letter of each word, a dash, and the agent number with three digits. word[0] gives you the first character, and :03d inside an f-string fills a number up with zeros.",
+          "What if someone types a space before or after a word? .strip() takes spaces off both ends. Where does it have to go so the character count is still right?",
+          "Two different numbers can give the same agent number. Try 1 and 999. Find another pair, then work out the rule and write it in a comment."
         ],
         starter: "# Codename generator: (finish this comment: what does the program do?)\n\nprint(\"--- CODENAME GENERATOR ---\")\nword1 = input(\"A made-up word: \")\n\n# 1. Ask for a second made-up word, then a number from 1 to 999.\n\n# 2. Build the codename: both words in title case, with a space between.\n\n# 3. Agent number: square the number, then keep the last three digits.\n#    Test: 32 should give 24.\n\n# 4. Print the agent file with f-strings, one fact per line:\n#    codename, agent number, codename in capitals, number of characters.\n",
         checks: [
@@ -890,39 +1164,39 @@ secret = secret + alphabet[new_spot]`, out: "Secret: PHHW DW QRRQ" },
       },
       plan: {
         materials: [
-          "Laptops (one per student, or pairs)",
-          "Projector showing Teach mode",
-          "The class code written on the board",
-          "Paper and pencils for predictions"
+          "Laptops (one each, or one for two)",
+          "A projector showing Teach mode, and your phone for the script",
+          "The class code on the board",
+          "Paper and pencils, and blue and yellow sticky notes"
         ],
         steps: [
           {
             min: 5,
-            what: "Collect canned goods, hand out wristbands, write the class code on the board"
+            what: "Canned goods and wristbands"
           },
           {
             min: 4,
-            what: "Everyone makes an account with a nickname and logs in"
+            what: "Everybody makes an account with a nickname and logs in"
+          },
+          {
+            min: 16,
+            what: "Steps 1 to 9: guess it, run it, change it. Running late? Do only the first two lines of Your turn."
+          },
+          {
+            min: 11,
+            what: "Practice problems in the code lab. Four out of eight is enough."
+          },
+          {
+            min: 7,
+            what: "The case: The 2 a.m. copy, in pairs"
+          },
+          {
+            min: 8,
+            what: "Project: codename generator. Start it here, finish it at home."
           },
           {
             min: 4,
-            what: "Teach steps 1 and 2: pairs predict the output of four lines, then run it and fix two of them"
-          },
-          {
-            min: 17,
-            what: "Teach steps 3 to 9: variables and types, reading errors, ** // %, the 44 bug, input() and int(), f-strings and string methods, counting passwords. Students predict, run and change each example."
-          },
-          {
-            min: 12,
-            what: "Code lab: four bugs, password report, lockout timer (the timer can be finished at home)"
-          },
-          {
-            min: 9,
-            what: "Project: codename generator. Start it in the session, then turn in or finish at home."
-          },
-          {
-            min: 4,
-            what: "Quiz and wrap-up. The Drill is practice for home."
+            what: "Quiz and wrap-up. The drill is for home."
           }
         ]
       }
