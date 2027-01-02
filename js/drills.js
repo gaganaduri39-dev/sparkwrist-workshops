@@ -21,10 +21,29 @@ const Drills = (() => {
   // A block of Python inside a question: Basecoat's code-block (basecoatui.com/components/code-block:
   // figure.code-block > pre > code), coloured by CodeMirror's Lezer Python parser (SWEditor.highlight), the same
   // colours as the code editor, on the editor's navy. Each line is one <span>, as the component expects.
-  // No edge fade: the samples are a few short lines.
-  const py = (code) => `<figure class="code-block drl-pre my-3 border-brand-navy bg-brand-navy text-base font-normal text-white"><pre class="[mask-image:none]"><code>${(window.SWEditor && SWEditor.highlight ? SWEditor.highlight(code) : esc(code)).split("\n").map((line) => `<span>${line}</span>`).join("\n")}</code></pre></figure>`;
+  // data-wrap is the component's own wrap mode: on a phone a long line goes on underneath, so all of the program can be
+  // read. data-in is how far in the code of a line starts (after its number, if it has one), and what goes on underneath
+  // starts further in than that (css/app.css). 19 = the letters that fit underneath on the smallest phone.
+  const py = (code) => {
+    const src = code.split("\n");
+    return `<figure class="code-block drl-pre my-3 border-brand-navy bg-brand-navy text-base font-normal text-white"><pre data-wrap class="[mask-image:none]"><code>${(window.SWEditor && SWEditor.highlight ? SWEditor.highlight(code) : esc(code)).split("\n").map((line, i) => { const start = /^(\d+ {2})? */.exec(src[i] || "")[0].length; return `<span data-in="${start}">${breaks(line, src[i] || "", 19 - start)}</span>`; }).join("\n")}</code></pre></figure>`;
+  };
+  // Where a line may go on underneath on a narrow screen: at a space, but not inside a short "string". A piece that is
+  // too long even for a line of its own (room, in letters) may also go on after a bracket, then after a slash, then
+  // before an @, then before a dot. So no word and no web address is cut in half: a line that ends in "gamehub.co" looks
+  // like a different site.
+  const SPOTS = [/[([{](?![)\]}])/g, /[/-](?=\w)/g, /.(?=@)/g, /.(?=\.[a-z])/gi];
+  const spots = (piece, room, rules) => piece.length <= room || !rules.length ? piece
+    : piece.replace(rules[0], "$&\u200b").split("\u200b").map((part) => spots(part, room, rules.slice(1))).join("\u200b");
+  function breaks(html, line, room) {
+    const text = line.replace(/"[^"]*"/g, (s) => s.length > room ? s : "_".repeat(s.length))
+      .replace(/\S+/g, (piece) => spots(piece, room, SPOTS));
+    let i = 0;   // walks through text while the coloured html goes by; <wbr> means "you may go on underneath here"
+    return html.replace(/&quot;[^<]*?&quot;/g, (s) => s.replace(/&[^;]+;/g, "_").length > room ? s : `<span class="drl-str">${s}</span>`)
+      .replace(/<[^>]*>|&[^;]+;|[^<]/g, (c) => c[0] === "<" ? c : text[i] === "\u200b" ? (i += 2, "<wbr>" + c) : (i++, c));
+  }
   // Inline code (shadcn typography's inline code).
-  const CODE = "drl-code rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-base font-semibold break-all [font-variant-ligatures:none]";
+  const CODE = "drl-code rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-base font-semibold [overflow-wrap:anywhere] [font-variant-ligatures:none]";
   // A message to judge: Basecoat's Item (basecoatui.com/components/item, the "muted" variant; the component Home
   // uses for its rows): the sender as the title, the words as the description, shown in full at reading size.
   const msg = (m) => `<article class="item drl-msg my-3" data-variant="muted"><section><h3 class="text-base">${esc(m.from)}</h3><p class="line-clamp-none text-base text-foreground">${esc(m.text)}</p></section></article>`;
@@ -33,7 +52,7 @@ const Drills = (() => {
   // ---------------------------------------------------------------------------------------------------------
   // Helpers and word lists for the question generators (GEN) below.
   // ---------------------------------------------------------------------------------------------------------
-  const ic = (s) => `<span class="${CODE}">${esc(s)}</span>`; // inline code inside a question or a "why"
+  const ic = (s) => `<span class="${CODE}">${breaks(esc(s), String(s), 15)}</span>`; // inline code inside a question or a "why"
   const num = (n) => Number(n).toLocaleString("en-US"); // 10000 -> "10,000"
   const rand = (lo, hi) => lo + rnd(hi - lo + 1); // a whole number from lo to hi, both ends included
   const TF = (b) => (b ? "True" : "False"); // how Python prints a boolean
@@ -806,7 +825,7 @@ const Drills = (() => {
       () => {
         const s = pick(SITES), e = pick(EVIL), real = realLink(s), kinds = shuffle(["sub", "hyphen", "path"]).slice(0, 2);
         const q = mc(`Which link really leads to <strong>${esc(s)}</strong>?`, real, kinds.map((k) => fakeLink[k](s, e)),
-          `Read each host, between the // and the next single slash, from the right. Only ${real} has ${s} as its last two parts${real.split("/")[2] === s ? "" : ", and the part in front is a subdomain that the site's owner chose"}.`);
+          `Read each host, between the // and the next single slash, from the right. Only ${breaks(real, real, 15)} has ${s} as its last two parts${real.split("/")[2] === s ? "" : ", and the part in front is a subdomain that the site's owner chose"}.`);
         return checked(q, `${PY_SITE}for link in ${JSON.stringify(q.options)}:\n    print(site_of(link) == "${s}")`, q.options.map((_, i) => TF(i === q.answer)).join("\n"));
       },
       // Which red flag?
@@ -1021,12 +1040,12 @@ const Drills = (() => {
           <p>Skill: ${esc(S.skills[skill].name)}.${kind ? " " + kind : ""}</p>
         </header>
         <section class="grid gap-6">
-          <div class="drl-q text-lg font-semibold leading-7 [overflow-wrap:anywhere]" id="dq-${tries}">${cur.q}</div>
+          <div class="drl-q min-w-0 text-lg font-semibold leading-7 [overflow-wrap:anywhere]" id="dq-${tries}">${cur.q}</div>
           <div role="radiogroup" aria-labelledby="dq-${tries}" class="drl-opts grid gap-3">${cur.options.map((o, i) => `
             <label for="drl-${tries}-${i}" class="drl-opt" data-i="${i}">
               <span class="field" data-orientation="horizontal">
                 <kbd class="kbd" aria-hidden="true">${i + 1}</kbd>
-                <span class="flex-1 text-base font-medium [overflow-wrap:anywhere]" id="drl-${tries}-${i}-t">${esc(o)}</span>
+                <span class="flex-1 text-base font-medium [overflow-wrap:anywhere]" id="drl-${tries}-${i}-t">${breaks(esc(o), o, 15)}</span>
                 <span class="drl-tag hidden shrink-0" data-tag></span>
                 <input type="radio" class="input" id="drl-${tries}-${i}" name="drl-${tries}" value="${i}" aria-labelledby="drl-${tries}-${i}-t">
               </span>
@@ -1070,7 +1089,7 @@ const Drills = (() => {
       const done = right >= GOAL;
       fb.innerHTML = `<div class="alert" role="status">${lu(ok ? "circle-check" : "lightbulb", ok ? "text-success" : "")}
           <h2 class="drl-fb-title">${ok ? "Correct." : "Not quite."}</h2>
-          <section><p>${cur.why}${ok ? "" : " This kind of question will come back so you can try again."}</p></section></div>
+          <section><p class="[overflow-wrap:anywhere]">${cur.why}${ok ? "" : " This kind of question will come back so you can try again."}</p></section></div>
         <button type="button" class="btn" id="dn"${quiet()}>${done ? "Finish" : "Next question"}${lu("arrow-right")}</button>`;
       const nb = fb.querySelector("#dn");
       nb.focus();

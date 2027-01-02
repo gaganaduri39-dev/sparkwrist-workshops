@@ -116,9 +116,29 @@
   const week = () => { const m = location.hash.match(/#\/(?:week|teach)\/(\d)/); return m ? +m[1] : null; };
 
   // Catch personal info before it leaves the laptop.
+  // An address is a number, one or two words and a street word: "1234 Maple Grove Drive". "The 90 can food drive" has the
+  // same shape, so everyday phrases like that are let through. None of them is a street with houses in the US Census list
+  // of every street name. "This way", "which way", "flash drive" and "bus lane" are, and Mile Drive is in Cypress, so they
+  // are not here: when in doubt, stop it. Two more are streets, but never with such a small number: "a 20 minute drive" and
+  // "is 100 the right way". A time (4:05) and our own room are not house numbers.
+  const STREET = "(?:street|st|road|rd|avenue|ave|lane|ln|drive|dr|court|ct|boulevard|blvd|way|trail|trl)";
+  const COUNTED = "(?:cans|characters|chars|codes|combinations|digits|guesses|[kmg]b|letters|lines|minutes|months|numbers|passwords|seconds|spaces|steps|tries|words|xp|years)";
+  const IS = "(?:is|are|was|were|goes|looks)";
+  const EVERYDAY = [
+    "(?:(?:cans?|canned|goods)\\s+)?food\\s+drive", "(?:canned\\s+goods|canned|cans?|can\\s+(?:donation|charity))\\s+drive", // the 90 can food drive
+    "[kmg]b\\s+drive", "(?:[kmgt]b|gigs?|gigabytes?)\\s+(?:hard|flash|thumb|usb|ssd|disk|external|google)\\s+drive", // a 64 GB flash drive
+    "(?:minutes|mins?|hours?)\\s+drive", "(?:minutes?|mins?|hours?)\\s+car\\s+drive", "(?:minutes|mins?|hours?|miles)\\s+to\\s+drive", // a 20 min drive
+    "(?:all|and|are|can|could|do|does|for|how|if|in|is|of|on|should|then|to|was|when|where)\\s+(?:a|i|the|they|we|you)\\s+(?:drive|road|way)", // from 10 all the way down
+    "a\\s+long\\s+way", "the\\s+(?:same|wrong)\\s+way", "years?\\s+old\\s+(?:drive|way)",
+    `(?:${IS}|bits|hours)\\s+way`, `(?:(?:more|random|wrong|password)\\s+)?${COUNTED}\\s+way`,                     // is 12 characters way better than 8?
+    `${COUNTED}\\s+(?:${IS}|this|that|the|each)\\s+way`, "(?:character|digit|letter)\\s+\\w+\\s+way"
+  ].join("|");
+  const SMALL = "(?:\\d\\d\\s+minute\\s+drive|\\d{2,4}\\s+the\\s+right\\s+way)";
+  const address = new RegExp(`\\b(?!${SMALL}\\b)\\d{2,6}\\s+(?!(?:${EVERYDAY})\\b(?!\\s+${STREET}\\b))\\w+(\\s\\w+)?\\s+${STREET}\\b`, "i");
+  const notHouse = /\b(?:\d{1,2}:\d\d|room\s+2008)\b/gi;
   const personal = (t) => /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t)
     || /\b\d{3}[-.\s)]*\d{3}[-.\s]*\d{4}\b/.test(t)
-    || /\b\d{2,6}\s+\w+(\s\w+)?\s+(street|st|road|rd|avenue|ave|lane|ln|drive|dr|court|ct|boulevard|blvd|way|trail|trl)\b/i.test(t)
+    || address.test(t.replace(notHouse, ":"))
     || /\bmy (real |full |last )?name is\b|\bmy password is\b|\bi live (at|on)\b/i.test(t);
 
   // Small models sometimes add markdown. Kids get plain text.
